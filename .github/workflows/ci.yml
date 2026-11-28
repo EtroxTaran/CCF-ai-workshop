@@ -98,8 +98,11 @@ jobs:
         shell: pwsh
         run: |
           node scripts/build_modules.mjs --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/validate_modules.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/check_links_and_scripts.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run Node unit and integration tests on Windows
         shell: pwsh

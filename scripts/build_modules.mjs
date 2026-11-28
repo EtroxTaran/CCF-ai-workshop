@@ -34,8 +34,9 @@ function writeOrCheckFile(filePath, nextContent, diffs) {
       diffs.push(`Missing generated file: ${path.relative(ROOT, filePath)}`);
       return;
     }
-    const existing = fs.readFileSync(filePath, "utf8");
-    if (existing !== nextContent) {
+    const existing = fs.readFileSync(filePath, "utf8").replace(/\r\n/g, "\n");
+    const expected = nextContent.replace(/\r\n/g, "\n");
+    if (existing !== expected) {
       diffs.push(`Stale generated file: ${path.relative(ROOT, filePath)}`);
     }
     return;
@@ -155,7 +156,7 @@ function buildDeclarativeCorpus(modDir, spec) {
 
   for (const file of files) {
     const slug = file.replace(/\.md$/, "");
-    const raw = fs.readFileSync(path.join(corpusDir, file), "utf8");
+    const raw = fs.readFileSync(path.join(corpusDir, file), "utf8").replace(/\r\n/g, "\n");
     const { meta, body } = parseFrontmatter(raw);
     const titleMatch = body.match(/^#\s+(.+)$/m);
     const title = meta.title || (titleMatch ? titleMatch[1].trim() : slug);
@@ -474,7 +475,7 @@ function buildDeclarativeCorpus(modDir, spec) {
       if (fs.existsSync(skillFile)) {
         skills.push({
           name: entry.name,
-          content: fs.readFileSync(skillFile, "utf8"),
+          content: fs.readFileSync(skillFile, "utf8").replace(/\r\n/g, "\n"),
         });
       }
     }
