@@ -10,33 +10,50 @@ import {
   type ModuleValidationContext,
   type OutputValidationResult,
 } from "@/lib/outputValidator";
-import type { GoalId } from "@/types/workshop";
+import type { CorpusSearchIndex, GoalId, VaultArticle } from "@/types/workshop";
 
 export interface OutputValidatorWidgetProps {
   goalId: GoalId;
   goalTitle: string;
   ctx: ModuleValidationContext;
+  corpusArticles?: VaultArticle[];
+  corpusSearchIndex?: CorpusSearchIndex | null;
   savedPassed?: boolean;
   savedScore?: number;
-  onValidated: (result: OutputValidationResult) => void;
+  onValidated: (result: OutputValidationResult & { isDemo?: boolean }) => void;
 }
 
 export function OutputValidatorWidget({
   goalId,
   goalTitle,
   ctx,
+  corpusArticles,
+  corpusSearchIndex,
   savedPassed = false,
   savedScore,
   onValidated,
 }: OutputValidatorWidgetProps) {
   const [input, setInput] = useState("");
   const [result, setResult] = useState<OutputValidationResult | null>(null);
+  const [isDemoResult, setIsDemoResult] = useState<boolean>(false);
 
-  function runCheck(textToCheck = input) {
-    const res = validateParticipantOutput(goalId, textToCheck, ctx);
+  const mergedCtx: ModuleValidationContext = {
+    ...ctx,
+    articles:
+      (corpusArticles as unknown as Record<string, unknown>[] | undefined) ?? ctx.articles,
+    searchIndex: corpusSearchIndex ?? ctx.searchIndex,
+  };
+
+  function runCheck(textToCheck = input, isDemo = false) {
+    const res = validateParticipantOutput(goalId, textToCheck, mergedCtx);
     setResult(res);
-    onValidated(res);
+    setIsDemoResult(isDemo);
+    onValidated({ ...res, isDemo });
   }
+
+  const contradictionFindings = result
+    ? result.checks.filter((c) => !c.passed && /widerspruch/i.test(c.detail))
+    : [];
 
   return (
     <section
@@ -101,7 +118,7 @@ export function OutputValidatorWidget({
           <Button
             type="button"
             size="sm"
-            onClick={() => runCheck(input)}
+            onClick={() => runCheck(input, false)}
             data-testid="validator-run-btn"
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -113,9 +130,9 @@ export function OutputValidatorWidget({
             variant="outline"
             data-testid="validator-sample-fail"
             onClick={() => {
-              const sample = getValidatorSample(goalId, "fail", ctx);
+              const sample = getValidatorSample(goalId, "fail", mergedCtx);
               setInput(sample);
-              runCheck(sample);
+              runCheck(sample, true);
             }}
           >
             Schwaches Beispiel testen
@@ -126,9 +143,9 @@ export function OutputValidatorWidget({
             variant="outline"
             data-testid="validator-sample-pass"
             onClick={() => {
-              const sample = getValidatorSample(goalId, "pass", ctx);
+              const sample = getValidatorSample(goalId, "pass", mergedCtx);
               setInput(sample);
-              runCheck(sample);
+              runCheck(sample, true);
             }}
           >
             Starkes Beispiel testen
@@ -139,6 +156,7 @@ export function OutputValidatorWidget({
       {result && (
         <div
           data-testid="validator-result"
+          aria-live="polite"
           className={`space-y-3 rounded-xl border p-4 text-xs ${
             result.passed
               ? "border-emerald-500/45 bg-emerald-500/10"
@@ -154,7 +172,26 @@ export function OutputValidatorWidget({
               )}
               <span>{result.summary}</span>
             </div>
+            {isDemoResult && (
+              <Badge variant="warning" className="text-[11px]">
+                Demo-Vorschau (zählt nicht als Nachweis 4)
+              </Badge>
+            )}
           </div>
+
+          {contradictionFindings.length > 0 && (
+            <div className="rounded-lg border border-rose-500/50 bg-rose-500/15 p-3 text-xs text-rose-900 dark:text-rose-200">
+              <div className="flex items-center gap-1.5 font-bold">
+                <AlertTriangle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-300" />
+                <span>Echter Widerspruch zur Wissensbasis erkannt</span>
+              </div>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[11px]">
+                {contradictionFindings.map((c) => (
+                  <li key={c.id}>{c.detail}</li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           <div className="grid gap-2 sm:grid-cols-2">
             {result.checks.map((c) => {

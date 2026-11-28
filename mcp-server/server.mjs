@@ -9,10 +9,12 @@
  *  - verify_claim (alias: verify_claim_against_corpus)
  *  - read_article (alias: read_vault_article)
  *  - list_modules
+ *  - lint_vault
  *
  * Resources:
  *  - vault://_index.md
  *  - vault://wiki/<category_dir>/<slug>.md (Default module) or vault://corpus/<slug>.md
+ *  - vault://<moduleId>/<rel_path> (Cross-module resource read)
  */
 
 import fs from "node:fs";
@@ -20,6 +22,7 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import {
+  lintVault,
   normalize,
   parseFrontmatter,
   searchCorpus,
@@ -32,6 +35,7 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const MODULES_DIR = path.join(REPO_ROOT, "modules");
 const DEFAULT_MODULE_ID = "prompt-werkstatt-tierwelt";
 const SAFE_SLUG_RE = /^[a-z0-9-]+$/;
+const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
 const IGNORED_INSTRUCTION_FILES = new Set(["agents.md", "claude.md", "gemini.md"]);
 
 function isIgnoredInstructionFile(filename) {
@@ -369,12 +373,17 @@ function readVaultArticle(rawSlug, moduleId = ACTIVE_MODULE_ID) {
     throw new Error("Parameter 'slug' fehlt.");
   }
 
-  // Strip [[wikilink|label]], leading folder prefixes, and .md suffix
+  // Strip [[wikilink#anchor|label]], #anchor fragments, and normalize Windows backslashes
   let clean = raw
     .replace(/^\[\[/, "")
     .replace(/\]\]$/, "")
     .split("|")[0]
-    .trim();
+    .split("#")[0]
+    .trim()
+    .replace(/\\/g, "/");
+  if (!clean) {
+    throw new Error("Parameter 'slug' fehlt.");
+  }
   const lowerClean = clean.toLowerCase();
 
   if (lowerClean === "_index" || lowerClean === "_index.md" || lowerClean === "index" || lowerClean === "vault://_index.md") {
@@ -401,6 +410,7 @@ function readVaultArticle(rawSlug, moduleId = ACTIVE_MODULE_ID) {
 
   const normalizedSlugPart = clean
     .replace(/^vault:\/\//i, "")
+    .replace(/^\/+/, "")
     .replace(/^wiki\/[^/]+\//i, "")
     .replace(/^corpus\/(?:[^/]+\/)?/i, "")
     .replace(/^raw\//i, "")
@@ -476,7 +486,31 @@ function readResource(uri) {
     return null;
   }
   const rel = rawUri.slice("vault://".length);
-  if (!rel || rel.includes("..") || rel.includes("\\") || rel.includes("\0") || path.isAbsolute(rel)) {
+  if (
+    !rel ||
+    rel.includes("..") ||
+    rel.includes("\\") ||
+    rel.includes("\0") ||
+    /%2e/i.test(rel) ||
+    /%5c/i.test(rel) ||
+    /%00/i.test(rel) ||
+    path.isAbsolute(rel)
+  ) {
+    return { invalidTraversal: true };
+  }
+  let decodedRel;
+  try {
+    decodedRel = decodeURIComponent(rel);
+  } catch {
+    return { invalidTraversal: true };
+  }
+  if (
+    !decodedRel ||
+    decodedRel.includes("..") ||
+    decodedRel.includes("\\") ||
+    decodedRel.includes("\0") ||
+    path.isAbsolute(decodedRel)
+  ) {
     return { invalidTraversal: true };
   }
 
@@ -488,13 +522,47 @@ function readResource(uri) {
 
   const articles = loadVaultArticles(ACTIVE_CTX);
   const art = articles.find((a) => a.rel_path === rel);
-  if (!art) return null;
+  if (art) {
+    return {
+      uri: `vault://${art.rel_path}`,
+      mimeType: "text/markdown",
+      text: art.rawMarkdown,
+    };
+  }
 
-  return {
-    uri: `vault://${art.rel_path}`,
-    mimeType: "text/markdown",
-    text: art.rawMarkdown,
-  };
+  // Cross-module resource lookup: vault://<moduleId>/<rel_path>
+  const slashIdx = rel.indexOf("/");
+  if (slashIdx > 0) {
+    const candidateModId = rel.slice(0, slashIdx);
+    const subRel = rel.slice(slashIdx + 1);
+    if (SAFE_SLUG_RE.test(candidateModId) && subRel) {
+      let modCtx = null;
+      try {
+        modCtx = getModuleContext(candidateModId);
+      } catch {
+        modCtx = null;
+      }
+      if (modCtx) {
+        if (subRel === "_index.md") {
+          const text = loadVaultIndex(modCtx);
+          if (text !== null) {
+            return { uri: `vault://${modCtx.id}/_index.md`, mimeType: "text/markdown", text };
+          }
+        } else {
+          const modArt = loadVaultArticles(modCtx).find((a) => a.rel_path === subRel);
+          if (modArt) {
+            return {
+              uri: `vault://${modCtx.id}/${modArt.rel_path}`,
+              mimeType: "text/markdown",
+              text: modArt.rawMarkdown,
+            };
+          }
+        }
+      }
+    }
+  }
+
+  return null;
 }
 
 const CATEGORY_EXAMPLES = IS_DEFAULT_MODULE
@@ -527,9 +595,9 @@ const SEARCH_INPUT_SCHEMA = {
     limit: {
       type: "integer",
       minimum: 1,
-      maximum: 15,
+      maximum: 20,
       default: 5,
-      description: "Maximale Anzahl Treffer (Standard: 5).",
+      description: "Maximale Anzahl Treffer (Standard: 5, max: 20).",
     },
     module: MODULE_PROP,
   },
@@ -558,6 +626,13 @@ const READ_INPUT_SCHEMA = {
     module: MODULE_PROP,
   },
   required: ["slug"],
+};
+
+const LINT_INPUT_SCHEMA = {
+  type: "object",
+  properties: {
+    module: MODULE_PROP,
+  },
 };
 
 const READ_ONLY_ANNOTATIONS = {
@@ -595,6 +670,12 @@ const CANONICAL_TOOLS = [
     },
     annotations: READ_ONLY_ANNOTATIONS,
   },
+  {
+    name: "lint_vault",
+    description: `Prüft die Wissensbasis des aktiven Moduls (${ACTIVE_MODULE_ID}, oder per 'module'-Parameter) auf verwaiste Artikel (Orphans), defekte [[Wikilinks]] und dokumentübergreifende Widersprüche.`,
+    inputSchema: LINT_INPUT_SCHEMA,
+    annotations: READ_ONLY_ANNOTATIONS,
+  },
 ];
 
 const LEGACY_ALIAS_TOOLS = [
@@ -629,17 +710,45 @@ function writeMessage(msg) {
   process.stdout.write(JSON.stringify(msg) + "\n");
 }
 
-async function handleRequest(req) {
+function invalidParamsError(id, message) {
+  return {
+    jsonrpc: "2.0",
+    id,
+    error: { code: -32602, message },
+  };
+}
+
+async function handleSingleRequest(req) {
+  if (!req || typeof req !== "object" || Array.isArray(req)) {
+    return {
+      jsonrpc: "2.0",
+      id: null,
+      error: { code: -32600, message: "Invalid Request" },
+    };
+  }
+
   const { id, method, params } = req;
 
+  if (typeof method !== "string" || !method) {
+    return {
+      jsonrpc: "2.0",
+      id: id !== undefined ? id : null,
+      error: { code: -32600, message: "Invalid Request: missing method" },
+    };
+  }
+
   if (id === undefined || id === null) {
-    return;
+    return null;
   }
 
   try {
     if (method === "initialize") {
-      const protocolVersion = params?.protocolVersion || "2024-11-05";
-      writeMessage({
+      const requestedVersion =
+        typeof params?.protocolVersion === "string" ? params.protocolVersion.trim() : "";
+      const protocolVersion = SUPPORTED_PROTOCOL_VERSIONS.includes(requestedVersion)
+        ? requestedVersion
+        : "2025-03-26";
+      return {
         jsonrpc: "2.0",
         id,
         result: {
@@ -650,123 +759,195 @@ async function handleRequest(req) {
             version: "1.3.0",
           },
         },
-      });
-      return;
+      };
     }
 
     if (method === "ping") {
-      writeMessage({ jsonrpc: "2.0", id, result: {} });
-      return;
+      return { jsonrpc: "2.0", id, result: {} };
     }
 
     if (method === "tools/list") {
-      writeMessage({ jsonrpc: "2.0", id, result: { tools: EXPOSED_TOOLS } });
-      return;
+      return { jsonrpc: "2.0", id, result: { tools: EXPOSED_TOOLS } };
     }
 
     if (method === "tools/call") {
-      const toolName = params?.name;
-      const args = params?.arguments || {};
+      if (!params || typeof params !== "object" || Array.isArray(params)) {
+        return invalidParamsError(id, "Parameter-Objekt fehlt oder ist ungültig.");
+      }
+      const toolName = params.name;
+      if (typeof toolName !== "string" || !toolName.trim()) {
+        return invalidParamsError(id, "Parameter 'name' muss ein nicht-leerer String sein.");
+      }
+      if (
+        params.arguments !== undefined &&
+        (params.arguments === null ||
+          typeof params.arguments !== "object" ||
+          Array.isArray(params.arguments))
+      ) {
+        return invalidParamsError(id, "Parameter 'arguments' muss ein Objekt sein.");
+      }
+      const args = params.arguments || {};
+
+      if (args.module !== undefined && typeof args.module !== "string") {
+        return invalidParamsError(id, "Parameter 'module' muss ein String sein.");
+      }
+
+      if (toolName === "search_vault" || toolName === "search_wildlife_vault") {
+        if (typeof args.query !== "string" || !args.query.trim()) {
+          return invalidParamsError(id, "Parameter 'query' fehlt oder ist kein String.");
+        }
+        if (args.category !== undefined && typeof args.category !== "string") {
+          return invalidParamsError(id, "Parameter 'category' muss ein String sein.");
+        }
+        if (
+          args.limit !== undefined &&
+          (typeof args.limit !== "number" ||
+            !Number.isInteger(args.limit) ||
+            args.limit < 1 ||
+            args.limit > 20)
+        ) {
+          return invalidParamsError(id, "Parameter 'limit' muss eine Ganzzahl zwischen 1 und 20 sein.");
+        }
+      } else if (toolName === "verify_claim" || toolName === "verify_claim_against_corpus") {
+        if (typeof args.claim !== "string" || !args.claim.trim()) {
+          return invalidParamsError(id, "Parameter 'claim' fehlt oder ist kein String.");
+        }
+      } else if (toolName === "read_article" || toolName === "read_vault_article") {
+        if (typeof args.slug !== "string" || !args.slug.trim()) {
+          return invalidParamsError(id, "Parameter 'slug' fehlt oder ist kein String.");
+        }
+      }
 
       try {
         let data;
         if (toolName === "search_vault" || toolName === "search_wildlife_vault") {
-          if (!args.query) throw new Error("Parameter 'query' fehlt.");
           data = searchVault(args.query, args.category, args.limit, args.module);
         } else if (toolName === "verify_claim" || toolName === "verify_claim_against_corpus") {
-          if (!args.claim) throw new Error("Parameter 'claim' fehlt.");
           const ctx = getModuleContext(args.module);
           data = { module: ctx.id, ...verifyClaim(loadVaultArticles(ctx), args.claim) };
         } else if (toolName === "read_article" || toolName === "read_vault_article") {
           data = readVaultArticle(args.slug, args.module);
         } else if (toolName === "list_modules") {
           data = listModules();
+        } else if (toolName === "lint_vault") {
+          const ctx = getModuleContext(args.module);
+          const lintResult = lintVault(loadVaultArticles(ctx));
+          data =
+            lintResult && typeof lintResult === "object" && !Array.isArray(lintResult)
+              ? { module: ctx.id, ...lintResult }
+              : { module: ctx.id, result: lintResult };
         } else {
-          writeMessage({
+          return {
             jsonrpc: "2.0",
             id,
             error: { code: -32601, message: `Unbekanntes Tool: ${toolName}` },
-          });
-          return;
+          };
         }
 
-        writeMessage({
+        return {
           jsonrpc: "2.0",
           id,
           result: {
             content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
           },
-        });
+        };
       } catch (toolErr) {
-        writeMessage({
+        return {
           jsonrpc: "2.0",
           id,
           result: {
             isError: true,
             content: [{ type: "text", text: `Fehler: ${toolErr.message || String(toolErr)}` }],
           },
-        });
+        };
       }
-      return;
     }
 
     if (method === "resources/list") {
-      writeMessage({
+      return {
         jsonrpc: "2.0",
         id,
         result: { resources: listResources() },
-      });
-      return;
+      };
     }
 
     if (method === "resources/templates/list") {
-      writeMessage({
+      return {
         jsonrpc: "2.0",
         id,
         result: { resourceTemplates: [] },
-      });
-      return;
+      };
     }
 
     if (method === "resources/read") {
       const uri = params?.uri;
-      if (!uri) {
-        writeMessage({
-          jsonrpc: "2.0",
-          id,
-          error: { code: -32602, message: "Parameter 'uri' fehlt." },
-        });
-        return;
+      if (typeof uri !== "string" || !uri.trim()) {
+        return invalidParamsError(id, "Parameter 'uri' fehlt oder ist kein String.");
       }
       const resData = readResource(uri);
       if (!resData || resData.invalidTraversal) {
-        writeMessage({
+        return {
           jsonrpc: "2.0",
           id,
           error: { code: -32002, message: `Resource nicht gefunden oder ungültig: ${uri}` },
-        });
-        return;
+        };
       }
-      writeMessage({
+      return {
         jsonrpc: "2.0",
         id,
         result: {
           contents: [resData],
         },
-      });
-      return;
+      };
     }
 
-    writeMessage({
+    return {
       jsonrpc: "2.0",
       id,
       error: { code: -32601, message: `Methode nicht unterstützt: ${method}` },
-    });
+    };
   } catch (err) {
-    writeMessage({
+    return {
       jsonrpc: "2.0",
       id,
       error: { code: -32603, message: `Interner Fehler: ${err.message || String(err)}` },
+    };
+  }
+}
+
+async function handleRequest(msg) {
+  try {
+    if (Array.isArray(msg)) {
+      if (msg.length === 0) {
+        writeMessage({
+          jsonrpc: "2.0",
+          id: null,
+          error: { code: -32600, message: "Invalid Request: empty batch" },
+        });
+        return;
+      }
+      const responses = [];
+      for (const entry of msg) {
+        const res = await handleSingleRequest(entry);
+        if (res !== null) responses.push(res);
+      }
+      if (responses.length > 0) {
+        writeMessage(responses);
+      }
+      return;
+    }
+
+    const res = await handleSingleRequest(msg);
+    if (res !== null) {
+      writeMessage(res);
+    }
+  } catch (err) {
+    const id =
+      msg && typeof msg === "object" && !Array.isArray(msg) && msg.id !== undefined ? msg.id : null;
+    writeMessage({
+      jsonrpc: "2.0",
+      id,
+      error: { code: -32603, message: `Interner Fehler: ${err?.message || String(err)}` },
     });
   }
 }
@@ -775,14 +956,24 @@ const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity 
 rl.on("line", (line) => {
   const trimmed = line.trim();
   if (!trimmed) return;
+  let msg;
   try {
-    const msg = JSON.parse(trimmed);
-    void handleRequest(msg);
+    msg = JSON.parse(trimmed);
   } catch (err) {
     writeMessage({
       jsonrpc: "2.0",
       id: null,
       error: { code: -32700, message: `Parse error: ${err.message}` },
     });
+    return;
   }
+  handleRequest(msg).catch((err) => {
+    const id =
+      msg && typeof msg === "object" && !Array.isArray(msg) && msg.id !== undefined ? msg.id : null;
+    writeMessage({
+      jsonrpc: "2.0",
+      id,
+      error: { code: -32603, message: `Interner Fehler: ${err?.message || String(err)}` },
+    });
+  });
 });

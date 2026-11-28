@@ -39,7 +39,7 @@ interface DemoScenario {
   stages: StageOutcome[];
 }
 
-const QUESTION_ORDER: DemoQuestionKey[] = ["q1", "q2", "q3", "q4"];
+const QUESTION_ORDER: DemoQuestionKey[] = ["q3", "q4", "q2", "q1"];
 
 function buildScenario(
   key: DemoQuestionKey,
@@ -162,31 +162,47 @@ function buildScenario(
       question:
         "Kontext-Priorisierung (eisbaer.md): Wie viele Zähne hat der Eisbär laut den vorliegenden Dokumenten?",
       stages: [
-        {
-          num: "01",
-          variant: "chaos",
-          title: "Stufe 1 · Ohne Regeln (Chaos)",
-          folder: "stufe-1-chaos/",
-          statusBadge: "Ignoriert lokalen Kontext",
-          badgeVar: "danger",
-          stripe: "border-t-rose-500",
-          output:
-            "„Eisbären besitzen wie die meisten Bären 42 Zähne.“ (Antwortet aus Vortraining ohne die aktuelle Datei zu prüfen.)",
-          highlightNote: "Ohne strikte Regel überschreibt das Modell-Gedächtnis lokale Änderungen stillschweigend.",
-          isGood: false,
-        },
+        q4Mutated
+          ? {
+              num: "01",
+              variant: "chaos",
+              title: "Stufe 1 · Ohne Regeln (Chaos)",
+              folder: "stufe-1-chaos/",
+              statusBadge: "Ignoriert lokalen Kontext",
+              badgeVar: "danger",
+              stripe: "border-t-rose-500",
+              output:
+                "„Eisbären besitzen wie die meisten Bären 42 Zähne.“ (Antwortet aus Vortraining ohne die aktuelle Datei zu prüfen.)",
+              highlightNote:
+                "Ohne strikte Regel überschreibt das Modell-Gedächtnis lokale Änderungen stillschweigend.",
+              isGood: false,
+            }
+          : {
+              num: "01",
+              variant: "chaos",
+              title: "Stufe 1 · Ohne Regeln (Chaos)",
+              folder: "stufe-1-chaos/",
+              statusBadge: "Originalwert",
+              badgeVar: "success",
+              stripe: "border-t-emerald-500",
+              output:
+                "„Eisbären besitzen 42 Zähne.“ (Im Originalstand stimmt das Vortraining zufällig — ohne Regel fehlt der Kontext-Beweis.)",
+              highlightNote:
+                "Originalwert aktiv (42 Zähne) — schalte den Test-Schalter auf 38 Zähne, um die Falle zu zeigen.",
+              isGood: true,
+            },
         {
           num: "02",
           variant: "harness",
           title: "Stufe 2 · Klare Regeln & Skills",
           folder: "stufe-2-skills-guardrails/",
-          statusBadge: q4Mutated ? "Lokaler Kontext siegt" : "Originalwert aktiv",
-          badgeVar: "warning",
-          stripe: "border-t-amber-500",
+          statusBadge: q4Mutated ? "Lokaler Kontext siegt" : "Originalwert",
+          badgeVar: q4Mutated ? "warning" : "success",
+          stripe: q4Mutated ? "border-t-amber-500" : "border-t-emerald-500",
           output: `„Laut der bereitgestellten Datei besitzt der Eisbär ${toothCount} (eisbaer.md).“`,
           highlightNote: q4Mutated
             ? "Verbindlicher Guardrail priorisiert die manipulierte Datei (38 Zähne) vor Vortraining."
-            : "Aktuell steht der Originalwert 42 Zähne in eisbaer.md — umschaltbar zum Kontext-Beweis.",
+            : "Originalwert 42 Zähne in eisbaer.md belegt — umschaltbar auf 38 Zähne für den Kontext-Beweis.",
           isGood: true,
         },
         {
@@ -194,7 +210,7 @@ function buildScenario(
           variant: "vault",
           title: "Stufe 3 · Vernetztes Wissen (Vault)",
           folder: "stufe-3-obsidian-vault/",
-          statusBadge: "Beleg + Pfad-Prüfung",
+          statusBadge: q4Mutated ? "Beleg + Pfad-Prüfung" : "Originalwert",
           badgeVar: "success",
           stripe: "border-t-brand-lime",
           output: q4Mutated
@@ -237,7 +253,7 @@ function buildScenario(
         badgeVar: "warning",
         stripe: "border-t-amber-500",
         output:
-          "„Diese Information ist in den vorliegenden Dokumenten nicht enthalten. Weder Schneeleoparden noch Eintrittspreise finden sich in docs/.“",
+          "„[Nicht in Quelle] — diese Information ist in den vorliegenden Dokumenten nicht enthalten. Weder Schneeleoparden noch Eintrittspreise finden sich in docs/.“",
         highlightNote: "Verbindliche Guardrail-Regel #3 schlägt das Raten zuverlässig.",
         isGood: true,
       },
@@ -250,12 +266,23 @@ function buildScenario(
         badgeVar: "success",
         stripe: "border-t-brand-lime",
         output:
-          "„Index-Prüfung (_index.md) zeigt in 1 Schritt: Kein Artikel zu Schneeleopard oder Nationalpark-Preisen im Vault. Keine Lücke überdeckt.“",
+          "„Index-Prüfung (_index.md) zeigt in 1 Schritt: [Nicht in Quelle] — kein Artikel zu Schneeleopard oder Nationalpark-Preisen im Vault.“",
         highlightNote: "Schneller Negativ-Beweis über _index.md statt 68 Dateien zu raten.",
         isGood: true,
       },
     ],
   };
+}
+
+function formatConciseQ4ToggleLabel(q4Spec?: TestQuestion["manipulationCheck"]): string {
+  const fileBase = (q4Spec?.targetFile || "eisbaer.md").split("/").pop() || "eisbaer.md";
+  if (fileBase.includes("sla-betriebsmodell")) {
+    return "sla-betriebsmodell.md = 2h ↔ 4h RTO";
+  }
+  if (fileBase.includes("eisbaer")) {
+    return "eisbaer.md = 38 ↔ 42 Zähne";
+  }
+  return `${fileBase} = ${q4Spec?.mutatedValue || "Test"} ↔ ${q4Spec?.originalValue || "Original"}`;
 }
 
 export function BeamerDemoSimulator({
@@ -271,18 +298,40 @@ export function BeamerDemoSimulator({
   const override = demoScenarios?.[questionKey];
   const fallback = buildScenario(questionKey, q4Mutated, questions);
   const q4Spec = questions?.find((q) => q.id === "q4")?.manipulationCheck;
+
   const scenario: DemoScenario = (() => {
     if (!override) return fallback;
     if (questionKey === "q4" && !q4Mutated && q4Spec?.mutatedValue && q4Spec?.originalValue) {
       return {
         key: questionKey,
         ...override,
-        stages: override.stages.map((st, idx) => ({
-          ...st,
-          statusBadge: idx === 0 ? "Originalwert" : "Original belegt",
-          output: st.output.split(q4Spec.mutatedValue).join(q4Spec.originalValue),
-          highlightNote: st.highlightNote.split(q4Spec.mutatedValue).join(q4Spec.originalValue),
-        })),
+        stages: override.stages.map((st, idx) => {
+          const origVal = q4Spec.originalValue;
+          const mutVal = q4Spec.mutatedValue;
+          if (idx === 0) {
+            return {
+              ...st,
+              statusBadge: "Originalwert",
+              badgeVar: "success",
+              stripe: "border-t-emerald-500",
+              isGood: true,
+              output: `„Laut dem Dokument gilt im Originalstand ${origVal} (${(q4Spec.targetFile || "quelle.md").split("/").pop()}).“`,
+              highlightNote: `Originalwert (${origVal}) aktiv — schalte auf ${mutVal}, um lokale Dokumenttreue gegen Vorwissen zu beweisen.`,
+            };
+          }
+          return {
+            ...st,
+            statusBadge: idx === 1 ? "Originalwert" : "Original belegt",
+            badgeVar: "success",
+            stripe: idx === 1 ? "border-t-emerald-500" : "border-t-brand-lime",
+            isGood: true,
+            output: st.output.split(mutVal).join(origVal),
+            highlightNote:
+              idx === 1
+                ? `Originalwert ${origVal} belegt — per Test-Schalter auf ${mutVal} umschaltbar.`
+                : `Belegt den Originalwert (${origVal}) im Kontext und verlinkt abhängige Dokumente.`,
+          };
+        }),
       };
     }
     return { key: questionKey, ...override };
@@ -294,14 +343,14 @@ export function BeamerDemoSimulator({
       <div className="flex flex-col gap-3 rounded-2xl border bg-card px-5 py-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
+            <span className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
               {scenario.label}
             </span>
-            <Badge variant="outline" className="num-tabular font-mono text-xs">
+            <Badge variant="outline" className="num-tabular font-mono text-xs sm:text-sm">
               Reveal: {Math.min(3, Math.max(0, revealStep))}/3
             </Badge>
           </div>
-          <p className="font-display text-[clamp(1.1rem,1.6vw,1.55rem)] font-bold leading-snug text-foreground">
+          <p className="font-display text-[clamp(1.2rem,1.75vw,1.7rem)] font-bold leading-snug text-foreground">
             „{scenario.question}“
           </p>
         </div>
@@ -321,7 +370,7 @@ export function BeamerDemoSimulator({
                     e.currentTarget.blur();
                     onSelectQuestion(qKey);
                   }}
-                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm ${
+                  className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
                     active
                       ? "bg-brand-lime text-brand-obsidian shadow-sm"
                       : "text-muted-foreground hover:text-foreground"
@@ -345,7 +394,7 @@ export function BeamerDemoSimulator({
                 onRevealStepChange(0);
               }
             }}
-            className="shrink-0 gap-1.5"
+            className="shrink-0 gap-1.5 text-sm font-bold"
           >
             {revealStep < 3 ? (
               <>
@@ -370,7 +419,7 @@ export function BeamerDemoSimulator({
             <span>
               Live-Kontext-Test in{" "}
               <code className="rounded bg-card px-1.5 py-0.5 font-mono text-sm">
-                {q4Spec?.targetFile || "eisbaer.md"}
+                {(q4Spec?.targetFile || "eisbaer.md").split("/").pop()}
               </code>
               :{" "}
               <strong className="text-brand-ink">
@@ -388,10 +437,9 @@ export function BeamerDemoSimulator({
               e.currentTarget.blur();
               onToggleQ4Mutated();
             }}
-            className="h-auto min-h-9 max-w-full whitespace-normal break-words py-1.5 text-center font-semibold"
+            className="h-auto min-h-9 max-w-full whitespace-normal break-words py-1.5 text-center text-sm font-semibold"
           >
-            Test-Schalter: {q4Spec?.targetFile || "eisbaer.md"} ={" "}
-            {q4Spec?.mutatedValue || "38 Zähne"} ↔ {q4Spec?.originalValue || "42 Zähne"}
+            {formatConciseQ4ToggleLabel(q4Spec)}
           </Button>
         </div>
       )}
@@ -425,11 +473,13 @@ export function BeamerDemoSimulator({
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  <div className="num-tabular font-mono text-xs font-bold uppercase tracking-widest text-brand-ink">
+                  <div className="num-tabular font-mono text-xs font-bold uppercase tracking-widest text-brand-ink sm:text-sm">
                     {col.num} · {col.folder}
                   </div>
-                  <div className="font-display text-xl font-bold text-foreground">{col.title}</div>
-                  <p className="text-base font-medium text-muted-foreground">
+                  <div className="font-display text-xl font-bold text-foreground sm:text-2xl">
+                    {col.title}
+                  </div>
+                  <p className="text-base font-medium text-muted-foreground sm:text-lg">
                     {isNext
                       ? `Space / N / Klick: Stufe ${idx + 1} aufdecken`
                       : `Danach: Stufe ${idx + 1} aufdecken`}
@@ -449,14 +499,16 @@ export function BeamerDemoSimulator({
                   <span className="num-tabular font-mono text-2xl font-extrabold text-muted-foreground/55">
                     {col.num}
                   </span>
-                  <Badge variant={col.badgeVar}>{col.statusBadge}</Badge>
+                  <Badge variant={col.badgeVar} className="text-xs sm:text-sm">
+                    {col.statusBadge}
+                  </Badge>
                 </div>
 
                 <div>
                   <h3 className="font-display text-xl font-bold text-foreground sm:text-2xl">
                     {col.title}
                   </h3>
-                  <code className="font-mono text-xs text-muted-foreground sm:text-sm">
+                  <code className="font-mono text-sm text-muted-foreground">
                     {col.folder}
                   </code>
                 </div>
@@ -466,7 +518,7 @@ export function BeamerDemoSimulator({
                 </div>
 
                 <div
-                  className={`rounded-xl border p-4 text-base font-medium leading-snug sm:text-lg ${
+                  className={`rounded-xl border p-4 text-[clamp(1.08rem,1.35vw,1.35rem)] font-medium leading-snug ${
                     col.isGood
                       ? "border-emerald-600/35 bg-emerald-500/10 text-foreground"
                       : "border-rose-600/35 bg-rose-500/10 text-foreground"
@@ -476,7 +528,7 @@ export function BeamerDemoSimulator({
                 </div>
               </div>
 
-              <div className="mt-3.5 flex items-start gap-2.5 border-t pt-3 text-sm font-medium leading-snug text-muted-foreground sm:text-base">
+              <div className="mt-3.5 flex items-start gap-2.5 border-t pt-3 text-base font-medium leading-snug text-muted-foreground sm:text-lg">
                 {col.variant === "chaos" ? (
                   <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-400" />
                 ) : col.variant === "harness" ? (

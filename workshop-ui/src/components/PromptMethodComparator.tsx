@@ -62,23 +62,32 @@ export function PromptMethodComparator({
   const [selectedId, setSelectedId] = useState<string>(methods[1]?.id || methods[0]?.id);
   const [hoveredPart, setHoveredPart] = useState<string | null>(null);
   const [pinnedPart, setPinnedPart] = useState<string | null>(null);
+  const [reverseBooster, setReverseBooster] = useState<boolean>(false);
+
+  const REVERSE_PROMPT_PREFLIGHT =
+    "Reverse-Prompting-Regel: Stelle mir zuerst 5 gezielte Rückfragen zu Ziel, Zielgruppe, fehlenden Kennzahlen und Ausgabeformat, bevor du die eigentliche Antwort schreibst.";
 
   const active = useMemo(
     () => methods.find((m) => m.id === selectedId) || methods[0],
     [methods, selectedId]
   );
 
+  const effectivePrompt = useMemo(
+    () => (reverseBooster ? `${REVERSE_PROMPT_PREFLIGHT}\n\n${active.prompt}` : active.prompt),
+    [reverseBooster, active.prompt]
+  );
+
   // Prompt ALWAYS at the very top of the copied bundle!
   // Bei Zero-Shot bewusst neutral ohne strikte Guardrails, damit der Aha-Effekt im Vergleich funktioniert.
   const compactBundle = useMemo(() => {
     const raw =
-      active.id === "zero-shot"
-        ? `${active.prompt}\n\n---\nHINTERGRUNDTEXTE:\n\n${expressPackage.content}`
+      active.id === "zero-shot" && !reverseBooster
+        ? `${effectivePrompt}\n\n---\nHINTERGRUNDTEXTE:\n\n${expressPackage.content}`
         : expressPackage.promptHeaderTemplate
-            .replace("{{PROMPT}}", active.prompt)
+            .replace("{{PROMPT}}", effectivePrompt)
             .replace("{{TEXTS}}", expressPackage.content);
     return compactToCharLimit(raw, MAX_SAFE_CLIPBOARD_CHARS);
-  }, [expressPackage, active.id, active.prompt]);
+  }, [expressPackage, active.id, effectivePrompt, reverseBooster]);
 
   function downloadTextsMd() {
     const mdContent = [
@@ -97,7 +106,7 @@ export function PromptMethodComparator({
   }
 
   const activeHighlight = pinnedPart ?? hoveredPart;
-  const promptLines = useMemo(() => active.prompt.split("\n"), [active.prompt]);
+  const promptLines = useMemo(() => effectivePrompt.split("\n"), [effectivePrompt]);
 
   function isLineHighlighted(line: string, key: string | null): boolean {
     if (!activeHighlight) return false;
@@ -206,7 +215,11 @@ export function PromptMethodComparator({
       />
 
       {/* 4-Method Segmented Switcher */}
-      <div className="grid grid-cols-2 gap-1.5 rounded-xl border bg-muted/60 p-1.5 sm:grid-cols-4">
+      <div
+        role="group"
+        aria-label="Prompt-Methode wählen"
+        className="grid grid-cols-2 gap-1.5 rounded-xl border bg-muted/60 p-1.5 sm:grid-cols-4"
+      >
         {methods.map((m) => {
           const isActive = m.id === active.id;
           const short = SHORT_TAB_LABELS[m.id] || { title: m.name, sub: m.badge };
@@ -214,6 +227,7 @@ export function PromptMethodComparator({
             <button
               key={m.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => {
                 setSelectedId(m.id);
                 setHoveredPart(null);
@@ -241,6 +255,43 @@ export function PromptMethodComparator({
             </button>
           );
         })}
+      </div>
+
+      {/* Reverse Prompting 1-Click Quick-Start Booster */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-lime/45 bg-secondary/35 px-4 py-3 text-xs">
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
+            <Sparkles className="h-3.5 w-3.5 shrink-0 text-brand-ink" />
+            <span>Reverse Prompting: „Stelle mir zuerst 5 Fragen“</span>
+            <Badge variant="lime" className="text-[10px]">
+              2026 Quick-Start Booster
+            </Badge>
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Statt vage Annahmen der KI zu akzeptieren: Lasse dir vor der Antwort 5 gezielte
+            Klärungsfragen stellen — kombinierbar mit CO-STAR, Few-Shot &amp; RISEN.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            aria-pressed={reverseBooster}
+            onClick={() => setReverseBooster((prev) => !prev)}
+            className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+              reverseBooster
+                ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                : "bg-card text-foreground hover:bg-muted"
+            }`}
+          >
+            {reverseBooster ? "✓ Im Prompt aktiv" : "+ Voranstellen"}
+          </button>
+          <CopyButton
+            text={REVERSE_PROMPT_PREFLIGHT}
+            label="5-Fragen-Booster kopieren"
+            variant="outline"
+            onCopy={onCopyPrompt}
+          />
+        </div>
       </div>
 
       {/* Animated Method Stage */}
@@ -278,7 +329,7 @@ export function PromptMethodComparator({
                   onCopy={onCopyPrompt}
                 />
                 <CopyButton
-                  text={active.prompt}
+                  text={effectivePrompt}
                   label="Nur Prompt"
                   toastMessage={`${active.name} (nur Prompt) in Zwischenablage kopiert`}
                   variant="outline"

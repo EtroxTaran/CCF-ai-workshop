@@ -76,62 +76,242 @@ CURATED_LINKS: dict[str, list[str]] = {
     "rote-liste-gefaehrdeter-arten": ["artensterben", "eisbaer", "orang-utans", "gepard"],
 }
 
+ABBR_PROTECT_RE = re.compile(
+    r"(?:\b(?:z\.\s*B\.|u\.\s*a\.|d\.\s*h\.|i\.\s*d\.|i\.\s*d\.\s*R\.|u\.\s*v\.\s*m\.|u\.\s*ä\.|o\.\s*ä\.|et\s+al\.|Mrd\.|Mio\.|ca\.|bzw\.|vgl\.|etc\.|Nr\.|S\.|ggf\.|sog\.|usw\.|Dr\.|Prof\.|P\.\s*h\.|O\.\s*r\.)|\b\d{1,2}\.(?=\s+[A-ZÄÖÜ][a-zäöüß]))"
+)
+DOT_PLACEHOLDER = "\x00"
+
+HIGH_SIGNAL_FACT_PATTERNS = (
+    "squalen",
+    "schwarzen haut",
+    "42 zähne",
+    "5 bis 10",
+    "eisnukleation",
+    "hydrophob",
+    "lichtleiter",
+    "2030",
+    "hochargktis",
+    "hochargtis",
+    "hocharset",
+    "hocha",
+    "tuvaijuittuq",
+    "sialinsäuren",
+    "ektosymbiose",
+    "endosymbiose",
+    "zooxanthellen",
+    "acht wochen",
+    "20 °c",
+    "29 °",
+    "70 bis 90",
+    "9,6 mrd",
+    "photoinhibition",
+    "oxidativ",
+    "abgestoßen",
+    "borstenbart",
+    "stoßzähn",
+    "rotmoosferner",
+    "ziegenbart",
+    "stichodactylidae",
+    "tiefwasserriffe",
+    "600.000",
+    "geburtshöhlen",
+    "hocharktis",
+)
+
+MECHANISM_KEYWORDS = (
+    "symbiose",
+    "mechanismus",
+    "dadurch",
+    "deshalb",
+    "infolge",
+    "führt",
+    "ermöglicht",
+    "schützt",
+    "schützen",
+    "ursache",
+    "folge",
+    "anpassung",
+    "bedroht",
+    "klimawandel",
+    "erwärmung",
+    "nahrung",
+    "fortpflanzung",
+    "ökosystem",
+    "überleben",
+)
+
 
 def yaml_quote(value: str) -> str:
-    escaped = value.replace('"', '\\"')
+    clean = re.sub(r"\s+", " ", str(value)).strip()
+    escaped = clean.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
 
 
-def split_raw_sections(raw_text: str) -> tuple[str, list[str]]:
-    """Split raw article into intro paragraph(s) and remaining body lines, removing top H1 & footer."""
+def split_raw_sections(raw_text: str) -> tuple[str, str]:
+    """Split raw article into intro paragraph(s) and non-intro body text, removing top H1 & footer."""
     lines = raw_text.splitlines()
-    # Drop leading "# Title"
     if lines and lines[0].startswith("# "):
         lines = lines[1:]
-    # Drop trailing source block ("---\nQuelle: ...")
     cleaned: list[str] = []
     for i, line in enumerate(lines):
-        if line.strip() == "---" and i + 1 < len(lines) and lines[i + 1].startswith("Quelle:"):
+        s = line.strip()
+        if s.startswith("*(Hinweis: Gekürzte Fassung"):
+            continue
+        if s == "---" and i + 1 < len(lines) and lines[i + 1].startswith("Quelle:"):
             break
         cleaned.append(line)
 
     body_text = "\n".join(cleaned).strip()
-    parts = body_text.split("\n## ", 1)
-    intro = parts[0].strip()
-    rest = ("## " + parts[1].strip()) if len(parts) > 1 else ""
-    return intro, [rest] if rest else []
+    if "\n## " in body_text:
+        parts = body_text.split("\n## ", 1)
+        intro = parts[0].strip()
+        rest = "## " + parts[1].strip()
+        return intro, rest
+
+    paragraphs = [p.strip() for p in re.split(r"\n+", body_text) if p.strip()]
+    if len(paragraphs) >= 2:
+        return paragraphs[0], "\n\n".join(paragraphs[1:])
+    return body_text, ""
 
 
-def extract_key_points(intro: str, rest: str, max_points: int = 5) -> list[str]:
-    """Create concise bullet summary from opening sentences without inventing facts."""
-    combined = (intro + "\n" + rest).strip()
-    # Strip markdown headings for sentence extraction
-    plain_lines = [ln for ln in combined.splitlines() if ln.strip() and not ln.strip().startswith("#")]
-    text = re.sub(r"\s+", " ", " ".join(plain_lines)).strip()
-    # Protect common German abbreviations (d. h., z. B., u. a., ca.) before splitting sentences
-    protected = (
-        text.replace("d. h.", "d._h.")
-        .replace("z. B.", "z._B.")
-        .replace("u. a.", "u._a.")
-        .replace("v. a.", "v._a.")
-        .replace("bzw.", "bzw_")
-    )
-    sentences = re.split(r"(?<=[.!?])\s+", protected)
-    points: list[str] = []
-    for sent in sentences:
-        s = (
-            sent.replace("d._h.", "d. h.")
-            .replace("z._B.", "z. B.")
-            .replace("u._a.", "u. a.")
-            .replace("v._a.", "v. a.")
-            .replace("bzw_", "bzw.")
-            .strip()
-        )
-        if len(s) >= 35 and not s.startswith("*(Hinweis:"):
-            points.append(s)
-        if len(points) >= max_points:
+def split_sentences(text: str) -> list[str]:
+    """Split markdown text (excluding headings) into clean sentences."""
+    units: list[str] = []
+    for raw_line in text.splitlines():
+        s = raw_line.strip()
+        if not s or s.startswith("#") or s.startswith("*(Hinweis:"):
+            continue
+        if len(s) < 140 and (s.startswith("Familie ") or s.startswith("Überfamilie ") or s.startswith("Unterordnung ")):
+            units.append(s)
+            continue
+        protected = ABBR_PROTECT_RE.sub(lambda m: m.group(0).replace(".", DOT_PLACEHOLDER), s)
+        parts = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ0-9„(])", protected)
+        for p in parts:
+            sent = p.replace(DOT_PLACEHOLDER, ".").strip()
+            if len(sent) >= 28:
+                units.append(sent)
+    return units
+
+
+def condense_intro(intro: str, max_chars: int = 1150) -> str:
+    """Keep concise intro paragraphs up to max_chars on sentence boundary."""
+    clean_intro = re.sub(r"\n{3,}", "\n\n", intro).strip()
+    if len(clean_intro) <= max_chars:
+        return clean_intro
+    sents = split_sentences(clean_intro)
+    chosen: list[str] = []
+    total = 0
+    for s in sents:
+        add_len = len(s) + (1 if chosen else 0)
+        if total + add_len > max_chars and chosen:
             break
-    return points
+        chosen.append(s)
+        total += add_len
+    return " ".join(chosen) if chosen else clean_intro[:max_chars].strip()
+
+
+def _score_fact_sentence(sent: str) -> int:
+    low = sent.lower()
+    score = 0
+    for pat in HIGH_SIGNAL_FACT_PATTERNS:
+        if pat in low:
+            score += 20
+    if re.search(r"\d", sent):
+        score += 5
+    if re.search(r"\b(?:kein|keine|keinen|nicht|ohne|fehlen|fehlt|hingegen|jedoch|trotz)\b", low):
+        score += 4
+    if 55 <= len(sent) <= 260:
+        score += 3
+    elif len(sent) > 360:
+        score -= 4
+    return score
+
+
+def _score_mechanism_sentence(sent: str) -> int:
+    low = sent.lower()
+    score = 0
+    for kw in MECHANISM_KEYWORDS:
+        if kw in low:
+            score += 4
+    if re.search(r"\d", sent):
+        score += 2
+    if 60 <= len(sent) <= 280:
+        score += 3
+    elif len(sent) > 360:
+        score -= 4
+    return score
+
+
+def extract_curated_bullets(
+    intro_used: str,
+    rest_text: str,
+    max_facts: int = 5,
+    max_mechanisms: int = 3,
+) -> tuple[list[str], list[str]]:
+    """Extract non-duplicate factual bullets and distilled mechanism takeaways solely from non-intro sections."""
+    intro_norm = {re.sub(r"\s+", " ", s).strip().lower() for s in split_sentences(intro_used)}
+    rest_sentences = [
+        s for s in split_sentences(rest_text)
+        if re.sub(r"\s+", " ", s).strip().lower() not in intro_norm
+    ]
+
+    # Pick top factual sentences, preserving original article order
+    scored_facts = sorted(
+        enumerate(rest_sentences),
+        key=lambda item: (_score_fact_sentence(item[1]), -item[0]),
+        reverse=True,
+    )
+    chosen_fact_indices: list[int] = []
+    fact_chars = 0
+    for idx, sent in scored_facts:
+        if len(chosen_fact_indices) >= max_facts and fact_chars >= 420:
+            break
+        if len(chosen_fact_indices) >= max_facts + 1:
+            break
+        # Keep total facts compact while preserving critical short facts
+        if fact_chars + len(sent) > 1250 and len(chosen_fact_indices) >= 3:
+            continue
+        chosen_fact_indices.append(idx)
+        fact_chars += len(sent)
+
+    chosen_fact_indices.sort()
+    facts = [rest_sentences[i] for i in chosen_fact_indices]
+    used_indices = set(chosen_fact_indices)
+
+    # Pick 2-3 distilled mechanism/takeaway sentences not used in facts or intro
+    remaining = [(idx, s) for idx, s in enumerate(rest_sentences) if idx not in used_indices]
+    scored_mech = sorted(
+        remaining,
+        key=lambda item: (_score_mechanism_sentence(item[1]), -item[0]),
+        reverse=True,
+    )
+    chosen_mech_indices: list[int] = []
+    mech_chars = 0
+    for idx, sent in scored_mech:
+        if len(chosen_mech_indices) >= max_mechanisms:
+            break
+        if mech_chars + len(sent) > 850 and len(chosen_mech_indices) >= 2:
+            continue
+        chosen_mech_indices.append(idx)
+        mech_chars += len(sent)
+        used_indices.add(idx)
+
+    chosen_mech_indices.sort()
+    mechanisms = [rest_sentences[i] for i in chosen_mech_indices]
+
+    # Ensure every wiki article body comfortably clears the 500-char minimum
+    total_body_chars = len(intro_used) + sum(len(x) for x in facts) + sum(len(x) for x in mechanisms)
+    if total_body_chars < 560:
+        for idx, sent in remaining:
+            if idx in used_indices:
+                continue
+            mechanisms.append(sent)
+            used_indices.add(idx)
+            total_body_chars += len(sent)
+            if total_body_chars >= 620:
+                break
+
+    return facts, mechanisms
 
 
 def find_related_slugs(
@@ -154,7 +334,6 @@ def find_related_slugs(
     if habitat_slug:
         add(habitat_slug)
 
-    # Scan raw text for mentions of other corpus titles
     raw_lower = raw_text.lower()
     for other_slug, other in all_items.items():
         if len(chosen) >= 8:
@@ -163,7 +342,6 @@ def find_related_slugs(
         if len(title_clean) >= 5 and re.search(rf"\b{re.escape(title_clean)}\b", raw_lower):
             add(other_slug)
 
-    # Guarantee at least 3 links using category/habitat peers
     if len(chosen) < 3:
         for other_slug, other in all_items.items():
             if other["habitat"] == item["habitat"] or other["category"] == "konzept":
@@ -180,8 +358,9 @@ def build_wiki_article(
     raw_text: str,
     related_slugs: list[str],
 ) -> str:
-    """Format one Obsidian wiki note with YAML frontmatter, curated summary, facts, and [[Wikilinks]]."""
+    """Format one concise Obsidian atomic note with YAML frontmatter, deduplicated facts, takeaways, and [[Wikilinks]]."""
     tags_yaml = "\n".join(f"  - {t}" for t in item["tags"])
+    related_yaml = "\n".join(f"  - {r}" for r in related_slugs)
     frontmatter = "\n".join(
         [
             "---",
@@ -191,15 +370,24 @@ def build_wiki_article(
             f"status: {yaml_quote(item['status'])}",
             "tags:",
             tags_yaml,
+            f"summary: {yaml_quote(item['summary'])}",
+            "related:",
+            related_yaml,
             f"source_file: {yaml_quote('raw/' + item['slug'] + '.md')}",
             "---",
         ]
     )
 
-    intro, rest_blocks = split_raw_sections(raw_text)
-    rest_text = "\n\n".join(rest_blocks)
-    key_points = extract_key_points(intro, rest_text, max_points=4)
-    bullet_block = "\n".join(f"- {pt}" for pt in key_points) if key_points else f"- {item['summary']}"
+    intro, rest_text = split_raw_sections(raw_text)
+    intro_concise = condense_intro(intro or item["summary"])
+    facts, mechanisms = extract_curated_bullets(intro_concise, rest_text)
+
+    facts_block = "\n".join(f"- {pt}" for pt in facts) if facts else f"- {item['summary']}"
+    takeaways_block = (
+        "\n".join(f"- {pt}" for pt in mechanisms)
+        if mechanisms
+        else f"- {item['summary']}"
+    )
 
     link_lines = []
     for r_slug in related_slugs:
@@ -215,25 +403,30 @@ def build_wiki_article(
         "",
         f"# {item['title']}",
         "",
-        f"> **Kategorie:** `{item['category']}` · **Lebensraum:** {habitat_ref} · **Status:** {item['status']} · **Rohquelle:** `raw/{item['slug']}.md`",
+        f"> **Kategorie:** `{item['category']}` · **Lebensraum:** {habitat_ref} · **Status:** {item['status']} · **Volltext-Quelle:** `raw/{item['slug']}.md`",
         "",
         "## Kurzüberblick",
         "",
-        intro or item["summary"],
+        intro_concise,
         "",
         "## Wichtige Fakten auf einen Blick",
         "",
-        bullet_block,
+        facts_block,
+        "",
+        "## Zentrale Mechanismen & Zusammenhänge",
+        "",
+        takeaways_block,
+        "",
+        f"> **Volltext-Quelle:** `raw/{item['slug']}.md`",
         "",
         "## Vernetzte Themen im Vault",
         "",
         "\n".join(link_lines),
+        "",
+        "---",
+        f"Quelle (unverändert): `raw/{item['slug']}.md` · Wikipedia: {item['fullurl']}",
+        "",
     ]
-
-    if rest_text:
-        sections.extend(["", "## Detailinformationen aus der Quelle", "", rest_text])
-
-    sections.extend(["", "---", f"Quelle (unverändert): `raw/{item['slug']}.md` · Wikipedia: {item['fullurl']}", ""])
     return "\n".join(sections)
 
 
@@ -338,7 +531,6 @@ def main() -> None:
         sub = CATEGORY_SUBDIR[item["category"]]
         (WIKI_DIR / sub / f"{slug}.md").write_text(wiki_md, encoding="utf-8")
 
-    # Persist enriched manifest including computed related links
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     index_md = build_index_md(manifest, relations_map)

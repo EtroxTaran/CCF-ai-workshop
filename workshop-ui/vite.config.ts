@@ -3,13 +3,25 @@ import path from "path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+function walkFiles(baseDir: string, currentDir: string, ext: string, out: string[]): void {
+  const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(currentDir, entry.name);
+    if (entry.isDirectory()) {
+      walkFiles(baseDir, fullPath, ext, out);
+    } else if (entry.isFile() && entry.name.toLowerCase().endsWith(ext)) {
+      const rel = path.relative(baseDir, fullPath).split(path.sep).join("/");
+      out.push(rel);
+    }
+  }
+}
+
 function getAvailableAssets(subdir: string, ext: string): string[] {
   const dir = path.resolve(__dirname, "public", subdir);
   if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir)
-    .filter((file) => file.toLowerCase().endsWith(ext))
-    .sort();
+  const results: string[] = [];
+  walkFiles(dir, dir, ext, results);
+  return results.sort();
 }
 
 export default defineConfig({
@@ -37,11 +49,10 @@ export default defineConfig({
           if (norm.includes("react-dom") || norm.includes("/react/")) {
             return "vendor-react";
           }
-          if (
-            norm.includes("lucide-react") ||
-            norm.includes("qrcode") ||
-            norm.includes("sonner")
-          ) {
+          if (norm.includes("qrcode")) {
+            return "vendor-beamer";
+          }
+          if (norm.includes("lucide-react") || norm.includes("sonner")) {
             return "vendor-icons";
           }
           return undefined;

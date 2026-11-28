@@ -244,8 +244,49 @@ export function ArchitectureLayerStack({
         </div>
       </div>
 
-      {/* Embedded Context Window Animatic */}
-      <ContextWindowAnimatic spec={contextWindowSpec} onResetChat={onCopyTemplate} />
+      {/* 2026 Engineering Callout Cards */}
+      <div className="grid gap-3 md:grid-cols-3">
+        <div className="rounded-2xl border bg-card p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+            <span>ETH Zürich `AGENTS.md`-Paradox</span>
+            <GlossaryTip id="progressive-disclosure" label="Details" />
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Aufgeblähte Regeldateien (&gt; 100 Zeilen) verschlechtern die Trefferquote und kosten
+            Tokens. Halte Regeln schlank (&lt; 100 Zeilen) und nutze{" "}
+            <strong className="text-foreground">Progressive Disclosure</strong> (<code>_index.md</code>{" "}
+            &amp; Skills erst bei Bedarf laden).
+          </p>
+        </div>
+
+        <div className="rounded-2xl border bg-card p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+            <span>Smart Zone vs. Dumb Zone</span>
+            <GlossaryTip id="context-rot-smart-zone" label="Context Rot" />
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Ab ~40 % Kontext-Füllstand setzt <strong className="text-foreground">Context Rot</strong>{" "}
+            ein. Trenne lange Aufgaben per <strong className="text-foreground">RPI</strong>{" "}
+            (<em>Research → Plan → Implement</em>) und sichere Ergebnisse in einen frischen Chat.
+          </p>
+        </div>
+
+        <div className="rounded-2xl border bg-card p-4 space-y-1.5">
+          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+            <span>Soft Rules vs. Hard Gates</span>
+            <GlossaryTip id="stop-hook" label="Stop-Hook" />
+          </div>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            Prompt- und <code>AGENTS.md</code>-Regeln bleiben probabilistisch. Verlässliche Qualität
+            entsteht erst durch{" "}
+            <strong className="text-foreground">deterministische Gates</strong>: Stop-Hooks,
+            Typcheck/Tests &amp; MCP (<code>verify_claim</code>).
+          </p>
+        </div>
+      </div>
+
+      {/* Embedded Context Window Animatic (decoupled from Gate 2 unlock) */}
+      <ContextWindowAnimatic spec={contextWindowSpec} />
 
       {/* Collapsible Tool Translation Matrix */}
       <Accordion type="single" collapsible className="rounded-2xl border bg-card px-5">

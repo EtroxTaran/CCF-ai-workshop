@@ -4,16 +4,19 @@
  */
 import fs from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST_DIR = path.resolve(__dirname, "dist");
 const parsedPort = Number(process.env.PORT || 3777);
 const PORT = Number.isFinite(parsedPort) && parsedPort > 0 ? parsedPort : 3777;
-const HOST = process.env.HOST || "127.0.0.1";
+const HAS_LAN_FLAG = process.argv.includes("--lan");
+const HOST = HAS_LAN_FLAG ? "0.0.0.0" : process.env.HOST || "127.0.0.1";
+const IS_LAN_BOUND = HOST === "0.0.0.0";
 
-const MIME_TYPES = {
+export const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".mjs": "application/javascript; charset=utf-8",
@@ -26,9 +29,45 @@ const MIME_TYPES = {
   ".ico": "image/x-icon",
   ".txt": "text/plain; charset=utf-8",
   ".md": "text/markdown; charset=utf-8",
+  ".woff": "font/woff",
   ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
+  ".pdf": "application/pdf",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   ".mp3": "audio/mpeg",
 };
+
+function getLanUrls() {
+  const urls = [];
+  let ifaces = {};
+  try {
+    ifaces = os.networkInterfaces();
+  } catch {
+    return urls;
+  }
+  for (const entries of Object.values(ifaces)) {
+    if (!Array.isArray(entries)) continue;
+    for (const info of entries) {
+      if (!info || info.internal) continue;
+      const isV4 = info.family === "IPv4" || info.family === 4;
+      if (isV4 && info.address) {
+        urls.push(`http://${info.address}:${PORT}/`);
+      }
+    }
+  }
+  return [...new Set(urls)];
+}
+
+function getCacheControl(pathname, filePath) {
+  if (pathname.startsWith("/assets/")) {
+    return "public, max-age=31536000, immutable";
+  }
+  const ext = path.extname(filePath).toLowerCase();
+  if (ext === ".html" || ext === ".json") {
+    return "no-cache";
+  }
+  return "public, max-age=3600";
+}
 
 const sendText = (res, status, msg) => {
   res.writeHead(status, { "Content-Type": "text/plain; charset=utf-8" });
@@ -37,7 +76,6 @@ const sendText = (res, status, msg) => {
 
 const server = http.createServer((req, res) => {
   if (req.method !== "GET" && req.method !== "HEAD") return sendText(res, 405, "Method Not Allowed");
-  if (!fs.existsSync(DIST_DIR)) return sendText(res, 500, "workshop-ui/dist fehlt. Bitte zuerst 'node scripts/build_modules.mjs' und in workshop-ui 'npm run build' ausführen.");
 
   let pathname;
   try {
@@ -47,18 +85,48 @@ const server = http.createServer((req, res) => {
   }
   if (pathname.includes("\0")) return sendText(res, 400, "Bad Request");
 
+  if (pathname === "/api/lan-info") {
+    const payload = JSON.stringify({
+      host: HOST,
+      port: PORT,
+      isLanBound: IS_LAN_BOUND,
+      lanUrls: getLanUrls(),
+    });
+    res.writeHead(200, {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-cache",
+      "Content-Length": String(Buffer.byteLength(payload, "utf8")),
+    });
+    if (req.method === "HEAD") return res.end();
+    return res.end(payload);
+  }
+
+  if (!fs.existsSync(DIST_DIR)) return sendText(res, 500, "workshop-ui/dist fehlt. Bitte zuerst 'node scripts/build_modules.mjs' und in workshop-ui 'npm run build' ausführen.");
+
   const reqRel = pathname === "/" || pathname === "/beamer" ? "index.html" : pathname.replace(/^\/+/, "");
   let filePath = path.resolve(DIST_DIR, reqRel);
   const rel = path.relative(DIST_DIR, filePath);
   if (rel.startsWith("..") || path.isAbsolute(rel)) return sendText(res, 403, "Forbidden");
 
-  if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+  let stat = null;
+  try {
+    stat = fs.statSync(filePath);
+  } catch {
+    stat = null;
+  }
+
+  if (!stat || stat.isDirectory()) {
     if (path.extname(reqRel)) return sendText(res, 404, "Not Found");
     filePath = path.join(DIST_DIR, "index.html");
+    try {
+      stat = fs.statSync(filePath);
+    } catch {
+      return sendText(res, 404, "Not Found");
+    }
   }
 
   const contentType = MIME_TYPES[path.extname(filePath).toLowerCase()] || "application/octet-stream";
-  const stat = fs.statSync(filePath);
+  const cacheControl = getCacheControl(pathname, filePath);
   const rangeHeader = req.headers.range;
 
   if (rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader)) {
@@ -71,6 +139,7 @@ const server = http.createServer((req, res) => {
     }
     res.writeHead(206, {
       "Content-Type": contentType,
+      "Cache-Control": cacheControl,
       "Content-Range": `bytes ${start}-${end}/${stat.size}`,
       "Accept-Ranges": "bytes",
       "Content-Length": String(end - start + 1),
@@ -84,6 +153,7 @@ const server = http.createServer((req, res) => {
 
   res.writeHead(200, {
     "Content-Type": contentType,
+    "Cache-Control": cacheControl,
     "Accept-Ranges": "bytes",
     "Content-Length": String(stat.size),
   });
@@ -96,8 +166,26 @@ server.on("error", (err) => {
   process.exit(1);
 });
 
-for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => server.close(() => process.exit(0)));
+const isDirectRun = (() => {
+  if (!process.argv[1]) return false;
+  try {
+    return import.meta.url === pathToFileURL(fs.realpathSync(path.resolve(process.argv[1]))).href;
+  } catch {
+    return import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
+  }
+})();
 
-server.listen(PORT, HOST, () => {
-  console.log(`\nvirtual7 CCF Prompt-Werkstatt (Offline-Backup)\n  Workshop-App  : http://${HOST}:${PORT}/\n  Workshop-Hub  : http://${HOST}:${PORT}/#/hub\n  Trainer-Bühne : http://${HOST}:${PORT}/#/beamer\n`);
-});
+if (isDirectRun) {
+  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => server.close(() => process.exit(0)));
+
+  server.listen(PORT, HOST, () => {
+    const displayHost = IS_LAN_BOUND ? "127.0.0.1" : HOST;
+    const lanUrls = IS_LAN_BOUND ? getLanUrls() : [];
+    const lanLine = lanUrls.length
+      ? `\n  LAN-Adressen  : ${lanUrls.join(", ")}`
+      : IS_LAN_BOUND
+        ? "\n  LAN-Modus     : gebunden auf 0.0.0.0 (keine externe IPv4-Schnittstelle erkannt)"
+        : "";
+    console.log(`\nvirtual7 CCF Prompt-Werkstatt (Offline-Backup)\n  Workshop-App  : http://${displayHost}:${PORT}/\n  Workshop-Hub  : http://${displayHost}:${PORT}/#/hub\n  Trainer-Bühne : http://${displayHost}:${PORT}/#/beamer${lanLine}\n`);
+  });
+}

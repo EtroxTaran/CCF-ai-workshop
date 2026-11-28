@@ -1,5 +1,12 @@
-const CACHE_NAME = "v7-workshop-hub-shell-v3";
-const SHELL_ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon.svg"];
+const CACHE_NAME = "v7-workshop-hub-shell-v4";
+const SHELL_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest",
+  "./icons/icon.svg",
+  "./modules/catalog.json",
+  "./modules/prompt-werkstatt-tierwelt/data.json",
+];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();

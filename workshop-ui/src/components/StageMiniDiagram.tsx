@@ -10,8 +10,8 @@ export function StageMiniDiagram({ variant }: { variant: "chaos" | "harness" | "
         <rect x="102" y="10" width="34" height="24" rx="5" className="fill-muted stroke-border" strokeWidth="1.2" transform="rotate(-4 119 22)" />
         <rect x="148" y="24" width="34" height="24" rx="5" className="fill-rose-500/15 stroke-rose-500/60" strokeWidth="1.2" transform="rotate(6 165 36)" />
         <path d="M44 26 C55 18, 60 44, 72 34 M92 34 C99 20, 102 22, 114 22 M136 22 C142 36, 146 38, 152 34" stroke="currentColor" strokeOpacity="0.28" strokeDasharray="3 3" strokeWidth="1.2" />
-        <circle cx="198" cy="24" r="10" className="fill-rose-500/20 stroke-rose-500" strokeWidth="1.3" />
-        <text x="198" y="28" textAnchor="middle" fontSize="11" fontWeight="700" className="fill-rose-500">?</text>
+        <circle cx="198" cy="24" r="11" className="fill-rose-500/20 stroke-rose-500" strokeWidth="1.3" />
+        <text x="198" y="28.5" textAnchor="middle" fontSize="12" fontWeight="700" className="fill-rose-500">?</text>
       </svg>
     );
   }
@@ -37,18 +37,18 @@ export function StageMiniDiagram({ variant }: { variant: "chaos" | "harness" | "
 
   return (
     <svg viewBox="0 0 220 64" className="h-14 w-full" fill="none" aria-hidden="true">
-      <line x1="110" y1="32" x2="38" y2="18" stroke="#A9C23F" strokeOpacity="0.55" strokeWidth="1.4" />
-      <line x1="110" y1="32" x2="44" y2="48" stroke="#A9C23F" strokeOpacity="0.55" strokeWidth="1.4" />
-      <line x1="110" y1="32" x2="176" y2="16" stroke="#A9C23F" strokeOpacity="0.65" strokeWidth="1.6" />
-      <line x1="110" y1="32" x2="182" y2="46" stroke="#34D399" strokeOpacity="0.65" strokeWidth="1.6" />
-      <line x1="176" y1="16" x2="182" y2="46" stroke="#A9C23F" strokeOpacity="0.4" strokeWidth="1.2" />
-      <circle cx="38" cy="18" r="6" fill="#CBD5C0" fillOpacity="0.85" />
-      <circle cx="44" cy="48" r="5" fill="#CBD5C0" fillOpacity="0.7" />
-      <circle cx="176" cy="16" r="6.5" fill="#34D399" />
-      <circle cx="182" cy="46" r="6.5" fill="#A9C23F" />
-      <circle cx="110" cy="32" r="16" fill="#A9C23F" fillOpacity="0.2" />
-      <circle cx="110" cy="32" r="12" fill="#A9C23F" />
-      <text x="110" y="34.5" textAnchor="middle" fontSize="6.5" fontWeight="800" fill="#0B0F0A">
+      <line x1="110" y1="32" x2="32" y2="18" stroke="#A9C23F" strokeOpacity="0.55" strokeWidth="1.4" />
+      <line x1="110" y1="32" x2="38" y2="48" stroke="#A9C23F" strokeOpacity="0.55" strokeWidth="1.4" />
+      <line x1="110" y1="32" x2="182" y2="16" stroke="#A9C23F" strokeOpacity="0.65" strokeWidth="1.6" />
+      <line x1="110" y1="32" x2="188" y2="46" stroke="#34D399" strokeOpacity="0.65" strokeWidth="1.6" />
+      <line x1="182" y1="16" x2="188" y2="46" stroke="#A9C23F" strokeOpacity="0.4" strokeWidth="1.2" />
+      <circle cx="32" cy="18" r="6" fill="#CBD5C0" fillOpacity="0.85" />
+      <circle cx="38" cy="48" r="5.5" fill="#CBD5C0" fillOpacity="0.7" />
+      <circle cx="182" cy="16" r="6.5" fill="#34D399" />
+      <circle cx="188" cy="46" r="6.5" fill="#A9C23F" />
+      <rect x="73" y="15" width="74" height="34" rx="17" fill="#A9C23F" fillOpacity="0.22" />
+      <rect x="78" y="19" width="64" height="26" rx="13" fill="#A9C23F" />
+      <text x="110" y="36" textAnchor="middle" fontSize="12" fontWeight="800" fill="#0B0F0A">
         _index
       </text>
     </svg>

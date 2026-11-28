@@ -25,5 +25,5 @@ Dieser Ordner bindet den lokalen MCP-Server automatisch über `.mcp.json`, `.cur
 ## Verbindliche Guardrails
 - Antworte ausschließlich auf Basis von `wiki/` und `raw/`.
 - Zitiere immer die exakten Artikel-Links (`[[Artikelname]]`) bzw. Dateipfade.
-- Wenn eine Information fehlt, sage es offen – erfinde nichts.
+- Wenn eine Information fehlt, antworte exakt mit `[Nicht in Quelle]` – erfinde nichts.
 - Markiere mögliche Widersprüche zwischen Dateien explizit (bei Nutzung von `verify_claim` bzw. `verify_claim_against_corpus` wird ein erkannter Zahlen- oder Negationskonflikt direkt als `widerspruch` gemeldet).

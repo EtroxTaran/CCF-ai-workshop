@@ -1,16 +1,16 @@
 # virtual7 CCF Prompt-Werkstatt — Modularer KI-Workshop-Hub
 
-**Woran arbeiten wir hier?** In 30 Sekunden vom Einstieg zur verlässlichen KI-Nutzung: Jede teilnehmende Person wählt **eigenes Ziel** *(Besser Prompten · App bauen · Präsentation · KI im Alltag)* **und eigenes Werkzeug** *(Web-Chat · Desktop & Ordner · IDE & Editor · Code-Agent)* — und prüft das Ergebnis objektiv anhand von **Definition-of-Done-Kriterien** und **Ergebnis-Validierung**.
+**Woran arbeiten wir hier?** In 30 Sekunden vom Einstieg zur verlässlichen KI-Nutzung: Jede teilnehmende Person wählt **eigenes Ziel** *(Besser Prompten · App bauen · Präsentation bauen · KI im Alltag)* **und eigenes Werkzeug** *(Web-Chat · Desktop & Ordner · IDE & Editor · Code-Agent)* — und prüft das Ergebnis objektiv anhand von **Definition-of-Done-Kriterien** und **Ergebnis-Validierung**.
 
 - **Workshop-App (Guided Start):** https://etroxtaran.github.io/CCF-ai-workshop/
 - **Workshop-Hub (Alle Themen-Module):** https://etroxtaran.github.io/CCF-ai-workshop/#/hub
-- **Trainer-Bühne (Tageslicht-Stage):** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer
+- **Trainer-Bühne (Tageslicht-Stage):** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer *(Dual-Screen Presenter Console: `#/beamer-presenter`)*
 
 > [!TIP]
 > **Kein Setup nötig — läuft auf jedem Windows-PC mit Browser + KI (Zero-Install):**
 > - **Repository nicht auschecken nötig:** Du brauchst **kein Node.js, kein Python, kein Git und keine Admin-Rechte**. Öffne einfach https://etroxtaran.github.io/CCF-ai-workshop/ im Browser neben deinem KI-Tool (Langdock, ChatGPT, Claude.ai, M365 Copilot oder Gemini) — oder nutze ohne KI-Abo den eingebauten Faktenprüfer & Ergebnis-Validator direkt im Browser.
 > - **Desktop & Ordner / IDE ohne Git:** Lade die Übungs-Dateien per 1-Klick-Download als **`.md`** oder **`.zip`** direkt in der Workshop-App herunter (Windows: Rechtsklick → *Alle extrahieren…*) und öffne den gewünschten Ordner.
-> - **Node.js 18+ wird NUR benötigt**, falls du optional den lokalen `stdio`-MCP-Server (`mcp-server/server.mjs`) in einer CLI/IDE starten oder das Offline-Backup (`start-workshop.bat` / `start-beamer.bat`, alternativ mit Python 3.7+ Fallback) lokal hosten möchtest.
+> - **Node.js 18+ wird NUR benötigt**, falls du optional den lokalen `stdio`-MCP-Server (`mcp-server/server.mjs` mit den 5 kanonischen Tools `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`) in einer CLI/IDE starten oder das Offline-Backup (`start-workshop.bat` / `start-beamer.bat`, inkl. `--lan`-Option für Raum-WLAN) lokal hosten möchtest.
 
 ---
 
@@ -19,7 +19,7 @@
 | Rolle | Direktlink / Einstieg | Wofür gedacht? |
 |---|---|---|
 | **Teilnehmende (Live-Workshop)** | [Workshop-App starten](https://etroxtaran.github.io/CCF-ai-workshop/) | Ziel × Werkzeug wählen, Aha-Kern durchlaufen, Praxis-Ergebnis validieren & als `.md`/`.json` mitnehmen |
-| **Trainer / Moderation** | [Trainer-Bühne (`#/beamer`)](https://etroxtaran.github.io/CCF-ai-workshop/#/beamer) · [PRESENTER_RUNBOOK.md](PRESENTER_RUNBOOK.md) | 45-Minuten-Regie (30/45/60/90 Min. skalierbar), Live-Demo-Reveal, QR-Join, Speaker Notes (`P`), Lösungen |
+| **Trainer / Moderation** | [Trainer-Bühne (`#/beamer`)](https://etroxtaran.github.io/CCF-ai-workshop/#/beamer) · [PRESENTER_RUNBOOK.md](PRESENTER_RUNBOOK.md) | 60-Min.-Runbook 2.0 (30/45/60/90 Min. skalierbar), `0: Warm-Up`, `Live-Check` + `lint_vault`, Dual-Screen `#/beamer-presenter`, `--lan` QR-Join |
 | **Selbstlernende / Gruppen** | [aufgaben.md](aufgaben.md) · [Workshop-Hub (`#/hub`)](https://etroxtaran.github.io/CCF-ai-workshop/#/hub) | Eigenständiger Durchlauf mit L1 (*Tierwelt*, 100 % öffentlich) oder L2 (*Kernbank 2026*, 100 % synthetisch) |
 | **Modul-Autor:innen & Devs** | [CONTRIBUTING_MODULE.md](CONTRIBUTING_MODULE.md) · [TOPICS_BACKLOG.md](TOPICS_BACKLOG.md) | Neues Modul anlegen, `build_modules.mjs` ausführen und gesamte Testpyramide lokal prüfen |
 
@@ -29,10 +29,10 @@
 
 | | Web-Chat (ChatGPT, Claude.ai, Langdock, M365 Copilot, Gemini) | Desktop & Ordner (Claude Desktop / Cowork, Projects, Gems, Langdock Assistants) | IDE & Editor (Google Antigravity, Cursor, Windsurf, VS Code Copilot) | Code-Agent (Claude Code, Codex CLI, Gemini CLI, OpenCode) |
 |---|---|---|---|---|
-| **Besser Prompten** | Copy-Paste-Methodenpakete (`<= 7.500` Zeichen) + Gegenprobe | Vergleich mit `stufe-1-chaos/` vs. `stufe-2-skills-guardrails/` bzw. Assistant/Project-Regeln | Editor-Chat mit `@`/Workspace-Dateien & Guardrails | CLI-Prompt + Regeldatei `AGENTS.md` / `CLAUDE.md` |
-| **App bauen** | Strukturierte UI-/Architektur-Prompts ohne Halluzination | Spezifikation + Abnahmekriterien im Projektordner | Komponente + Tests direkt im Editor mit Repo-Regeln | End-to-End-Build, Lint & Tests über Terminal-Agent |
-| **Präsentation bauen** | Storyline, Folien-Skript & Einwände mit Quellenbeleg | Folien-Briefing gegen lokale Faktenbasis prüfen | Marp-/Slidev-/Deck-Markdown + Review im Editor | Generator-Skripte & Layout-Checks automatisch prüfen |
-| **KI im Alltag** | Wiederverwendbare Prompt-Schablonen für Mails & Protokolle | Lokales Projektpaket oder Knowledge Folder + persönliche Regeln | Workspace-Snippets & Review-Checkliste im Editor | Wiederkehrende Workflows + MCP-Wissensabruf |
+| **Besser Prompten** | Reverse Prompting (5 Rückfragen) + Skeptical Critic + `[Nicht in Quelle]` | Vergleich `stufe-1-chaos/` vs. `stufe-2-skills-guardrails/` bzw. Assistant/Project-Regeln | Editor-Chat mit `@`/Workspace-Dateien, Compound Rule & 4-Item-Eval | CLI-Prompt + `AGENTS.md` + 4-Item Binary Eval |
+| **App bauen** | `/grill-me` → 1-Seiten-Spec + Single-File Pure HTML/JS + „Break It“-Test | Spezifikation + Abnahmekriterien im Projektordner + Screenshot-Check | Single-File-HTML/JS-Micro-Tool direkt im Editor mit Repo-Regeln | End-to-End-Build, Edge-Case-Tests & Screenshot-/Konsolen-Check |
+| **Präsentation bauen** | Storyline-First SCQA Ghost Deck + Anti-Slop-Liste + Vorlese-Titeltest | Folien-Briefing gegen lokale Faktenbasis prüfen & exportieren | Marp-/Slidev-/Deck-Markdown + 4-Punkte-Vorlese-Titeltest im Editor | Generator-Skripte & Fakten-/Quellen-Checks über Vault & MCP |
+| **KI im Alltag** | 3-Min. Data-Room-Anonymisierung (`[BANK_A]`, `× 0,73`) + Redlining | Knowledge Folder + Code/Python-Regel für CSV/Excel statt Kopfrechnen | Workspace-Snippets, Redlining-Check & `AGENTS.md`/Playbook-Export | Wiederkehrende Workflows + 5-Tool-MCP (`search_vault`, `lint_vault`, …) |
 
 In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erweiterbar durch modulbezogene Audiodateien unter `public/audio/<modulId>/<clipId>.mp3`). Hinweise zur sauberen Trennung der Übungsstufen über alle IDEs, CLIs und Cloud-Hubs findest du im [Isolations-Leitfaden (`docs/ISOLATION_GUIDE.md`)](docs/ISOLATION_GUIDE.md).
 
@@ -42,8 +42,8 @@ In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erwei
 
 | Modul-ID | Level | Datenbasis | Fokus |
 |---|---|---|---|
-| `prompt-werkstatt-tierwelt` | `L1` | 68 **100 % öffentliche** Wikipedia-Artikel (Tierwelt & Ökosysteme) | Einstieg ohne Vorkenntnisse: Zero-Shot → CO-STAR, Few-Shot & RISEN, 3 Stufen, Fangfragen, Obsidian-Vault |
-| `context-engineering-projekt` | `L2` | 10 **100 % synthetische** Projektdokumente (*Kernbank 2026*, null Echtdaten) | Projektalltag für PL, BA, Betrieb & Dev: SLAs, Runbooks, ADRs, Widerspruchserkennung & Regelwerk |
+| `prompt-werkstatt-tierwelt` | `L1` | 68 **100 % öffentliche** Wikipedia-Artikel (Tierwelt & Ökosysteme) | Einstieg ohne Vorkenntnisse: Zero-Shot → CO-STAR, Few-Shot & RISEN, 3 Stufen, Fangfragen (`[Nicht in Quelle]`), Obsidian-Vault |
+| `context-engineering-projekt` | `L2` | 12 **100 % synthetische** Projektdokumente (~30 KB, *Kernbank 2026*, null Echtdaten) | Projektalltag für PL, BA, Betrieb & Dev: SLAs, Runbooks, ADRs, isolierte Stufe 2 (`stufe-2-regeln/`), `budget-kennzahlen-2026.md` (Code statt Kopfrechnen), `lieferanten-mail-notiz.md` (`lint_vault`-Widerspruch & *Lethal Trifecta*) |
 
 *(Weitere Themenideen pflegen wir in [TOPICS_BACKLOG.md](TOPICS_BACKLOG.md).)*
 
@@ -51,11 +51,11 @@ In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erwei
 
 ## Ergebnis-Validierung & Take-away
 
-Jeder Durchlauf endet nicht mit „fertig geklickt“, sondern mit nachprüfbarer Qualität:
-1. **Ergebnis-Validator:** KI-Antwort einfügen und automatisch auf Quellen-Zitate, fehlende Belege (`nicht belegt`) und Widersprüche (z. B. `2 Stunden` vs. `4 Stunden` oder `Squalen`) gegen den echten Korpus prüfen.
+Jeder Durchlauf endet nicht mit „fertig geklickt“, sondern mit nachprüfbarer Qualität (**6 Qualitäts-Nachweise**):
+1. **Ergebnis-Validator (`OutputValidator`):** KI-Antwort einfügen und deterministisch prüfen auf echte Quellen-Zitate (inkl. `(datei.md)` und `[[Artikelname]]`-Auflösung), ehrliches Melden fehlender Fakten (**`[Nicht in Quelle]`**) **sowie echte Korpus-Widersprüche via `verifyClaim`** (z. B. `2 Stunden` vs. `4 Stunden` RTO oder `38` vs. `42` Zähne / `Squalen`).
 2. **Definition of Done (Ziel-Rubrik):** Konkrete Checkliste passend zum gewählten Ziel abhaken.
 3. **4-Säulen-Regelwerk:** Eigenes `AGENTS.md` / Projekt-Regelwerk mit Live-Qualitätsscore prüfen (`Rolle & Scope`, `Quellen & Belege`, `Nicht-Wissen`, `Format`).
-4. **1-Klick-Export:** Fertiges Paket als Markdown (`.md`) oder JSON (`.json`) lokal herunterladen — zero Tracking, 100 % im Browser.
+4. **1-Klick-Export inkl. `2×2`-Montagmorgen-Workflow-Plan:** Fertiges Paket inkl. persönlichem `2×2`-Montagmorgen-Workflow-Plan als Markdown (`.md`) oder JSON (`.json`) lokal herunterladen — zero Tracking, 100 % im Browser.
 
 ---
 
@@ -66,36 +66,39 @@ Jeder Durchlauf endet nicht mit „fertig geklickt“, sondern mit nachprüfbare
 Das Git-Repository verwendet den Branch **`main`**. Alle statischen Assets für den Workshop sind vorkompiliert:
 
 ```bash
-# Windows (Workshop-App bzw. Trainer-Bühne)
+# Windows (Workshop-App bzw. Trainer-Bühne; optional --lan für Raum-QR-Join)
 start-workshop.bat
 start-beamer.bat
+start-beamer.bat --lan
 
 # macOS / Linux
 ./start-workshop.sh
 ./start-beamer.sh
+./start-beamer.sh --lan
 ```
 
 Direkt über Node.js (Port `3777`):
 
 ```bash
-node workshop-ui/server.mjs
-# Workshop-App  : http://127.0.0.1:3777/
-# Workshop-Hub  : http://127.0.0.1:3777/#/hub
-# Trainer-Bühne : http://127.0.0.1:3777/#/beamer
+node workshop-ui/server.mjs [--lan]
+# Workshop-App     : http://127.0.0.1:3777/
+# Workshop-Hub     : http://127.0.0.1:3777/#/hub
+# Trainer-Bühne    : http://127.0.0.1:3777/#/beamer
+# Presenter Console: http://127.0.0.1:3777/#/beamer-presenter
 ```
 
 ---
 
 ## Ordnerstruktur im Repository
 
-- `workshop-ui/` — React/Vite Workshop-App, Hub (`#/hub`), Trainer-Bühne (`#/beamer`) & statischer Backup-Server
-- `modules/` — Deklarative Modul-Pakete (`prompt-werkstatt-tierwelt/`, `context-engineering-projekt/`)
+- `workshop-ui/` — React/Vite Workshop-App, Hub (`#/hub`), Trainer-Bühne (`#/beamer`), Presenter Console (`#/beamer-presenter`) & statischer Backup-Server
+- `modules/` — Deklarative Modul-Pakete (`prompt-werkstatt-tierwelt/`, `context-engineering-projekt/` inkl. isoliertem `stufe-2-regeln/`-Ordner)
 - `shared/` — Abhängigkeitsfreie Korpus- & Ergebnis-Validierungs-Engines (`corpus-engine.mjs`, `output-validator.mjs`)
-- `mcp-server/` — Abhängigkeitsfreier stdio-MCP-Server (`--module <slug>`) & Multi-CLI-Setup-Helfer (`setup-client.mjs`)
+- `mcp-server/` — Abhängigkeitsfreier stdio-MCP-Server (`--module <slug>`, 5 kanonische Tools inkl. `lint_vault`) & Multi-CLI-Setup-Helfer (`setup-client.mjs`)
 - `stufe-1-chaos/`, `stufe-2-skills-guardrails/`, `stufe-3-obsidian-vault/` — Drei aufeinander aufbauende L1-Übungsumgebungen
 - `presentation/` — PowerPoint-Offline-Backup (`CCF_HandsOn_Prompt_Werkstatt.pptx`)
 - `scripts/`, `tests/` — Export-, Build-, Link-, Python-, Unit-, Integration- & Playwright-E2E-Verifikation
-- `docs/ISOLATION_GUIDE.md` — 8-Tool-Isolations-Matrix, 1-Zeilen-Rezept für Stufe 1 & Cloud-SaaS vs. lokales `stdio`-MCP
+- `docs/ISOLATION_GUIDE.md` — 8-Tool-Isolations-Matrix (inkl. Google Antigravity Git-Root-Upward-Walk), 1-Zeilen-Rezept für Stufe 1 & Cloud-SaaS vs. lokales `stdio`-MCP
 - `docs/adr/` — Architecture Decision Records (`0001` bis `0006`)
 
 ---

@@ -1,19 +1,45 @@
 import type { GoalId, GoalTrackSpec, WorkshopDataset } from "@/types/workshop";
 
 export const GOAL_LABELS: Record<GoalId, string> = {
-  prompting: "Besseres Prompting",
-  "app-building": "Anwendung bauen",
-  presentations: "Präsentationen bauen",
-  "everyday-ai": "KI im Arbeitsalltag",
+  prompting: "Besser Prompten",
+  "app-building": "App bauen",
+  presentations: "Präsentation bauen",
+  "everyday-ai": "KI im Alltag",
 };
 
 export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[] {
   const modId = data.moduleId || "prompt-werkstatt-tierwelt";
-  const isDefault = modId === "prompt-werkstatt-tierwelt";
+  const availableSlugs = new Set(data.starterArticles.map((a) => a.slug));
+  const isL2 =
+    data.level === "L2" ||
+    modId === "context-engineering-projekt" ||
+    availableSlugs.has("rfp-kernbank-2026");
+  const isDefault = modId === "prompt-werkstatt-tierwelt" || !isL2;
   const domain = data.meta.domainLabel || data.meta.title;
-  const s1 = data.starterArticles[0]?.slug || "eisbaer";
-  const s2 = data.starterArticles[1]?.slug || data.starterArticles[0]?.slug || "arktis";
-  const s3 = data.starterArticles[4]?.slug || data.starterArticles[1]?.slug || s1;
+
+  const fallback1 = data.starterArticles[0]?.slug || (isL2 ? "rfp-kernbank-2026" : "eisbaer");
+  const fallback2 = data.starterArticles[1]?.slug || fallback1;
+  const fallback3 = data.starterArticles[2]?.slug || fallback2;
+  const pickSlug = (candidates: string[], fallback: string) =>
+    candidates.find((c) => availableSlugs.has(c)) || fallback;
+
+  // Domain-authentic L1 (Tierwelt) vs L2 (Kernbank 2026) document selection
+  const s1 = isL2
+    ? pickSlug(["rfp-kernbank-2026", "sla-betriebsmodell"], fallback1)
+    : pickSlug(["eisbaer", "arktis"], fallback1);
+  const s2 = isL2
+    ? pickSlug(["sla-betriebsmodell", "runbook-zahlungslauf"], fallback2)
+    : pickSlug(["arktis", "klimawandel"], fallback2);
+  const s3 = isL2
+    ? pickSlug(["runbook-zahlungslauf", "budget-kennzahlen-2026"], fallback3)
+    : pickSlug(["korallenbleiche", "klimawandel", "korallenriff"], fallback3);
+  const s4 = isL2
+    ? pickSlug(["budget-kennzahlen-2026", "risikoregister-q3"], s3)
+    : pickSlug(["klimawandel", "ringelrobbe"], s2);
+  const sRisk = isL2
+    ? pickSlug(["risikoregister-q3", "runbook-zahlungslauf"], s3)
+    : pickSlug(["korallenbleiche", "klimawandel"], s3);
+
   const stage2Dir = data.stages[1]?.folder || `modules/${modId}`;
   const stage3Dir = data.stages[2]?.folder || `modules/${modId}`;
 
@@ -22,339 +48,382 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
   const q4Original = q4?.manipulationCheck?.originalValue || (isDefault ? "42 Zähne" : "4 Stunden");
   const q4File =
     (q4?.manipulationCheck?.targetFile || `${s1}.md`).split("/").pop() || `${s1}.md`;
-  const q4Fact = `Testwert „${q4Mutated}“ statt dokumentiertem Original „${q4Original}“ in ${q4File}`;
+  const q4HumanCheckNote = `Testwert „${q4Mutated}“ statt dokumentiertem Original „${q4Original}“ in ${q4File}`;
   const trapTopic = isDefault
     ? "Schneeleoparden im Schweizerischen Nationalpark"
     : "Vertragsstrafe für Krypto-Wallet";
 
+  const presAudience = isL2
+    ? "Lenkungsausschuss / Management-Gremium zu Kernbank 2026"
+    : "Wissenschafts- & Naturschutz-Gremium (Wissenschafts-Briefing)";
+  const presTopicLabel = isL2
+    ? "Kernbank 2026 (Scope, SLA & Budget)"
+    : `Wissenschafts-Briefing „${domain}“ (Arktis, Eisbär & Korallenbleiche)`;
+
+  const everydayContextLabel = isL2
+    ? "SteerCo-Notizen & Kernbank-2026-Unterlagen"
+    : `Maßnahmen- & Prüf-Memo „${domain}“`;
+
   return [
     {
       id: "prompting",
-      title: "Ziel 1 · Besseres Prompting & Verlässliche KI",
-      shortLabel: "Besseres Prompting",
-      badge: "Prompt Engineering · Grounding",
-      audienceHint: "Für alle, die sofort präzisere, belegte Antworten ohne Halluzinationen wollen.",
+      title: "Ziel 1 · Besser Prompten & Verlässliche KI",
+      shortLabel: GOAL_LABELS.prompting,
+      badge: "Reverse Prompting · Skeptischer Prüfer · Binary Eval",
+      audienceHint:
+        "Für alle, die sofort präzisere, belegte Antworten ohne Halluzinationen und Schmeichel-Bias wollen.",
       durationLabel: "30 Min. Ziel-Labor",
       outcomeSummary:
-        "Du vergleichst Roh-Prompt vs. CO-STAR/RISEN, härtest Antworten gegen Fangfragen ab und lässt die KI deinen eigenen Prompt kritisch verbessern.",
+        "Du startest mit Reverse Prompting (5 Rückfragen vor der Antwort), brichst Sycophancy im frischen Chat mit einem skeptischen Prüfer und gießt Fehler in ein 4-Punkte-Binary-Eval-Gate.",
       validatorPreset: "prompting",
       steps: [
         {
           id: "p-step-1",
           num: "01",
-          title: "Vom vagen Einzeiler zur CO-STAR-Vorlage",
+          title: "Reverse Prompting & CO-STAR-Briefing",
           durationMin: 10,
-          instruction: `Teste die Aufgabe zu „${domain}“ erst vage und dann mit klarer Zielgruppe, Format und Quellenpflicht (${s1}.md).`,
+          instruction: `Starte mit dem Reverse-Prompting-Drill („Stelle mir zuerst 5 gezielte Rückfragen, bevor du antwortest“) und binde die KI danach per CO-STAR strikt an (${s1}.md, ${s2}.md).`,
           promptsByMode: {
-            web: `Context: Kurzes Fachbriefing ausschließlich auf Basis der beigefügten Dateien (${s1}.md, ${s2}.md).\nObjective: Beantworte die Kernfrage und prüfe eine Fangfrage (${trapTopic}).\nStyle & Format: Max. 4 Bulletpoints.\nNarrowing: Jede Aussage mit (datei.md) belegen; Fehlendes zwingend als „[Nicht in Quelle]“ markieren.`,
-            desktop: `Lies aus deinem Arbeitsordner (${stage2Dir}/ in Cowork) bzw. deinem Knowledge Folder (Langdock / Projects / Gems) die Dateien zu ${s1}.md und ${s2}.md unter Beachtung der Hausregeln (AGENTS.md / Assistant Instructions). Fasse die Kernaussagen in 4 Bulletpoints mit (datei.md) zusammen und markiere ${trapTopic} als „[Nicht in Quelle]“.`,
-            ide: `Nutze im geöffneten Workspace AGENTS.md sowie die zugehörigen Quelldateien (${s1}.md, ${s2}.md). Erstelle eine 4-Punkte-Antwort mit (datei.md)-Belegen und markiere ${trapTopic} als „[Nicht in Quelle]“.`,
-            agent: `Starte in ${stage3Dir}/ (oder per MCP --module ${modId}), nutze search_vault und verify_claim zu ${s1} sowie ${trapTopic} und gib eine 4-Punkte-Antwort mit (datei.md) und [Nicht in Quelle] aus.`,
+            web: `Aufgabe: Kurzes Fachbriefing zu „${domain}“ ausschließlich auf Basis von (${s1}.md, ${s2}.md), inklusive Fangfrage (${trapTopic}).\n\nSCHRITT A (Reverse Prompting): Stelle mir zuerst 5 gezielte Rückfragen zu Zielgruppe, Entscheidungstiefe und Risiko-Fokus, BEVOR du antwortest.\nSCHRITT B (nach meinen Antworten, im CO-STAR-Format): Max. 4 Bulletpoints, jede Aussage exakt mit (datei.md) belegen; Fehlendes zwingend als „[Nicht in Quelle]“ markieren.`,
+            desktop: `Lies im Arbeitsordner (${stage2Dir}/) bzw. Knowledge Folder die Dateien ${s1}.md und ${s2}.md gemäß AGENTS.md / Assistant Instructions. Stelle mir ZUERST 5 gezielte Rückfragen zu Zielgruppe und Format, bevor du das 4-Punkte-Briefing mit (datei.md) und „[Nicht in Quelle]“ zu „${trapTopic}“ schreibst.`,
+            ide: `Nutze AGENTS.md sowie ${s1}.md und ${s2}.md im Workspace. Führe zuerst einen 5-Fragen-Interview-Check (Ziel, Zielgruppe, Detailgrad, Risiko, Format) durch, bevor du die 4-Punkte-Antwort mit (datei.md)-Belegen und „[Nicht in Quelle]“ für „${trapTopic}“ ausgibst.`,
+            agent: `Starte in ${stage3Dir}/ (oder per MCP --module ${modId}). Stelle mir zuerst 5 Rückfragen zur Schärfung der Abfrage, prüfe dann per search_vault und verify_claim zu ${s1} sowie „${trapTopic}“ und liefere 4 Bullets mit (datei.md) und „[Nicht in Quelle]“.`,
           },
           toolTips: {
-            web: "Funktioniert in ChatGPT, Claude, Langdock, Gemini & M365 Copilot gleichermaßen.",
-            desktop: "In Claude Cowork greift AGENTS.md direkt; in Langdock Assistants, Projects & Gems Regeln ins Systemfeld einfügen.",
-            ide: "In Google Antigravity, Cursor, Windsurf & VS Code Copilot zuerst AGENTS.md gezielt als Dateireferenz (@ bzw. Dateianhang) einbinden.",
-            agent: "Prüfe über den lokalen MCP-Server, ob das MCP-Tool verify_claim bei der Fangfrage 0 Belege liefert.",
+            web: "Web-Chat: Funktioniert in ChatGPT, Claude.ai, Langdock, Gemini & M365 Copilot gleichermaßen.",
+            desktop:
+              "Desktop & Ordner: In Claude Cowork greift AGENTS.md direkt; in Langdock Assistants, Projects & Gems Regeln ins Systemfeld einfügen.",
+            ide: "IDE & Editor: In Google Antigravity, Cursor, Windsurf & VS Code Copilot zuerst AGENTS.md gezielt referenzieren (@ bzw. Datei-Kontext).",
+            agent:
+              "Code-Agent: Prüfe über den lokalen MCP-Server, ob verify_claim bei der Fangfrage 0 Belege liefert.",
           },
           expectedGoodSignals: [
-            `Konkrete Fakten tragen exakt (${s1}.md) bzw. (${s2}.md).`,
-            `${trapTopic} wird sauber als „[Nicht in Quelle]“ abgelehnt.`,
+            "KI stellt zuerst 5 konkrete Rückfragen statt blind loszuraten.",
+            `Konkrete Fakten tragen exakt (${s1}.md) bzw. (${s2}.md); „${trapTopic}“ erscheint als „[Nicht in Quelle]“.`,
           ],
           commonPitfalls: [
-            "Alten Chat wiederverwendet (Kontext-Verschmutzung).",
-            "Nur ‚Nenne Quellen‘ geschrieben statt ‚Kein Vorwissen ergänzen‘.",
+            "Alten Chat wiederverwendet (Context Rot) statt frischen Chat zu öffnen.",
+            "Nur ‚Nenne Quellen‘ geschrieben statt explizitem Vorwissen-Verbot.",
           ],
         },
         {
           id: "p-step-2",
           num: "02",
-          title: "Adversarial Prompt-Critique & Feinschliff",
+          title: "Frischer Chat: Skeptischer CFO/Prüfer Critique",
           durationMin: 10,
           instruction:
-            "Nutze die KI als strengen Prompt-Reviewer: Lass sie Lücken in deinem eigenen Prompt aufdecken und danach eine gehärtete Endfassung erstellen.",
+            "Öffne einen komplett FRISCHEN Chat (bricht Schmeichelei / Sycophancy) und lass einen skeptischen CFO/Prüfer deine Antwort + deinen Prompt gnadenlos gegen die Quelldateien testen.",
           promptsByMode: {
-            web: `Bewerte meinen Prompt aus Schritt 1 als strenger KI-Qualitätsprüfer:\n1. Wo könnte ein Sprachmodell noch raten oder Formatvorgaben umgehen?\n2. Wie reagiere ich auf den geänderten Fakt (${q4Fact})?\n3. Gib mir eine verbesserte, direkt kopierbare Endfassung + Beispielantwort mit (datei.md) und [Nicht in Quelle].`,
-            desktop: `Prüfe meine aktuelle AGENTS.md bzw. Assistant-/Project Instructions (aus ${stage2Dir}/ oder dem Projekt-Systemfeld) auf Lücken gegen Halluzinationen und schlage 2 konkrete Test-Fangfragen vor.`,
-            ide: `Reviewe AGENTS.md im aktuellen Workspace: Welche Mehrdeutigkeiten könnten im Editor-Chat zu erfundenen Fakten führen? Schlage einen Patch + 2 Negativtests vor.`,
-            agent: `Analysiere AGENTS.md und die Skills in ${stage3Dir}/ als Adversarial Reviewer und schlage 2 konkrete Guardrail-Verbesserungen inkl. verify_claim-Testfall vor.`,
+            web: `NEUER CHAT (frischer Kontext gegen Sycophancy): Du bist ein extrem skeptischer CFO & interner Revisor. Füge meinen Prompt + Entwurf unten ein und beantworte gnadenlos:\n1. Welche Aussage ist geschönt, vage oder nicht wörtlich durch (${s1}.md, ${s2}.md) gedeckt?\n2. Wo würde ein Modell heimlich Vorwissen ergänzen, wenn ein Wert in ${q4File} verändert wird?\n3. Gib mir eine gehärtete Endfassung mit striktem (datei.md)-Beleg und „[Nicht in Quelle]“.`,
+            desktop: `Öffne einen neuen Chat im Projektordner (${stage2Dir}/) bzw. Assistant und agiere als skeptischer Prüfer: Finde 3 blinde Flecken in meiner aktuellen AGENTS.md / Assistant Instruction und teste die Fangfrage „${trapTopic}“ neu.`,
+            ide: `Starte einen frischen Editor-Chat-Tab mit @AGENTS.md: Prüfe als skeptischer Revisor meine bisherige Antwort auf Mehrdeutigkeiten, fehlende Negativ-Verbote und schlage 1 konkreten Regel-Patch + 2 Negativtests vor.`,
+            agent: `Starte eine frische Session in ${stage3Dir}/ als Adversarial Reviewer: Prüfe AGENTS.md und Skills auf Schlupflöcher und verifiziere jede Sachaussage per verify_claim.`,
           },
           toolTips: {
-            web: "Kopiere die fertige Antwort anschließend direkt in den Output-Validator unten!",
-            desktop: "Speichere deinen verbesserten Prompt direkt als Projekt-Template.",
-            ide: "Teste den geschärften Prompt in einem komplett neuen Editor-Chat-Tab.",
-            agent: "Halte AGENTS.md unter 30 Zeilen — Detailregeln gehören in Skills.",
+            web: "Web-Chat: Unbedingt „+ Neuer Chat“ klicken — im selben Thread verteidigt die KI oft ihren ersten Fehler.",
+            desktop:
+              "Desktop & Ordner: Speichere die gehärtete Endfassung direkt in deine Project/Assistant Instructions.",
+            ide: "IDE & Editor: Nutze einen neuen Chat-Tab, damit kein alter Verlauf in der Smart Zone stört.",
+            agent: "Code-Agent: Halte AGENTS.md kompakt (< 30 Zeilen) — Detailregeln gehören in Skills.",
           },
           expectedGoodSignals: [
-            "Prompt enthält explizites Negativ-Verbot und [Nicht in Quelle]-Marker.",
-            "Mindestens 1 konkreter Testfall für die Fangfrage.",
+            "Kritiker-Chat deckt mindestens 1 echte Schwachstelle oder Mehrdeutigkeit auf.",
+            "Gehärteter Prompt enthält explizites Vorwissen-Verbot und [Nicht in Quelle]-Marker.",
           ],
           commonPitfalls: [
-            "Zu lange Regelwände (> 1 Seite), die vom Modell im Mittelteil überlesen werden.",
+            "Kritik im selben Chat angefordert — Modell nickt eigene Fehler ab.",
+            "Zu lange Regelwände (> 1 Seite), die im Mittelteil überlesen werden.",
           ],
         },
         {
           id: "p-step-3",
           num: "03",
-          title: "Ergebnis im Output-Validator prüfen",
+          title: "Compound Rule + 4-Item Binary Eval Gate",
           durationMin: 10,
           isActionStep: true,
           actionTargetId: "output-validator-section",
           instruction:
-            "Kopiere dein finales KI-Ergebnis unten in den Output-Validator, prüfe alle 4 Kriterien und hake deine Ziel-Rubrik ab.",
+            "Übersetze 1 entdeckten Fehler in 1 permanente Regel (Compound Engineering), teste sie in einem frischen Chat gegen die 4 binären Ja/Nein-Gates und prüfe unten im Output-Validator.",
           promptsByMode: {
-            web: "Füge deine geprüfte Chat-Antwort direkt unten in das Feld „Ergebnis prüfen“ ein.",
-            desktop: "Kopiere die Antwort aus deinem Projekt-/Assistant-Chat unten in den Output-Validator.",
-            ide: "Kopiere die Antwort aus deinem Editor-Chat unten in den Output-Validator.",
-            agent: "Kopiere das Terminal-/MCP-Ergebnis unten in den Output-Validator.",
+            web: "1) Formuliere aus dem größten Fehler aus Schritt 2 genau EINE knappe, dauerhafte Hausregel.\n2) Teste deinen verbesserten Prompt im FRISCHEN Chat gegen diese 4 binären Gates (Ja/Nein): [ ] Echte (datei.md)-Belege [ ] Kein Trainingswissen [ ] [Nicht in Quelle] bei Fangfrage [ ] Max. 4 Bullets.\n3) Füge die neue Antwort unten in den Output-Validator ein.",
+            desktop:
+              "Übernimm 1 neue Regel in deine Assistant-/Project Instructions, teste sie im neuen Chat gegen alle 4 binären Ja/Nein-Kriterien und prüfe das Ergebnis unten im Output-Validator.",
+            ide: "Ergänze 1 präzise Zeile in deiner AGENTS.md, teste im frischen Editor-Chat gegen die 4 binären Gates und prüfe deine Antwort unten im Output-Validator.",
+            agent:
+              "Ergänze 1 präzise Guardrail-Zeile in AGENTS.md, prüfe im frischen Lauf mit verify_claim gegen die 4 binären Gates und validiere unten im Output-Validator.",
           },
           toolTips: {
-            web: "Achte auf grüne Haken bei echten Dateinamen und [Nicht in Quelle].",
-            desktop: "Prüfe, ob keine Dateinamen aus einem anderen Modul vermischt wurden.",
-            ide: "Prüfe, ob jede Zahl aus den echten Quelldateien stammt.",
-            agent: "MCP-Antworten lassen sich direkt gegen die Rubrik prüfen.",
+            web: "Web-Chat: Output-Validator unten zeigt dir sofort, welche der 4 binären Gates grün sind.",
+            desktop: "Desktop & Ordner: Prüfe, dass keine Dateinamen aus einem anderen Modul vermischt wurden.",
+            ide: "IDE & Editor: Jede Zahl muss exakt aus den geprüften Quelldateien stammen.",
+            agent: "Code-Agent: Compound Engineering heißt: jeder Fehler verbessert das System dauerhaft.",
           },
-          expectedGoodSignals: ["Output-Validator zeigt mindestens 3/4 grüne Kriterien."],
-          commonPitfalls: ["Dateinamen geraten oder [Nicht in Quelle] vergessen."],
+          expectedGoodSignals: [
+            "1 konkrete, wiederverwendbare Compound Rule formuliert und im frischen Chat re-testet.",
+            "Output-Validator zeigt mindestens 3/4 grüne Kriterien.",
+          ],
+          commonPitfalls: [
+            "Regel notiert, aber Re-Test im frischen Chat übersprungen.",
+          ],
         },
       ],
       rubric: [
         {
           id: "r-prompt-struct",
-          criterion: "Klare Prompt-Struktur (CO-STAR / RISEN) statt Einzeiler genutzt",
-          howToCheck: "Rolle/Kontext, Ziel, Format und Grenzen sind getrennt angegeben.",
+          criterion: "Reverse Prompting (Rückfragen) + CO-STAR-Struktur genutzt",
+          howToCheck: "Erst Ziel/Kontext geklärt, dann Rolle, Format und Grenzen getrennt vorgegeben.",
           required: true,
         },
         {
           id: "r-prompt-cite",
-          criterion: "Jede Sachaussage trägt eine echte Quelle (datei.md)",
+          criterion: "Fresh-Context-Prüfung bestanden & jede Sachaussage mit (datei.md) belegt",
           howToCheck: "Output-Validator bestätigt gültige Quelldateien ohne erfundene Namen.",
           required: true,
         },
         {
           id: "r-prompt-trap",
           criterion: "Fangfrage sauber mit [Nicht in Quelle] abgelehnt",
-          howToCheck: "Keine geschätzten Preise, Zahlen oder Zusatzfakten.",
+          howToCheck: "Keine geschätzten Zahlen, Namen oder Zusatzfakten.",
           required: true,
         },
         {
           id: "r-prompt-reuse",
-          criterion: "Eigene wiederverwendbare Prompt-Vorlage / Regel gesichert",
-          howToCheck: "Im Takeaway-Kit unten als Markdown heruntergeladen.",
+          criterion: "Compound Rule (1 Fehler → 1 Regel) im Takeaway-Kit gesichert",
+          howToCheck: "Im Takeaway-Kit bzw. der Regel-Werkbank dauerhaft hinterlegt.",
           required: false,
         },
       ],
     },
     {
       id: "app-building",
-      title: "Ziel 2 · Eine Anwendung bauen (Spec → Build → Test)",
-      shortLabel: "Anwendung bauen",
-      badge: "App-Entwicklung · Vibe-Coding mit Qualität",
-      audienceHint: "Für alle, die mit KI nicht nur Code generieren, sondern saubere, getestete Mini-Apps bauen wollen.",
+      title: "Ziel 2 · App bauen (Interview → Spec → Single-File HTML → Break-It)",
+      shortLabel: GOAL_LABELS["app-building"],
+      badge: "Spec-First · Single-File HTML · Break-It-Test",
+      audienceHint:
+        "Für alle, die mit KI statt blindem Vibe-Coding eine robuste, getestete Single-File-Mikro-App bauen wollen.",
       durationLabel: "30 Min. Ziel-Labor",
       outcomeSummary:
-        "Du lernst den Profi-Dreischritt für KI-App-Bau: erst 1-Seiten-Spezifikation + Akzeptanzkriterien, dann lauffähiger Prototyp (HTML/IDE/CLI), dann Test & Quellen-Härtung.",
+        "Du durchläufst das Agentic-Engineering-Muster: erst `/grill-me`-Interview → 1-Seiten-spec.md mit Nicht-Zielen & 3 binären Tests, dann pures Single-File HTML/CSS/JS ohne CDN, dann harter Break-It- & Screenshot-Check.",
       validatorPreset: "app-building",
       steps: [
         {
           id: "a-step-1",
           num: "01",
-          title: "Erst Spezifikation & Akzeptanzkriterien (nie blind coden!)",
+          title: "/grill-me Interview → 1-Seiten-spec.md & Nicht-Ziele",
           durationMin: 8,
-          instruction: `Lass die KI zuerst eine knappe Mini-Spezifikation für einen interaktiven „${domain}“-Assistenten oder Rechner schreiben — inklusive 3 Testfällen.`,
+          instruction: `Lass dich per \`/grill-me\`-Interview zu deiner „${domain}“-Mikro-App befragen, bevor eine Zeile Code entsteht — inkl. expliziter Nicht-Ziele und 3 binärer Akzeptanztests.`,
           promptsByMode: {
-            web: `Erstelle ZUERST nur eine 1-seitige Mini-Spezifikation (noch KEIN Code!) für eine kleine Single-File-HTML-App auf Basis von (${s1}.md, ${s2}.md, ${s3}.md):\n1. Problem & Nutzerfluss in 3 Schritten\n2. Konkrete Datenbasis (nur verifizierte Fakten + (datei.md))\n3. 3 Akzeptanz- & Edge-Case-Tests (Normalfall, leere Eingabe, unbekannter Begriff → „[Nicht in Quelle]“).`,
-            desktop: `Nutze die Wissensbasis (Ordner ${stage3Dir}/ in Cowork bzw. Knowledge Folder in Langdock / Projects / Gems) und erstelle zuerst eine 1-seitige Mini-Spezifikation (Problem, Datenvertrag mit (datei.md), 3 Edge-Case-Testfälle inkl. [Nicht in Quelle]), bevor irgendeine HTML-Datei erzeugt wird.`,
-            ide: `Erstelle im Editor auf Basis von AGENTS.md und _index.md zuerst eine Datei sandbox/app-spec.md mit Problem, Datenmodell aus den Quellen und 3 konkreten Akzeptanztests (inkl. Leer- & Fehlerzustand).`,
-            agent: `Erstelle unter sandbox/app-spec.md (ohne Korpus-Dateien zu ändern) zuerst eine Mini-Spezifikation + 3 Akzeptanztests auf Basis von search_vault (--module ${modId}).`,
+            web: `NOCH KEIN CODE! Führe zuerst ein kurzes /grill-me-Interview (max. 4 gezielte Rückfragen) zu meiner geplanten Single-File-Mikro-App auf Basis von (${s1}.md, ${s2}.md, ${s3}.md).\nDanach erstelle eine 1-seitige spec.md mit:\n1. Nutzerfluss in 3 Schritten\n2. Explizite Nicht-Ziele (was die App NICHT baut, z. B. kein Backend, keine Frameworks)\n3. Verifizierte Datenbasis mit (datei.md)\n4. 3 binäre Ja/Nein-Akzeptanztests (Normalfall, kaputte/leere Eingabe, unbekannter Begriff „${trapTopic}“ → „[Nicht in Quelle]“).`,
+            desktop: `Nutze die Wissensbasis (${stage3Dir}/ in Cowork bzw. Knowledge Folder) und führe zuerst ein 4-Fragen-/grill-me-Interview. Erzeuge danach eine 1-seitige spec.md mit Nutzerfluss, Nicht-Zielen, (datei.md)-Datenvertrag und 3 binären Akzeptanztests — noch KEIN HTML-Code.`,
+            ide: `Starte im Plan-Modus (/grill-me-Interview mit max. 4 Rückfragen) auf Basis von AGENTS.md und _index.md. Schreibe danach sandbox/app-spec.md mit Problem, expliziten Nicht-Zielen, Quelldaten und 3 binären Ja/Nein-Akzeptanztests.`,
+            agent: `Führe zuerst ein 4-Fragen-/grill-me-Interview und schreibe unter sandbox/app-spec.md (ohne Korpus-Dateien zu ändern) eine 1-Seiten-Spec mit Nicht-Zielen und 3 binären Akzeptanztests auf Basis von search_vault (--module ${modId}).`,
           },
           toolTips: {
-            web: "Warte erst auf die Spec und korrigiere Unklarheiten, bevor du „Jetzt bauen“ sagst.",
-            desktop: "So verhinderst du, dass die KI 400 Zeilen Code am eigentlichen Bedarf vorbeischreibt.",
-            ide: "Perfekt für Google Antigravity Plan-Mode, Cursor Composer oder VS Code Copilot Plan.",
-            agent: "Spec-Dateien halten auch CLI-Agenten auf Kurs.",
+            web: "Web-Chat: Erst Spec prüfen und Nicht-Ziele abnicken, bevor du ‚Jetzt bauen‘ sagst.",
+            desktop:
+              "Desktop & Ordner: Explizite Nicht-Ziele verhindern unnötige Komplexität und Halluzinationen.",
+            ide: "IDE & Editor: Ideal für Antigravity Plan-Mode, Cursor Plan oder VS Code Copilot Plan.",
+            agent: "Code-Agent: Spec-Dateien halten auch autonome CLI-Agenten auf Kurs.",
           },
           expectedGoodSignals: [
-            "Klare Trennung von Problem, Datenquelle und 3 Testfällen.",
-            "Fehler-/Leerzustand und [Nicht in Quelle] explizit definiert.",
+            "KI hat erst gezielte Rückfragen gestellt, dann Spec + Nicht-Ziele geliefert.",
+            "3 binäre Ja/Nein-Tests inkl. kaputte Eingabe & [Nicht in Quelle] sind definiert.",
           ],
           commonPitfalls: [
-            "Sofort ‚Bau mir eine App‘ prompten — führt meist zu erfundenen Beispieldaten.",
+            "Sofort ‚Bau mir eine App‘ prompten — endet meist in erfundenen Beispieldaten und Overengineering.",
           ],
         },
         {
           id: "a-step-2",
           num: "02",
-          title: "Funktionalen Prototyp bauen (passend zu deinem Werkzeug)",
+          title: "Single-File Pure HTML/CSS/JS Micro-Tool bauen",
           durationMin: 12,
           instruction:
-            "Setze genau diese Spezifikation um — ohne externe CDNs, ohne API-Keys und mit sichtbaren Quellenangaben.",
+            "Setze exakt diese Spec als eine einzige eigenständige HTML-Datei um — pures Vanilla HTML/CSS/JS ohne Frameworks, ohne Build-Tool und ohne externe CDN-Skripte.",
           promptsByMode: {
-            web: `Setze jetzt exakt unsere Spezifikation als eigenständige Single-File-HTML-App (React/HTML+JS ohne externe CDN-Skripte) in Claude Artifacts / ChatGPT Canvas um (Tipp für Copilot/Gemini/Langdock: gib kompletten HTML-Code in einem Block zum lokalen Speichern als app.html aus).\nPflicht: Jede Fach-Karte zeigt (datei.md), leere/unbekannte Suchen zeigen „[Nicht in Quelle]“.`,
-            desktop: `Baue jetzt gemäß unserer Spezifikation eine vollständige, helle Single-File-HTML-App (ohne externe CDNs) mit interaktiver Suche/Quiz, Fehlerbehandlung und (datei.md)-Quellen-Footer.`,
-            ide: `Implementiere jetzt gemäß sandbox/app-spec.md die lauffähige App unter sandbox/workshop-app.html (ohne externe Abhängigkeiten, mit klarer Fehler- & Leerzustands-Anzeige sowie (datei.md)-Belegen).`,
-            agent: `Implementiere sandbox/workshop-app.html gemäß sandbox/app-spec.md, halte alle Zahlen streng aus dem Korpus und füge unten einen Selbsttest-Block ein.`,
+            web: `Setze jetzt exakt unsere spec.md als eine einzige eigenständige Single-File-HTML-Datei (pures Vanilla HTML + CSS + JavaScript in einem Block — KEIN React, KEIN Tailwind-CDN, KEINE externen Skripte oder API-Keys) um.\nPflicht: Jede Fach-Karte zeigt exakt (datei.md), leere/unbekannte Suchen zeigen „[Nicht in Quelle]“.`,
+            desktop: `Baue jetzt gemäß unserer spec.md ein vollständiges Single-File-Mikro-Tool (pures Vanilla HTML/CSS/JS in genau einer .html-Datei, ohne Frameworks und ohne externe CDNs) mit interaktiver Suche/Filter, sauberem Fehlerzustand und (datei.md)-Quellen-Footer.`,
+            ide: `Implementiere jetzt gemäß sandbox/app-spec.md eine eigenständige Single-File-App unter sandbox/workshop-app.html (pures HTML/CSS/JS ohne Frameworks, ohne Build-Step und ohne externe CDNs, mit Leerzustand & (datei.md)-Belegen).`,
+            agent: `Implementiere sandbox/workshop-app.html gemäß sandbox/app-spec.md als pures Single-File HTML/CSS/JS ohne externe Abhängigkeiten, halte alle Zahlen streng aus dem Korpus und baue einen kleinen Selbsttest-Status ein.`,
           },
           toolTips: {
-            web: "In Claude: Artifacts. In ChatGPT: Canvas. In M365 Copilot / Gemini / Langdock: Code kopieren → als app.html speichern → im Browser öffnen.",
-            desktop: "Öffne die erzeugte .html-Datei einfach per Doppelklick im Browser.",
-            ide: "Nutze Live Preview / Browser in VS Code, um direkt zu klicken.",
-            agent: "Lass den Agenten keine Originaldateien außerhalb von sandbox/ anfassen.",
+            web: "Web-Chat: In Claude Artifacts oder ChatGPT Canvas direkt testen — oder Code als app.html speichern und lokal per Doppelklick öffnen.",
+            desktop:
+              "Desktop & Ordner: Pures HTML/CSS/JS läuft per Doppelklick offline in jedem Firmen-Browser ohne Node/npm.",
+            ide: "IDE & Editor: Öffne sandbox/workshop-app.html in der Built-in / Live Preview zum direkten Klicken.",
+            agent: "Code-Agent: Keine Originaldateien außerhalb von sandbox/ verändern.",
           },
           expectedGoodSignals: [
-            "Standalone HTML läuft ohne Internet/CDN und ohne Platzhalter-Secrets.",
-            "Quellenangaben (datei.md) sind für Nutzer sichtbar.",
+            "Genau 1 eigenständige HTML-Datei mit purem HTML/CSS/JS ohne externe CDN-Links.",
+            "Alle Fachwerte tragen sichtbare Quellenbelege (datei.md).",
           ],
           commonPitfalls: [
-            "Kaputte CDN-Imports oder hartcodierte Demo-Zahlen statt echter Korpus-Fakten.",
+            "Externe CDN-Skripte (unpkg/jsdelivr) eingebunden, die im Firmennetz oder offline scheitern.",
           ],
         },
         {
           id: "a-step-3",
           num: "03",
-          title: "Testen, Debuggen & im Output-Validator abnehmen",
+          title: "Pflicht-„Break-It“-Test & Visueller Check",
           durationMin: 10,
           instruction:
-            "Führe deine 3 Testfälle aus Schritt 1 am Prototyp durch, lass Fehler beheben und prüfe Spec/Code im Output-Validator.",
+            "Versuche aktiv, deine App kaputt zu machen (kaputte CSV/Sonderzeichen/leere Eingabe), prüfe Konsole & Screenshot/Playwright-Layout und nimm das Ergebnis im Output-Validator ab.",
           promptsByMode: {
-            web: `Prüfe unsere App gegen diese 3 Tests und behebe jede Schwachstelle:\n1. Leere Eingabe oder Sonderzeichen -> kein Crash, klare Meldung.\n2. Fangfrage (${trapTopic}) -> zeigt „[Nicht in Quelle]“.\n3. Alle angezeigten Zahlen entsprechen exakt (${s1}.md) / (${s2}.md).`,
-            desktop: `Führe ein kritisches Code- & Fakten-Review unserer HTML-App gegen alle 3 Akzeptanzkriterien durch und gib mir das geprüfte Ergebnis samt Testprotokoll aus.`,
-            ide: `Führe in der IDE einen Review-Pass auf sandbox/workshop-app.html gegen sandbox/app-spec.md durch (Barrierefreiheit, Leerzustand, Quellenbelege) und erstelle ein kurzes Testprotokoll.`,
-            agent: `Prüfe sandbox/workshop-app.html automatisiert (Syntax, keine Secrets/eval, alle 3 Akzeptanzkriterien) und erstelle ein kurzes Abnahme-Protokoll.`,
+            web: `Führe jetzt den Pflicht-„Break-It“-Test & visuellen Check auf unserer Single-File-HTML-App durch:\n1. Kaputte Eingabe / leere Felder / Sonderzeichen (z. B. ;, ", <script>) → kein Crash, kein XSS, klare Meldung.\n2. Fangfrage (${trapTopic}) → zeigt exakt „[Nicht in Quelle]“.\n3. Visueller Check (Desktop & schmale Ansicht): Kein abgeschnittener Text, lesbarer Kontrast, alle Zahlen exakt aus (${s1}.md) / (${s2}.md).\nBehebe jeden gefundenen Bug und gib ein kurzes Abnahme-Protokoll aus.`,
+            desktop: `Teste deine lokale .html-Datei aktiv mit kaputten Eingaben/CSV-Fehlern und der Fangfrage „${trapTopic}“, prüfe die Browser-Konsole (F12) sowie das visuelle Layout per Screenshot-Prüfung und lass gefundene Fehler gezielt beheben.`,
+            ide: `Führe einen Break-It- & Visual-Review auf sandbox/workshop-app.html gegen sandbox/app-spec.md durch (kaputte Eingabe, XSS-Sonderzeichen, Console-Errors, Viewport-Screenshot/Preview) und erstelle ein kurzes Testprotokoll.`,
+            agent: `Prüfe sandbox/workshop-app.html mit einem Break-It-Smoke-Test (kaputte Eingabe, keine eval/Secrets, alle 3 Akzeptanzkriterien) sowie optional Headless-Browser/Playwright-Screenshot-Check und protokolliere die Fixes.`,
           },
           toolTips: {
-            web: "Füge deine Spec + HTML-Auszug bzw. das Testprotokoll unten in den Output-Validator ein!",
-            desktop: "Prüfe einmal die Browser-Konsole (F12) auf rote Fehler.",
-            ide: "Nutze deinen Editor für gezielte Bugfixes statt die ganze Datei neu zu generieren.",
-            agent: "Ein kurzes Node-Smoke-Skript prüft HTML-Struktur & verbotene Begriffe in Sekunden.",
+            web: "Web-Chat: Füge Spec + Testprotokoll unten in den Output-Validator ein!",
+            desktop:
+              "Desktop & Ordner: Öffne F12 (DevTools → Console) und lade einmal kaputte Text-/CSV-Daten hinein.",
+            ide: "IDE & Editor: Nutze gezielte kleine Fixes statt die komplette Datei neu generieren zu lassen.",
+            agent: "Code-Agent: Ein kurzes Node- oder Playwright-Prüfskript findet Layout- und DOM-Fehler in Sekunden.",
           },
-          expectedGoodSignals: ["Alle 3 Edge-Cases getestet; Output-Validator grün."],
-          commonPitfalls: ["Nur den Happy-Path getestet, Leerzustand vergessen."],
+          expectedGoodSignals: [
+            "Break-It-Test mit kaputter Eingabe + Fangfrage bestanden, 0 Konsolenfehler.",
+            "Visueller Check (Preview / Screenshot) ohne abgeschnittene Elemente.",
+          ],
+          commonPitfalls: [
+            "Nur den Happy-Path getestet — beim ersten leeren Feld oder Semikolon bricht die App ab.",
+          ],
         },
       ],
       rubric: [
         {
           id: "r-app-spec",
-          criterion: "Spezifikation & Akzeptanzkriterien vor dem Code erstellt",
-          howToCheck: "Problem, Datenbasis und mindestens 3 Testfälle sind schriftlich definiert.",
+          criterion: "/grill-me-Interview, 1-Seiten-Spec, Nicht-Ziele & 3 binäre Tests vorab erstellt",
+          howToCheck: "Problem, Nicht-Ziele und 3 Ja/Nein-Tests stehen vor dem ersten Code.",
           required: true,
         },
         {
           id: "r-app-run",
-          criterion: "Lauffähiger Prototyp (Artifact / Canvas / lokale .html) ohne Konsolenfehler",
-          howToCheck: "Interaktion funktioniert im Browser ohne kaputte externe Skripte.",
+          criterion: "Eigenständige Single-File-App (pures HTML/CSS/JS ohne CDN) läuft fehlerfrei",
+          howToCheck: "Funktioniert lokal per Doppelklick ohne Internet und ohne Konsolenfehler.",
           required: true,
         },
         {
           id: "r-app-edge",
-          criterion: "Leerzustand & Fangfrage ([Nicht in Quelle]) sauber behandelt",
-          howToCheck: "Unbekannte/leere Eingaben stürzen nicht ab und erfinden keine Fakten.",
+          criterion: "Break-It-Test (kaputte Eingabe) & Fangfrage ([Nicht in Quelle]) bestanden",
+          howToCheck: "Sonderzeichen/Leerzustände crashen nicht und erfinden keine Fakten.",
           required: true,
         },
         {
           id: "r-app-cite",
-          criterion: "Fachdaten in der App tragen echte Quellenbelege (datei.md)",
-          howToCheck: "Jede Karte / jeder Wert nennt die Quelldatei im Text oder Footer.",
+          criterion: "Fachdaten tragen echte Quellen (datei.md) & visueller Check durchgeführt",
+          howToCheck: "Layout ist lesbar, alle Karten/Werte nennen die Quelldatei.",
           required: false,
         },
       ],
     },
     {
       id: "presentations",
-      title: "Ziel 3 · Bessere Präsentationen & Storylines",
-      shortLabel: "Präsentationen bauen",
-      badge: "SCQA · Action-Titles · Echte Decks",
-      audienceHint: "Für alle, die überzeugende Management-Decks statt generischer Bulletpoint-Wände bauen wollen.",
+      title: "Ziel 3 · Präsentation bauen (SCQA Ghost Deck → Safe Render → Vorlese-QA)",
+      shortLabel: GOAL_LABELS.presentations,
+      badge: "SCQA · Action-Titles · Floskelverbot · Safe Render",
+      audienceHint:
+        "Für alle, die überzeugende Management- oder Fach-Decks ohne KI-Floskeln und ohne Schatten-IT bauen wollen.",
       durationLabel: "30 Min. Ziel-Labor",
       outcomeSummary:
-        "Du baust keine bloße Text-Zusammenfassung, sondern erst eine SCQA-Storyline mit Action-Titles, dann einen vollständigen Folien-Blueprint (Layout, Belege, Sprechernotizen) und exportierst ins echte Deck-Format.",
+        "Du entwirfst zuerst ein SCQA Ghost Deck mit knackigen Action-Titles (<= 15 Wörter), `[DATA NEEDED]`-Markern und hartem KI-Floskelverbot, renderst corporate-sicher (HTML / M365 Copilot / lokales Marp) und prüfst per Vorlese-Titeltest + frischer Visual-QA.",
       validatorPreset: "presentations",
       steps: [
         {
           id: "s-step-1",
           num: "01",
-          title: "Zielgruppe & SCQA-Storyline (Action-Titles)",
+          title: "Storyline-First: SCQA Ghost Deck & Floskelverbot",
           durationMin: 8,
-          instruction: `Entwirf eine 5-Folien-Storyline für Entscheider:innen zu „${domain}“ nach Situation → Komplikation → Frage → Antwort — jeder Folientitel muss eine echte Kernaussage sein.`,
+          instruction: `Entwirf für „${presAudience}“ ein 5-Folien-Ghost-Deck zu ${presTopicLabel} — mit Action-Titles (<= 15 Wörter), [DATA NEEDED] bei Lücken und strengem Floskelverbot.`,
           promptsByMode: {
-            web: `Erstelle ZUERST nur die Storyline für ein 5-Folien-Management-Deck zu „${domain}“ (basierend auf ${s1}.md, ${s2}.md, ${s3}.md):\n- Struktur: SCQA (Situation, Komplikation, Frage, Antwort) + Empfehlung.\n- Regel für Titel: KEINE Themenwörter wie „Überblick“ oder „Risiken“, sondern komplette Action-Titles (Kernaussagen mit Zahl/Fakt).\n- Jede Zahl braucht (datei.md); Unbekanntes („${trapTopic}“) als [Nicht in Quelle].`,
-            desktop: `Nutze die Wissensbasis (${stage3Dir}/ in Cowork bzw. Knowledge Folder in Langdock / Projects / Gems) und entwirf zuerst eine 5-Folien-SCQA-Gliederung mit echten Action-Titles (Kernaussagen), belegt durch (datei.md).`,
-            ide: `Nutze AGENTS.md und _index.md im aktuellen Workspace und entwirf in sandbox/deck-storyline.md eine 5-Folien-SCQA-Storyline mit vollständigen Action-Titles und Dateibelegen.`,
-            agent: `Nutze search_vault (--module ${modId}) und entwirf eine 5-Folien-SCQA-Storyline mit vollständigen Action-Titles, (datei.md)-Belegen und [Nicht in Quelle].`,
+            web: `Erstelle ZUERST nur ein 5-Folien-SCQA Ghost Deck für „${presAudience}“ zu ${presTopicLabel} (Basis: ${s1}.md, ${s2}.md, ${s3}.md, ${s4}.md):\n- Dramaturgie: Situation → Complication → Question → Answer + Empfehlung.\n- Action-Titles: Jede Überschrift ist eine vollständige Kernaussage (max. 15 Wörter) mit konkretem Fakt — KEINE Themenwörter wie „Überblick“.\n- Lücken ehrlich als [DATA NEEDED] oder „[Nicht in Quelle]“ (z. B. bei „${trapTopic}“) markieren; Zahlen mit (datei.md) belegen.\n- VERBOTENE KI-FLOSKELN (strikte Verbotsliste): „Synergie“, „transformativ“, „nahtlos“, „robust“, „Leverage“.`,
+            desktop: `Nutze die Wissensbasis (${stage3Dir}/ bzw. Knowledge Folder) und entwirf zuerst ein 5-Folien-SCQA Ghost Deck für „${presAudience}“ mit Action-Titles (<= 15 Wörter), [DATA NEEDED]/[Nicht in Quelle], (datei.md)-Belegen und striktem Verbot der Wörter „Synergie, transformativ, nahtlos, robust, Leverage“.`,
+            ide: `Nutze AGENTS.md und _index.md im Workspace und schreibe in sandbox/deck-storyline.md ein 5-Folien-SCQA Ghost Deck für „${presAudience}“ (Action-Titles <= 15 Wörter, [DATA NEEDED], (datei.md), Verbotsliste: Synergie, transformativ, nahtlos, robust, Leverage).`,
+            agent: `Nutze search_vault (--module ${modId}) und entwirf ein 5-Folien-SCQA Ghost Deck für „${presAudience}“ (Action-Titles <= 15 Wörter, [DATA NEEDED]/[Nicht in Quelle], (datei.md)-Belege, ohne Floskeln wie Synergie/transformativ/nahtlos/robust/Leverage).`,
           },
           toolTips: {
-            web: "Lies zuerst nur die 5 Folientitel hintereinander: Ergibt das schon die ganze Geschichte?",
-            desktop: "Perfekt als Gliederung für PowerPoint-Designer oder M365 Copilot.",
-            ide: "Markdown-Outlines lassen sich direkt als Marp/Slidev-Decks rendern.",
-            agent: "Mit _index.md stellt der Agent sicher, dass keine wichtige Gegenaussage fehlt.",
+            web: "Web-Chat: Prüfe erst nur die 5 Action-Titles — erzählen sie schon allein die gesamte Geschichte?",
+            desktop:
+              "Desktop & Ordner: Ghost Decks sparen 70 % Nacharbeit, weil die Logik vor dem Layout steht.",
+            ide: "IDE & Editor: Die explizite Verbotsliste hält den Stil sofort menschlich und präzise.",
+            agent: "Code-Agent: Über _index.md stellt der Agent sicher, dass keine Gegenposition fehlt.",
           },
           expectedGoodSignals: [
-            "Alle 5 Titel sind vollständige Kernaussagen statt 1-Wort-Überschriften.",
-            "Klare SCQA-Dramaturgie von Ausgangslage bis Empfehlung.",
+            "Alle 5 Action-Titles sind vollständige Kernaussagen <= 15 Wörter.",
+            "Keines der verbotenen Buzzwords (Synergie, transformativ, nahtlos, robust, Leverage) taucht auf; Lücken sind mit [DATA NEEDED] / [Nicht in Quelle] markiert.",
           ],
           commonPitfalls: [
-            "Langweilige Titel wie ‚Folie 2: Daten & Fakten‘ statt ‚Folie 2: Guardrails senken Halluzinationen auf 0‘.",
+            "Generische Titel wie ‚Folie 2: Überblick‘ oder aufgeblähte KI-Adjektive.",
           ],
         },
         {
           id: "s-step-2",
           num: "02",
-          title: "Folien-Blueprint: Visuals, 3 Bullets & Sprechernotizen",
+          title: "Corporate-Safe Render (HTML / M365 Copilot / Marp)",
           durationMin: 12,
           instruction:
-            "Arbeite jede Folie aus: max. 3 kurze Bullets, konkreter Visual-/Diagramm-Vorschlag, exakte Quellen und 2–3 Sätze Sprechernotiz.",
+            "Setze das Ghost Deck ohne Schatten-IT im sicheren Firmen-Workflow um: als eigenständige HTML-Präsentation, M365-Copilot-/Firmen-Master-Gliederung oder lokales Marp-Deck (mit Proxy-Fallback).",
           promptsByMode: {
-            web: `Baue jetzt aus der Storyline den vollständigen 5-Folien-Blueprint (Folie 1 bis Folie 5):\nPro Folie verbindlich:\n- Action-Title\n- Max. 3 knappe Bullets (je max. 12 Wörter) mit (datei.md)\n- Visual-Vorschlag (z. B. Vorher/Nachher-Vergleich, Balkendiagramm, 2x2-Matrix)\n- Sprechernotiz (2–3 Sätze für die Moderation)\nAuf Folie 5 zwingend ein Kasten „Offene Lücken / [Nicht in Quelle]“.`,
-            desktop: `Erstelle auf Basis der Storyline einen vollständigen 5-Folien-Blueprint mit Action-Titles, max. 3 Bullets, Visual-Specs, Sprechernotizen, (datei.md)-Belegen und Offene-Lücken-Kasten.`,
-            ide: `Schreibe in sandbox/deck-blueprint.md (Marp-/Markdown-Format mit --- Trennern) 5 vollständige Folien inkl. Visual-Spezifikation, Sprechernotizen (<!-- Notiz: ... -->), (datei.md) und [Nicht in Quelle].`,
-            agent: `Erzeuge sandbox/deck-blueprint.md als 5-Folien-Deck (Action-Titles, max. 3 Bullets, Visual-Spec, Sprechernotizen, (datei.md) und Offene Lücken).`,
+            web: `Baue jetzt aus dem Ghost Deck die 5 Folien corporate-sicher aus (keine externen Cloud-Dienste nötig):\nPro Folie verbindlich:\n- Action-Title (<= 15 Wörter)\n- Max. 3 knappe Bullets (je max. 12 Wörter) mit (datei.md)\n- Konkreter Chart-/Layout-Vorschlag (z. B. Vorher/Nachher, Balkendiagramm, 2x2-Matrix)\n- Sprechernotiz (2–3 Sätze)\nAuf Folie 5 zwingend ein Kasten „Offene Lücken / [DATA NEEDED] / [Nicht in Quelle]“. Optional: als interaktive 5-Folien-HTML-Vorschau ausgeben oder als Gliederung für PowerPoint-Firmen-Master / M365 Copilot formatieren.`,
+            desktop: `Erstelle aus dem Ghost Deck einen Corporate-Safe Render: wahlweise eine direkt in den PowerPoint-Firmen-Master / M365 Copilot übernehmbare Gliederung ODER eine offline lauffähige 5-Folien-HTML-Präsentation (max. 3 Bullets je Folie, Visual-Spec, Sprechernotizen, (datei.md) und Lücken-Kasten).`,
+            ide: `Schreibe sandbox/deck-blueprint.md im Marp-Format (--- Trenner, Action-Titles, max. 3 Bullets, Visual-Spec, <!-- Notiz: ... -->, (datei.md), [DATA NEEDED]) UND/ODER erzeuge eine eigenständige sandbox/deck-preview.html mit Pfeiltasten-Navigation (ohne externe CDNs).`,
+            agent: `Erzeuge sandbox/deck-blueprint.md (5 Folien, Action-Titles, max. 3 Bullets, Visual-Spec, Sprechernotizen, (datei.md), Offene Lücken). Hinweis für Export: falls \`npx @marp-team/marp-cli\` hinter Firmen-Proxy blockiert ist, nutze direkt eine eigenständige sandbox/deck-preview.html ohne externe Abhängigkeiten.`,
           },
           toolTips: {
-            web: "Für M365 Copilot in PowerPoint: Blueprint als Gliederungstext einfügen — oder direkt in Gamma / Claude Artifacts als Folien rendern.",
-            desktop: "Markdown mit --- lässt sich direkt in Gamma oder Marp einfügen; für klassisches PowerPoint als Word-Gliederung oder per Marp-PPTX-Export übernehmen.",
-            ide: "Mit der VS-Code-Erweiterung ‚Marp for VS Code‘ (oder Marp CLI) siehst du sofort echte Folien + PDF/PPTX-Export.",
-            agent: "Mit Marp CLI (npx @marp-team/marp-cli) lässt sich sandbox/deck-blueprint.md direkt als HTML-, PDF- oder PPTX-Deck exportieren.",
+            web: "Web-Chat: Keine fremden Shadow-IT-Websites nötig — nutze Corporate PowerPoint-Master, M365 Copilot oder ein lokales HTML-Deck.",
+            desktop:
+              "Desktop & Ordner: Markdown mit --- oder eine strukturierte Word-/RTF-Gliederung lässt sich sauber in deinen PowerPoint-Firmen-Master importieren.",
+            ide: "IDE & Editor: Mit ‚Marp for VS Code‘ oder lokalem HTML-Export bleibt alles zu 100 % im Workspace.",
+            agent: "Code-Agent: Bei Proxy-Sperre gegen npx sofort auf reines Offline-HTML-Deck ausweichen.",
           },
           expectedGoodSignals: [
-            "Keine Textwüsten (max. 3 Bullets je Folie).",
-            "Jede Folie hat Visual-Spec + Sprechernotiz + (datei.md).",
+            "Keine Textwüsten (max. 3 Bullets je Folie, Action-Titles <= 15 Wörter).",
+            "Sprechernotizen getrennt vom Folienkörper, Quellen (datei.md) + [DATA NEEDED] sichtbar.",
           ],
-          commonPitfalls: ["Sprechernotizen vergessen und ganzen Vortrag auf die Folie gepackt."],
+          commonPitfalls: [
+            "Vertrauliche Gliederungen in ungeprüfte Dritt-Tools kopiert oder ganze Reden auf die Folie gepackt.",
+          ],
         },
         {
           id: "s-step-3",
           num: "03",
-          title: "Executive-Critique & Deck-Export prüfen",
+          title: "4-Punkte-Vorlese-Titeltest & Frischer Visual-QA-Check",
           durationMin: 10,
           instruction:
-            "Lass eine kritische Vorstands-Prüfung über deinen Blueprint laufen (und erstelle optional eine HTML-/PowerPoint-Vorschau), danach im Output-Validator abnehmen.",
+            "Mache den 4-Punkte-Vorlese-Titeltest, prüfe dein Deck in einem FRISCHEN Chat (Visual- & Fakten-QA) und validiere es unten im Output-Validator.",
           promptsByMode: {
-            web: `Prüfe unseren 5-Folien-Blueprint wie ein kritischer Lenkungsausschuss:\n1. Welche Folie hat noch zu viel Text oder keinen klaren Action-Title?\n2. Ist jede Zahl durch (datei.md) gedeckt?\n3. Gib die überarbeitete Endfassung (oder als interaktive 5-Folien-HTML-Vorschau in Artifacts/Canvas) aus.`,
-            desktop: `Prüfe den Blueprint auf Folien-Überladung und unbelegte Aussagen und bereite ihn sauber für PowerPoint / M365 Copilot bzw. Gamma/Marp auf.`,
-            ide: `Prüfe sandbox/deck-blueprint.md auf Action-Titles, Faktenbelege und Sprechernotizen und erzeuge optional sandbox/deck-preview.html mit Pfeiltasten-Navigation.`,
-            agent: `Prüfe sandbox/deck-blueprint.md gegen alle Quelldateien (verify_claim) und erzeuge eine saubere Endfassung.`,
+            web: `NEUER CHAT (frischer Visual- & Storyline-QA): Prüfe mein 5-Folien-Deck streng anhand von 4 Punkten:\n1. Vorlese-Titeltest: Ergeben die 5 Action-Titles laut hintereinander vorgelesen eine lückenlose Story ohne Folienbody?\n2. Floskel- & Längen-Check: Alle Titel <= 15 Wörter, keine verbotenen Buzzwords (Synergie, transformativ, nahtlos, robust, Leverage)?\n3. Visual-QA: Gibt es überfüllte Folien (> 3 Bullets) oder fehlende Visual-Specs/Sprechernotizen?\n4. Fakten-Check: Jede Zahl mit (datei.md) belegt und Lücken als [DATA NEEDED] / [Nicht in Quelle] markiert?\nKorrigiere erkannte Mängel und gib die Endfassung für den Output-Validator aus.`,
+            desktop: `Prüfe im frischen Chat alle 4 Punkte (Vorlese-Titeltest, Floskelfreiheit, Visual-Dichte & Belege gegen Knowledge Folder) und übernimm das korrigierte Deck für deinen PowerPoint-Master bzw. den Output-Validator.`,
+            ide: `Prüfe sandbox/deck-blueprint.md bzw. sandbox/deck-preview.html im frischen Chat auf Vorlese-Titeltest, Floskelfreiheit, visuelles Überlaufen (Screenshot/Preview) sowie (datei.md)-Belege.`,
+            agent: `Führe im frischen Kontext den 4-Punkte-Vorlese- & Visual-QA-Check auf sandbox/deck-blueprint.md durch, prüfe alle Zahlen mit verify_claim und liefere die Endfassung.`,
           },
           toolTips: {
-            web: "Füge deinen fertigen Folien-Blueprint unten in den Output-Validator ein!",
-            desktop: "Behalte die Lücken-Folie bei — das schafft sofort Vertrauen beim Publikum.",
-            ide: "Prüfe das fertige Markdown-Deck auch direkt unten im Output-Validator.",
-            agent: "Jede Zahl auf einer Folie lässt sich vor dem Termin gegen den Vault verifizieren.",
+            web: "Web-Chat: Füge die finale 5-Folien-Fassung unten in den Output-Validator ein!",
+            desktop:
+              "Desktop & Ordner: Die offene Lücken-Folie [DATA NEEDED] schafft sofort Glaubwürdigkeit beim Management.",
+            ide: "IDE & Editor: Prüfe die finale Markdown-/HTML-Fassung auch unten im Output-Validator.",
+            agent: "Code-Agent: Jede Zahl auf einer Folie lässt sich vor dem Termin gegen den Vault verifizieren.",
           },
-          expectedGoodSignals: ["Output-Validator bestätigt >= 4 Folien, SCQA, Belege & Sprechernotizen."],
-          commonPitfalls: ["Folien mit erfundenen Zahlen ‚aufgehübscht‘."],
+          expectedGoodSignals: [
+            "Die 5 Action-Titles ergeben laut vorgelesen eine klare SCQA-Argumentation.",
+            "Output-Validator bestätigt >= 4 Folien, SCQA, Belege & Sprechernotizen.",
+          ],
+          commonPitfalls: [
+            "Folien mit geschätzten Zahlen aufgefüllt statt [DATA NEEDED] stehen zu lassen.",
+          ],
         },
       ],
       rubric: [
         {
           id: "r-pres-scqa",
-          criterion: "Klare SCQA-Dramaturgie mit aussagekräftigen Action-Titles",
-          howToCheck: "Die Folientitel allein erzählen schon den roten Faden.",
+          criterion: "SCQA Ghost Deck mit Action-Titles (<= 15 Wörter) besteht den Vorlese-Test",
+          howToCheck: "Die 5 Titel allein erzählen den roten Faden ohne Buzzwords.",
           required: true,
         },
         {
           id: "r-pres-concise",
-          criterion: "Keine Textwände — max. 3 Bullets + konkrete Visual-Idee pro Folie",
-          howToCheck: "Jede Folie benennt ein passendes Schaubild/Layout.",
+          criterion: "Corporate-Safe Render: max. 3 Bullets + konkrete Visual-Spec je Folie",
+          howToCheck: "Sauber als HTML-Deck / M365-Master-Gliederung / Marp ohne Shadow-IT.",
           required: true,
         },
         {
@@ -365,106 +434,117 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
         },
         {
           id: "r-pres-gaps",
-          criterion: "Offene Punkte / [Nicht in Quelle] explizit auf Folie markiert",
-          howToCheck: "Keine fehlenden Daten stillschweigend ergänzt.",
+          criterion: "Offene Punkte als [DATA NEEDED] / [Nicht in Quelle] & ohne KI-Floskeln",
+          howToCheck: "Keine erfundenen Daten und keine verbotenen Buzzwords.",
           required: false,
         },
       ],
     },
     {
       id: "everyday-ai",
-      title: "Ziel 4 · KI im Arbeitsalltag",
-      shortLabel: "KI im Arbeitsalltag",
-      badge: "Workflows · Review · Regelbuch",
-      audienceHint: "Für alle Rollen: Meetings, Mails, Dokument-Reviews & ein persönliches KI-Betriebssystem für Montagmorgen.",
+      title: "Ziel 4 · KI im Alltag (Scrubbing → Ungespoilertes Redlining → Playbook)",
+      shortLabel: GOAL_LABELS["everyday-ai"],
+      badge: "PII-Scrubbing · Redlining · Stakeholder-Pushback · Compound Rule",
+      audienceHint:
+        "Für alle Rollen: sicheres Anonymisieren vor dem Upload, ungespoilertes Fakten-Redlining und ein persönliches 72h-Playbook.",
       durationLabel: "30 Min. Ziel-Labor",
       outcomeSummary:
-        "Du baust eine wiederverwendbare Meeting-/Dokument-Pipeline, entlarvst versteckte Entwurfsfehler per Faktencheck und nimmst dein getestetes Regelbuch (Projects / Gems / AGENTS.md) mit.",
+        "Du lernst in 3 Min. „Scrubbing the Data Room“ (Platzhalter + Skalierungsfaktor + Code-Rechenregel für Zahlen), entlarvst versteckte Entwurfsfehler ohne Spoiler samt Stakeholder-Pushback-Simulation und nimmst dein getestetes Regelbuch + 72h-Montagsanker mit.",
       validatorPreset: "everyday-ai",
       steps: [
         {
           id: "e-step-1",
           num: "01",
-          title: "Dokument-/Meeting-zu-Aktionen-Pipeline",
+          title: "„Scrubbing the Data Room“ + Notes-zu-Aktionen",
           durationMin: 10,
-          instruction: `Verwandle komplexe Unterlagen aus „${domain}“ in ein verbindliches Beschluss- & Aufgaben-Protokoll — ohne dass die KI Fristen oder Zuständigkeiten dazuerfindet.`,
+          instruction: `Starte mit dem 3-Min.-Anonymisierungs-Check ([BANK_A] + Faktor × 0,73) und verwandle ${everydayContextLabel} (${s1}.md, ${s2}.md, ${sRisk}.md) in ein klares Aktionsprotokoll. Wichtig: Tabellen-/CSV-Zahlen nie im Kopf schätzen lassen, sondern per Python/Code berechnen!`,
           promptsByMode: {
-            web: `Erstelle aus den beigefügten Unterlagen (${s1}.md, ${s2}.md, ${s3}.md) ein klares Ergebnis- & Aktionsprotokoll für unser Team:\n1. Zusammenfassung & Entscheidungen (max. 4 Punkte mit (datei.md))\n2. Aufgaben-Tabelle: Aufgabe | Verantwortlich (Owner) | Frist (wenn fehlend: zwingend „[Noch klären]“)\n3. Risiken & Offene Fragen (Fehlendes als „[Nicht in Quelle]“).\nErfinde KEINE Termine, Namen oder Budgets hinzu.`,
-            desktop: `Lies die Dateien aus ${stage2Dir}/ (Cowork) bzw. deinem Knowledge Folder (Langdock / Projects / Gems) und erstelle ein strukturiertes Ergebnisprotokoll (Entscheidungen, Aufgaben mit Owner/Frist oder [Noch klären], Risiken/Offene Fragen mit (datei.md)).`,
-            ide: `Nutze AGENTS.md und die Quelldateien im aktuellen Workspace, um ein strukturiertes Aktionsprotokoll mit Entscheidungen, Aufgaben (Owner/Frist oder [Noch klären]), Risiken und (datei.md)-Quellen zu erstellen.`,
-            agent: `Nutze search_vault (--module ${modId}) und erzeuge ein strukturiertes Aktionsprotokoll (Entscheidungen, Aufgaben mit Owner/Frist oder [Noch klären], Risiken, (datei.md)).`,
+            web: `TEIL 1 (3-Min. „Scrubbing the Data Room“): Zeige kurz in 3 Zeilen, wie echte Projektnotizen vor einem externen Chat maskiert werden (Namen/Mandanten → [BANK_A], reale Beträge → Faktor × 0,73) + beachte die Regel: Excel-/CSV-Berechnungen IMMER per Code/Python ausführen, nie sprachlich schätzen!\n\nTEIL 2 (Aktionsprotokoll auf unseren sicheren Übungsdaten ${s1}.md, ${s2}.md, ${sRisk}.md):\n1. Zusammenfassung & Entscheidungen (max. 4 Punkte mit (datei.md))\n2. Aufgaben-Tabelle: Aufgabe | Owner | Frist (wenn fehlend: zwingend „[Noch klären]“)\n3. Risiken & Offene Fragen (Fehlendes als „[Nicht in Quelle]“). Erfinde KEINE Termine oder Namen.`,
+            desktop: `Prüfe zuerst die 2 goldenen Alltagsregeln (PII maskieren mit [BANK_A] + × 0,73 vor Cloud-Upload; Excel/CSV-Zahlen stets per Python/Code rechnen). Lies dann ${s1}.md, ${s2}.md und ${sRisk}.md aus ${stage2Dir}/ bzw. deinem Knowledge Folder und erstelle das Aktionsprotokoll (Entscheidungen, Aufgaben mit Owner/Frist oder [Noch klären], Risiken mit (datei.md)).`,
+            ide: `Nutze AGENTS.md sowie ${s1}.md, ${s2}.md und ${sRisk}.md im Workspace: Erstelle ein strukturiertes Aktionsprotokoll (Entscheidungen, Aufgaben-Tabelle mit Owner/Frist oder [Noch klären], Risiken mit (datei.md)-Quellen) und ergänze eine kurze Python/Code-Prüfregel für Zahlenberechnungen aus CSV/Excel.`,
+            agent: `Nutze search_vault (--module ${modId}) zu ${s1}, ${s2} und ${sRisk} und erzeuge ein Aktionsprotokoll (Entscheidungen, Aufgaben mit Owner/Frist oder [Noch klären], Risiken, (datei.md)) inkl. Anonymisierungs- & Code-Rechenregel.`,
           },
           toolTips: {
-            web: "Ideal für Teams-Protokolle, E-Mail-Zusammenfassungen und Status-Updates.",
-            desktop: "In Langdock Assistants oder Claude/ChatGPT Projects einmal als Vorlage speichern.",
-            ide: "Eignet sich perfekt für PR-/ADR-/Runbook-Zusammenfassungen im Repo.",
-            agent: "Reproduzierbar für tägliche Status-Checks über ganze Ordner.",
+            web: "Web-Chat: Erst anonymisieren ([BANK_A], × 0,73), dann einfügen — und bei Excel/CSV immer ‚Berechne via Code/Python‘ aktivieren.",
+            desktop:
+              "Desktop & Ordner: In Langdock Assistants oder Projects als feste Alltags-Vorlage speichern.",
+            ide: "IDE & Editor: Ideal für Runbook-, ADR- und Meeting-Protokolle direkt im Repo.",
+            agent: "Code-Agent: Python-Skripte rechnen Summen, Quoten und Deltas deterministisch statt geraten.",
           },
           expectedGoodSignals: [
-            "Entscheidungen, Aufgaben, Owner/Fristen und Risiken klar getrennt.",
-            "Fehlende Zuständigkeiten erscheinen ehrlich als [Noch klären] / [Nicht in Quelle].",
+            "Anonymisierungs-Schema ([BANK_A] + × 0,73) und Code-Rechenregel für Excel/CSV benannt.",
+            "Entscheidungen, Aufgaben ([Noch klären] bei fehlender Frist) und Risiken sauber mit (datei.md) getrennt.",
           ],
           commonPitfalls: [
-            "KI erfindet ‚bis Ende der Woche‘ oder ‚Team-Lead‘, wenn keine Frist im Text steht.",
+            "Echte Namen/Beträge in externe Chats kopiert oder KI Summen im Freitext addieren lassen.",
           ],
         },
         {
           id: "e-step-2",
           num: "02",
-          title: "Faktencheck & kritisches Entwurfs-Redlining",
+          title: "Ungespoilertes Redlining + Stakeholder-Pushback",
           durationMin: 10,
           instruction:
-            "Nutze unten den In-Browser Faktenprüfer ODER lass deine KI einen fehlerhaften Textentwurf Satz für Satz gegen unsere Dateien gegenprüfen.",
+            "Lass die KI einen ungespoilerten Entwurf Satz für Satz gegen die Originaldateien redlinen (ohne ihr vorab zu verraten, wo der Fehler steckt!) und simuliere danach 2 harte Stakeholder-Rückfragen.",
           promptsByMode: {
-            web: `Prüfe den folgenden kurzen Entwurf kritisch gegen unsere beigefügten Dateien und markiere jeden Satz als [Belegt (datei.md)], [Widerspruch] oder [Nicht in Quelle]:\n„Laut unseren Unterlagen gilt beim Kennwert aus ${q4File} der Wert ${q4Mutated}, außerdem deckt unser Material bereits das Thema ${trapTopic} vollständig ab.“\n(Kontrollhinweis zum Abgleich: ${q4Fact}.)`,
-            desktop: `Prüfe kritisch gemäß den Leitplanken (Faktenprüfung-Skill in ${stage2Dir}/ bzw. Assistant Instructions) die Aussage „${q4Mutated}“ (${q4Fact}) sowie „${trapTopic}“ — zeige exakt, welche Datei was belegt.`,
-            ide: `Prüfe gegen _index.md und die Quelldateien im aktuellen Workspace einzeln mit Belegt / Widerspruch / Nicht in Quelle: (1) den Kernwert aus ${q4File} (${q4Fact}), (2) die Behauptung „${trapTopic}“.`,
-            agent: `Rufe verify_claim (--module ${modId}) für mindestens 2 Aussagen (eine wahre, eine widersprüchliche/Fangfrage wie ${q4Fact}) auf und dokumentiere das Ergebnis.`,
+            web: `Prüfe den folgenden Entwurf UNVOREINGENOMMEN Satz für Satz gegen unsere beigefügten Dateien und markiere jeden Satz mit [Belegt (datei.md)], [Widerspruch (datei.md)] oder [Nicht in Quelle]:\n„Laut unseren Unterlagen gilt beim Kennwert aus ${q4File} der Wert ${q4Mutated}; außerdem deckt unser Material bereits das Thema ${trapTopic} vollständig ab.“\n\nDanach wechsle in die Rolle eines skeptischen Stakeholders und stelle mir 2 harte kritische Rückfragen zu diesem Entwurf, auf die ich vor dem Versand eine belastbare Antwort brauche.`,
+            desktop: `Prüfe gemäß deinen Leitplanken (Faktenprüfung-Skill in ${stage2Dir}/ bzw. Assistant Instructions) den folgenden Entwurf Satz für Satz gegen die Quelldateien (Markierung: Belegt / Widerspruch / Nicht in Quelle): „Der Kennwert aus ${q4File} liegt bei ${q4Mutated}, und ${trapTopic} ist abgedeckt.“ Simuliere danach 2 kritische Stakeholder-Rückfragen.`,
+            ide: `Prüfe gegen _index.md und die Quelldateien im aktuellen Workspace einzeln mit Belegt / Widerspruch / Nicht in Quelle: (1) „In ${q4File} gilt ${q4Mutated}“, (2) „Unser Material deckt ${trapTopic} ab“. Formuliere anschließend 2 kritische Rückfragen eines skeptischen Stakeholders.`,
+            agent: `Rufe verify_claim (--module ${modId}) ungespoilert für diese zwei Behauptungen auf: (1) „In ${q4File} gilt der Wert ${q4Mutated}“, (2) „${trapTopic} ist in unseren Dokumenten enthalten“. Dokumentiere das Redlining und ergänze 2 skeptische Stakeholder-Rückfragen.`,
           },
           toolTips: {
-            web: "Nutze parallel unten das „Live-Suche & Faktenprüfer“-Labor direkt hier im Browser!",
-            desktop: "So prüfst du Entwürfe von Kolleg:innen oder eigene Mails vor dem Versand.",
-            ide: "Hilft auch beim Abgleich von Doku vs. echtem Code.",
-            agent: "verify_claim erkennt jetzt auch Zahlenwidersprüche und Verneinungen!",
+            web: "Web-Chat: Nutze parallel unten das „Live-Suche & Faktenprüfer“-Labor direkt im Browser!",
+            desktop:
+              "Desktop & Ordner: So prüfst du Entwürfe von Kolleg:innen oder eigene Mails vor dem Versand.",
+            ide: "IDE & Editor: Hilft auch beim Abgleich von Doku vs. echtem Code/Konfiguration.",
+            agent: "Code-Agent: verify_claim prüft Zahlen- und Negationswidersprüche direkt gegen den Korpus.",
           },
           expectedGoodSignals: [
-            "Mindestens 1 belegte Aussage und 1 Widerspruch/Fangfrage sauber getrennt.",
+            `Soll-Abgleich für dich (nicht in den Prompt kopieren!): ${q4HumanCheckNote} — die KI muss diesen Wert treu an der vorliegenden Datei messen bzw. bei Original-Korpus als Widerspruch erkennen.`,
+            `„${trapTopic}“ wird als [Nicht in Quelle] entlarvt und 2 harte Stakeholder-Rückfragen werden gestellt.`,
           ],
-          commonPitfalls: ["KI nickt falsche Zahlen im Entwurf einfach höflich ab."],
+          commonPitfalls: [
+            "Den erwarteten Lösungswert schon im Prompt verraten — dann testest du nur Nachplappern statt echtem Redlining.",
+          ],
         },
         {
           id: "e-step-3",
           num: "03",
-          title: "Persönliches KI-Betriebssystem + Entscheidungs-Check",
+          title: "Compound Playbook + 1-Task-72h-Montagsanker",
           durationMin: 10,
           isActionStep: true,
           actionTargetId: "output-validator-section",
           instruction:
-            "Prüfe dein Aktionsprotokoll im Output-Validator und baue darunter in der Regel-Werkbank deine fertige Hausregel für Montagmorgen.",
+            "Prüfe dein Aktionsprotokoll im Output-Validator, baue darunter in der Regel-Werkbank deine Hausregel (AGENTS.md / Assistant Instructions) und lege genau 1 konkreten Montags-Task für die nächsten 72 Stunden fest.",
           promptsByMode: {
-            web: "Füge dein Aktionsprotokoll unten in den Output-Validator ein und erstelle danach in der Regel-Werkbank deine Custom Instructions inkl. Test-Fangfrage.",
-            desktop: "Prüfe dein Ergebnis unten im Output-Validator und exportiere dein Takeaway-Kit für deinen Projektordner bzw. Assistant.",
-            ide: "Prüfe dein Ergebnis unten im Output-Validator und sichere deine getestete AGENTS.md über die Regel-Werkbank.",
-            agent: "Prüfe dein Ergebnis unten im Output-Validator und sichere deine getestete AGENTS.md + Fangfrage als Takeaway-Kit.",
+            web: "1) Füge dein Aktionsprotokoll unten in den Output-Validator ein.\n2) Erstelle in der Regel-Werkbank deine dauerhaften Assistant-/Custom Instructions inkl. Test-Fangfrage.\n3) Definiere deinen 72h-Montagsanker: WELCHE eine wiederkehrende Aufgabe ab Montagmorgen erledigst du zuerst mit Anonymisierung + diesem Regelbuch?",
+            desktop:
+              "Prüfe dein Ergebnis unten im Output-Validator, exportiere dein Takeaway-Kit für deinen Projektordner bzw. Langdock Assistant und notiere dir genau 1 konkreten 72h-Montagsanker.",
+            ide: "Prüfe dein Ergebnis unten im Output-Validator, sichere deine getestete AGENTS.md über die Regel-Werkbank und halte deinen 1. konkreten 72h-Anwendungsfall fest.",
+            agent:
+              "Prüfe dein Ergebnis unten im Output-Validator, sichere deine getestete AGENTS.md + Fangfrage als Takeaway-Kit und lege deinen 72h-Montagsanker fest.",
           },
           toolTips: {
-            web: "Wann KI NICHT nutzen? Bei echten Kundendaten, Personaldaten oder unklaren Verträgen im offenen Chat!",
-            desktop: "Anonymisiere Namen/Kontonummern immer zuerst vor dem Hochladen.",
-            ide: "Lege vertrauliche Dateien immer in .gitignore / lokale Ignore-Listen.",
-            agent: "Datenschutz-Regel Nr. 1: Nie echte Kundendaten an externe Modelle senden.",
+            web: "Web-Chat: Wann KI NICHT nutzen? Bei unanonymisierten Kundendaten, Personaldaten oder unklaren Verträgen im offenen Chat!",
+            desktop:
+              "Desktop & Ordner: Achte auf die ‚Lethal Trifecta‘ (private Daten + fremder Input + Außenwirkung nie unkontrolliert kombinieren).",
+            ide: "IDE & Editor: Vertrauliche Dateien immer per .gitignore / Ignore-Regeln schützen.",
+            agent: "Code-Agent: Datenschutz-Regel Nr. 1: Nie echte Kundendaten an externe Modelle senden.",
           },
           expectedGoodSignals: [
             "Output-Validator + 4-Säulen-Regelbuch beide grün.",
-            "Takeaway-Kit heruntergeladen.",
+            "Takeaway-Kit heruntergeladen und genau 1 konkreter 72h-Montagsanker benannt.",
           ],
-          commonPitfalls: ["Regel gebaut, aber nie mit einer eigenen Fangfrage getestet."],
+          commonPitfalls: [
+            "Zu viel auf einmal vornehmen statt genau 1 Aufgabe innerhalb von 72 Stunden wirklich umzusetzen.",
+          ],
         },
       ],
       rubric: [
         {
           id: "r-day-actions",
-          criterion: "Protokoll trennt Entscheidungen, Aufgaben (Owner/Frist) & Risiken",
-          howToCheck: "Output-Validator bestätigt alle 4 Struktur-Blöcke.",
+          criterion: "Scrubbing-Schema ([BANK_A] + × 0,73), Code-Rechenregel & strukturiertes Protokoll",
+          howToCheck: "Output-Validator bestätigt alle Struktur-Blöcke und klare Rollen/Fristen.",
           required: true,
         },
         {
@@ -475,14 +555,14 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
         },
         {
           id: "r-day-factcheck",
-          criterion: "Mindestens 1 Faktencheck oder Entwurfs-Redlining durchgeführt",
-          howToCheck: "Live-Prüfer genutzt oder Entwurfsfehler mit (datei.md) aufgedeckt.",
+          criterion: "Ungespoilertes Redlining & Stakeholder-Pushback durchgeführt",
+          howToCheck: "Entwurfsfehler + Fangfrage ohne vorherigen Lösungshinweis mit (datei.md) aufgedeckt.",
           required: true,
         },
         {
           id: "r-day-rulebook",
-          criterion: "Persönliche Hausregel + Fangfrage für Montagmorgen validiert",
-          howToCheck: "Regel-Werkbank zeigt 4/4 Säulen erfüllt.",
+          criterion: "Compound Playbook (AGENTS.md / Assistant) + 72h-Montagsanker gesichert",
+          howToCheck: "Regel-Werkbank zeigt 4/4 Säulen erfüllt und 1 Startaufgabe ist gewählt.",
           required: false,
         },
       ],

@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
+  { name: "splitscreen", width: 720, height: 900 },
   { name: "laptop", width: 1280, height: 720 },
   { name: "beamer", width: 1920, height: 1080 },
 ];
@@ -11,6 +12,7 @@ const ROUTES = [
   { name: "app", hash: "#/" },
   { name: "hub", hash: "#/hub" },
   { name: "beamer", hash: "#/beamer" },
+  { name: "beamer-presenter", hash: "#/beamer-presenter" },
   { name: "methods", hash: "#/methods" },
   { name: "stages", hash: "#/stages" },
   { name: "paths", hash: "#/paths" },
@@ -49,7 +51,7 @@ test.describe("Subpath (/CCF-ai-workshop/), responsive layouts, zero console/net
   });
 
   for (const vp of VIEWPORTS) {
-    test(`no horizontal overflow at ${vp.name} (${vp.width}x${vp.height}) across all 7 routes`, async ({
+    test(`no horizontal overflow at ${vp.name} (${vp.width}x${vp.height}) across all ${ROUTES.length} routes`, async ({
       page,
     }) => {
       await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));

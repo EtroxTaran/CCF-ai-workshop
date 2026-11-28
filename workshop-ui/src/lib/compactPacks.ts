@@ -14,7 +14,9 @@ function parseExpressSections(expressContent: string): ExpressSection[] {
   let currentLines: string[] = [];
 
   for (const line of lines) {
-    const headerMatch = line.match(/^===\s*([a-z0-9_-]+)\.md(?:\s+\(.*\))?\s*===\s*$/i);
+    const headerMatch = line.match(
+      /^===\s*(?:[^=\r\n]*\/)?([a-z0-9_-]+)(?:\.md)?(?:\s+\(.*\))?\s*===\s*$/i
+    );
     if (headerMatch) {
       if (currentLines.length > 0) {
         sections.push({
@@ -39,32 +41,106 @@ function parseExpressSections(expressContent: string): ExpressSection[] {
   return sections.filter((s) => s.block.length > 0);
 }
 
+export interface CompactSliceResult {
+  text: string;
+  charCount: number;
+  originalCharCount: number;
+  wasTrimmed: boolean;
+  matchedSlugs: string[];
+  missingSlugs: string[];
+}
+
+/**
+ * Slices an express-package string (with `=== slug.md ===` sections) down to the requested slugs
+ * and reports exact trimmed character counts as well as matched/missing slugs.
+ * Returns `text: ""` if target slugs were specified and none matched (preventing silent full-pack fallback).
+ */
+export function sliceExpressBySlugsWithStats(
+  expressContent: string,
+  slugs: string[],
+  maxChars: number = MAX_SAFE_CLIPBOARD_CHARS
+): CompactSliceResult {
+  const raw = String(expressContent || "").trim();
+  if (!raw) {
+    return {
+      text: "",
+      charCount: 0,
+      originalCharCount: 0,
+      wasTrimmed: false,
+      matchedSlugs: [],
+      missingSlugs: [],
+    };
+  }
+
+  const orderedTargets = slugs
+    .map((s) => String(s || "").trim().toLowerCase().replace(/\.md$/, ""))
+    .filter(Boolean);
+  const normalizedTarget = new Set(orderedTargets);
+
+  if (normalizedTarget.size === 0) {
+    const text = compactToCharLimit(raw, maxChars);
+    return {
+      text,
+      charCount: text.length,
+      originalCharCount: raw.length,
+      wasTrimmed: text.length < raw.length,
+      matchedSlugs: [],
+      missingSlugs: [],
+    };
+  }
+
+  const sections = parseExpressSections(raw);
+  if (sections.length === 0) {
+    const text = compactToCharLimit(raw, maxChars);
+    return {
+      text,
+      charCount: text.length,
+      originalCharCount: raw.length,
+      wasTrimmed: text.length < raw.length,
+      matchedSlugs: [],
+      missingSlugs: orderedTargets,
+    };
+  }
+
+  const matched = sections.filter((s) => s.slug && normalizedTarget.has(s.slug));
+  const matchedSet = new Set(matched.map((s) => s.slug));
+  const missingSlugs = orderedTargets.filter((s) => !matchedSet.has(s));
+
+  if (matched.length === 0) {
+    // Do NOT silently fall back to the full express pack when requested slugs do not match
+    return {
+      text: "",
+      charCount: 0,
+      originalCharCount: raw.length,
+      wasTrimmed: false,
+      matchedSlugs: [],
+      missingSlugs: orderedTargets,
+    };
+  }
+
+  const selected = matched.map((s) => s.block).join("\n\n");
+  const text = compactToCharLimit(selected, maxChars);
+  return {
+    text,
+    charCount: text.length,
+    originalCharCount: selected.length,
+    wasTrimmed: text.length < selected.length,
+    matchedSlugs: matched.map((s) => s.slug),
+    missingSlugs,
+  };
+}
+
 /**
  * Slices an express-package string (with `=== slug.md ===` sections) down to the requested slugs.
  * Preserves section order from the express package and guarantees <= MAX_SAFE_CLIPBOARD_CHARS.
+ * Returns `""` if target slugs were provided and none matched.
  */
 export function sliceExpressBySlugs(
   expressContent: string,
   slugs: string[],
   maxChars: number = MAX_SAFE_CLIPBOARD_CHARS
 ): string {
-  const raw = String(expressContent || "").trim();
-  if (!raw) return "";
-  const normalizedTarget = new Set(
-    slugs.map((s) => String(s || "").trim().toLowerCase().replace(/\.md$/, "")).filter(Boolean)
-  );
-  if (normalizedTarget.size === 0) {
-    return compactToCharLimit(raw, maxChars);
-  }
-
-  const sections = parseExpressSections(raw);
-  if (sections.length === 0) {
-    return compactToCharLimit(raw, maxChars);
-  }
-
-  const matched = sections.filter((s) => s.slug && normalizedTarget.has(s.slug));
-  const selected = matched.length > 0 ? matched.map((s) => s.block).join("\n\n") : raw;
-  return compactToCharLimit(selected, maxChars);
+  return sliceExpressBySlugsWithStats(expressContent, slugs, maxChars).text;
 }
 
 function isPrimaryFocusLine(line: string, normalizedSlugs: string[]): boolean {
@@ -189,7 +265,8 @@ export function buildCompactIndex(
 }
 
 /**
- * Guarantees a clipboard string never exceeds `maxChars`, cutting cleanly at a line or word boundary.
+ * Guarantees a clipboard string never exceeds `maxChars`, cutting cleanly at a line or word boundary
+ * and reporting the exact trimmed character count in the compact footer.
  */
 export function compactToCharLimit(
   text: string,
@@ -197,13 +274,26 @@ export function compactToCharLimit(
 ): string {
   const str = String(text || "");
   if (str.length <= maxChars) return str;
-  const suffix = "\n… [Kompakt gekürzt für sicheres Web-Chat-Einfügen]";
-  const budget = Math.max(0, maxChars - suffix.length);
+  const maxReserve = 82;
+  const budget = Math.max(0, maxChars - maxReserve);
   if (budget <= 0) return str.slice(0, maxChars);
 
   const slice = str.slice(0, budget);
   const lastNewline = slice.lastIndexOf("\n");
   const cutPoint = lastNewline > budget * 0.6 ? lastNewline : slice.lastIndexOf(" ");
-  const clean = cutPoint > 0 ? slice.slice(0, cutPoint) : slice;
-  return `${clean.trimEnd()}${suffix}`;
+  const clean = (cutPoint > 0 ? slice.slice(0, cutPoint) : slice).trimEnd();
+  const buildFooter = (len: number) =>
+    `\n… [Kompakt gekürzt auf ${len} von ${str.length} Zeichen für Web-Chat]`;
+  let totalLen = clean.length + buildFooter(clean.length).length;
+  for (let i = 0; i < 3; i++) {
+    totalLen = clean.length + buildFooter(totalLen).length;
+  }
+  const footer = buildFooter(totalLen);
+  if (clean.length + footer.length <= maxChars) {
+    return `${clean}${footer}`;
+  }
+  return `${clean.slice(0, Math.max(0, maxChars - footer.length)).trimEnd()}${footer}`.slice(
+    0,
+    maxChars
+  );
 }

@@ -50,4 +50,20 @@ declare module "@shared/corpus-engine.mjs" {
       snippet: string;
     }>;
   };
+  export function lintVault(
+    articles: Record<string, unknown>[],
+    searchIndex?: Record<string, string>
+  ): {
+    totalArticles: number;
+    orphanCount: number;
+    orphans: Array<{ slug: string; title: string }>;
+    brokenLinkCount: number;
+    brokenLinks: Array<{ sourceSlug: string; targetSlug: string }>;
+    conflictCount: number;
+    conflicts: Array<{
+      topicTokens: string[];
+      claims: Array<{ slug: string; sentence: string; numbers: string[] }>;
+      reason: string;
+    }>;
+  };
 }

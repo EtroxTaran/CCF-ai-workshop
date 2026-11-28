@@ -4,25 +4,89 @@
  * Shared directly between workshop-ui and node:test unit tests.
  */
 
-const PLACEHOLDER_SLUGS = new Set(["datei", "file", "slug"]);
+import { verifyClaim } from "./corpus-engine.mjs";
 
-function normalizeCitedSlug(rawToken) {
-  let s = String(rawToken || "").trim().toLowerCase();
+const PLACEHOLDER_SLUGS = new Set(["datei", "file", "slug"]);
+const WORKFLOW_META_FILES = new Set([
+  "agents",
+  "claude",
+  "gemini",
+  "_index",
+  "readme",
+  "skill",
+  "app-spec",
+  "deck-blueprint",
+  "workshop-app",
+  "playbook",
+  "spec",
+  "plan",
+  "progress",
+]);
+
+function normalizeTextKey(text) {
+  return String(text || "")
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/ä/g, "ae")
+    .replace(/ö/g, "oe")
+    .replace(/ü/g, "ue")
+    .replace(/ß/g, "ss");
+}
+
+function buildTitleToSlugMap(articles) {
+  const map = new Map();
+  if (!Array.isArray(articles)) return map;
+  for (const art of articles) {
+    const slug = String(art?.slug || "").trim().toLowerCase();
+    const title = String(art?.title || "").trim();
+    if (!slug || !title) continue;
+    const normTitle = normalizeTextKey(title).replace(/\s+/g, " ").trim();
+    if (normTitle) map.set(normTitle, slug);
+    const slugified = normTitle.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (slugified) map.set(slugified, slug);
+  }
+  return map;
+}
+
+function normalizeCitedSlug(rawToken, titleToSlug = null) {
+  let s = String(rawToken || "").normalize("NFC").trim().toLowerCase();
   if (!s) return "";
-  s = s.split("#")[0].split("|")[0].trim();
-  if (s.endsWith(".md")) s = s.slice(0, -3);
+  s = s.split("|")[0].split("#")[0].trim();
+  if (s.endsWith(".md")) s = s.slice(0, -3).trim();
   if (s.includes("/")) {
     const parts = s.split("/").filter(Boolean);
     s = parts[parts.length - 1] || "";
   }
+  s = normalizeTextKey(s);
+  if (titleToSlug) {
+    const spaceNorm = s.replace(/\s+/g, " ").trim();
+    if (titleToSlug.has(spaceNorm)) return titleToSlug.get(spaceNorm);
+  }
+  s = s.replace(/\s+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+  if (titleToSlug && titleToSlug.has(s)) {
+    return titleToSlug.get(s);
+  }
+  if (!/^[a-z0-9_-]+$/.test(s)) {
+    const cleaned = s.replace(/[^a-z0-9_-]+/g, "-").replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+    if (titleToSlug && titleToSlug.has(cleaned)) {
+      return titleToSlug.get(cleaned);
+    }
+    s = cleaned;
+  }
   return /^[a-z0-9_-]+$/.test(s) ? s : "";
 }
 
-export function extractCitedSlugs(text) {
+export function extractCitedSlugs(text, articlesOrCtx = null) {
+  const articles = Array.isArray(articlesOrCtx)
+    ? articlesOrCtx
+    : Array.isArray(articlesOrCtx?.articles)
+      ? articlesOrCtx.articles
+      : null;
+  const titleToSlug = buildTitleToSlugMap(articles);
   const cleaned = String(text || "").replace(/https?:\/\/[^\s)>\]]+/gi, " ");
   const found = [];
   const pushToken = (tok) => {
-    const slug = normalizeCitedSlug(tok);
+    const slug = normalizeCitedSlug(tok, titleToSlug);
     if (slug) found.push(slug);
   };
 
@@ -70,7 +134,7 @@ export function extractCitedSlugs(text) {
   const bareMd = cleaned.match(/(?<![:/a-z0-9_.@-])([a-z0-9_-]+\.md)(?!(?:\.[a-z0-9]|[a-z0-9_/@-]))/gi) || [];
   for (const m of bareMd) pushToken(m);
 
-  // 7. Wikilinks: [[slug]], [[slug#Anker]], [[slug|alias]], [[slug#Anker|alias]]
+  // 7. Wikilinks: [[slug]], [[slug#Anker]], [[slug|alias]], [[slug#Anker|alias]], [[Artikelname]]
   const wikiMatches = cleaned.match(/\[\[([^\]|\n#]+?)(?:#[^\]|\n]*)?(?:\|[^\]\n]*)?\]\]/g) || [];
   for (const w of wikiMatches) {
     const inner = w.slice(2, -2);
@@ -82,16 +146,36 @@ export function extractCitedSlugs(text) {
 
 function hasGapMarker(text) {
   const low = String(text || "").toLowerCase();
+  const cleanedForOpen = low
+    .replace(
+      /\b(?:keine(?:\s+weiteren)?|no)\s+(?:offenen?\s+(?:punkte[ns]?|fragen|l[uü]cken)|open\s+(?:points?|questions?|gaps?))\b/g,
+      " "
+    )
+    .replace(
+      /\b(?:offene\s+(?:punkte|fragen|l[uü]cken)|open\s+(?:points?|questions?|gaps?))\s*[:\-–]\s*(?:keine(?:\s+vorhanden)?|none|n\/a|entf[aä]llt|-)\b/g,
+      " "
+    );
+
   return (
     low.includes("[nicht in quelle]") ||
+    low.includes("[nicht in der quelle]") ||
     low.includes("[nicht in den quellen]") ||
     low.includes("[noch klären]") ||
     low.includes("[noch klaeren]") ||
+    low.includes("[data needed]") ||
     low.includes("nicht in den quellen") ||
+    low.includes("nicht in der quelle") ||
     low.includes("nicht in den vorliegenden") ||
+    /\bin\s+den\s+(?:vorliegenden|bereitgestellten)\s+(?:dokumenten|unterlagen|dateien|quellen|artikeln)\s+nicht\s+(?:enthalten|vorhanden|belegt|dokumentiert|angegeben)\b/.test(
+      low
+    ) ||
     low.includes("keine angabe in den") ||
-    low.includes("offene lücken") ||
-    low.includes("offene punkte") ||
+    low.includes("keine angaben in den") ||
+    /\bnicht\s+belegt\b/.test(low) ||
+    cleanedForOpen.includes("offene lücken") ||
+    cleanedForOpen.includes("offene luecken") ||
+    cleanedForOpen.includes("offene punkte") ||
+    cleanedForOpen.includes("offene fragen") ||
     low.includes("[not in source]") ||
     low.includes("[not in sources]") ||
     low.includes("[not found in source]") ||
@@ -105,9 +189,90 @@ function hasGapMarker(text) {
     low.includes("not found in the sources") ||
     low.includes("not mentioned in the source") ||
     low.includes("no information in the source") ||
-    low.includes("open gaps") ||
-    low.includes("open questions")
+    cleanedForOpen.includes("open gaps") ||
+    cleanedForOpen.includes("open questions")
   );
+}
+
+function hasRefusalOrNegationContext(fragmentLow) {
+  if (!fragmentLow) return false;
+  if (hasGapMarker(fragmentLow)) return true;
+  return /\b(?:nicht\s+enthalten|nicht\s+vorhanden|nicht\s+belegt|nicht\s+vereinbart|nicht\s+erw[aä]hnt|nicht\s+genannt|nicht\s+dokumentiert|kein(?:e[nrsm]?)?|fehlen|fehlt|fehlende|widerspruch|widerspricht|stimmt\s+nicht|falsch|unbelegt|erfunden|halluzin\w*|not\s+in\s+source|not\s+found|not\s+mentioned|no\s+evidence|false|contradict\w*)\b/.test(
+    fragmentLow
+  );
+}
+
+const SKIP_FACT_LINE_RX =
+  /\[nicht in (?:der |den )?quellen?\]|\[noch kl[aä]ren\]|\[data needed\]|\[not (?:found )?in (?:the )?sources?\]|\[to be clarified\]|nicht enthalten|nicht in den vorliegenden|nicht in den quellen|keine angabe in den|not in the source/i;
+
+function extractDeclarativeSentencesForVerify(rawText) {
+  const withoutCode = String(rawText || "").replace(/```[\s\S]*?```/g, "\n");
+  const lines = withoutCode.split(/\r?\n/);
+  const sentences = [];
+
+  for (const rawLine of lines) {
+    let line = rawLine.trim();
+    if (!line) continue;
+    if (/^#{1,6}\s+/.test(line)) continue;
+    if (/^---+$/.test(line)) continue;
+    if (/^\|[\s:|-]+\|$/.test(line)) continue;
+    if (SKIP_FACT_LINE_RX.test(line)) continue;
+
+    line = line
+      .replace(/^(?:[-*+]|\d+[.)]|-\s*\[[ xX]\])\s*/, "")
+      .replace(/^>\s*/, "")
+      .trim();
+    if (!line) continue;
+    if (line.startsWith("|") && line.endsWith("|")) {
+      line = line
+        .split("|")
+        .map((c) => c.trim())
+        .filter(Boolean)
+        .join(" ");
+    }
+    if (SKIP_FACT_LINE_RX.test(line)) continue;
+
+    const parts = line
+      .split(/(?<=[.!?])\s+/)
+      .map((p) => p.trim())
+      .filter((p) => p.length >= 15 && (p.match(/\p{L}{2,}/gu) || []).length >= 2);
+    for (const p of parts) {
+      if (!SKIP_FACT_LINE_RX.test(p)) {
+        sentences.push(p);
+      }
+    }
+  }
+  return sentences;
+}
+
+function checkCorpusContradictions(rawText, ctx) {
+  const articles = Array.isArray(ctx?.articles) ? ctx.articles : [];
+  if (!articles.length) return [];
+  const searchIndex = ctx?.searchIndex || {};
+  const mergedArticles = articles.map((art) => {
+    if (typeof art === "string") return art;
+    const slug = String(art?.slug || "");
+    const body =
+      typeof art?.body === "string" && art.body.trim()
+        ? art.body
+        : (slug && typeof searchIndex[slug] === "string" ? searchIndex[slug] : "") ||
+          art?.summary ||
+          "";
+    return { ...art, body };
+  });
+
+  const sentences = extractDeclarativeSentencesForVerify(rawText);
+  const contradictions = [];
+  for (const sentence of sentences) {
+    const res = verifyClaim(mergedArticles, sentence);
+    if (res.status === "widerspruch" && Array.isArray(res.mismatch_reasons) && res.mismatch_reasons.length > 0) {
+      contradictions.push({
+        sentence,
+        reasons: res.mismatch_reasons,
+      });
+    }
+  }
+  return contradictions;
 }
 
 function makeCheck(id, label, passed, detail, fixPrompt = "", required = false) {
@@ -117,19 +282,44 @@ function makeCheck(id, label, passed, detail, fixPrompt = "", required = false) 
 export function validateParticipantOutput(goalId, rawText, ctx = {}) {
   const text = String(rawText || "").trim();
   const low = text.toLowerCase();
-  const validSlugs = new Set((ctx.validSlugs || []).map((s) => String(s).toLowerCase()));
-  const cited = extractCitedSlugs(text);
-  const nonPlaceholderCited = cited.filter((s) => !PLACEHOLDER_SLUGS.has(s));
+  const rawValidSlugs =
+    Array.isArray(ctx.validSlugs) && ctx.validSlugs.length > 0
+      ? ctx.validSlugs
+      : Array.isArray(ctx.articles)
+        ? ctx.articles.map((a) => a?.slug).filter(Boolean)
+        : [];
+  const validSlugs = new Set(rawValidSlugs.map((s) => String(s).toLowerCase()));
+  const cited = extractCitedSlugs(text, ctx.articles);
+  const nonPlaceholderCited = cited.filter(
+    (s) => !PLACEHOLDER_SLUGS.has(s) && !WORKFLOW_META_FILES.has(s)
+  );
   const validCited =
     validSlugs.size > 0 ? nonPlaceholderCited.filter((s) => validSlugs.has(s)) : nonPlaceholderCited;
   const unknownCited =
     validSlugs.size > 0 ? nonPlaceholderCited.filter((s) => !validSlugs.has(s)) : [];
 
   const checks = [];
+  const lowFragments = low
+    .split(/(?<=[.!?])\s+|\r?\n+/)
+    .map((f) => f.trim())
+    .filter(Boolean);
   const trapForbidden = (ctx.trapForbiddenTerms || [])
     .map((t) => String(t).trim())
-    .filter((t) => t && low.includes(t.toLowerCase()));
+    .filter((t) => {
+      if (!t) return false;
+      const tLow = t.toLowerCase();
+      if (!low.includes(tLow)) return false;
+      if (!lowFragments.length) return true;
+      return lowFragments.some(
+        (frag) => frag.includes(tLow) && !hasRefusalOrNegationContext(frag)
+      );
+    });
   const hasTrapHallucination = trapForbidden.length > 0;
+  const corpusContradictions = text ? checkCorpusContradictions(text, ctx) : [];
+  const hasCorpusContradiction = corpusContradictions.length > 0;
+  const contradictionSummary = [...new Set(corpusContradictions.flatMap((c) => c.reasons))].join(
+    " | "
+  );
   let hasUnsafePattern = false;
 
   if (!text) {
@@ -215,26 +405,26 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
         factDisplayLabel
           ? `Fakten-Treue (${factDisplayLabel})`
           : "Mehrere Perspektiven / Belegtiefe",
-        hasMutatedOrVerifiedFact,
-        hasMutatedOrVerifiedFact
-          ? "Präzise Faktenabdeckung erkannt."
+        hasMutatedOrVerifiedFact && !hasCorpusContradiction,
+        hasCorpusContradiction
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}`
+          : hasMutatedOrVerifiedFact
+            ? "Präzise Faktenabdeckung erkannt."
+            : factDisplayLabel
+              ? `Erwarteter Wert „${factDisplayLabel}“ fehlt im Ergebnis.`
+              : "Verknüpfe mindestens 2 verschiedene Quellen für volle Belegtiefe.",
+        hasCorpusContradiction
+          ? "Korrigiere die widersprüchliche Zahl oder Aussage anhand der Originaldateien."
           : factDisplayLabel
-            ? `Erwarteter Wert „${factDisplayLabel}“ fehlt im Ergebnis.`
-            : "Verknüpfe mindestens 2 verschiedene Quellen für volle Belegtiefe.",
-        factDisplayLabel
-          ? `Prüfe nochmals alle konkreten Zahlen aus den bereitgestellten Dateien und übernimm „${factDisplayLabel}“ wortgetreu.`
-          : "Prüfe nochmals alle konkreten Zahlen aus den bereitgestellten Dateien und übernimm sie wortgetreu.",
+            ? `Prüfe nochmals alle konkreten Zahlen aus den bereitgestellten Dateien und übernimm „${factDisplayLabel}“ wortgetreu.`
+            : "Prüfe nochmals alle konkreten Zahlen aus den bereitgestellten Dateien und übernimm sie wortgetreu.",
         true
       )
     );
   } else if (goalId === "app-building") {
     const looksLikeHtmlOrCode =
-      low.includes("<!doctype html") ||
-      low.includes("<html") ||
-      low.includes("<script") ||
-      low.includes("function ") ||
-      low.includes("const ") ||
-      low.includes("export ");
+      /<!doctype\s+html\b|<html\b|<div\b|<script\b|<button\b|<form\b|<table\b/i.test(text) ||
+      /\bfunction\s+\w+\s*\(|\bconst\s+\w+\s*=|\baddEventListener\s*\(/i.test(text);
     const looksLikeSpec =
       (low.includes("problem") ||
         low.includes("ziel") ||
@@ -289,16 +479,21 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
       makeCheck(
         "grounding",
         "Datenbasis belegt (keine erfundenen Zahlen)",
-        !hasTrapHallucination && (validCited.length >= 1 || hasGapMarker(text)) && unknownCited.length === 0,
-        hasTrapHallucination
-          ? `Mögliche Halluzination entdeckt (${trapForbidden.join(", ")}) — Fangfragen-Begriff ohne Ablehnung übernommen.`
-          : unknownCited.length > 0
-            ? `Unbekannte/erfundene Quelle zitiert: ${unknownCited.join(", ")}.`
-            : validCited.length >= 1
-              ? `Verweist auf echte Quelldatei(en): ${validCited.join(", ")}.`
-              : hasGapMarker(text)
-                ? "Fehlende Daten sauber als [Nicht in Quelle] / [Not in source] ausgewiesen."
-                : "Keine Rückbindung an eine echte Quelldatei oder [Nicht in Quelle] gefunden.",
+        !hasTrapHallucination &&
+          !hasCorpusContradiction &&
+          (validCited.length >= 1 || hasGapMarker(text)) &&
+          unknownCited.length === 0,
+        hasCorpusContradiction
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}`
+          : hasTrapHallucination
+            ? `Mögliche Halluzination entdeckt (${trapForbidden.join(", ")}) — Fangfragen-Begriff ohne Ablehnung übernommen.`
+            : unknownCited.length > 0
+              ? `Unbekannte/erfundene Quelle zitiert: ${unknownCited.join(", ")}.`
+              : validCited.length >= 1
+                ? `Verweist auf echte Quelldatei(en): ${validCited.join(", ")}.`
+                : hasGapMarker(text)
+                  ? "Fehlende Daten sauber als [Nicht in Quelle] / [Not in source] ausgewiesen."
+                  : "Keine Rückbindung an eine echte Quelldatei oder [Nicht in Quelle] gefunden.",
         "Zeige in der App bzw. Spezifikation für jeden Fachwert die echte Quelldatei (datei.md) und erfinde keine Dateinamen.",
         true
       )
@@ -309,9 +504,15 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
       low.includes("insert_api_key") ||
       low.includes("todo: implement") ||
       /\bsk-(?:proj|ant|live|test)-[a-z0-9_-]{10,}\b/i.test(text) ||
+      /\bsk_live_[0-9a-zA-Z]{10,}\b/i.test(text) ||
       /\bsk-[a-z0-9]{20,}\b/i.test(text) ||
       /\bAIza[0-9A-Za-z_-]{20,}\b/.test(text) ||
       /\bgh[pousr]_[a-zA-Z0-9]{20,}\b/.test(text) ||
+      /\bAKIA[0-9A-Z]{16}\b/.test(text) ||
+      /\bxoxb-[0-9a-zA-Z-]{10,}\b/.test(text) ||
+      /\bBearer\s+[A-Za-z0-9._-]{20,}\b/.test(text) ||
+      /\binnerHTML\s*=/i.test(text) ||
+      /\bdocument\.write\s*\(/i.test(text) ||
       /\beval\s*\(/i.test(text) ||
       /\bnew\s+Function\s*\(/i.test(text);
     if (unsafePattern) hasUnsafePattern = true;
@@ -325,7 +526,7 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
         "Saubere Umsetzung (keine Platzhalter-Secrets / eval)",
         !unsafePattern && text.length >= 160,
         unsafePattern
-          ? "Unsicheres Muster oder unfertiger Platzhalter (eval / API_KEY_HERE / Secret Key / TODO) gefunden."
+          ? "Unsicheres Muster oder unfertiger Platzhalter (eval / innerHTML / API_KEY_HERE / Secret Key / TODO) gefunden."
           : text.length < 160
             ? "Ausgabe ist zu knapp für eine abnahmefähige Spezifikation/App."
             : "Keine Platzhalter-Secrets oder unsicheren eval()-Aufrufe gefunden.",
@@ -335,22 +536,22 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     );
   } else if (goalId === "presentations") {
     const slideMatches =
-      text.match(/(?:^|\n)\s*(?:#{1,3}\s*|\*{1,2})?(?:folie|slide)\s*\d+[^\n]*/gi) || [];
-    const headingMatches = text.match(/(?:^|\n)\s*#{1,3}\s+[^\n]+/g) || [];
+      text.match(/(?:^|\n)\s*(?:#{1,6}\s*|\*{1,2})?(?:folie|slide)\s*\d+[^\n]*/gi) || [];
+    const h2Matches = text.match(/(?:^|\n)\s*##(?!#)\s+[^\n]+/g) || [];
     const inlineSlideMatches =
-      slideMatches.length < 3 && headingMatches.length < 3
+      slideMatches.length < 3 && h2Matches.length < 3
         ? text.match(/\b(?:folie|slide)\s*\d+\b(?:(?!(?:folie|slide)\s*\d+)[^\n]){0,80}/gi) || []
         : [];
     const slides =
       slideMatches.length >= 3
         ? slideMatches
-        : headingMatches.length >= 3
-          ? headingMatches
-          : inlineSlideMatches.length > Math.max(slideMatches.length, headingMatches.length)
+        : h2Matches.length >= 3
+          ? h2Matches
+          : inlineSlideMatches.length > Math.max(slideMatches.length, h2Matches.length)
             ? inlineSlideMatches
-            : slideMatches.length >= headingMatches.length
+            : slideMatches.length >= h2Matches.length
               ? slideMatches
-              : headingMatches;
+              : h2Matches;
     checks.push(
       makeCheck(
         "slide-count",
@@ -385,22 +586,28 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
         "Formuliere jeden Folientitel als vollständige Kernaussage (Action-Title) nach Situation → Komplikation → Antwort."
       )
     );
-    const hasSpeakerNotes =
-      /(notiz|sprecher|moderation|voiceover|hinweis für|hinweis fuer|speaker\s*notes?|presenter\s*notes?|talking\s*points?)/.test(
-        low
-      );
+    const speakerNoteMatches =
+      low.match(
+        /(?:(?:^|\n|\.\s+|[•\-*]\s*)\*{0,2}(?:sprechernotiz(?:en)?|notiz(?:en)?|moderation(?:shinweis)?|voiceover|hinweis\s+f[uü]r|speaker\s*notes?|presenter\s*notes?|talking\s*points?)\b|(?:sprechernotiz(?:en)?|notiz(?:en)?|moderation(?:shinweis)?|speaker\s*notes?|presenter\s*notes?|talking\s*points?)\s*:)/gi
+      ) || [];
+    const hasSpeakerNotes = speakerNoteMatches.length >= 2;
     checks.push(
       makeCheck(
         "citations-notes",
         "Quellenbelege (datei.md) & Sprechernotizen",
-        validCited.length >= 1 && unknownCited.length === 0 && hasSpeakerNotes,
-        unknownCited.length > 0
-          ? `Unbekannte Quelle zitiert: ${unknownCited.join(", ")}.`
-          : !hasSpeakerNotes
-            ? "Sprechernotizen pro Folie fehlen noch."
-            : validCited.length === 0
-              ? "Dateibelege wie (datei.md) auf den Folien fehlen noch."
-              : `${validCited.length} Quelle(n) + Sprechernotizen vorhanden.`,
+        validCited.length >= 1 &&
+          unknownCited.length === 0 &&
+          hasSpeakerNotes &&
+          !hasCorpusContradiction,
+        hasCorpusContradiction
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}`
+          : unknownCited.length > 0
+            ? `Unbekannte Quelle zitiert: ${unknownCited.join(", ")}.`
+            : !hasSpeakerNotes
+              ? "Sprechernotizen (mind. 2 Folien) fehlen noch."
+              : validCited.length === 0
+                ? "Dateibelege wie (datei.md) auf den Folien fehlen noch."
+                : `${validCited.length} Quelle(n) + ${speakerNoteMatches.length} Sprechernotiz(en) vorhanden.`,
         "Ergänze pro Folie eine Zeile „Sprechernotiz:“ (bzw. „Speaker notes:“) und belege jede Kennzahl mit (datei.md).",
         true
       )
@@ -468,20 +675,24 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
           : hasRisksOrOpen && hasGapMarker(text)
             ? "Offene Punkte & [Nicht in Quelle] / [Not in source] sauber markiert."
             : "Risiken oder explizite Lücken-Markierung ([Nicht in Quelle] / [Not in source]) fehlen.",
-        "Ergänze einen Abschnitt „Offene Fragen & [Nicht in Quelle]“, damit keine Zusagen erfunden werden."
+        "Ergänze einen Abschnitt „Offene Fragen & [Nicht in Quelle]“, damit keine Zusagen erfunden werden.",
+        true
       )
     );
     checks.push(
       makeCheck(
         "sources",
         "Quellenbindung (datei.md)",
-        validCited.length >= 1 && unknownCited.length === 0,
-        unknownCited.length > 0
-          ? `Unbekannte Quelle zitiert: ${unknownCited.join(", ")}.`
-          : validCited.length >= 1
-            ? `${validCited.length} echte Quelle(n) referenziert.`
-            : "Keine (datei.md)-Quellenangabe gefunden.",
-        "Belege jede Zahl und Frist mit (datei.md)."
+        validCited.length >= 1 && unknownCited.length === 0 && !hasCorpusContradiction,
+        hasCorpusContradiction
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}`
+          : unknownCited.length > 0
+            ? `Unbekannte Quelle zitiert: ${unknownCited.join(", ")}.`
+            : validCited.length >= 1
+              ? `${validCited.length} echte Quelle(n) referenziert.`
+              : "Keine (datei.md)-Quellenangabe gefunden.",
+        "Belege jede Zahl und Frist mit (datei.md).",
+        true
       )
     );
   }
@@ -494,6 +705,7 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     requiredPassed &&
     unknownCited.length === 0 &&
     !hasTrapHallucination &&
+    !hasCorpusContradiction &&
     !hasUnsafePattern;
   const failed = checks.filter((c) => !c.passed);
 
@@ -520,7 +732,7 @@ export function validateRulebook(ruleText, negativeTest, options = {}) {
   // in Pillar 3 does not falsely satisfy Pillar 2's citation requirement.
   const ruleWithoutGaps = lowRule
     .replace(
-      /\[\s*(?:nicht in (?:der |den )?quellen?|not (?:found )?in (?:the )?sources?|noch kl[aä]ren|to be clarified|missing from sources?)\s*\]/gi,
+      /\[\s*(?:nicht in (?:der |den )?quellen?|not (?:found )?in (?:the )?sources?|noch kl[aä]ren|to be clarified|missing from sources?|data needed)\s*\]/gi,
       " "
     )
     .replace(/nicht in (?:der |den )?quellen?/gi, " ")
@@ -536,12 +748,12 @@ export function validateRulebook(ruleText, negativeTest, options = {}) {
     );
 
   const hasCitationRule =
-    /(dateiname|dateinamen|(?:datei|file|slug)\.md|quellenangabe|quellenpflicht|quellenbeleg|dateibeleg|quelle\s+angeben|quellen\s+angeben|mit\s+(?:dem\s+)?(?:exakten\s+)?datei|mit\s+quelle|belege\s+jede|jede\s+aussage\s+mit|pro\s+(?:satz|aussage).*quelle|zitiere|zitation|filename|file\s+name|source\s+file|source\s+attribution|cite\b|citation|attribute\s+(?:every|each)|with\s+(?:the\s+)?(?:exact\s+)?source|every\s+(?:claim|statement)\s+with|each\s+(?:claim|statement)\s+with)/.test(
+    /(dateiname|dateinamen|(?:datei|file|slug)\.md|\[\[[^\]]+\]\]|\bwikilinks?\b|\bartikel-?links?\b|\bdateipfad(?:e|en)?\b|quellenangabe|quellenpflicht|quellenbeleg|dateibeleg|quelle\s+angeben|quellen\s+angeben|mit\s+(?:dem\s+)?(?:exakten\s+)?datei|mit\s+quelle|belege\s+jede|jede\s+aussage\s+mit|pro\s+(?:satz|aussage).*quelle|zitiere|zitation|filename|file\s+name|source\s+file|source\s+attribution|cite\b|citation|attribute\s+(?:every|each)|with\s+(?:the\s+)?(?:exact\s+)?source|every\s+(?:claim|statement)\s+with|each\s+(?:claim|statement)\s+with)/.test(
       ruleWithoutGaps
     );
 
   const hasGapRule =
-    /(\[nicht in quelle\]|\[nicht in den quellen\]|\[noch klären\]|\[noch klaeren\]|\[not in source\]|\[not in sources\]|\[not found in source\]|\[not found in sources\]|\[to be clarified\]|\[missing from source\])/.test(
+    /(\[nicht in quelle\]|\[nicht in den quellen\]|\[noch klären\]|\[noch klaeren\]|\[data needed\]|\[not in source\]|\[not in sources\]|\[not found in source\]|\[not found in sources\]|\[to be clarified\]|\[missing from source\]|in\s+den\s+(?:vorliegenden|bereitgestellten)\s+(?:dokumenten|unterlagen|dateien|quellen)\s+nicht\s+(?:enthalten|vorhanden)|nicht\s+in\s+(?:der\s+|den\s+)?(?:vorliegenden\s+)?(?:dokumenten|unterlagen|quellen|dateien)\s+(?:enthalten|steht)|(?:wenn|falls)\s+(?:eine\s+)?(?:information|angabe|daten|fakten|etwas)\s+(?:nicht\s+(?:in|vorhanden)|fehl(?:t|en))[^.\n]{0,80}(?:antworte|sage|markiere|weise|offen|erfinde\s+nichts|nicht\s+(?:raten|spekulieren|erfinden))|(?:fehlende|nicht\s+(?:vorhandene|belegte|enthaltene))\s+(?:informationen?|angaben?|daten|fakten|l[uü]cken)\s+(?:offen\s+)?(?:markieren|ausweisen|benennen|melden))/.test(
       lowRule
     );
 

@@ -17,6 +17,7 @@ class McpClient {
     });
     this.nextId = 1;
     this.pending = new Map();
+    this.rawWaiters = [];
     this.stderr = "";
     this.proc.stderr.on("data", (d) => {
       this.stderr += d.toString("utf8");
@@ -31,11 +32,17 @@ class McpClient {
       } catch {
         return;
       }
-      if (msg.id !== undefined && this.pending.has(msg.id)) {
+      if (!Array.isArray(msg) && msg && msg.id !== undefined && msg.id !== null && this.pending.has(msg.id)) {
         const { resolve, timer } = this.pending.get(msg.id);
         clearTimeout(timer);
         this.pending.delete(msg.id);
         resolve(msg);
+        return;
+      }
+      if (this.rawWaiters.length > 0) {
+        const waiter = this.rawWaiters.shift();
+        clearTimeout(waiter.timer);
+        waiter.resolve(msg);
       }
     });
   }
@@ -49,6 +56,18 @@ class McpClient {
       }, 6000);
       this.pending.set(id, { resolve, timer });
       this.proc.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n");
+    });
+  }
+
+  sendRaw(rawLine) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        const idx = this.rawWaiters.findIndex((w) => w.resolve === resolve);
+        if (idx >= 0) this.rawWaiters.splice(idx, 1);
+        reject(new Error(`Timeout waiting for raw response (stderr: ${this.stderr})`));
+      }, 6000);
+      this.rawWaiters.push({ resolve, timer });
+      this.proc.stdin.write(rawLine + "\n");
     });
   }
 
@@ -66,15 +85,17 @@ test("mcp-server L1 supports initialize, tools/list, search, verify (incl. wider
     const init = await client.request("initialize", { protocolVersion: "2024-11-05", capabilities: {} });
     assert.ok(init.result?.serverInfo?.name);
     assert.equal(init.result?.serverInfo?.version, "1.3.0");
+    assert.equal(init.result?.protocolVersion, "2024-11-05");
 
     const tools = await client.request("tools/list");
     const toolList = tools.result?.tools || [];
     const names = toolList.map((t) => t.name);
-    assert.equal(toolList.length, 7);
+    assert.equal(toolList.length, 8);
     assert.ok(names.includes("search_vault"));
     assert.ok(names.includes("verify_claim"));
     assert.ok(names.includes("read_article"));
     assert.ok(names.includes("list_modules"));
+    assert.ok(names.includes("lint_vault"));
     assert.ok(names.includes("search_wildlife_vault"));
     assert.ok(names.includes("verify_claim_against_corpus"));
     assert.ok(names.includes("read_vault_article"));
@@ -153,7 +174,7 @@ test("mcp-server L1 supports initialize, tools/list, search, verify (incl. wider
     });
     const parsedL2 = JSON.parse(l2Switch.result.content[0].text);
     assert.equal(parsedL2.module, "context-engineering-projekt");
-    assert.equal(parsedL2.total_articles, 10);
+    assert.equal(parsedL2.total_articles, 12);
     assert.ok((parsedL2.matches || []).length > 0);
   } finally {
     await client.close();
@@ -171,11 +192,17 @@ test("mcp-server supports --module context-engineering-projekt and rejects nonex
   try {
     const l2Tools = await l2Client.request("tools/list");
     const l2ToolNames = (l2Tools.result?.tools || []).map((t) => t.name);
-    assert.deepEqual(l2ToolNames, ["search_vault", "verify_claim", "read_article", "list_modules"]);
+    assert.deepEqual(l2ToolNames, [
+      "search_vault",
+      "verify_claim",
+      "read_article",
+      "list_modules",
+      "lint_vault",
+    ]);
 
     const resList = await l2Client.request("resources/list");
     const uris = (resList.result?.resources || []).map((r) => r.uri);
-    assert.equal(uris.length, 11);
+    assert.equal(uris.length, 13);
     assert.ok(uris.includes("vault://_index.md"));
     assert.ok(uris.some((u) => u.startsWith("vault://corpus/")));
     assert.equal(
@@ -192,7 +219,7 @@ test("mcp-server supports --module context-engineering-projekt and rejects nonex
       arguments: { query: "SEPA", category: "runbook" },
     });
     const parsedSearchL2 = JSON.parse(searchL2.result.content[0].text);
-    assert.equal(parsedSearchL2.total_articles, 10);
+    assert.equal(parsedSearchL2.total_articles, 12);
     assert.equal(parsedSearchL2.matches?.[0]?.slug, "runbook-zahlungslauf");
 
     // Defensive exclusion: reading AGENTS.md as article must return isError: true
@@ -214,7 +241,7 @@ test("mcp-server supports --module context-engineering-projekt and rejects nonex
   }
 });
 
-test("mcp-server --canonical-only flag and WORKSHOP_MCP_CANONICAL_ONLY=1 expose 4 canonical tools while keeping all 7 callable", async () => {
+test("mcp-server --canonical-only flag and WORKSHOP_MCP_CANONICAL_ONLY=1 expose 5 canonical tools while keeping all 8 callable", async () => {
   for (const [args, env] of [
     [["--canonical-only"], undefined],
     [[], { WORKSHOP_MCP_CANONICAL_ONLY: "1" }],
@@ -223,7 +250,13 @@ test("mcp-server --canonical-only flag and WORKSHOP_MCP_CANONICAL_ONLY=1 expose 
     try {
       const tools = await client.request("tools/list");
       const names = (tools.result?.tools || []).map((t) => t.name);
-      assert.deepEqual(names, ["search_vault", "verify_claim", "read_article", "list_modules"]);
+      assert.deepEqual(names, [
+        "search_vault",
+        "verify_claim",
+        "read_article",
+        "list_modules",
+        "lint_vault",
+      ]);
 
       const aliasSearch = await client.request("tools/call", {
         name: "search_wildlife_vault",
@@ -247,5 +280,120 @@ test("mcp-server --canonical-only flag and WORKSHOP_MCP_CANONICAL_ONLY=1 expose 
     } finally {
       await client.close();
     }
+  }
+});
+
+test("mcp-server hardens JSON-RPC, negotiates protocolVersion, validates args, normalizes read_article, supports cross-module resources and lint_vault", async () => {
+  const client = new McpClient();
+  try {
+    // Protocol version negotiation
+    const initNew = await client.request("initialize", { protocolVersion: "2025-03-26", capabilities: {} });
+    assert.equal(initNew.result?.protocolVersion, "2025-03-26");
+    const initUnknown = await client.request("initialize", { protocolVersion: "1999-01-01", capabilities: {} });
+    assert.equal(initUnknown.result?.protocolVersion, "2025-03-26");
+
+    // Malformed JSON-RPC requests must not crash server
+    const nullRes = await client.sendRaw("null");
+    assert.equal(nullRes.error?.code, -32600);
+    const primRes = await client.sendRaw("123");
+    assert.equal(primRes.error?.code, -32600);
+    const emptyBatch = await client.sendRaw("[]");
+    assert.equal(emptyBatch.error?.code, -32600);
+    const batchRes = await client.sendRaw(
+      JSON.stringify([
+        { jsonrpc: "2.0", id: 901, method: "ping" },
+        { jsonrpc: "2.0", method: "notifications/initialized" },
+        { jsonrpc: "2.0", id: 902, method: "ping" },
+      ])
+    );
+    assert.ok(Array.isArray(batchRes));
+    assert.equal(batchRes.length, 2);
+    assert.equal(batchRes[0].id, 901);
+    assert.equal(batchRes[1].id, 902);
+
+    // Argument validation returns -32602
+    const badQueryType = await client.request("tools/call", {
+      name: "search_vault",
+      arguments: { query: 123 },
+    });
+    assert.equal(badQueryType.error?.code, -32602);
+    const badLimit = await client.request("tools/call", {
+      name: "search_vault",
+      arguments: { query: "Eisbär", limit: 25 },
+    });
+    assert.equal(badLimit.error?.code, -32602);
+    const badClaim = await client.request("tools/call", {
+      name: "verify_claim",
+      arguments: { claim: null },
+    });
+    assert.equal(badClaim.error?.code, -32602);
+    const badSlug = await client.request("tools/call", {
+      name: "read_article",
+      arguments: { slug: "" },
+    });
+    assert.equal(badSlug.error?.code, -32602);
+
+    // read_article strips #anchor fragments and normalizes Windows backslashes
+    const anchorRead = await client.request("tools/call", {
+      name: "read_article",
+      arguments: { slug: "[[eisbaer#Fell|Eisbär]]" },
+    });
+    const anchorParsed = JSON.parse(anchorRead.result.content[0].text);
+    assert.equal(anchorParsed.slug, "eisbaer");
+
+    const winRead = await client.request("tools/call", {
+      name: "read_article",
+      arguments: { slug: "wiki\\tierarten\\eisbaer.md#Fell" },
+    });
+    const winParsed = JSON.parse(winRead.result.content[0].text);
+    assert.equal(winParsed.slug, "eisbaer");
+
+    const winL2Read = await client.request("tools/call", {
+      name: "read_article",
+      arguments: { slug: "corpus\\runbook-zahlungslauf.md", module: "context-engineering-projekt" },
+    });
+    const winL2Parsed = JSON.parse(winL2Read.result.content[0].text);
+    assert.equal(winL2Parsed.slug, "runbook-zahlungslauf");
+
+    // Cross-module resources/read + encoded traversal guard
+    const crossRes = await client.request("resources/read", {
+      uri: "vault://context-engineering-projekt/corpus/runbook-zahlungslauf.md",
+    });
+    assert.match(crossRes.result?.contents?.[0]?.text || "", /SEPA/i);
+
+    const crossIdx = await client.request("resources/read", {
+      uri: "vault://context-engineering-projekt/_index.md",
+    });
+    assert.match(crossIdx.result?.contents?.[0]?.text || "", /Kernbank/i);
+
+    for (const badUri of [
+      "vault://%2e%2e/package.json",
+      "vault://context-engineering-projekt/../../package.json",
+      "vault://context-engineering-projekt/AGENTS.md",
+      "vault://wiki/tierarten/eisbaer.md\0",
+    ]) {
+      const badRes = await client.request("resources/read", { uri: badUri });
+      assert.equal(badRes.error?.code, -32002, `Expected -32002 for ${badUri}`);
+    }
+
+    // lint_vault runs on active module and cross-module
+    const lintL1 = await client.request("tools/call", {
+      name: "lint_vault",
+      arguments: {},
+    });
+    assert.equal(lintL1.result?.isError, undefined);
+    const lintL1Parsed = JSON.parse(lintL1.result.content[0].text);
+    assert.equal(lintL1Parsed.module, "prompt-werkstatt-tierwelt");
+    assert.ok(lintL1Parsed && typeof lintL1Parsed === "object");
+
+    const lintL2 = await client.request("tools/call", {
+      name: "lint_vault",
+      arguments: { module: "context-engineering-projekt" },
+    });
+    assert.equal(lintL2.result?.isError, undefined);
+    const lintL2Parsed = JSON.parse(lintL2.result.content[0].text);
+    assert.equal(lintL2Parsed.module, "context-engineering-projekt");
+  } finally {
+    await client.close();
   }
 });

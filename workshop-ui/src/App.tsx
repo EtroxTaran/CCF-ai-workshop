@@ -4,6 +4,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { DEFAULT_MODULE_ID } from "@/lib/moduleLoader";
 
 const BeamerApp = lazy(() => import("@/pages/BeamerApp").then((m) => ({ default: m.BeamerApp })));
+const BeamerPresenterPage = lazy(() =>
+  import("@/pages/BeamerPresenterPage").then((m) => ({ default: m.BeamerPresenterPage }))
+);
 const ParticipantApp = lazy(() =>
   import("@/pages/ParticipantApp").then((m) => ({ default: m.ParticipantApp }))
 );
@@ -14,6 +17,7 @@ const ModuleHubPage = lazy(() =>
 type AppRoute =
   | { kind: "hub" }
   | { kind: "beamer"; moduleId: string }
+  | { kind: "beamer-presenter"; moduleId: string }
   | { kind: "participant"; moduleId: string };
 
 function parseAppRoute(): AppRoute {
@@ -24,6 +28,10 @@ function parseAppRoute(): AppRoute {
   if (/^#\/hub(?:[/?#]|$)/.test(hash)) {
     return { kind: "hub" };
   }
+  const modPresenter = hash.match(/^#\/m\/([^/?#]+)\/beamer-presenter(?:[/?#]|$)/);
+  if (modPresenter) {
+    return { kind: "beamer-presenter", moduleId: decodeURIComponent(modPresenter[1]) };
+  }
   const modBeamer = hash.match(/^#\/m\/([^/?#]+)\/beamer(?:[/?#]|$)/);
   if (modBeamer) {
     return { kind: "beamer", moduleId: decodeURIComponent(modBeamer[1]) };
@@ -32,8 +40,18 @@ function parseAppRoute(): AppRoute {
   if (modPart) {
     return { kind: "participant", moduleId: decodeURIComponent(modPart[1]) };
   }
+  if (/^#\/beamer-presenter(?:[/?#]|$)/.test(hash)) {
+    return { kind: "beamer-presenter", moduleId: DEFAULT_MODULE_ID };
+  }
   if (/^#\/beamer(?:[/?#]|$)/.test(hash)) {
     return { kind: "beamer", moduleId: DEFAULT_MODULE_ID };
+  }
+  if (
+    (!hash || hash === "#") &&
+    (window.location.pathname === "/beamer-presenter" ||
+      window.location.pathname.startsWith("/beamer-presenter/"))
+  ) {
+    return { kind: "beamer-presenter", moduleId: DEFAULT_MODULE_ID };
   }
   if (
     (!hash || hash === "#") &&
@@ -68,6 +86,11 @@ export function App() {
       >
         {route.kind === "hub" ? (
           <ModuleHubPage />
+        ) : route.kind === "beamer-presenter" ? (
+          <BeamerPresenterPage
+            key={`beamer-presenter-${route.moduleId}`}
+            moduleId={route.moduleId}
+          />
         ) : route.kind === "beamer" ? (
           <BeamerApp key={`beamer-${route.moduleId}`} moduleId={route.moduleId} />
         ) : (
@@ -78,7 +101,7 @@ export function App() {
         position="bottom-right"
         richColors
         closeButton
-        toastOptions={{ className: "font-sans" }}
+        toastOptions={{ className: "font-sans mb-16 lg:mb-0" }}
       />
     </TooltipProvider>
   );

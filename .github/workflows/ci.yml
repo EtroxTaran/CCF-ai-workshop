@@ -32,18 +32,33 @@ jobs:
       - name: Install Python verification dependency (python-pptx)
         run: python -m pip install --upgrade pip && pip install python-pptx
 
-      - name: Rebuild and verify modular bundles & docs/links
+      - name: Rebuild generated data & check for stale-build drift
         run: |
+          python scripts/export_ui_data.py
           node scripts/build_modules.mjs --check
           node scripts/validate_modules.mjs
           node scripts/check_links_and_scripts.mjs
+          python scripts/build_presentation.py
+          git diff --exit-code scripts/legacy-export/ workshop-ui/public/modules/
+          if [ -n "$(git status --porcelain scripts/legacy-export/ workshop-ui/public/modules/)" ]; then
+            echo "ERROR: Stale or untracked generated files in scripts/legacy-export/ or workshop-ui/public/modules/."
+            git status --short scripts/legacy-export/ workshop-ui/public/modules/
+            exit 1
+          fi
 
-      - name: Typecheck and build Workshop UI
-        working-directory: workshop-ui
+      - name: Typecheck, build Workshop UI & verify dist/ sync
         run: |
+          cd workshop-ui
           npm ci
           npx tsc -b --noEmit
           npm run build
+          cd ..
+          git diff --exit-code workshop-ui/dist
+          if [ -n "$(git status --porcelain workshop-ui/dist)" ]; then
+            echo "ERROR: Committed workshop-ui/dist/ is stale or has untracked assets. Run 'cd workshop-ui && npm run build' and commit dist/."
+            git status --short workshop-ui/dist
+            exit 1
+          fi
 
       - name: Run full repository verification suite (incl. PPTX)
         run: python scripts/verify_workshop.py
@@ -67,3 +82,44 @@ jobs:
             workshop-ui/test-results
           if-no-files-found: ignore
           retention-days: 14
+
+  verify-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Verify modules, links, and .bat launcher rules
+        shell: pwsh
+        run: |
+          node scripts/build_modules.mjs --check
+          node scripts/validate_modules.mjs
+          node scripts/check_links_and_scripts.mjs
+
+      - name: Run Node unit and integration tests on Windows
+        shell: pwsh
+        run: |
+          $testFiles = @(Get-ChildItem tests/unit/*.test.mjs, tests/integration/*.test.mjs | ForEach-Object { $_.FullName })
+          node --test @testFiles
+
+      - name: Dry-check Windows .bat launchers via cmd /c
+        shell: pwsh
+        run: |
+          $tmp = Join-Path $env:RUNNER_TEMP "bat-dry-check"
+          New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+          Copy-Item start-workshop.bat, start-beamer.bat $tmp
+          foreach ($bat in @("start-workshop.bat", "start-beamer.bat")) {
+            $out = cmd /c "cd /d `"$tmp`" && $bat --lan < nul" 2>&1 | Out-String
+            $code = $LASTEXITCODE
+            Write-Host "=== $bat (exit=$code) ==="
+            Write-Host $out
+            if ($code -ne 1 -or $out -notmatch '\[FEHLER\] workshop-ui\\dist\\index\.html fehlt' -or $out -notmatch 'LAN-Modus') {
+              throw "$bat cmd /c dry-check failed unexpectedly (exit=$code)"
+            }
+          }
+          Remove-Item -Recurse -Force $tmp

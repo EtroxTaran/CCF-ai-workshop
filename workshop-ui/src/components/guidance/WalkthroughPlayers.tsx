@@ -229,7 +229,7 @@ export function Stage3AgentWalkPlayer({
             detail: `Statt alle ${articleCount} Dateien einzeln zu durchsuchen, öffnet die KI zuerst das kompakte Inhaltsverzeichnis _index.md.`,
             chips: [] as string[],
           },
-          ...steps.slice(0, 3).map((st, i) => ({
+          ...steps.map((st, i) => ({
             num: i + 2,
             title: `Folge [[${st.slug}]]`,
             detail: st.note.replace(/^(Start|Sprung\s+\d+\/\d+)\s*·\s*/i, "").trim(),

@@ -1,6 +1,6 @@
 # Optionale Drop-In-Screenshots für `ToolHotspotGuide`
 
-Die **Workshop-App** rendert für alle drei Modi der **Werkzeug-Hilfe** (`Web-Chat`, `Desktop & Ordner`, `Code-Agent`) standardmäßig gestochen scharfe SVG-/HTML-Tool-Mockups mit anklickbaren `1 → 2 → 3`-Hotspots — **ohne** eine einzige `404`-Anfrage auszulösen.
+Die **Workshop-App** rendert für alle vier Modi der **Werkzeug-Hilfe** (`Web-Chat`, `Desktop & Ordner`, `IDE & Editor`, `Code-Agent`) standardmäßig gestochen scharfe SVG-/HTML-Tool-Mockups mit anklickbaren `1 → 2 → 3`-Hotspots — **ohne** eine einzige `404`-Anfrage auszulösen.
 
 Wenn Sie echte Tool-Screenshots einbinden möchten, legen Sie die folgenden `.webp`-Dateien in diesem Ordner ab und bauen Sie `workshop-ui` anschließend neu (`npm run build`):
 
@@ -8,6 +8,7 @@ Wenn Sie echte Tool-Screenshots einbinden möchten, legen Sie die folgenden `.we
 | --- | --- | --- |
 | **Web-Chat** | `web-chat.webp` | `16:9`, z. B. `1280×720` px |
 | **Desktop & Ordner** | `desktop-folder.webp` | `16:9`, z. B. `1280×720` px |
+| **IDE & Editor** | `ide-editor.webp` | `16:9`, z. B. `1280×720` px |
 | **Code-Agent** | `code-agent.webp` | `16:9`, z. B. `1280×720` px |
 
 ## Funktionsweise (Zero-404-Garantie)

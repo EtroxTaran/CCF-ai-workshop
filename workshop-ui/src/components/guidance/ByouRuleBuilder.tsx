@@ -137,8 +137,15 @@ export function ByouRuleBuilder({
   const [customGap, setCustomGap] = useState<string>(() =>
     defaultTrapQuestionForRole(rolePresets[0])
   );
+  const [customRule, setCustomRule] = useState<string>("");
+  const [compoundRuleEnabled, setCompoundRuleEnabled] = useState<boolean>(false);
+  const [goalEditedByUser, setGoalEditedByUser] = useState(false);
+  const [customRuleEditedByUser, setCustomRuleEditedByUser] = useState(false);
   const [gapEditedByUser, setGapEditedByUser] = useState(false);
-  const [hasUserInteracted, setHasUserInteracted] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+
+  const hasCustomizedDomain =
+    goalEditedByUser || customRuleEditedByUser || gapEditedByUser || compoundRuleEnabled;
 
   const selectedRole = rolePresets.find((r) => r.id === selectedRoleId) || rolePresets[0];
   const selectedRisk = RISK_TEMPLATES.find((r) => r.id === selectedRiskId) || RISK_TEMPLATES[0];
@@ -148,6 +155,15 @@ export function ByouRuleBuilder({
   const generatedAgentsMd = useMemo(() => {
     const roleLabel = selectedRole?.roles || "Mein Arbeitsbereich";
     const goalText = taskGoal.trim() || "Unterlagen präzise und belegt auswerten.";
+    const extraRules: string[] = [];
+    if (customRule.trim()) {
+      extraRules.push(`4. Team-Zusatzregel: ${customRule.trim()}`);
+    }
+    if (compoundRuleEnabled) {
+      extraRules.push(
+        `${extraRules.length + 4}. Compound-Regel aus heutigem Fehler: Wiederkehrende KI-Fehler (erfundene Fristen, fehlende Quellen, stille Annahmen) sofort als verbindlichen Negativtest sichern.`
+      );
+    }
     if (ruleFormat === "custom-instructions") {
       return [
         `System- & Assistant-Anweisung (${activeFormatMeta.label}) · ${roleLabel}`,
@@ -158,6 +174,7 @@ export function ByouRuleBuilder({
         `1. ${selectedRisk.rule}`,
         "2. Belege jede Aussage mit dem Dateinamen der Wissensdatei (z. B. datei.md).",
         "3. Kein allgemeines Vorwissen beimischen; fehlende Angaben zwingend mit „[Nicht in Quelle]“ markieren.",
+        ...extraRules,
       ].join("\n");
     }
     if (ruleFormat === "ide-rules") {
@@ -170,6 +187,7 @@ export function ByouRuleBuilder({
         `1. ${selectedRisk.rule}`,
         "2. Belege jede Aussage mit dem exakten Workspace-Dateinamen (datei.md).",
         "3. Keine Vermutungen aus Modell-Vorwissen; Lücken zwingend mit „[Nicht in Quelle]“ markieren.",
+        ...extraRules,
       ].join("\n");
     }
     return [
@@ -181,8 +199,17 @@ export function ByouRuleBuilder({
       `1. ${selectedRisk.rule}`,
       "2. Belege jede Aussage mit dem exakten Dateinamen (datei.md).",
       "3. Kein allgemeines Vorwissen beimischen; Lücken zwingend mit „[Nicht in Quelle]“ markieren.",
+      ...extraRules,
     ].join("\n");
-  }, [selectedRole, taskGoal, selectedRisk, ruleFormat, activeFormatMeta.label]);
+  }, [
+    selectedRole,
+    taskGoal,
+    selectedRisk,
+    ruleFormat,
+    activeFormatMeta.label,
+    customRule,
+    compoundRuleEnabled,
+  ]);
 
   const ruleValidation = useMemo(
     () => validateRulebook(generatedAgentsMd, customGap, { format: ruleFormat }),
@@ -193,7 +220,7 @@ export function ByouRuleBuilder({
     onRulebookChange?.({
       agentsMd: generatedAgentsMd,
       trapQuestion: customGap,
-      passed: ruleValidation.passed && hasUserInteracted,
+      passed: ruleValidation.passed && confirmed && hasCustomizedDomain,
       format: ruleFormat,
       formatLabel: activeFormatMeta.label,
     });
@@ -201,7 +228,8 @@ export function ByouRuleBuilder({
     generatedAgentsMd,
     customGap,
     ruleValidation.passed,
-    hasUserInteracted,
+    confirmed,
+    hasCustomizedDomain,
     ruleFormat,
     activeFormatMeta.label,
     onRulebookChange,
@@ -272,7 +300,6 @@ export function ByouRuleBuilder({
                 onClick={() => {
                   setFormatManuallyChosen(true);
                   setRuleFormat(opt.id);
-                  setHasUserInteracted(true);
                 }}
                 className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
                   active
@@ -298,10 +325,11 @@ export function ByouRuleBuilder({
             onChange={(e) => {
               const nextId = e.target.value;
               setSelectedRoleId(nextId);
-              setHasUserInteracted(true);
               const found = rolePresets.find((r) => r.id === nextId);
               if (found) {
-                setTaskGoal(formatTaskGoal(found.ccfUseCase));
+                if (!goalEditedByUser) {
+                  setTaskGoal(formatTaskGoal(found.ccfUseCase));
+                }
                 if (!gapEditedByUser) {
                   setCustomGap(defaultTrapQuestionForRole(found));
                 }
@@ -326,7 +354,6 @@ export function ByouRuleBuilder({
             value={selectedRiskId}
             onChange={(e) => {
               setSelectedRiskId(e.target.value);
-              setHasUserInteracted(true);
             }}
             className="h-9 w-full rounded-lg border bg-background px-2.5 text-xs text-foreground"
           >
@@ -348,7 +375,6 @@ export function ByouRuleBuilder({
             onChange={(e) => {
               setCustomGap(e.target.value);
               setGapEditedByUser(true);
-              setHasUserInteracted(true);
             }}
             className="h-9 text-xs"
             placeholder="Frage nach etwas, das sicher fehlt…"
@@ -356,20 +382,64 @@ export function ByouRuleBuilder({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor={`${uid}-goal`} className="text-xs font-semibold text-foreground">
-          Was soll die KI tun? (ohne vertrauliche Namen/Zahlen)
-        </label>
-        <Textarea
-          id={`${uid}-goal`}
-          value={taskGoal}
-          onChange={(e) => {
-            setTaskGoal(e.target.value);
-            setHasUserInteracted(true);
-          }}
-          rows={2}
-          className="text-xs"
-        />
+      <div className="grid gap-3 md:grid-cols-2">
+        <div className="space-y-1.5">
+          <label htmlFor={`${uid}-goal`} className="text-xs font-semibold text-foreground">
+            Was soll die KI tun? (Scope ohne vertrauliche Namen/Zahlen)
+          </label>
+          <Textarea
+            id={`${uid}-goal`}
+            value={taskGoal}
+            onChange={(e) => {
+              setTaskGoal(e.target.value);
+              setGoalEditedByUser(true);
+            }}
+            rows={2}
+            className="text-xs"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label htmlFor={`${uid}-custom-rule`} className="text-xs font-semibold text-foreground">
+            4. Eigene Zusatz-Leitplanke (z. B. Team-Konvention)
+          </label>
+          <Textarea
+            id={`${uid}-custom-rule`}
+            data-testid="byou-custom-rule"
+            value={customRule}
+            onChange={(e) => {
+              setCustomRule(e.target.value);
+              setCustomRuleEditedByUser(e.target.value.trim().length > 0);
+            }}
+            rows={2}
+            placeholder="z. B. Beträge immer nur relativ (%) oder gerundet angeben; jede Frist mit Owner…"
+            className="text-xs"
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/25 px-3.5 py-2.5 text-xs">
+        <div className="space-y-0.5">
+          <div className="font-semibold text-foreground">Compound Engineering</div>
+          <div className="text-[11px] text-muted-foreground">
+            Einen heute entdeckten KI-Fehler dauerhaft als feste Hausregel verankern.
+          </div>
+        </div>
+        <button
+          type="button"
+          data-testid="byou-compound-toggle"
+          aria-pressed={compoundRuleEnabled}
+          onClick={() => setCompoundRuleEnabled((prev) => !prev)}
+          className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            compoundRuleEnabled
+              ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+              : "bg-card text-foreground hover:bg-muted"
+          }`}
+        >
+          {compoundRuleEnabled
+            ? "✓ Compound-Regel aus heutigem Fehler aktiv"
+            : "Compound-Regel aus heutigem Fehler"}
+        </button>
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
@@ -383,8 +453,10 @@ export function ByouRuleBuilder({
               label="Regel kopieren"
               variant="default"
               onCopy={() => {
-                setHasUserInteracted(true);
-                onCopyOutput?.();
+                if (hasCustomizedDomain) {
+                  setConfirmed(true);
+                  onCopyOutput?.();
+                }
               }}
             />
           </div>
@@ -406,8 +478,10 @@ export function ByouRuleBuilder({
               label="Test komplett kopieren"
               variant="secondary"
               onCopy={() => {
-                setHasUserInteracted(true);
-                onCopyOutput?.();
+                if (hasCustomizedDomain) {
+                  setConfirmed(true);
+                  onCopyOutput?.();
+                }
               }}
             />
           </div>
@@ -420,20 +494,28 @@ export function ByouRuleBuilder({
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/25 px-3.5 py-2.5 text-xs">
         <span className="text-muted-foreground">
-          {hasUserInteracted && ruleValidation.passed
+          {confirmed && hasCustomizedDomain && ruleValidation.passed
             ? "Hausregel bestätigt — für Nachweis 6 und Takeaway-Export aktiv."
-            : "Passe Rolle, Aufgabe oder Fangfrage an, kopiere die Regel oder bestätige die Vorlage für Nachweis 6."}
+            : !hasCustomizedDomain
+              ? "Passe mindestens 1 Feld (Scope/Aufgabe, Zusatz-Leitplanke oder eigene Fangfrage) an oder aktiviere „Compound-Regel aus heutigem Fehler“, um Nachweis 6 freizuschalten."
+              : "Anpassung erkannt — klicke jetzt auf „Hausregel für Nachweis 6 übernehmen“."}
         </span>
         <Button
           type="button"
           size="sm"
-          variant={hasUserInteracted ? "secondary" : "default"}
+          disabled={!hasCustomizedDomain}
+          variant={confirmed && hasCustomizedDomain ? "secondary" : "default"}
           data-testid="byou-confirm-btn"
-          onClick={() => setHasUserInteracted(true)}
+          onClick={() => {
+            if (hasCustomizedDomain) {
+              setConfirmed(true);
+              onCopyOutput?.();
+            }
+          }}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           <span>
-            {hasUserInteracted
+            {confirmed && hasCustomizedDomain
               ? "Für Nachweis 6 übernommen"
               : "Hausregel für Nachweis 6 übernehmen"}
           </span>

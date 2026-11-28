@@ -23,7 +23,27 @@ CATEGORY_SUBDIRS = {
 EXPECTED_STAGE_SKILLS = {
     "stufe-2-skills-guardrails": {"quellen-recherche", "fakten-pruefer"},
     "stufe-3-obsidian-vault": {"vault-suche", "wissen-synthese"},
+    "modules/context-engineering-projekt": {
+        "daten-anonymisierer",
+        "rfp-risiko-pruefer",
+        "runbook-check",
+        "vault-lint-pruefer",
+    },
+    "modules/context-engineering-projekt/stufe-2-regeln": {
+        "daten-anonymisierer",
+        "rfp-risiko-pruefer",
+        "runbook-check",
+        "vault-lint-pruefer",
+    },
 }
+
+CANONICAL_MCP_TOOLS = (
+    "search_vault",
+    "verify_claim",
+    "read_article",
+    "list_modules",
+    "lint_vault",
+)
 
 REQUIRED_CONTEXT_TERMS = (
     "Workshop-App",
@@ -196,8 +216,26 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
             "workshop-wildlife",
         ),
         (
+            root / "modules" / "context-engineering-projekt" / ".mcp.json",
+            "mcpServers",
+            root / "modules" / "context-engineering-projekt",
+            "workshop-context-engineering-projekt",
+        ),
+        (
             root / "modules" / "context-engineering-projekt" / ".cursor" / "mcp.json",
             "mcpServers",
+            root / "modules" / "context-engineering-projekt",
+            "workshop-context-engineering-projekt",
+        ),
+        (
+            root / "modules" / "context-engineering-projekt" / ".gemini" / "settings.json",
+            "mcpServers",
+            root / "modules" / "context-engineering-projekt",
+            "workshop-context-engineering-projekt",
+        ),
+        (
+            root / "modules" / "context-engineering-projekt" / ".vscode" / "mcp.json",
+            "servers",
             root / "modules" / "context-engineering-projekt",
             "workshop-context-engineering-projekt",
         ),
@@ -234,22 +272,28 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
                 f"{rel}: script path {raw_arg!r} resolves to {resolved}, expected {expected_server}"
             )
 
-    # Stufe 2 darf absichtlich keinerlei MCP-Konfiguration besitzen (Stage 2 Isolation).
-    for forbidden_s2_rel in (
-        ".mcp.json",
-        ".cursor/mcp.json",
-        ".vscode/mcp.json",
-        ".gemini/settings.json",
-        ".codex/config.toml",
-        "opencode.json",
-    ):
-        if (root / "stufe-2-skills-guardrails" / forbidden_s2_rel).exists():
-            errors.append(
-                f"Stage 2 isolation breach: stufe-2-skills-guardrails/{forbidden_s2_rel} must NOT exist (leaks Stage 3 vault)"
-            )
+    # Stufe 2 darf absichtlich keinerlei MCP-Konfiguration (und L2 kein _index.md) besitzen (Stage 2 Isolation).
+    for s2_rel in ("stufe-2-skills-guardrails", "modules/context-engineering-projekt/stufe-2-regeln"):
+        for forbidden_s2_rel in (
+            "_index.md",
+            ".mcp.json",
+            ".cursor/mcp.json",
+            ".vscode/mcp.json",
+            ".gemini/settings.json",
+            ".codex/config.toml",
+            "opencode.json",
+        ):
+            if (root / s2_rel / forbidden_s2_rel).exists():
+                errors.append(
+                    f"Stage 2 isolation breach: {s2_rel}/{forbidden_s2_rel} must NOT exist (leaks Stage 3 vault)"
+                )
 
-    # OpenCode configs (root & Stage 3)
-    for oc_path in (root / "opencode.json", root / "stufe-3-obsidian-vault" / "opencode.json"):
+    # OpenCode configs (root, Stage 3, & L2)
+    for oc_path, expected_server_key in (
+        (root / "opencode.json", "workshop-wildlife"),
+        (root / "stufe-3-obsidian-vault" / "opencode.json", "workshop-wildlife"),
+        (root / "modules" / "context-engineering-projekt" / "opencode.json", "workshop-context-engineering-projekt"),
+    ):
         rel = oc_path.relative_to(root)
         if not oc_path.is_file():
             errors.append(f"Missing OpenCode config: {rel}")
@@ -259,22 +303,26 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
         except Exception as exc:
             errors.append(f"Invalid JSON in {rel}: {exc}")
             continue
-        entry = (cfg.get("mcp") or {}).get("workshop-wildlife")
+        entry = (cfg.get("mcp") or {}).get(expected_server_key)
         cmd = entry.get("command") if isinstance(entry, dict) else None
         if not isinstance(entry, dict) or entry.get("type") != "local" or not isinstance(cmd, list) or len(cmd) < 2 or cmd[0] != "node":
-            errors.append(f"{rel}: invalid OpenCode MCP schema for 'workshop-wildlife'")
+            errors.append(f"{rel}: invalid OpenCode MCP schema for '{expected_server_key}'")
         elif (oc_path.parent / str(cmd[1])).resolve() != expected_server:
             errors.append(f"{rel}: OpenCode server path resolves outside {expected_server}")
 
-    # Codex configs (root & Stage 3)
-    for cx_path in (root / ".codex" / "config.toml", root / "stufe-3-obsidian-vault" / ".codex" / "config.toml"):
+    # Codex configs (root, Stage 3, & L2)
+    for cx_path, expected_server_key in (
+        (root / ".codex" / "config.toml", "workshop-wildlife"),
+        (root / "stufe-3-obsidian-vault" / ".codex" / "config.toml", "workshop-wildlife"),
+        (root / "modules" / "context-engineering-projekt" / ".codex" / "config.toml", "workshop-context-engineering-projekt"),
+    ):
         rel = cx_path.relative_to(root)
         if not cx_path.is_file():
             errors.append(f"Missing Codex config: {rel}")
             continue
         txt = cx_path.read_text(encoding="utf-8")
-        if "[mcp_servers.workshop-wildlife]" not in txt or "server.mjs" not in txt:
-            errors.append(f"{rel}: missing [mcp_servers.workshop-wildlife] or server.mjs reference")
+        if f"[mcp_servers.{expected_server_key}]" not in txt or "server.mjs" not in txt:
+            errors.append(f"{rel}: missing [mcp_servers.{expected_server_key}] or server.mjs reference")
 
     # Line-ending guard & sandbox gitignore
     if not (root / ".gitattributes").is_file():
@@ -307,6 +355,7 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
         "stufe-2-skills-guardrails",
         "stufe-3-obsidian-vault",
         "modules/context-engineering-projekt",
+        "modules/context-engineering-projekt/stufe-2-regeln",
     ):
         folder = root / folder_rel if folder_rel != "." else root
         agents_path = folder / "AGENTS.md"
@@ -316,6 +365,7 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
             "stufe-2-skills-guardrails",
             "stufe-3-obsidian-vault",
             "modules/context-engineering-projekt",
+            "modules/context-engineering-projekt/stufe-2-regeln",
         ):
             if "Scope-Override" not in agents_path.read_text(encoding="utf-8"):
                 errors.append(f"{folder_rel}/AGENTS.md missing Scope-Override header")
@@ -325,6 +375,7 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
             "stufe-2-skills-guardrails",
             "stufe-3-obsidian-vault",
             "modules/context-engineering-projekt",
+            "modules/context-engineering-projekt/stufe-2-regeln",
         ):
             copilot_path = folder / ".github" / "copilot-instructions.md"
             if not copilot_path.is_file() or not copilot_path.read_text(encoding="utf-8").strip():
@@ -595,6 +646,26 @@ def check_corpus_and_vault(
                     errors.append(f"Q3 trap term {trap_term!r} found in {md_file.relative_to(root)}")
 
     summary.append("68-article corpus parity, YAML frontmatter, 0 broken [[Wikilinks]], _index.md, and Q1-Q4 checks verified")
+
+    # Verify L2 12-document corpus & _index.md
+    l2_dir = root / "modules" / "context-engineering-projekt"
+    l2_corpus = l2_dir / "corpus"
+    if not l2_corpus.is_dir():
+        errors.append("Missing modules/context-engineering-projekt/corpus")
+    else:
+        l2_docs = sorted(l2_corpus.glob("*.md"))
+        if len(l2_docs) != 12:
+            errors.append(f"Expected 12 L2 corpus docs, got {len(l2_docs)}")
+        l2_slugs = {p.stem for p in l2_docs}
+        l2_index = l2_dir / "_index.md"
+        if not l2_index.is_file():
+            errors.append("Missing modules/context-engineering-projekt/_index.md")
+        else:
+            l2_idx_links = set(extract_wikilinks(l2_index.read_text(encoding="utf-8")))
+            missing_l2_idx = l2_slugs - l2_idx_links
+            if missing_l2_idx:
+                errors.append(f"L2 _index.md missing links to: {sorted(missing_l2_idx)}")
+
     return slugs, by_slug
 
 
@@ -1328,11 +1399,19 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 const root = process.env.VERIFY_ROOT;
-const engineMod = await import(pathToFileURL(path.join(root, "shared", "corpus-engine.mjs")).href);
-const { parseFrontmatter, searchCorpus, verifyClaim } = engineMod;
+    const engineMod = await import(pathToFileURL(path.join(root, "shared", "corpus-engine.mjs")).href);
+const { lintVault, parseFrontmatter, searchCorpus, verifyClaim } = engineMod;
 
-if (typeof searchCorpus !== "function" || typeof verifyClaim !== "function") {
-  throw new Error("shared/corpus-engine.mjs must export searchCorpus and verifyClaim");
+if (typeof searchCorpus !== "function" || typeof verifyClaim !== "function" || typeof lintVault !== "function") {
+  throw new Error("shared/corpus-engine.mjs must export searchCorpus, verifyClaim, and lintVault");
+}
+
+// Verify mcp-server/server.mjs defines all 5 canonical MCP tools
+const mcpServerTxt = fs.readFileSync(path.join(root, "mcp-server", "server.mjs"), "utf8");
+for (const toolName of ["search_vault", "verify_claim", "read_article", "list_modules", "lint_vault"]) {
+  if (!mcpServerTxt.includes(toolName)) {
+    throw new Error(`mcp-server/server.mjs missing canonical tool ${toolName}`);
+  }
 }
 
 function walkMd(dir) {
@@ -1445,6 +1524,38 @@ function runChecks(label, articles) {
 
 runChecks("wiki", wikiArticles);
 runChecks("workshopData", uiArticles);
+
+// L2 Kernbank 2026 (12 docs) + lintVault parity check
+const l2PubDir = path.join(root, "workshop-ui", "public", "modules", "context-engineering-projekt");
+const l2Data = JSON.parse(fs.readFileSync(path.join(l2PubDir, "data.json"), "utf8"));
+const l2Idx = JSON.parse(fs.readFileSync(path.join(l2PubDir, "searchIndex.json"), "utf8"));
+const l2Articles = (l2Data.vaultArticles || []).map((a) => ({
+  ...a,
+  body: l2Idx[a.slug] || a.summary || "",
+}));
+if (l2Articles.length !== 12) {
+  failures.push(`L2 workshopData: expected 12 articles, got ${l2Articles.length}`);
+}
+const l2Search = searchCorpus(l2Articles, "SEPA Zahlungslauf Runbook", 5);
+if (!l2Search.length || l2Search[0].slug !== "runbook-zahlungslauf") {
+  failures.push(`L2 search 'SEPA Zahlungslauf Runbook' top=${l2Search[0]?.slug}`);
+}
+const l2ClaimOk = verifyClaim(l2Articles, "Der nächtliche SEPA-Zahlungslauf startet um 22:00 Uhr.");
+if (l2ClaimOk?.status !== "belegt") {
+  failures.push(`L2 positive claim expected belegt, got ${l2ClaimOk?.status}`);
+}
+const l2Contra = verifyClaim(l2Articles, "Die RTO beträgt 2 Stunden.");
+if (l2Contra?.status !== "widerspruch") {
+  failures.push(`L2 contradiction expected widerspruch, got ${l2Contra?.status}`);
+}
+const l2Trap = verifyClaim(l2Articles, "Für das Modul Krypto-Wallet wurde eine Vertragsstrafe vereinbart.");
+if (l2Trap?.status !== "nicht_belegt" || (l2Trap.evidence || []).length !== 0) {
+  failures.push(`L2 trap expected nicht_belegt with 0 hits, got ${l2Trap?.status}`);
+}
+const l2Lint = lintVault(l2Articles, l2Idx);
+if (!l2Lint || l2Lint.totalArticles !== 12 || l2Lint.conflictCount < 1 || l2Lint.brokenLinkCount !== 0 || l2Lint.orphanCount !== 0) {
+  failures.push(`L2 lintVault failed: ${JSON.stringify(l2Lint && { total: l2Lint.totalArticles, conflicts: l2Lint.conflictCount, orphans: l2Lint.orphanCount, broken: l2Lint.brokenLinkCount })}`);
+}
 
 if (failures.length) {
   console.error(JSON.stringify(failures));

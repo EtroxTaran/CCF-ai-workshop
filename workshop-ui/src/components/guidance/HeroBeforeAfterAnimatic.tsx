@@ -43,7 +43,7 @@ export function HeroBeforeAfterAnimatic({
     if (!playing || prefersReduced) return;
     const id = window.setInterval(() => {
       setPhase((prev) => (prev === "before" ? "after" : "before"));
-    }, 2500);
+    }, 5500);
     return () => window.clearInterval(id);
   }, [playing, prefersReduced]);
 
@@ -98,10 +98,12 @@ export function HeroBeforeAfterAnimatic({
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            aria-label={playing ? "Animation pausieren" : "Animation abspielen"}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#232B20] bg-[#0B0F0A] text-[#A9C23F] hover:border-[#A9C23F]"
+            aria-pressed={playing}
+            aria-label={playing ? "Pause – Animation pausieren" : "Play – Animation abspielen"}
+            className="inline-flex h-7 items-center gap-1 rounded-lg border border-[#232B20] bg-[#0B0F0A] px-2 text-[11px] font-medium text-[#A9C23F] hover:border-[#A9C23F]"
           >
-            {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+            <span>{playing ? "Pause" : "Play"}</span>
           </button>
         </div>
       </div>
@@ -130,12 +132,7 @@ export function HeroBeforeAfterAnimatic({
                 <AlertTriangle className="h-4 w-4 shrink-0" />
                 {s.unfilteredLabel}
               </span>
-              <span
-                className={cn(
-                  "rounded-full bg-rose-500/25 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-200",
-                  !prefersReduced && "animate-pulse"
-                )}
-              >
+              <span className="rounded-full bg-rose-500/25 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-200">
                 {s.unfilteredTag}
               </span>
             </div>
@@ -181,7 +178,7 @@ export function HeroBeforeAfterAnimatic({
             initial={{ width: "0%" }}
             animate={{ width: playing && !prefersReduced ? "100%" : phase === "after" ? "100%" : "50%" }}
             transition={{
-              duration: playing && !prefersReduced ? 2.5 : 0,
+              duration: playing && !prefersReduced ? 5.5 : 0,
               ease: "linear",
             }}
             className={cn(
@@ -191,6 +188,12 @@ export function HeroBeforeAfterAnimatic({
           />
         </div>
         <span className="num-tabular font-mono">{phase === "before" ? "1 / 2" : "2 / 2"}</span>
+      </div>
+
+      {/* BCG 758-Consultant Study Evidence Badge */}
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 rounded-lg border border-[#232B20] bg-[#0B0F0A]/90 px-2.5 py-1.5 text-[10px] text-[#D3DACD]">
+        <span className="font-mono font-bold text-[#A9C23F]">BCG 758-Consultant Study</span>
+        <span>+40 % Qualität innerhalb der Grenze vs. −19 Prozentpunkte bei Halluzinationen</span>
       </div>
     </div>
   );

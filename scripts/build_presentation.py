@@ -582,9 +582,9 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
             ok_sub = set_placeholder_text(
                 s1,
                 1,
-                "Vom Roh-Prompt zum verlässlichen KI-System\n"
-                "15 Min. Aha-Kern + 30 Min. Praxis-Pfad · 68 öffentliche Wikipedia-Artikel\n"
-                f"Workshop-App: {WORKSHOP_URL}",
+                "Vom Roh-Prompt zum verlässlichen KI-System (Zero-Install im Browser)\n"
+                "BCG Jagged Frontier: +40 % Qualität innen vs. −19 Prozentpunkte außen\n"
+                f"100 % öffentliche / synthetische Daten · {WORKSHOP_URL}",
                 color=WHITE,
                 size_pt=24,
                 bold=False,
@@ -604,9 +604,9 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
                 4.85,
                 [
                     ("HANDS-ON:\nCCF PROMPT-WERKSTATT", 44, True, WHITE),
-                    ("Vom Roh-Prompt zum verlässlichen KI-System", 26, True, V7_GREEN),
-                    ("15 Min. Aha-Kern + 30 Min. Praxis-Pfad · 68 öffentliche Artikel", 22, False, WHITE),
-                    ("Customer Cluster Finance (CCF) · 11:00–12:00 Uhr", 22, False, V7_SOFT_GREEN),
+                    ("Vom Roh-Prompt zum verlässlichen KI-System · Zero-Install", 26, True, V7_GREEN),
+                    ("BCG Jagged Frontier: +40 % Qualität innen vs. −19 Pp. außen", 22, False, WHITE),
+                    ("100 % öffentliche (68 L1) & synthetische (12 L2) Daten — null Echtdaten", 22, False, V7_SOFT_GREEN),
                     (WORKSHOP_URL, 22, True, V7_GREEN),
                 ],
                 space_after_pt=14,
@@ -625,9 +625,9 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
             4.85,
             [
                 ("HANDS-ON:\nCCF PROMPT-WERKSTATT", 44, True, WHITE),
-                ("Vom Roh-Prompt zum verlässlichen KI-System", 26, True, V7_GREEN),
-                ("15 Min. Aha-Kern + 30 Min. Praxis-Pfad · 68 öffentliche Artikel", 22, False, WHITE),
-                ("Customer Cluster Finance (CCF) · 11:00–12:00 Uhr", 22, False, V7_SOFT_GREEN),
+                ("Vom Roh-Prompt zum verlässlichen KI-System · Zero-Install", 26, True, V7_GREEN),
+                ("BCG Jagged Frontier: +40 % Qualität innen vs. −19 Pp. außen", 22, False, WHITE),
+                ("100 % öffentliche (68 L1) & synthetische (12 L2) Daten — null Echtdaten", 22, False, V7_SOFT_GREEN),
                 (WORKSHOP_URL, 22, True, V7_GREEN),
             ],
             space_after_pt=14,
@@ -635,122 +635,124 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
 
     set_notes(
         s1,
-        "Begrüßung zum Praxisblock (11:00–12:00 Uhr, ca. 45 Min. Netto-Hands-on). "
-        "Brücke zur Vormittags-Umfrage (n = 47: 57 % Prompt-Training, 62 % ohne Agent-Erfahrung, 66 % bei RAG unsicher). "
-        "100 % öffentliche Wikipedia-Daten — sicher über GitHub Pages (Workshop-App) + lokales Backup.",
+        "Begrüßung zum Hands-on-Workshop (Zero-Install direkt im Browser unter GitHub Pages + lokales --lan Backup). "
+        "Aufhänger BCG-Studie (758 Consultants): +40 % Qualität innerhalb der Jagged Frontier, -19 Prozentpunkte außerhalb — "
+        "genau dort helfen Quellenbindung, [Nicht in Quelle] und Prüfregeln. "
+        "Compliance: 100 % öffentliche Wikipedia-Daten (L1) bzw. 100 % synthetische Beispieldaten Kernbank 2026 (L2), null Kundendaten.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 2: Aufbau: 2 Phasen & Werkzeug-Hilfe
+    # SLIDE 2: Standard 60-Min.-Kadenz & Raum-Mechaniken
     # ------------------------------------------------------------------
-    s2 = setup_content_slide(prs, is_master, "ABLAUF: 2 PHASEN & WERKZEUG-HILFE")
+    s2 = setup_content_slide(prs, is_master, "ABLAUF: 60-MIN.-KADENZ & RAUM-MECHANIKEN")
 
-    add_rounded_card(s2, 0.42, 1.68, 6.10, 5.26, fill_color=V7_CARD_BG, border_color=V7_BORDER, accent_bar_color=V7_INK)
-    add_badge_pill(s2, 0.65, 1.98, 4.45, 0.52, "2 PHASEN · 45 MIN. HANDS-ON", V7_INK, WHITE, size_pt=22)
+    add_rounded_card(s2, 0.42, 1.68, 6.20, 5.26, fill_color=V7_CARD_BG, border_color=V7_BORDER, accent_bar_color=V7_INK)
+    add_badge_pill(s2, 0.65, 1.98, 5.15, 0.52, "60 MIN. STANDARD (30/45/60/90)", V7_INK, WHITE, size_pt=22)
     add_textbox(
         s2,
         0.65,
-        2.72,
-        5.65,
-        3.95,
+        2.70,
+        5.75,
+        4.05,
         [
-            ("• 15 Min. Aha-Kern (Schritte 02–03)", 22, True, V7_INK),
-            ("  Methoden, 3 Stufen & Fangfrage", 22, False, V7_MUTED),
-            ("• 30 Min. Praxis-Pfad (Schritt 04)", 22, True, V7_INK),
-            ("  4 Ziele, DoD-Check & Transfer", 22, False, V7_MUTED),
-            ("→ Alle starten gleich — ohne Spaltung.", 22, True, V7_GREEN_DARK),
+            ("• 00–10 Warm-Up + Keynote-Demo", 22, True, V7_INK),
+            ("  AI Lie + q3→q4 + Live-Check / lint_vault", 22, False, V7_MUTED),
+            ("• 10–25 Aha-Kern (alle am selben Fall)", 22, True, V7_INK),
+            ("  Bounty · Faded Guardrail · Compound Rule", 22, False, V7_MUTED),
+            ("• 25–50 Ziel-Labor (Browser vs. IDE/Agent)", 22, True, V7_INK),
+            ("• 50–60 Peer Audit, Battle & 2×2-Anker", 22, True, V7_GREEN_DARK),
         ],
-        space_after_pt=10,
+        space_after_pt=8,
     )
 
-    add_rounded_card(s2, 6.80, 1.68, 6.10, 5.26, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_GREEN)
-    add_badge_pill(s2, 7.03, 1.98, 4.95, 0.52, "4 ZIELE × 4 TOOLS (APP 01)", V7_GREEN_DARK, WHITE, size_pt=22)
+    add_rounded_card(s2, 6.84, 1.68, 6.06, 5.26, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_GREEN)
+    add_badge_pill(s2, 7.07, 1.98, 5.20, 0.52, "LIVE-MODERATION & FOKUS-LANES", V7_GREEN_DARK, WHITE, size_pt=22)
     add_textbox(
         s2,
-        7.03,
-        2.72,
-        5.65,
-        3.95,
+        7.07,
+        2.70,
+        5.60,
+        4.05,
         [
-            ("• 4 Ziele: Prompt, App, Folie, Alltag", 22, True, V7_INK),
-            ("• Web-Chat · Desktop · IDE/Editor", 22, False, V7_INK),
-            ("• Code-Agent (CLI & MCP)", 22, False, V7_INK),
-            ("• Check & Take-away-Export", 22, True, V7_GREEN_DARK),
+            ("• 0: Warm-Up (Two Truths & an AI Lie)", 22, False, V7_INK),
+            ("• Sticky Notes (Rot/Grün): stille Triage", 22, False, V7_INK),
+            ("• Mob Prompting: Driver/Architect/Critic", 22, False, V7_INK),
+            ("• Fast-Finisher: Break Your Guardrail", 22, False, V7_INK),
+            ("→ Min. 43 & 48: Output-Validator-Cue!", 22, True, V7_GREEN_DARK),
         ],
-        space_after_pt=14,
+        space_after_pt=12,
     )
     set_notes(
         s2,
-        "Erkläre die 4 Schritte der Workshop-App (01 Einstieg: 4 Ziele × 4 Werkzeuge, 02 Prompt-Methoden, "
-        "03 3 Stufen & Wissen, 04 Ziel-Labor, Ergebnis-Validierung & Transfer). "
-        "Web-Chat (inkl. Langdock), Desktop & Projects, IDE & Editor (inkl. Google Antigravity, Cursor, Windsurf, VS Code) "
-        "sowie Code-Agent laufen parallel — ohne Teilnehmende zu spalten.",
+        "Standard 60-Min.-Takt (in #/beamer über Overlay auch auf 30/45/90 Min. skalierbar): "
+        "00-03 Warm-Up (0: Warm-Up mit Two Truths & an AI Lie + BCG Jagged Frontier), "
+        "03-10 Keynote-Demo (2: Demo startet auf q3 Fangfrage -> q4 -> Tab 6 Live-Check & lint_vault -> 3: QR Join), "
+        "10-25 einheitlicher Aha-Kern im ganzen Raum (4-Min. Hallucination Bounty, Faded Guardrail Template, 3-Min. Compound Rule), "
+        "25-50 Praxis-Sprint in zwei Live Focus Lanes (Browser vs. IDE/Agent) mit Red/Green Sticky Notes, Mob Prompting und Min.-43/48-Validator-Cues, "
+        "50-60 Peer Audit (4-Punkte-Rubrik), Mini Prompt Battle & What/So What/Now What.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 3: Aha-Kern 1: Methoden & 5 Steuerungsebenen
+    # SLIDE 3: 5 Kontext-Ebenen & Reife-Stufen 1 -> 2 -> 3
     # ------------------------------------------------------------------
-    s3 = setup_content_slide(prs, is_master, "AHA-KERN 1: METHODEN & 5 STEUERUNGSEBENEN")
+    s3 = setup_content_slide(prs, is_master, "5 KONTEXT-EBENEN & STUFEN 1 → 2 → 3")
 
-    add_rounded_card(s3, 0.42, 1.66, 6.10, 2.48, fill_color=RED_SOFT, border_color=V7_BORDER, accent_bar_color=RED_DARK)
+    stages = [
+        ("STUFE 1 · CHAOS", RED_SOFT, RED_DARK, [
+            "• Lose Dateien, keine Regeln",
+            "• Rät Zahlen & Vorwissen",
+            "• Fangfrage: erfindet Fakten",
+        ]),
+        ("STUFE 2 · GUARDRAILS", AMBER_SOFT, AMBER_DARK, [
+            "• AGENTS.md + echte Skills",
+            "• Lücken → [Nicht in Quelle]",
+            "• Q4-Test: Datei schlägt Gedächtnis",
+        ]),
+        ("STUFE 3 · WIKI + MCP", V7_CREAM_GREEN, V7_GREEN_DARK, [
+            "• _index.md + [[Wikilinks]]",
+            "• 5-Tool-MCP + lint_vault",
+            "• Lethal Trifecta Abwehr",
+        ]),
+    ]
+    sw = 3.98
+    sgap = 0.27
+    for i, (st_title, bg, accent, bullets) in enumerate(stages):
+        sx = 0.42 + i * (sw + sgap)
+        add_rounded_card(s3, sx, 1.66, sw, 2.74, fill_color=bg, border_color=V7_BORDER, accent_bar_color=accent)
+        lines = [(st_title, 23, True, accent)]
+        for b in bullets:
+            lines.append((b, 22, False, V7_INK))
+        add_textbox(s3, sx + 0.14, 1.90, sw - 0.28, 2.38, lines, space_after_pt=6)
+
+    add_rounded_card(s3, 0.42, 4.58, 12.48, 2.46, fill_color=V7_SUBTLE_BG, border_color=V7_BORDER, accent_bar_color=V7_INK)
     add_textbox(
         s3,
         0.64,
-        1.92,
-        5.66,
-        2.05,
-        [
-            ("ZERO-SHOT (ROH-PROMPT)", 22, True, RED_DARK),
-            ("1 Satz ohne Rolle oder Quellen.", 22, False, V7_INK),
-            ("→ Rät Zahlen & mischt Vorwissen.", 22, True, RED_DARK),
-        ],
-        space_after_pt=8,
-    )
-
-    add_rounded_card(s3, 6.80, 1.66, 6.10, 2.48, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_GREEN_DARK)
-    add_textbox(
-        s3,
-        7.02,
-        1.92,
-        5.66,
-        2.05,
-        [
-            ("CO-STAR · FEW-SHOT · RISEN", 22, True, V7_GREEN_DARK),
-            ("Prompt oben + ~5.500-Z.-Paket.", 22, False, V7_INK),
-            ("→ Klare Struktur + (datei.md).", 22, True, V7_GREEN_DARK),
-        ],
-        space_after_pt=8,
-    )
-
-    add_rounded_card(s3, 0.42, 4.34, 12.48, 2.66, fill_color=V7_SUBTLE_BG, border_color=V7_BORDER, accent_bar_color=V7_INK)
-    add_textbox(
-        s3,
-        0.64,
-        4.54,
+        4.76,
         12.04,
-        0.52,
-        [("5 STEUERUNGSEBENEN (KONTEXT-TANK SCHÜTZEN):", 22, True, V7_INK)],
+        0.48,
+        [("5 KONTEXT-EBENEN (KONTEXT-TANK SCHÜTZEN):", 22, True, V7_INK)],
         space_after_pt=0,
     )
 
     layers = [
-        ("1 · Prompt", "1 Frage", V7_CARD_BG, V7_MUTED),
+        ("1 · Prompt", "1 Auftrag", V7_CARD_BG, V7_MUTED),
         ("2 · Priming", "Chat-Start", V7_CARD_BG, V7_MUTED),
-        ("3 · AGENTS.md", "Regeln", V7_CREAM_GREEN, V7_GREEN_DARK),
-        ("4 · Skills", "Grenzen", V7_CREAM_GREEN, V7_GREEN_DARK),
-        ("5 · Vault+MCP", "68 Artikel", V7_SOFT_GREEN, V7_GREEN_DARK),
+        ("3 · AGENTS.md", "Hausregeln", V7_CREAM_GREEN, V7_GREEN_DARK),
+        ("4 · Skills", "Workflows", V7_CREAM_GREEN, V7_GREEN_DARK),
+        ("5 · Wiki+MCP", "5 Tools", V7_SOFT_GREEN, V7_GREEN_DARK),
     ]
     lw = 2.28
     lgap = 0.17
     for i, (l_title, l_sub, l_bg, l_col) in enumerate(layers):
         lx = 0.64 + i * (lw + lgap)
-        add_rounded_card(s3, lx, 5.18, lw, 1.56, fill_color=l_bg, border_color=V7_BORDER, accent_bar_color=l_col)
+        add_rounded_card(s3, lx, 5.36, lw, 1.48, fill_color=l_bg, border_color=V7_BORDER, accent_bar_color=l_col)
         add_textbox(
             s3,
             lx + 0.08,
-            5.38,
+            5.52,
             lw - 0.16,
-            1.22,
+            1.18,
             [
                 (l_title, 22, True, l_col),
                 (l_sub, 22, False, V7_INK),
@@ -761,126 +763,129 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         )
     set_notes(
         s3,
-        "Zeige anhand der Klimawandel-Frage den Unterschied zwischen Zero-Shot und einer gewählten Struktur-Methode "
-        "(CO-STAR, Few-Shot oder RISEN + CoT). Im Kopierpaket steht der Prompt immer oben. "
-        "Die 5 Steuerungsebenen erklären über den Kontext-Tank, warum reine Chat-Prompts in langen Dialogen verdrängt werden.",
+        "Erkläre die 5 Kontext-Ebenen und den Weg von Stufe 1 (Chaos) über Stufe 2 (AGENTS.md + Skills + [Nicht in Quelle]) "
+        "zu Stufe 3 (LLM Wiki mit _index.md, [[Wikilinks]] und den 5 kanonischen MCP-Tools: search_vault, verify_claim, read_article, list_modules, lint_vault). "
+        "lint_vault prüft Widersprüche, Orphans und defekte Links; AGENTS.md + Read-Only-MCP wehren indirekte Prompt-Injections (Lethal Trifecta) ab.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 4: Aha-Kern 2: 3 Stufen & Fangfrage
+    # SLIDE 4: Canonical 4 Ziele x 4 Werkzeuge & L1/L2 Hub
     # ------------------------------------------------------------------
-    s4 = setup_content_slide(prs, is_master, "AHA-KERN 2: 3 STUFEN & FANGFRAGE")
+    s4 = setup_content_slide(prs, is_master, "CANONICAL: 4 ZIELE × 4 WERKZEUGE & HUB")
 
-    stages = [
-        ("STUFE 1 · CHAOS", RED_SOFT, RED_DARK, [
-            "• docs/ ohne Regeln",
-            "• Keine Quellenpflicht",
-            "• Rät bei Lücken",
-        ]),
-        ("STUFE 2 · SCHUTZ", AMBER_SOFT, AMBER_DARK, [
-            "• AGENTS.md + Skills",
-            "• Q4: 42 → 38 Zähne",
-            "• Lehnt Lücken ab",
-        ]),
-        ("STUFE 3 · VAULT", V7_CREAM_GREEN, V7_GREEN_DARK, [
-            "• _index.md + YAML",
-            "• [[Wikilinks]]-Graph",
-            "• Q2 klar verknüpft",
-        ]),
-    ]
-    sw = 3.98
-    sgap = 0.27
-    for i, (st_title, bg, accent, bullets) in enumerate(stages):
-        sx = 0.42 + i * (sw + sgap)
-        add_rounded_card(s4, sx, 1.66, sw, 3.82, fill_color=bg, border_color=V7_BORDER, accent_bar_color=accent)
-        lines = [(st_title, 24, True, accent)]
-        for b in bullets:
-            lines.append((b, 22, False, V7_INK))
-        add_textbox(s4, sx + 0.16, 1.98, sw - 0.32, 3.30, lines, space_after_pt=12)
-
-    add_rounded_card(s4, 0.42, 5.70, 12.48, 1.32, fill_color=V7_CARD_BG, border_color=V7_GREEN, accent_bar_color=V7_GREEN)
+    add_rounded_card(s4, 0.42, 1.68, 6.20, 5.26, fill_color=V7_CARD_BG, border_color=V7_BORDER, accent_bar_color=V7_GREEN)
+    add_badge_pill(s4, 0.65, 1.98, 5.25, 0.52, "4 ZIELE × 4 WERKZEUGE", V7_GREEN_DARK, WHITE, size_pt=22)
     add_textbox(
         s4,
-        0.64,
-        5.88,
-        12.04,
-        1.02,
+        0.65,
+        2.70,
+        5.75,
+        4.05,
         [
-            ("Fangfrage Q3 (Schneeleopard / Schweizerischer Nationalpark):", 22, True, V7_INK),
-            ("0 Treffer in 68 Dateien → Stufe 1 rät, Stufe 2 & 3 verweigern sauber.", 22, True, V7_GREEN_DARK),
+            ("Ziele:", 22, True, V7_GREEN_DARK),
+            ("• Besser Prompten · App bauen", 22, True, V7_INK),
+            ("• Präsentation bauen · KI im Alltag", 22, True, V7_INK),
+            ("Werkzeuge (2 Live Focus Lanes):", 22, True, V7_GREEN_DARK),
+            ("• Web-Chat · Desktop & Ordner", 22, False, V7_INK),
+            ("• IDE & Editor · Code-Agent (MCP)", 22, False, V7_INK),
         ],
-        valign=MSO_ANCHOR.MIDDLE,
-        space_after_pt=4,
+        space_after_pt=8,
+    )
+
+    add_rounded_card(s4, 6.84, 1.68, 6.06, 5.26, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_INK)
+    add_badge_pill(s4, 7.07, 1.98, 5.20, 0.52, "L1/L2 HUB & TOOL-HINWEISE", V7_INK, WHITE, size_pt=22)
+    add_textbox(
+        s4,
+        7.07,
+        2.70,
+        5.60,
+        4.05,
+        [
+            ("• L1 Tierwelt: 68 öffentliche Artikel", 22, False, V7_INK),
+            ("• L2 Kernbank: 12 synth. Dok. (~30 KB)", 22, False, V7_INK),
+            ("• L2 Stufe 2 isoliert: stufe-2-regeln/", 22, False, V7_INK),
+            ("• Langdock: EU-Hosting & Modellwahl", 22, True, V7_GREEN_DARK),
+            ("• M365 Copilot: Oversharing prüfen", 22, True, V7_GREEN_DARK),
+        ],
+        space_after_pt=12,
     )
     set_notes(
         s4,
-        "Moderation für Q1–Q4: Fokus auf je 2 Fragen pro Stufe (inkl. Fangfrage Q3 Schneeleopard = 0 Treffer in 68 Artikeln, "
-        "Q4 Eisbär 42 -> 38 Zähne Schalter als Kontext-Beweis, und Q2 Symbiose-Querverbindung im Obsidian-Wissensgraph auf Stufe 3).",
+        "Kanonische Matrix: 4 Ziele (Besser Prompten, App bauen, Präsentation bauen, KI im Alltag) x 4 Werkzeuge "
+        "(Web-Chat, Desktop & Ordner, IDE & Editor, Code-Agent). Im Praxis-Sprint laufen die Live Focus Lanes (Browser vs. IDE/Agent) parallel. "
+        "Im Hub (#/hub) stehen L1 (68 Artikel) und L2 (12 synthetische Dokumente ~30 KB inkl. isoliertem stufe-2-regeln/-Ordner). "
+        "Cloud-Hinweis: Langdock (EU-Hosting & Modell-Auswahl; Assistant Instructions + Knowledge Folder statt stdio-MCP) vs. "
+        "M365 Copilot (Enterprise Data Protection + SharePoint-Oversharing vor Projekt-Prompts prüfen). "
+        "IDE/CLI-Hinweis: Bei Git-Root-Upward-Walk (u. a. Google Antigravity, Claude Code) für strikte Stufe 1 außerhalb des Repos testen.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 5: 30 Min. 4 Ziele, Ergebnis-Validator & CCF Transfer-Brücke
+    # SLIDE 5: 2026 Quality & Consulting Guardrails
     # ------------------------------------------------------------------
-    s5 = setup_content_slide(prs, is_master, "4 ZIELE, VALIDATOR & TRANSFER-BRÜCKE")
+    s5 = setup_content_slide(prs, is_master, "2026 QUALITÄTS- & CONSULTING-GUARDRAILS")
 
-    add_rounded_card(s5, 0.42, 1.68, 6.10, 5.26, fill_color=V7_CARD_BG, border_color=V7_BORDER, accent_bar_color=V7_GREEN)
-    add_badge_pill(s5, 0.65, 1.98, 5.50, 0.52, "4 ZIELE + ERGEBNIS-VALIDATOR", V7_GREEN_DARK, WHITE, size_pt=22)
+    add_rounded_card(s5, 0.42, 1.68, 6.20, 5.26, fill_color=V7_CARD_BG, border_color=V7_BORDER, accent_bar_color=V7_GREEN)
+    add_badge_pill(s5, 0.65, 1.98, 5.20, 0.52, "ZIEL-SPEZIFISCHE GUARDRAILS", V7_GREEN_DARK, WHITE, size_pt=22)
     add_textbox(
         s5,
         0.65,
-        2.68,
-        5.65,
+        2.70,
+        5.75,
         4.05,
         [
-            ("1. Besser Prompten: CO-STAR + Check", 22, True, V7_INK),
-            ("2. App bauen: Spec → Prototyp → Test", 22, True, V7_INK),
-            ("3. Präsentation: SCQA + Action-Titles", 22, True, V7_INK),
-            ("4. KI im Alltag: Pipeline + Hausregel", 22, True, V7_INK),
-            ("→ Ergebnis-Validator & DoD-Check!", 22, True, V7_GREEN_DARK),
+            ("• Prompting: Reverse Prompting (5 Fragen)", 22, True, V7_INK),
+            ("  + Skeptical Critic + 4-Item Binary Eval", 22, False, V7_MUTED),
+            ("• App bauen: /grill-me → 1-Seiten-Spec", 22, True, V7_INK),
+            ("  + Pure HTML/JS + Break-It + Screen", 22, False, V7_MUTED),
+            ("• Präsentation: SCQA Ghost Deck", 22, True, V7_INK),
+            ("  + Anti-Slop-Liste + Vorlese-Titeltest", 22, False, V7_MUTED),
         ],
-        space_after_pt=10,
+        space_after_pt=6,
     )
 
-    add_rounded_card(s5, 6.80, 1.68, 6.10, 5.26, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_INK)
-    add_badge_pill(s5, 7.03, 1.98, 4.55, 0.52, "5-ROLLEN TRANSFER-BRÜCKE", V7_INK, WHITE, size_pt=22)
+    add_rounded_card(s5, 6.84, 1.68, 6.06, 5.26, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_INK)
+    add_badge_pill(s5, 7.07, 1.98, 5.25, 0.52, "ALLTAG & OUTPUT-VALIDATOR", V7_INK, WHITE, size_pt=22)
     add_textbox(
         s5,
-        7.03,
-        2.68,
-        5.65,
+        7.07,
+        2.70,
+        5.60,
         4.05,
         [
-            ("• Office & Orga: Protokolle & Mails", 22, False, V7_INK),
-            ("• Kunden & Projekte: Briefings", 22, False, V7_INK),
-            ("• Fachkonzept & Daten: Mappings", 22, False, V7_INK),
-            ("• Betrieb & DB: Runbook & Checks", 22, False, V7_INK),
-            ("• Dev & Architektur: AGENTS.md + MCP", 22, False, V7_INK),
-            ("100 % ohne vertrauliche Daten!", 22, True, V7_GREEN_DARK),
+            ("• Scrubbing: [BANK_A] + × 0,73 lokal", 22, True, V7_INK),
+            ("• Redlining + Python/Code für CSV/Excel", 22, False, V7_INK),
+            ("• Output-Validator prüft deterministisch:", 22, True, V7_GREEN_DARK),
+            ("  – (datei.md) & [[Artikelname]]", 22, False, V7_INK),
+            ("  – Ehrliches [Nicht in Quelle]", 22, False, V7_INK),
+            ("  – Korpus-Widersprüche (verifyClaim)", 22, True, V7_GREEN_DARK),
         ],
         space_after_pt=6,
     )
     set_notes(
         s5,
-        "In Schritt 04 arbeiten Teilnehmende in ihrem gewählten Ziel (Besser Prompten, App bauen, Präsentation bauen, KI im Alltag), "
-        "prüfen ihr Ergebnis direkt im Ergebnis-Validator inkl. Definition-of-Done-Rubrik und 4-Säulen-Regelwerk "
-        "und übertragen die Muster über die 5-Rollen CCF-Transfer-Brücke (Office & Orga, Kunden & Projekte, Fachkonzept & Daten, Betrieb & DB, Dev & Architektur) in den Alltag.",
+        "2026 Quality & Consulting Guardrails im Detail: "
+        "Besser Prompten = Reverse Prompting (5 Rückfragen vor Entwurf) + Fresh-Context Skeptical Critic + Compound Rule + 4-Item Binary Eval; "
+        "App bauen = /grill-me -> 1-Seiten-Spec + Single-File Pure HTML/JS Micro-Tool + Break-It-Test + Screenshot-Check; "
+        "Präsentation bauen = Storyline-First SCQA Ghost Deck + Anti-Slop-Verbotsliste + 4-Punkte-Vorlese-Titeltest; "
+        "KI im Alltag = 3-Min. Data-Room-Anonymisierung ([BANK_A] + x 0,73) + Redlining/Pushback + Code/Python für Excel/CSV (budget-kennzahlen-2026.md) + AGENTS.md/Playbook-Export. "
+        "Der Output-Validator (shared/output-validator.mjs) prüft Zitate inkl. [[Artikelname]], [Nicht in Quelle] und echte Korpus-Widersprüche über verifyClaim.",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 6: Einstieg, Trainer-Bühne & 3 Take-aways
+    # SLIDE 6: 6 Nachweise, 2x2 Workflow Audit & Trainer-Bühne
     # ------------------------------------------------------------------
-    s6 = setup_content_slide(prs, is_master, "EINSTIEG, TRAINER-BÜHNE & 3 TAKE-AWAYS")
+    s6 = setup_content_slide(prs, is_master, "6 NACHWEISE, 2×2 AUDIT & BÜHNEN-START")
 
     add_rounded_card(s6, 0.42, 1.68, 6.90, 5.26, fill_color=V7_CARD_BG, border_color=V7_BORDER, accent_bar_color=V7_INK)
-    add_badge_pill(s6, 0.65, 1.98, 4.20, 0.52, "START & TRAINER-BÜHNE", V7_INK, WHITE, size_pt=22)
+    add_badge_pill(s6, 0.65, 1.98, 5.05, 0.52, "START, CONSOLE & OFFLINE-LAN", V7_INK, WHITE, size_pt=22)
 
     qr_png = generate_qr_png_bytes(WORKSHOP_URL)
     add_textbox(
         s6,
         0.65,
-        2.66,
+        2.64,
         6.45,
-        1.15,
+        1.10,
         [
             ("Workshop-App (GitHub Pages):", 22, True, V7_INK),
             (WORKSHOP_URL, 22, True, V7_GREEN_DARK),
@@ -891,55 +896,56 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         add_textbox(
             s6,
             0.65,
-            3.92,
+            3.84,
             4.35,
-            2.80,
+            2.90,
             [
-                ("Hub: #/hub · Bühne: #/beamer", 22, False, V7_INK),
-                ("P Notizen · ? Shortcuts", 22, False, V7_INK),
-                ("Backup: start-workshop.bat/.sh", 22, False, V7_INK),
-                ("Port: 127.0.0.1:3777 (main)", 22, False, V7_MUTED),
+                ("Bühne: #/beamer · #/beamer-presenter", 22, False, V7_INK),
+                ("Tasten: B Blank · PgUp/Dn · -1m/+1m", 22, False, V7_INK),
+                ("Start: start-beamer.bat/.sh --lan", 22, False, V7_INK),
+                ("Modi: 0 Warm-Up .. 4 Outro (T/M/P/?)", 22, False, V7_MUTED),
             ],
             space_after_pt=8,
         )
-        s6.shapes.add_picture(io.BytesIO(qr_png), Inches(5.15), Inches(4.25), width=Inches(1.90), height=Inches(1.90))
+        s6.shapes.add_picture(io.BytesIO(qr_png), Inches(5.15), Inches(4.20), width=Inches(1.90), height=Inches(1.90))
     else:
         add_textbox(
             s6,
             0.65,
-            3.92,
+            3.84,
             6.45,
-            2.80,
+            2.90,
             [
-                ("Trainer-Bühne: #/beamer (T / M / Space / N)", 22, False, V7_INK),
-                ("Offline-Backup: start-workshop.bat/.sh (127.0.0.1:3777)", 22, False, V7_INK),
-                ("Repo: EtroxTaran/CCF-ai-workshop (Branch main)", 22, False, V7_MUTED),
+                ("Bühne: #/beamer · Console: #/beamer-presenter", 22, False, V7_INK),
+                ("Tasten: B Blank · PageUp/Dn · -1m/+1m · T/M/P/?", 22, False, V7_INK),
+                ("Offline-LAN: start-beamer.bat/.sh --lan (Port 3777)", 22, False, V7_MUTED),
             ],
             space_after_pt=10,
         )
 
     add_rounded_card(s6, 7.55, 1.68, 5.35, 5.26, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_GREEN)
-    add_badge_pill(s6, 7.78, 1.98, 4.10, 0.52, "DEBRIEF & 3 TAKE-AWAYS", V7_GREEN_DARK, WHITE, size_pt=22)
+    add_badge_pill(s6, 7.78, 1.98, 4.75, 0.52, "6 NACHWEISE & MONTAGS-ANKER", V7_GREEN_DARK, WHITE, size_pt=22)
     add_textbox(
         s6,
         7.78,
-        2.70,
+        2.68,
         4.90,
-        4.00,
+        4.05,
         [
-            ("1. Struktur schlägt Roh-Prompt", 22, True, V7_INK),
-            ("2. Leitplanken stoppen Raten", 22, True, V7_INK),
-            ("3. Wissens-Graph + Check siegen", 22, True, V7_INK),
-            ("Export als .md / .json sichern", 22, True, V7_GREEN_DARK),
-            ("13:00 Uhr: Unit & World Café", 22, True, V7_GREEN_DARK),
+            ("• 6 Qualitäts-Nachweise + DoD grün", 22, True, V7_INK),
+            ("• 2×2 Workflow Audit (Takt × Risiko)", 22, True, V7_INK),
+            ("• 72h-Anker: 1 repetitiver Task", 22, True, V7_INK),
+            ("• Framing: „Stunde 1 von 10“", 22, True, V7_GREEN_DARK),
+            ("• Export (.md / .json) + #/hub L2", 22, True, V7_GREEN_DARK),
         ],
-        space_after_pt=12,
+        space_after_pt=10,
     )
     set_notes(
         s6,
-        "Abschluss & Übergang zur statischen Tageslicht-Trainer-Bühne (#/beamer: Modi Stage, Demo, QR Join, Outro; "
-        "Shortcuts 1–4, T Hell/Dunkel, M Bühnen-Gong, Space/N Demo-Reveal, Pfeiltasten). "
-        "Debrief über Handzeichen und Hinweis auf das 13:00-Uhr-Unit-Programm & World Café.",
+        "Abschluss & Übergang zur Trainer-Bühne (#/beamer und Dual-Screen Presenter Console #/beamer-presenter): "
+        "5 Modi (0 Warm-Up, 1 Stage, 2 Demo ab q3 -> q4 -> q2 -> q1 plus Tab 6 Live-Check & lint_vault, 3 QR Join, 4 Outro), "
+        "Shortcuts B (Blank Screen), PageUp/PageDown (Clicker), -1m/+1m, M + Test-Gong, T (Hell/Dunkel), P (Notizen), ? (Shortcuts) und Offline-Start mit --lan. "
+        "Debrief über 6 Qualitäts-Nachweise, 2x2 Workflow Audit Matrix, 72h Commitment (1 repetitiver Task) und das Framing 'Stunde 1 von 10'.",
     )
 
     validate_deck(prs)

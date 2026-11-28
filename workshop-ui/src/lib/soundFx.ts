@@ -73,7 +73,7 @@ export function playOneMinuteChime(): boolean {
       osc.frequency.setValueAtTime(note.freq, start);
 
       gain.gain.setValueAtTime(0.0001, start);
-      gain.gain.linearRampToValueAtTime(0.08, start + 0.015);
+      gain.gain.linearRampToValueAtTime(0.18, start + 0.015);
       gain.gain.exponentialRampToValueAtTime(0.0001, end);
 
       osc.connect(gain);
@@ -97,6 +97,43 @@ export function playOneMinuteChime(): boolean {
   }
 }
 
+function triggerGongSound(ctx: AudioContext): void {
+  const now = ctx.currentTime;
+  const partials: { freq: number; type: OscillatorType; peak: number; dur: number }[] = [
+    { freq: 196, type: "sine", peak: 0.24, dur: 1.65 },
+    { freq: 293.66, type: "triangle", peak: 0.095, dur: 1.3 },
+    { freq: 392, type: "sine", peak: 0.055, dur: 1.0 },
+  ];
+
+  for (const partial of partials) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const end = now + partial.dur;
+
+    osc.type = partial.type;
+    osc.frequency.setValueAtTime(partial.freq, now);
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(partial.peak, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch {
+        // ignore cleanup errors
+      }
+    };
+
+    osc.start(now);
+    osc.stop(end + 0.02);
+  }
+}
+
 /**
  * Warm resonant 00:00 stage gong (196 Hz + 293.66 Hz + 392 Hz harmonics).
  * Silent no-op returning false when muted or AudioContext is unavailable.
@@ -106,41 +143,22 @@ export function playStageGong(): boolean {
   try {
     const ctx = unlockAudioContext();
     if (!ctx) return false;
-    const now = ctx.currentTime;
+    triggerGongSound(ctx);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
-    const partials: { freq: number; type: OscillatorType; peak: number; dur: number }[] = [
-      { freq: 196, type: "sine", peak: 0.14, dur: 1.6 },
-      { freq: 293.66, type: "triangle", peak: 0.055, dur: 1.25 },
-      { freq: 392, type: "sine", peak: 0.035, dur: 0.95 },
-    ];
-
-    for (const partial of partials) {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      const end = now + partial.dur;
-
-      osc.type = partial.type;
-      osc.frequency.setValueAtTime(partial.freq, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(partial.peak, now + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, end);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.onended = () => {
-        try {
-          osc.disconnect();
-          gain.disconnect();
-        } catch {
-          // ignore cleanup errors
-        }
-      };
-
-      osc.start(now);
-      osc.stop(end + 0.02);
-    }
+/**
+ * Explicit speaker-check gong for Presenter Console / T-10 sound test.
+ * Unlocks AudioContext and plays regardless of automatic cue mute state.
+ */
+export function playTestGong(): boolean {
+  try {
+    const ctx = unlockAudioContext();
+    if (!ctx) return false;
+    triggerGongSound(ctx);
     return true;
   } catch {
     return false;

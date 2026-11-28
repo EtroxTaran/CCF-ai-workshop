@@ -1,4 +1,44 @@
-import type { WorkshopPhase } from "../types/workshop";
+import type { PhaseGroup, WorkshopPhase } from "../types/workshop";
+
+export interface PhaseGroupMinutes {
+  demo: number;
+  "aha-kern": number;
+  "praxis-pfad": number;
+  debrief: number;
+  total: number;
+  coreAndDemo: number;
+  praxisAndDebrief: number;
+}
+
+/**
+ * Computes exact summed minutes per `phaseGroup` (`demo`, `aha-kern`, `praxis-pfad`, `debrief`)
+ * so Beamer Stage headers stay 100% consistent with the scaled phase timeline.
+ */
+export function computePhaseGroupMinutes(
+  phases: Pick<WorkshopPhase, "phaseGroup" | "durationMin">[]
+): PhaseGroupMinutes {
+  const sums: Record<PhaseGroup, number> = {
+    demo: 0,
+    "aha-kern": 0,
+    "praxis-pfad": 0,
+    debrief: 0,
+  };
+
+  for (const p of phases) {
+    const mins = Number.isFinite(p.durationMin) ? Math.max(0, Math.round(p.durationMin)) : 0;
+    if (p.phaseGroup in sums) {
+      sums[p.phaseGroup] += mins;
+    }
+  }
+
+  const total = sums.demo + sums["aha-kern"] + sums["praxis-pfad"] + sums.debrief;
+  return {
+    ...sums,
+    total,
+    coreAndDemo: sums.demo + sums["aha-kern"],
+    praxisAndDebrief: sums["praxis-pfad"] + sums.debrief,
+  };
+}
 
 /**
  * Allocates `targetTotal` integer minutes across items proportionally to `durations`
@@ -61,11 +101,18 @@ const INLINE_MIN_SUFFIX_RE = /\s*·\s*\d+\s*Min\.?/g;
 export function scalePhasesExact(phases: WorkshopPhase[], targetTotal: number): WorkshopPhase[] {
   if (phases.length === 0) return [];
 
+  const safeTarget = Math.max(0, Math.round(targetTotal));
   const baseTotal = phases.reduce((sum, p) => sum + p.durationMin, 0);
-  const scaledDurations = scaleDurationsExact(
-    phases.map((p) => p.durationMin),
-    targetTotal
-  );
+  const allPositive = phases.every((p) => Number.isFinite(p.durationMin) && p.durationMin > 0);
+  const minFloor = Math.min(2, ...phases.map((p) => (p.durationMin > 0 ? p.durationMin : 2)));
+  const scaledDurations =
+    safeTarget === Math.round(baseTotal) && allPositive
+      ? phases.map((p) => Math.round(p.durationMin))
+      : scaleDurationsExact(
+          phases.map((p) => p.durationMin),
+          safeTarget,
+          Math.max(1, minFloor)
+        );
 
   let elapsed = 0;
   return phases.map((phase, idx) => {
@@ -76,7 +123,9 @@ export function scalePhasesExact(phases: WorkshopPhase[], targetTotal: number): 
 
     let timeRange = phase.timeRange;
     if (WALL_CLOCK_RE.test(phase.timeRange.trim())) {
-      timeRange = targetTotal === baseTotal ? phase.timeRange : `Min. ${start}–${end}`;
+      timeRange = safeTarget === Math.round(baseTotal) ? phase.timeRange : `Min. ${start}–${end}`;
+    } else if (/^Min\.\s*\d+[–-]\d+$/i.test(phase.timeRange.trim())) {
+      timeRange = `Min. ${start}–${end}`;
     } else if (/·\s*\d+\s*Min\.?/.test(phase.timeRange)) {
       timeRange = phase.timeRange.replace(INLINE_MIN_SUFFIX_RE, "").trim();
     }

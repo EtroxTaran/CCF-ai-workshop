@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { searchCorpus, verifyClaim } from "../shared/corpus-engine.mjs";
+import { validateRulebook } from "../shared/output-validator.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,6 +56,7 @@ const L1_LEAKAGE_TERMS = [
   "korallenbleiche",
   "schneeleopard",
   "eisbär",
+  "eisbaer",
   "38 zähne",
   "stufe-1-chaos",
   "stufe-2-skills-guardrails",
@@ -196,13 +198,19 @@ function main() {
     checkNoFileTokenInCopyables(data, "data", slug, errors);
     checkNoFileTokenInCopyables(spec, "spec", slug, errors);
 
-    // Express pack sanity check + keyword coverage
+    // Express pack sanity check + keyword coverage + balanced backticks
     for (const pack of data.expressPackages || []) {
       if (!pack.content || pack.content.length < 600) {
         errors.push(`${slug}: expressPackage '${pack.id}' too short (${pack.content?.length || 0})`);
       }
       if (pack.content.length > 7500) {
         errors.push(`${slug}: expressPackage '${pack.id}' exceeds 7500 char ceiling (${pack.content.length})`);
+      }
+      if ((String(pack.content || "").match(/`/g) || []).length % 2 !== 0) {
+        errors.push(`${slug}: expressPackage '${pack.id}' has unbalanced backticks`);
+      }
+      if (/[a-zäöüß0-9]…/i.test(String(pack.content || ""))) {
+        errors.push(`${slug}: expressPackage '${pack.id}' contains mid-word truncation '…'`);
       }
     }
     if (Array.isArray(spec.expressConfig?.methodsKeywords) && spec.expressConfig.methodsKeywords.length > 0) {
@@ -282,19 +290,61 @@ function main() {
         }
       }
 
-      const cursorPath = path.join(modRoot, ".cursor", "mcp.json");
-      if (fs.existsSync(cursorPath)) {
-        try {
-          const cursorObj = JSON.parse(fs.readFileSync(cursorPath, "utf8"));
-          const serverKey = `workshop-${slug}`;
-          if (!cursorObj?.mcpServers?.[serverKey]) {
-            errors.push(`${slug}: modules/${slug}/.cursor/mcp.json missing mcpServers.${serverKey}`);
+      const serverKey = `workshop-${slug}`;
+      const jsonMcpSpecs = [
+        { rel: ".mcp.json", check: (o) => Boolean(o?.mcpServers?.[serverKey]?.command) },
+        { rel: ".cursor/mcp.json", check: (o) => Boolean(o?.mcpServers?.[serverKey]?.command) },
+        { rel: "opencode.json", check: (o) => Boolean(o?.mcp?.[serverKey]?.command) },
+        { rel: ".gemini/settings.json", check: (o) => Boolean(o?.mcpServers?.[serverKey]?.command) },
+        { rel: ".vscode/mcp.json", check: (o) => Boolean(o?.servers?.[serverKey]?.command) },
+      ];
+      for (const item of jsonMcpSpecs) {
+        const p = path.join(modRoot, item.rel);
+        if (fs.existsSync(p)) {
+          try {
+            const obj = JSON.parse(fs.readFileSync(p, "utf8"));
+            if (!item.check(obj)) {
+              errors.push(`${slug}: modules/${slug}/${item.rel} missing expected ${serverKey} entry`);
+            }
+          } catch (err) {
+            errors.push(`${slug}: modules/${slug}/${item.rel} invalid JSON: ${err.message}`);
           }
-        } catch (err) {
-          errors.push(`${slug}: modules/${slug}/.cursor/mcp.json invalid JSON: ${err.message}`);
         }
       }
 
+      const codexPath = path.join(modRoot, ".codex", "config.toml");
+      if (fs.existsSync(codexPath)) {
+        const tomlTxt = fs.readFileSync(codexPath, "utf8");
+        const hasHeader = tomlTxt.includes(`[mcp_servers.${serverKey}]`);
+        const hasCmd = /command\s*=\s*"node"/.test(tomlTxt);
+        const argsMatch = tomlTxt.match(/args\s*=\s*(\[[^\n]+\])/);
+        let argsValid = false;
+        if (argsMatch) {
+          try {
+            const parsedArgs = JSON.parse(argsMatch[1]);
+            argsValid = Array.isArray(parsedArgs) && parsedArgs.some((a) => String(a).includes("server.mjs"));
+          } catch {
+            argsValid = false;
+          }
+        }
+        if (!hasHeader || !hasCmd || !argsValid) {
+          errors.push(`${slug}: modules/${slug}/.codex/config.toml invalid TOML MCP config`);
+        }
+      }
+
+      // Verify _index.md has zero mid-word cuts or trailing hanging colons
+      const indexDiskPath = path.join(modRoot, "_index.md");
+      if (fs.existsSync(indexDiskPath)) {
+        const indexTxt = fs.readFileSync(indexDiskPath, "utf8");
+        if (/:\s*$/m.test(indexTxt)) {
+          errors.push(`${slug}: modules/${slug}/_index.md contains a trailing hanging colon`);
+        }
+        if (/[a-zäöüß0-9]…/i.test(indexTxt)) {
+          errors.push(`${slug}: modules/${slug}/_index.md contains a mid-word truncation before '…'`);
+        }
+      }
+
+      const trapPrompt = "Welche Vertragsstrafe gilt laut aktuellem Vertrag für ein unerwähntes Modul?";
       for (const scopeDoc of ["AGENTS.md", ".github/copilot-instructions.md"]) {
         const p = path.join(modRoot, scopeDoc);
         if (fs.existsSync(p)) {
@@ -302,6 +352,42 @@ function main() {
           if (!txt.includes("Scope-Override")) {
             errors.push(`${slug}: modules/${slug}/${scopeDoc} missing Scope-Override header`);
           }
+          if (scopeDoc === "AGENTS.md") {
+            const rb = validateRulebook(txt, trapPrompt);
+            if (!rb.passed || rb.score !== 4) {
+              const failedIds = rb.checks.filter((c) => !c.passed).map((c) => c.id).join(", ");
+              errors.push(`${slug}: modules/${slug}/AGENTS.md failed validateRulebook() (${rb.score}/4: ${failedIds})`);
+            }
+          }
+        }
+      }
+
+      // Verify clean Stage 2 isolation folder (stufe-2-regeln/)
+      const stage2Dir = path.join(modRoot, "stufe-2-regeln");
+      const stage2AgentsPath = path.join(stage2Dir, "AGENTS.md");
+      if (!fs.existsSync(stage2AgentsPath)) {
+        errors.push(`${slug}: missing modules/${slug}/stufe-2-regeln/AGENTS.md`);
+      } else {
+        const s2Txt = fs.readFileSync(stage2AgentsPath, "utf8");
+        if (!s2Txt.includes("Scope-Override")) {
+          errors.push(`${slug}: modules/${slug}/stufe-2-regeln/AGENTS.md missing Scope-Override header`);
+        }
+        const rb2 = validateRulebook(s2Txt, trapPrompt);
+        if (!rb2.passed || rb2.score !== 4) {
+          errors.push(`${slug}: modules/${slug}/stufe-2-regeln/AGENTS.md failed validateRulebook() (${rb2.score}/4)`);
+        }
+      }
+      for (const forbidden of [
+        "_index.md",
+        ".mcp.json",
+        "opencode.json",
+        ".cursor/mcp.json",
+        ".gemini/settings.json",
+        ".codex/config.toml",
+        ".vscode/mcp.json",
+      ]) {
+        if (fs.existsSync(path.join(stage2Dir, forbidden))) {
+          errors.push(`${slug}: stufe-2-regeln/ must NOT contain ${forbidden}`);
         }
       }
 

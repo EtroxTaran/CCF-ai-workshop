@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Download, FileText } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { Button } from "@/components/ui/button";
@@ -56,6 +57,10 @@ export function StageArtifactsSheet({
   toolMode,
 }: StageArtifactsSheetProps) {
   const isWeb = toolMode === "web";
+  const [tab, setTab] = useState<string>(isWeb ? "packs" : "agents");
+  useEffect(() => {
+    setTab(isWeb ? "packs" : "agents");
+  }, [isWeb]);
   const tabCount = stage.skills.length + (stage.indexMd ? 3 : 2);
   const starterCount =
     (all12Pack.match(/^=== .+ ===$/gm) || []).length || expressArcticReef.sources.length;
@@ -117,7 +122,7 @@ export function StageArtifactsSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <Tabs defaultValue={isWeb ? "packs" : "agents"} className="mt-5">
+        <Tabs value={tab} onValueChange={setTab} className="mt-5">
           <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1.5">
             <TabsTrigger value="packs" className="px-2.5 py-1.5 text-xs">
               {unitLabel}-Pakete
@@ -138,56 +143,82 @@ export function StageArtifactsSheet({
           </TabsList>
 
           <TabsContent value="agents" className="space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <code className="text-xs text-muted-foreground">{stage.folder}/AGENTS.md</code>
-              <CopyButton
-                text={compactToCharLimit(stage.agentsMd, MAX_SAFE_CLIPBOARD_CHARS)}
-                label="AGENTS.md kopieren"
-                variant="default"
-              />
-            </div>
+            {(() => {
+              const agentsCopyText = compactToCharLimit(stage.agentsMd, MAX_SAFE_CLIPBOARD_CHARS);
+              return (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <code className="text-xs text-muted-foreground">{stage.folder}/AGENTS.md</code>
+                    <div className="text-[11px] text-muted-foreground">
+                      {agentsCopyText.length.toLocaleString("de-DE")} Zeichen in Zwischenablage
+                    </div>
+                  </div>
+                  <CopyButton
+                    text={agentsCopyText}
+                    label={`AGENTS.md kopieren (${agentsCopyText.length.toLocaleString("de-DE")} Z.)`}
+                    variant="default"
+                  />
+                </div>
+              );
+            })()}
             <pre className="max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words rounded-xl border bg-muted/40 p-4 font-mono text-xs leading-relaxed">
               {stage.agentsMd}
             </pre>
           </TabsContent>
 
-          {stage.skills.map((sk) => (
-            <TabsContent key={sk.name} value={sk.name} className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <code className="truncate text-xs text-muted-foreground">
-                  .agents/skills/{sk.name}/SKILL.md
-                </code>
-                <CopyButton
-                  text={compactToCharLimit(sk.content, MAX_SAFE_CLIPBOARD_CHARS)}
-                  label="Skill kopieren"
-                  variant="default"
-                />
-              </div>
-              <pre className="max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words rounded-xl border bg-muted/40 p-4 font-mono text-xs leading-relaxed">
-                {sk.content}
-              </pre>
-            </TabsContent>
-          ))}
+          {stage.skills.map((sk) => {
+            const skillCopyText = compactToCharLimit(sk.content, MAX_SAFE_CLIPBOARD_CHARS);
+            return (
+              <TabsContent key={sk.name} value={sk.name} className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <code className="block truncate text-xs text-muted-foreground">
+                      .agents/skills/{sk.name}/SKILL.md
+                    </code>
+                    <div className="text-[11px] text-muted-foreground">
+                      {skillCopyText.length.toLocaleString("de-DE")} Zeichen in Zwischenablage
+                    </div>
+                  </div>
+                  <CopyButton
+                    text={skillCopyText}
+                    label={`Skill kopieren (${skillCopyText.length.toLocaleString("de-DE")} Z.)`}
+                    variant="default"
+                  />
+                </div>
+                <pre className="max-h-[60dvh] overflow-auto whitespace-pre-wrap break-words rounded-xl border bg-muted/40 p-4 font-mono text-xs leading-relaxed">
+                  {sk.content}
+                </pre>
+              </TabsContent>
+            );
+          })}
 
           {stage.indexMd && (() => {
             const isLargeIndex = stage.indexMd.length > 7000;
             const indexCopyText = isLargeIndex
               ? buildCompactIndex(stage.indexMd, expressArcticReef.sources, 7000)
               : stage.indexMd;
-            const approxIndexChars = Math.max(100, Math.round(indexCopyText.length / 100) * 100);
+            const exactIndexChars = indexCopyText.length.toLocaleString("de-DE");
             return (
               <TabsContent value="index" className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <code className="text-xs text-muted-foreground">
-                    {stage.folder}/_index.md
-                  </code>
+                  <div>
+                    <code className="text-xs text-muted-foreground">
+                      {stage.folder}/_index.md
+                    </code>
+                    <div className="text-[11px] text-muted-foreground">
+                      {exactIndexChars} Zeichen in Zwischenablage
+                      {isLargeIndex
+                        ? ` (kompaktiert von ${stage.indexMd.length.toLocaleString("de-DE")} Z.)`
+                        : ""}
+                    </div>
+                  </div>
                   <div className="flex items-center gap-1.5">
                     <CopyButton
                       text={indexCopyText}
                       label={
                         isLargeIndex
-                          ? `Kompakt kopieren (~${approxIndexChars.toLocaleString("de-DE")} Z.)`
-                          : "_index.md kopieren"
+                          ? `Kompakt kopieren (${exactIndexChars} Z.)`
+                          : `_index.md kopieren (${exactIndexChars} Z.)`
                       }
                       variant="default"
                     />
@@ -226,20 +257,21 @@ export function StageArtifactsSheet({
                   expressArcticReef.content,
                   MAX_SAFE_CLIPBOARD_CHARS
                 );
-                const approxExpressChars = Math.max(
-                  100,
-                  Math.round(expressCopyText.length / 100) * 100
-                );
+                const exactExpressChars = expressCopyText.length.toLocaleString("de-DE");
                 return (
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-[#A9C23F]/50 bg-secondary/35 p-3.5">
                     <div className="min-w-0">
                       <div className="text-sm font-semibold">{expressArcticReef.title}</div>
                       <div className="text-xs text-muted-foreground">
-                        ~{approxExpressChars.toLocaleString("de-DE")} Zeichen · alle{" "}
+                        {exactExpressChars} Zeichen · alle{" "}
                         {expressArcticReef.sources.length} Fokus-Dateien
                       </div>
                     </div>
-                    <CopyButton text={expressCopyText} label="Kopieren" variant="default" />
+                    <CopyButton
+                      text={expressCopyText}
+                      label={`Kopieren (${exactExpressChars} Z.)`}
+                      variant="default"
+                    />
                   </div>
                 );
               })()}
@@ -251,10 +283,7 @@ export function StageArtifactsSheet({
                     ? sliceExpressBySlugs(expressArcticReef.content, item.slugs, 7000)
                     : compactToCharLimit(content, 7000)
                   : content;
-                const approxCopyChars = Math.max(
-                  100,
-                  Math.round(copyContent.length / 100) * 100
-                );
+                const exactCopyChars = copyContent.length.toLocaleString("de-DE");
                 return (
                   <div
                     key={item.id}
@@ -263,7 +292,11 @@ export function StageArtifactsSheet({
                     <div className="min-w-0">
                       <div className="text-sm font-semibold">{item.title}</div>
                       <div className="text-xs text-muted-foreground">
-                        ~{content.length.toLocaleString("de-DE")} Zeichen · {item.subtitle}
+                        {exactCopyChars} Zeichen in Zwischenablage
+                        {isLargePack
+                          ? ` (Volltext .md: ${content.length.toLocaleString("de-DE")} Z.)`
+                          : ""}{" "}
+                        · {item.subtitle}
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5">
@@ -271,8 +304,8 @@ export function StageArtifactsSheet({
                         text={copyContent}
                         label={
                           isLargePack
-                            ? `Kompakt kopieren (~${approxCopyChars.toLocaleString("de-DE")} Z.)`
-                            : "Kopieren"
+                            ? `Kompakt kopieren (${exactCopyChars} Z.)`
+                            : `Kopieren (${exactCopyChars} Z.)`
                         }
                       />
                       <Button

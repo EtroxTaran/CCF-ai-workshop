@@ -1,8 +1,9 @@
 import { useId } from "react";
-import { CheckCircle2, Circle, Download, ShieldCheck } from "lucide-react";
+import { CalendarCheck2, CheckCircle2, Circle, Download, ShieldCheck } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import type { MondayPlanSnapshot } from "@/components/guidance/MondayWorkflowAuditCard";
 import { downloadMarkdownFile } from "@/lib/exportCorpusMd";
 import type { RulebookFormat } from "@/lib/outputValidator";
 import type { GoalId, ToolMode } from "@/types/workshop";
@@ -11,6 +12,13 @@ const RULEBOOK_FORMAT_LABELS: Record<RulebookFormat, string> = {
   "agents-md": "AGENTS.md / CLI",
   "custom-instructions": "Langdock / Projects / Gems",
   "ide-rules": "Antigravity / Cursor / Windsurf / VS Code",
+};
+
+const QUADRANT_LABELS: Record<MondayPlanSnapshot["quadrant"], string> = {
+  delegate: "Delegieren (Niedrige Urteilskraft · Ad-hoc)",
+  collaborate: "Kollaborieren (Hohe Urteilskraft · Ad-hoc)",
+  sparring: "Sparring (Hohe Urteilskraft · Wiederkehrend)",
+  automate: "Automatisieren / Skript (Niedrige Urteilskraft · Wiederkehrend)",
 };
 
 export interface OutcomeGateStatus {
@@ -31,6 +39,7 @@ export interface WorkshopSummaryExportProps {
   generatedAgentsMd?: string;
   generatedTrapQuestion?: string;
   generatedRuleFormat?: RulebookFormat;
+  mondayPlan?: MondayPlanSnapshot | null;
   onResetToStart: () => void;
 }
 
@@ -45,6 +54,7 @@ export function WorkshopSummaryExport({
   generatedAgentsMd,
   generatedTrapQuestion,
   generatedRuleFormat = "agents-md",
+  mondayPlan = null,
   onResetToStart,
 }: WorkshopSummaryExportProps) {
   const headingId = useId();
@@ -76,6 +86,17 @@ export function WorkshopSummaryExport({
     if (generatedTrapQuestion) {
       lines.push("## Meine Test-Fangfrage (Negativtest vor Produktiveinsatz)", "", `> ${generatedTrapQuestion.trim()}`, "");
     }
+    if (mondayPlan) {
+      lines.push(
+        "## Montagmorgen-Playbook (2×2 Audit & 72h-Anker · Stunde 1 von 10)",
+        "",
+        `- **2×2 Quadrant:** ${QUADRANT_LABELS[mondayPlan.quadrant] || mondayPlan.quadrant}`,
+        `- **Trigger (Wann in 72h?):** ${mondayPlan.trigger || "—"}`,
+        `- **Mikro-Gewohnheit (3 Min.):** ${mondayPlan.microHabit || "—"}`,
+        `- **Leitplanke (Prüf-Stopp):** ${mondayPlan.guardrail || "—"}`,
+        ""
+      );
+    }
     lines.push(
       "## Montagmorgen-Checkliste",
       "1. Neues Dokument oder Meeting-Notiz vor KI-Nutzung anonymisieren.",
@@ -88,7 +109,7 @@ export function WorkshopSummaryExport({
 
   function downloadJsonEvidence() {
     const payload = {
-      schemaVersion: "1.0",
+      schemaVersion: "1.1",
       exportedAt: new Date().toISOString(),
       moduleId,
       moduleTitle,
@@ -103,6 +124,7 @@ export function WorkshopSummaryExport({
       rulebookFormatLabel: ruleFormatLabel,
       rulebookPreview: generatedAgentsMd || "",
       trapTestQuestion: generatedTrapQuestion || "",
+      mondayPlan: mondayPlan || null,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json;charset=utf-8",
@@ -172,6 +194,34 @@ export function WorkshopSummaryExport({
           </li>
         ))}
       </ul>
+
+      {mondayPlan && (
+        <div className="rounded-xl border border-brand-lime/40 bg-card p-3.5 text-xs space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+              <CalendarCheck2 className="h-3.5 w-3.5 text-brand-ink" />
+              <span>Montagmorgen-Playbook (72h-Anker)</span>
+            </span>
+            <Badge variant="outline" className="text-[10px]">
+              {QUADRANT_LABELS[mondayPlan.quadrant] || mondayPlan.quadrant}
+            </Badge>
+          </div>
+          <div className="grid gap-2 text-[11px] text-muted-foreground sm:grid-cols-3">
+            <div>
+              <strong className="text-foreground">Trigger: </strong>
+              {mondayPlan.trigger || "—"}
+            </div>
+            <div>
+              <strong className="text-foreground">Mikro-Gewohnheit: </strong>
+              {mondayPlan.microHabit || "—"}
+            </div>
+            <div>
+              <strong className="text-foreground">Leitplanke: </strong>
+              {mondayPlan.guardrail || "—"}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
         <div className="flex flex-wrap items-center gap-2">

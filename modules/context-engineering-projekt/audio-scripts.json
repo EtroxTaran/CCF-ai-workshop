@@ -2,26 +2,26 @@
   "what-is-markdown": {
     "title": "Was ist eine .md-Datei? (Kurztext-Hilfe)",
     "durationLabel": "0:20",
-    "transcript": "Auch im Projektalltag ist Markdown (.md) einfach schlichter Klartext — ideal für Runbooks, ADRs und Meeting-Notizen, weil jede KI ohne PDF-Chaos direkt saubere Quellen zitieren kann."
+    "transcript": "Auch im Finanz- und Projektalltag ist Markdown (.md) einfach schlichter Klartext — ideal für Runbooks, ADRs, Budget-Tabellen und Meeting-Notizen, weil jede KI ohne PDF-Chaos direkt saubere (datei.md)-Quellen zitieren kann."
   },
   "step-01": {
     "title": "Einstieg in Modul 2 (Kernbank 2026)",
-    "durationLabel": "0:20",
-    "transcript": "Hier übst du Context Engineering an 10 synthetischen Projektunterlagen von Kernbank 2026 (Ausschreibung, SLA, Runbook, Risikoregister, ADRs). Wähle oben dein Ziel und dein Werkzeug: Web-Chat im Browser, Desktop & Projects mit lokalem Ordner, IDE & Editor (Antigravity, Cursor, Windsurf, VS Code) oder den CLI Code-Agent im Terminal — umschalten geht jederzeit."
+    "durationLabel": "0:24",
+    "transcript": "Hier übst du Context Engineering an 12 synthetischen Projektunterlagen von Kernbank 2026: Ausschreibung, SLA, Runbook, Risikoregister, ADR, Budget-Kennzahlen und eine überholte Lieferanten-Mail. Wähle oben dein Ziel (Prompting, App bauen, Präsentation, KI im Alltag) und dein Werkzeug — umschalten geht jederzeit."
   },
   "step-02": {
     "title": "Vom vagen Prompt zum Risiko-Briefing",
-    "durationLabel": "0:20",
-    "transcript": "Vergleiche eine typische Einzeiler-Frage mit strukturiertem CO-STAR und Few-Shot-Risikotabellen auf echten SLA- und Migrationsdaten."
+    "durationLabel": "0:22",
+    "transcript": "Vergleiche eine typische Einzeiler-Frage mit strukturiertem CO-STAR, Few-Shot-Risikotabellen und RISEN+CoT auf echten SLA-, Budget- und Migrationsdaten — inklusive exakter (datei.md)-Belege."
   },
   "step-03": {
     "title": "Guardrails, Debug & Krypto-Wallet-Fangfrage",
-    "durationLabel": "0:22",
-    "transcript": "Repariere zuerst eine kaputte Regel, prüfe danach die Krypto-Wallet-Fangfrage und schalte das SLA-Ziel RTO probeweise von 4 auf 2 Stunden um."
+    "durationLabel": "0:24",
+    "transcript": "Repariere zuerst eine kaputte Projekt-Regel, teste die Krypto-Wallet-Fangfrage gegen [Nicht in Quelle], schalte das SLA-Ziel RTO probeweise von 4 auf 2 Stunden um und erlebe in stufe-2-regeln vs. Projekt-Vault saubere Stufen-Isolation."
   },
   "step-04": {
-    "title": "Projekt-Praxis & eigene Regel-Werkbank",
-    "durationLabel": "0:20",
-    "transcript": "Nutze die Such-Box, baue direkt eine eigene AGENTS.md mit passender Fangfrage für dein Team und teste sie sofort gegen dein Dokumentenset."
+    "title": "4-Ziel-Labor, Output-Validator & Finance-Werkbank",
+    "durationLabel": "0:26",
+    "transcript": "Arbeite dein gewähltes Ziel durch — vom SLA-Audit über die interaktive Runbook-App und das Lenkungsausschuss-Deck bis zu Code-vor-Kopfrechnen auf budget-kennzahlen-2026.md, Data-Room-Anonymisierung und Vault-Lint gegen lieferanten-mail-notiz.md. Prüfe am Ende alles im Output-Validator und exportiere dein Takeaway-Kit."
   }
 }

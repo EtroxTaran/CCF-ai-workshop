@@ -1,0 +1,283 @@
+import { useEffect, useState } from "react";
+import {
+  Award,
+  CheckCircle2,
+  Flame,
+  Minus,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Swords,
+  ThumbsUp,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+interface BeamerPromptBattleViewProps {
+  moduleId: string;
+  hallucinationPrompt?: string;
+}
+
+function formatMMSS(sec: number): string {
+  const safe = Math.max(0, Math.floor(sec));
+  const m = Math.floor(safe / 60);
+  const s = safe % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+export function BeamerPromptBattleView({
+  moduleId,
+  hallucinationPrompt,
+}: BeamerPromptBattleViewProps) {
+  const isFinance = moduleId === "context-engineering-projekt";
+
+  const [presetSec, setPresetSec] = useState<90 | 180>(90);
+  const [secondsLeft, setSecondsLeft] = useState<number>(90);
+  const [running, setRunning] = useState<boolean>(false);
+
+  const [bountyScore, setBountyScore] = useState<number>(0);
+  const [votesA, setVotesA] = useState<number>(0);
+  const [votesB, setVotesB] = useState<number>(0);
+
+  const [labelA, setLabelA] = useState<string>("Tisch A · Browser (Web-Chat)");
+  const [labelB, setLabelB] = useState<string>("Tisch B · IDE / Agent");
+  const [outputA, setOutputA] = useState<string>(
+    isFinance
+      ? "RTO: 4 Stunden, RPO: 15 Minuten (sla-betriebsmodell.md). Krypto-Wallet Vertragsstrafe: [Nicht in Quelle]."
+      : "Squalen-freier Eisbärentalg schützt vor Gefrieren; 42 Zähne (eisbaer.md). Schneeleopard im SNP: [Nicht in Quelle]."
+  );
+  const [outputB, setOutputB] = useState<string>(
+    isFinance
+      ? "[[sla-betriebsmodell]] (4h RTO / 15m RPO) → [[runbook-zahlungslauf]] (22:00 SEPA, replay_outbox --dry-run). Krypto-Wallet: [Nicht in Quelle]."
+      : "[[eisbaer]] via _index.md: 42 Zähne, schwarze Haut, kein Squalen. [[korallenbleiche]]: ≥ 29 °C / 8 Wochen. Fangfrage: 0 Treffer."
+  );
+
+  useEffect(() => {
+    if (!running) return;
+    const id = window.setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          setRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [running]);
+
+  const totalVotes = votesA + votesB;
+  const pctA = totalVotes > 0 ? Math.round((votesA / totalVotes) * 100) : 50;
+
+  return (
+    <div className="flex flex-1 flex-col justify-between gap-4">
+      {/* Top Showdown Bar: Timer + Hallucination Bounty */}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 lg:col-span-6">
+          <div className="flex items-center gap-3">
+            <Swords className="h-7 w-7 shrink-0 text-brand-ink" />
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
+                Side-by-Side Showdown Timer
+              </div>
+              <div
+                className={`num-tabular font-mono text-4xl font-extrabold leading-none ${
+                  secondsLeft === 0 ? "text-rose-600 dark:text-rose-400" : "text-foreground"
+                }`}
+              >
+                {formatMMSS(secondsLeft)}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            {([90, 180] as const).map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => {
+                  setRunning(false);
+                  setPresetSec(sec);
+                  setSecondsLeft(sec);
+                }}
+                className={`rounded-lg border px-2.5 py-1 font-mono text-xs font-bold ${
+                  presetSec === sec
+                    ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                    : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {sec}s
+              </button>
+            ))}
+            <Button
+              type="button"
+              size="sm"
+              variant={running ? "outline" : "accent"}
+              onClick={() => setRunning((r) => !r)}
+              className="gap-1 font-bold"
+            >
+              {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+              <span>{running ? "Pause" : "Start"}</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-label="Battle-Timer zurücksetzen"
+              onClick={() => {
+                setRunning(false);
+                setSecondsLeft(presetSec);
+              }}
+            >
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+
+        {/* Hallucination Bounty Live Score */}
+        <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 lg:col-span-6">
+          <div className="flex items-center gap-3">
+            <Flame className="h-7 w-7 shrink-0 text-amber-600 dark:text-amber-400" />
+            <div>
+              <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
+                Hallucination Bounty · Raum-Score
+              </div>
+              <div className="text-sm font-medium text-muted-foreground sm:text-base">
+                {hallucinationPrompt || "Enttarnte Fehler / fehlende Belege im Raum"}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              aria-label="Bounty -1"
+              onClick={() => setBountyScore((s) => Math.max(0, s - 1))}
+            >
+              <Minus className="h-4 w-4" />
+            </Button>
+            <span className="num-tabular min-w-[3rem] text-center font-mono text-3xl font-extrabold text-brand-ink">
+              {bountyScore}
+            </span>
+            <Button
+              type="button"
+              size="icon"
+              variant="accent"
+              aria-label="Bounty +1"
+              onClick={() => setBountyScore((s) => s + 1)}
+            >
+              <Plus className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* 2-Column Comparison: Tisch A vs Tisch B */}
+      <div className="grid flex-1 gap-4 md:grid-cols-2">
+        {[
+          {
+            side: "A",
+            label: labelA,
+            setLabel: setLabelA,
+            output: outputA,
+            setOutput: setOutputA,
+            votes: votesA,
+            addVote: () => setVotesA((v) => v + 1),
+          },
+          {
+            side: "B",
+            label: labelB,
+            setLabel: setLabelB,
+            output: outputB,
+            setOutput: setOutputB,
+            votes: votesB,
+            addVote: () => setVotesB((v) => v + 1),
+          },
+        ].map((col) => (
+          <div
+            key={col.side}
+            className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border border-t-4 border-t-brand-lime bg-card p-5"
+          >
+            <div className="space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <input
+                  type="text"
+                  value={col.label}
+                  onChange={(e) => col.setLabel(e.target.value)}
+                  aria-label={`Team ${col.side} Bezeichnung`}
+                  className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-0.5 font-display text-xl font-extrabold text-foreground focus:border-border focus:bg-muted/40 focus:outline-none"
+                />
+                <Badge variant="lime" className="num-tabular font-mono text-sm font-extrabold">
+                  {col.votes} Stimmen
+                </Badge>
+              </div>
+
+              <textarea
+                value={col.output}
+                onChange={(e) => col.setOutput(e.target.value)}
+                rows={5}
+                aria-label={`Output ${col.label}`}
+                className="w-full resize-none rounded-xl border bg-muted/35 p-4 text-[clamp(1.05rem,1.3vw,1.3rem)] font-medium leading-snug text-foreground focus:border-brand-lime focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+              <div className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Guardrail + Beleg + [Nicht in Quelle]</span>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={col.addVote}
+                className="gap-1.5 font-bold"
+              >
+                <ThumbsUp className="h-4 w-4 text-brand-ink" />
+                <span>+1 Stimme {col.side}</span>
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Crowd Vote Tally Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card px-5 py-3.5">
+        <div className="flex items-center gap-2 font-display text-base font-bold text-foreground sm:text-lg">
+          <Award className="h-5 w-5 text-brand-ink" />
+          <span>Publikums-Voting ({totalVotes} Stimmen)</span>
+        </div>
+
+        <div className="flex min-w-[240px] flex-1 items-center gap-3">
+          <span className="num-tabular font-mono text-sm font-bold text-foreground">
+            A: {votesA}
+          </span>
+          <div className="h-3.5 flex-1 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full bg-brand-lime transition-all duration-300"
+              style={{ width: `${pctA}%` }}
+            />
+          </div>
+          <span className="num-tabular font-mono text-sm font-bold text-foreground">
+            B: {votesB}
+          </span>
+        </div>
+
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setVotesA(0);
+            setVotesB(0);
+          }}
+        >
+          Voting zurücksetzen
+        </Button>
+      </div>
+    </div>
+  );
+}

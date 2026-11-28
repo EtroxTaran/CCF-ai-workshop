@@ -32,6 +32,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install Python verification dependency (python-pptx)
+        run: python -m pip install --upgrade pip && pip install python-pptx
+
       - name: Validate, typecheck, and build modules and UI
         working-directory: workshop-ui
         run: |
@@ -46,7 +49,7 @@ jobs:
 
       - name: Run verification, unit/integration tests, and Playwright E2E gate
         run: |
-          python scripts/verify_workshop.py --skip-pptx
+          python scripts/verify_workshop.py
           node --test tests/unit/*.test.mjs tests/integration/*.test.mjs
           cd workshop-ui && npx playwright install --with-deps chromium && npm run test:e2e
 
@@ -72,13 +75,19 @@ jobs:
           cp presentation/CCF_HandsOn_Prompt_Werkstatt.pptx offline-staging/presentation/
           (cd offline-staging && zip -rq ../release-artifacts/workshop-offline-bundle.zip .)
 
+          ARTIFACTS_DIR="$(pwd)/release-artifacts"
           for modDir in modules/*/; do
             slug=$(basename "$modDir")
             if [ -d "${modDir}corpus" ]; then
-              (cd "$modDir" && zip -rq "../../release-artifacts/module-${slug}-exercises.zip" .)
+              MOD_STAGE=$(mktemp -d)
+              mkdir -p "$MOD_STAGE/modules"
+              cp -r "modules/${slug}" "$MOD_STAGE/modules/${slug}"
+              cp -r mcp-server shared "$MOD_STAGE/"
+              (cd "$MOD_STAGE" && zip -rq "$ARTIFACTS_DIR/module-${slug}-exercises.zip" .)
+              rm -rf "$MOD_STAGE"
             fi
           done
-          zip -rq release-artifacts/tierwelt-stufe-ordner.zip stufe-1-chaos stufe-2-skills-guardrails stufe-3-obsidian-vault mcp-server shared
+          zip -rq release-artifacts/tierwelt-stufe-ordner.zip stufe-1-chaos stufe-2-skills-guardrails stufe-3-obsidian-vault mcp-server shared modules/prompt-werkstatt-tierwelt
 
       - name: Smoke test unpacked Offline Bundle
         run: |
@@ -93,7 +102,31 @@ jobs:
           curl -fsS http://127.0.0.1:4188/ | grep -q "Prompt-Werkstatt"
           curl -fsS http://127.0.0.1:4188/modules/catalog.json | grep -q "prompt-werkstatt-tierwelt"
           unzip -l release-artifacts/tierwelt-stufe-ordner.zip | grep -q "stufe-3-obsidian-vault/AGENTS.md"
-          unzip -l release-artifacts/module-context-engineering-projekt-exercises.zip | grep -q "corpus/"
+          unzip -l release-artifacts/tierwelt-stufe-ordner.zip | grep -q "mcp-server/server.mjs"
+          unzip -l release-artifacts/tierwelt-stufe-ordner.zip | grep -q "shared/corpus-engine.mjs"
+          unzip -l release-artifacts/tierwelt-stufe-ordner.zip | grep -q "modules/prompt-werkstatt-tierwelt/module.json"
+          unzip -l release-artifacts/module-context-engineering-projekt-exercises.zip | grep -q "modules/context-engineering-projekt/corpus/"
+          unzip -l release-artifacts/module-context-engineering-projekt-exercises.zip | grep -q "modules/context-engineering-projekt/.mcp.json"
+          unzip -l release-artifacts/module-context-engineering-projekt-exercises.zip | grep -q "mcp-server/server.mjs"
+          unzip -l release-artifacts/module-context-engineering-projekt-exercises.zip | grep -q "shared/corpus-engine.mjs"
+
+          MOD_SMOKE=$(mktemp -d)
+          unzip -q release-artifacts/module-context-engineering-projekt-exercises.zip -d "$MOD_SMOKE"
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_modules","arguments":{}}}' \
+            | (cd "$MOD_SMOKE/modules/context-engineering-projekt" && node ../../mcp-server/server.mjs --module context-engineering-projekt) \
+            | grep -q "context-engineering-projekt"
+          rm -rf "$MOD_SMOKE"
+
+          TIER_SMOKE=$(mktemp -d)
+          unzip -q release-artifacts/tierwelt-stufe-ordner.zip -d "$TIER_SMOKE"
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{}}}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_modules","arguments":{}}}' \
+            | (cd "$TIER_SMOKE/stufe-3-obsidian-vault" && node ../mcp-server/server.mjs) \
+            | grep -q "prompt-werkstatt-tierwelt"
+          rm -rf "$TIER_SMOKE"
 
       - name: Upload Offline Release Artifacts
         uses: actions/upload-artifact@v4

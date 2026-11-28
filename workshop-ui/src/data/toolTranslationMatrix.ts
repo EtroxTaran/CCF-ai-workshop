@@ -26,27 +26,27 @@ export function buildToolTranslationMatrix(stageFolders?: {
   );
 
   const coworkKnowledge = isUnifiedModule
-    ? `Entpackter Modul-Ordner (${stage3}/)`
+    ? `Lokaler Modul-Ordner (${stage3}/) direkt in Claude Desktop / Cowork`
     : stageFolders?.stufe2 || stageFolders?.stufe3
-      ? `Entpackter Stufen-Ordner (z. B. ${stage2}/ oder ${stage3}/)`
-      : "Entpackter Stufen-Ordner (z. B. stufe-2/ oder stufe-3/)";
+      ? `Lokaler Stufen-Ordner (z. B. ${stage2}/ oder ${stage3}/) in Cowork`
+      : "Lokaler Stufen-Ordner (z. B. stufe-2/ oder stufe-3/) in Cowork";
 
   const antigravityGuardrails = isUnifiedModule
-    ? ".agents/skills/ + Scope-Override pro Modul-Workspace"
-    : ".agents/skills/ + Scope-Override pro Stufen-Workspace";
+    ? "AGENTS.md + .agents/skills/ + Scope-Override pro Modul-Workspace"
+    : "AGENTS.md + .agents/skills/ + Scope-Override pro Stufen-Workspace";
 
-  const claudeCodeKnowledge = `cd ${stage3} + Einstieg über _index.md`;
+  const claudeCodeKnowledge = `cd ${stage3} + Progressive Disclosure über _index.md`;
 
   const codexGuardrails = isUnifiedModule
-    ? ".agents/skills/ + Scope-Override pro Modul-Workspace"
-    : ".agents/skills/ + Scope-Override pro Stufen-Ordner";
+    ? "AGENTS.md + .agents/skills/ + Scope-Override pro Modul-Workspace"
+    : "AGENTS.md + .agents/skills/ + Scope-Override pro Stufen-Ordner";
 
   const opencodeGuardrails = isUnifiedModule
-    ? ".agents/skills/ + Guardrails im Modul-Ordner"
-    : ".agents/skills/ + Guardrails im Stufen-Ordner";
+    ? "AGENTS.md + .agents/skills/ + Guardrails im Modul-Ordner"
+    : "AGENTS.md + .agents/skills/ + Guardrails im Stufen-Ordner";
 
   return [
-    // Gruppe 1: Web-Chats & Enterprise-Hubs
+    // Gruppe 1: Web-Chats & Enterprise-Hubs (5 Zeilen)
     {
       id: "chatgpt-web",
       toolName: "ChatGPT (Web)",
@@ -55,7 +55,7 @@ export function buildToolTranslationMatrix(stageFolders?: {
       systemRole: "Custom Instructions oder Priming-Absatz am Chat-Start",
       rulesGuardrails: "Verbindliche Chat-Regeln + „[Nicht in Quelle]“ am Chat-Start",
       knowledgeContext: "Kompakt-Paket (<= 7.500 Z.) oder .md-Datei per „+“ hochladen",
-      toolsMcp: "Canvas & Web-Suche (kein lokales stdio-MCP im Browser)",
+      toolsMcp: "Canvas & Web-Suche (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Fangfrage + Output-Validator in Schritt 04",
     },
     {
@@ -66,18 +66,18 @@ export function buildToolTranslationMatrix(stageFolders?: {
       systemRole: "Stil-Vorgabe oder System-Briefing in Nachricht 1",
       rulesGuardrails: "Quellenpflicht (datei.md) + Lücken-Verbot am Chat-Start",
       knowledgeContext: "Kompakt-Paket (<= 7.500 Z.) oder .md-Upload",
-      toolsMcp: "Artifacts & Remote Connectors (kein lokales stdio-MCP)",
+      toolsMcp: "Artifacts & Remote Connectors (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Fangfrage + Output-Validator in Schritt 04",
     },
     {
       id: "langdock-web",
-      toolName: "Langdock",
+      toolName: "Langdock (EU/Frankfurt)",
       groupLabel: "Web-Chats & Enterprise-Hubs",
       toolMode: "web",
-      systemRole: "System-Prompt / Prompt-Vorlage im sicheren Firmen-Chat",
+      systemRole: "System-Prompt + Modellauswahl (EU/Frankfurt-Hosting im Firmen-Chat)",
       rulesGuardrails: "Strikte Quellenbindung + „[Nicht in Quelle]“ in Chat-Regeln",
-      knowledgeContext: "Kompakt-Paket einfügen oder .md-Dateien im Chat anhängen",
-      toolsMcp: "Langdock Integrations & Remote MCP (kein lokales stdio-MCP)",
+      knowledgeContext: "Kompakt-Paket einfügen oder .md-Dateien im sicheren Chat anhängen",
+      toolsMcp: "Langdock Integrations & Remote MCP (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Fangfrage + Output-Validator in Schritt 04",
     },
     {
@@ -85,10 +85,10 @@ export function buildToolTranslationMatrix(stageFolders?: {
       toolName: "M365 Copilot",
       groupLabel: "Web-Chats & Enterprise-Hubs",
       toolMode: "web",
-      systemRole: "Rolle & Ziel im Prompt-Header (Work- vs. Web-Kontext)",
-      rulesGuardrails: "Explizite Quellenpflicht + Verbot von Trainingswissen",
-      knowledgeContext: "Hochgeladene .md-Dateien oder M365-Dokumente",
-      toolsMcp: "Graph Connectors / Copilot Studio (kein lokales stdio-MCP)",
+      systemRole: "Rolle & Ziel im Prompt-Header (Enterprise Data Protection aktiv)",
+      rulesGuardrails: "SharePoint-Oversharing-Check + explizite Quellenpflicht",
+      knowledgeContext: "Hochgeladene .md-Dateien oder gezielt freigegebene M365-Dokumente",
+      toolsMcp: "Graph Connectors / Copilot Studio (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Manuelle Belegprüfung + Output-Validator",
     },
     {
@@ -99,63 +99,63 @@ export function buildToolTranslationMatrix(stageFolders?: {
       systemRole: "Rollen- & Format-Briefing zu Gesprächsbeginn",
       rulesGuardrails: "Anti-Raten-Regeln + „[Nicht in Quelle]“ am Chat-Start",
       knowledgeContext: "Kompakt-Paket oder .md-Datei über „+“ hochladen",
-      toolsMcp: "Canvas & Google Extensions (kein lokales stdio-MCP)",
+      toolsMcp: "Canvas & Google Extensions (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Fangfrage + Output-Validator in Schritt 04",
     },
 
-    // Gruppe 2: Desktop & Projects
+    // Gruppe 2: Desktop (lokal) & Cloud-Projects (4 Zeilen)
     {
       id: "claude-desktop-cowork",
-      toolName: "Claude Desktop / Cowork",
-      groupLabel: "Desktop & Projects",
+      toolName: "Claude Desktop / Cowork (lokal)",
+      groupLabel: "Desktop (lokal) & Cloud-Projects",
       toolMode: "desktop",
-      systemRole: "Ordner-Anweisung + globale Desktop-Instruktion",
-      rulesGuardrails: "AGENTS.md / CLAUDE.md + Skills direkt aus dem Ordner",
+      systemRole: "Lokale Ordner-Anweisung + globale Desktop-Instruktion",
+      rulesGuardrails: "AGENTS.md / CLAUDE.md + Skills direkt aus dem lokalen Ordner",
       knowledgeContext: coworkKnowledge,
-      toolsMcp: "Lokaler stdio-MCP über claude_desktop_config.json",
-      verification: "verify_claim + Fangfrage direkt im Ordner-Chat",
+      toolsMcp: "Optionaler lokaler stdio-MCP über claude_desktop_config.json",
+      verification: "verify_claim + Fangfrage direkt im lokalen Ordner-Chat",
     },
     {
       id: "projects-chatgpt-claude",
-      toolName: "ChatGPT / Claude Projects",
-      groupLabel: "Desktop & Projects",
+      toolName: "ChatGPT / Claude Projects (Cloud SaaS)",
+      groupLabel: "Desktop (lokal) & Cloud-Projects",
       toolMode: "desktop",
-      systemRole: "Dauerhafte Project Instructions (System-Prompt)",
+      systemRole: "Dauerhafte Project Instructions (System-Prompt im Browser)",
       rulesGuardrails: "Quellenpflicht & Lückenmarker fest in Instructions",
       knowledgeContext: "Project Knowledge (.md-Gesamtpaket einmal hochladen)",
-      toolsMcp: "Canvas / Artifacts & Remote Connectors (kein lokales stdio-MCP)",
+      toolsMcp: "Canvas / Artifacts & Remote Connectors (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Fangfrage gegen Knowledge-Files + Output-Validator",
     },
     {
       id: "gemini-gems",
-      toolName: "Gemini Gems",
-      groupLabel: "Desktop & Projects",
+      toolName: "Gemini Gems (Cloud SaaS)",
+      groupLabel: "Desktop (lokal) & Cloud-Projects",
       toolMode: "desktop",
-      systemRole: "Gem-Systemanweisung als dauerhafte Rolle",
+      systemRole: "Gem-Systemanweisung als dauerhafte Rolle im Browser",
       rulesGuardrails: "Quellenpflicht & „[Nicht in Quelle]“ in Gem-Regeln",
       knowledgeContext: "Hochgeladene .md-Dateien im Gem-Wissensbereich",
-      toolsMcp: "Canvas & Workspace-Tools (kein lokales stdio-MCP)",
+      toolsMcp: "Canvas & Workspace-Tools (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Fangfrage + Output-Validator in Schritt 04",
     },
     {
       id: "langdock-assistants",
-      toolName: "Langdock Assistants",
-      groupLabel: "Desktop & Projects",
+      toolName: "Langdock Assistants (EU/Frankfurt SaaS)",
+      groupLabel: "Desktop (lokal) & Cloud-Projects",
       toolMode: "desktop",
-      systemRole: "Assistant Instructions (dauerhafter System-Prompt)",
+      systemRole: "Assistant Instructions + Modellauswahl (EU-Compliance)",
       rulesGuardrails: "Verbindliche Leitplanken fest im Assistant gespeichert",
       knowledgeContext: "Langdock Knowledge Folder mit kuratiertem .md-Korpus",
-      toolsMcp: "Langdock Actions & Remote MCP (kein lokales stdio-MCP)",
+      toolsMcp: "Langdock Actions & Remote MCP (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Fangfrage gegen Knowledge Folder + Output-Validator",
     },
 
-    // Gruppe 3: Agentic IDEs & Editoren
+    // Gruppe 3: Agentic IDEs & Editoren — AGENTS.md Standard (4 Zeilen)
     {
       id: "google-antigravity",
       toolName: "Google Antigravity",
       groupLabel: "Agentic IDEs & Editoren",
       toolMode: "ide",
-      systemRole: "AGENTS.md / GEMINI.md + Plan-/Execute-Modus",
+      systemRole: "AGENTS.md (Standard) / GEMINI.md + Plan-/Execute-Modus",
       rulesGuardrails: antigravityGuardrails,
       knowledgeContext: "@-Dateireferenz, _index.md & [[Wikilinks]]",
       toolsMcp:
@@ -167,8 +167,8 @@ export function buildToolTranslationMatrix(stageFolders?: {
       toolName: "Cursor",
       groupLabel: "Agentic IDEs & Editoren",
       toolMode: "ide",
-      systemRole: "AGENTS.md + .cursor/rules/",
-      rulesGuardrails: "Workspace-Guardrails + .agents/skills/ im Projektordner",
+      systemRole: "AGENTS.md (Standard) + .cursor/rules/",
+      rulesGuardrails: "AGENTS.md-Workspace-Guardrails + .agents/skills/ im Projektordner",
       knowledgeContext: "@-Dateireferenz (@AGENTS.md, @_index.md)",
       toolsMcp: "Lokaler stdio-MCP über .cursor/mcp.json",
       verification: "verify_claim, Terminal-Tests & Output-Validator",
@@ -178,8 +178,8 @@ export function buildToolTranslationMatrix(stageFolders?: {
       toolName: "Windsurf",
       groupLabel: "Agentic IDEs & Editoren",
       toolMode: "ide",
-      systemRole: "AGENTS.md + .windsurf/rules/",
-      rulesGuardrails: "Workspace-Leitplanken & Workflows pro Ordner",
+      systemRole: "AGENTS.md (Standard) + .windsurf/rules/",
+      rulesGuardrails: "AGENTS.md-Leitplanken & Workflows pro Ordner",
       knowledgeContext: "@-Dateireferenz + _index.md im Workspace",
       toolsMcp: "Lokaler stdio-MCP (~/.codeium/windsurf/mcp_config.json)",
       verification: "Cascade-Prüfung, verify_claim & Output-Validator",
@@ -189,14 +189,14 @@ export function buildToolTranslationMatrix(stageFolders?: {
       toolName: "VS Code + GitHub Copilot",
       groupLabel: "Agentic IDEs & Editoren",
       toolMode: "ide",
-      systemRole: ".github/copilot-instructions.md + AGENTS.md",
+      systemRole: "AGENTS.md (Standard) + .github/copilot-instructions.md",
       rulesGuardrails: "Instruktionen im Workspace + .agents/skills/",
       knowledgeContext: "Gezielte Dateireferenz (#file:AGENTS.md, #file:_index.md)",
       toolsMcp: "Lokaler stdio-MCP über .vscode/mcp.json",
       verification: "Live Preview, verify_claim & Output-Validator",
     },
 
-    // Gruppe 4: CLI Code-Agents
+    // Gruppe 4: CLI Code-Agents — AGENTS.md Standard (4 Zeilen)
     {
       id: "claude-code",
       toolName: "Claude Code",
@@ -213,7 +213,7 @@ export function buildToolTranslationMatrix(stageFolders?: {
       toolName: "Codex CLI",
       groupLabel: "CLI Code-Agents",
       toolMode: "agent",
-      systemRole: "AGENTS.md im Workspace-Verzeichnis",
+      systemRole: "AGENTS.md (Standard) im Workspace-Verzeichnis",
       rulesGuardrails: codexGuardrails,
       knowledgeContext: "Gezieltes Lesen über _index.md & [[Wikilinks]]",
       toolsMcp: "Lokaler stdio-MCP über .codex/config.toml",
@@ -224,7 +224,7 @@ export function buildToolTranslationMatrix(stageFolders?: {
       toolName: "OpenCode",
       groupLabel: "CLI Code-Agents",
       toolMode: "agent",
-      systemRole: "AGENTS.md + Modellwahl via /connect (z. B. OpenRouter)",
+      systemRole: "AGENTS.md (Standard) + Modellwahl via /connect (z. B. OpenRouter)",
       rulesGuardrails: opencodeGuardrails,
       knowledgeContext: "Ordner-Kontext + _index.md-Navigation",
       toolsMcp: "Lokaler stdio-MCP über opencode.json",
@@ -245,3 +245,4 @@ export function buildToolTranslationMatrix(stageFolders?: {
 }
 
 export const TOOL_TRANSLATION_MATRIX: ToolTranslationRow[] = buildToolTranslationMatrix();
+export const TOOL_TRANSLATION_ROW_COUNT = TOOL_TRANSLATION_MATRIX.length;

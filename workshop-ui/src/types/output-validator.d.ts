@@ -5,6 +5,8 @@ declare module "@shared/output-validator.mjs" {
 
   export interface ModuleValidationContext {
     validSlugs: string[];
+    articles?: Record<string, unknown>[];
+    searchIndex?: Record<string, string>;
     trapForbiddenTerms?: string[];
     expectedFactToken?: string;
     expectedFactAliases?: string[];
@@ -38,7 +40,10 @@ declare module "@shared/output-validator.mjs" {
     checks: ValidationCheckItem[];
   }
 
-  export function extractCitedSlugs(text: string): string[];
+  export function extractCitedSlugs(
+    text: string,
+    articlesOrCtx?: Record<string, unknown>[] | { articles?: Record<string, unknown>[] }
+  ): string[];
 
   export function validateParticipantOutput(
     goalId: GoalId,

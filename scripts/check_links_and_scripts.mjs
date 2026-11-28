@@ -15,6 +15,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const DOC_FILES = [
   "README.md",
   "AGENTS.md",
+  "CLAUDE.md",
+  "GEMINI.md",
   "CONTEXT.md",
   "aufgaben.md",
   "LOESUNGEN_TRAINER.md",
@@ -30,7 +32,13 @@ const DOC_FILES = [
   "stufe-3-obsidian-vault/AGENTS.md",
   "stufe-3-obsidian-vault/.github/copilot-instructions.md",
   "modules/context-engineering-projekt/AGENTS.md",
+  "modules/context-engineering-projekt/CLAUDE.md",
+  "modules/context-engineering-projekt/GEMINI.md",
   "modules/context-engineering-projekt/.github/copilot-instructions.md",
+  "modules/context-engineering-projekt/stufe-2-regeln/AGENTS.md",
+  "modules/context-engineering-projekt/stufe-2-regeln/CLAUDE.md",
+  "modules/context-engineering-projekt/stufe-2-regeln/GEMINI.md",
+  "modules/context-engineering-projekt/stufe-2-regeln/.github/copilot-instructions.md",
 ];
 
 const docsDir = path.join(ROOT, "docs");
@@ -83,6 +91,13 @@ for (const relDoc of DOC_FILES) {
       errors.push(`${relDoc}: broken relative link target -> ${rawTarget}`);
     }
   }
+
+  for (const lMatch of text.matchAll(/(?<![a-zA-Z0-9_.-])(start-[a-z0-9_-]+\.(?:bat|sh))\b/gi)) {
+    const launcherName = lMatch[1];
+    if (!fs.existsSync(path.join(ROOT, launcherName))) {
+      errors.push(`${relDoc}: broken launcher reference -> ${launcherName}`);
+    }
+  }
 }
 
 for (const shRel of ["start-workshop.sh", "start-beamer.sh"]) {
@@ -105,21 +120,96 @@ for (const shRel of ["start-workshop.sh", "start-beamer.sh"]) {
   }
 }
 
-for (const batRel of ["start-workshop.bat", "start-beamer.bat"]) {
+/**
+ * Lint a Windows .bat file for CRLF line endings and unguarded %ERRORLEVEL%
+ * inside parenthesized if (...) / for (...) blocks (cmd.exe parse-time expansion trap).
+ */
+function lintBatchDelayedExpansion(raw, batRel) {
+  const batErrors = [];
+  const lines = raw.split("\n");
+  // Ignore empty trailing element after final CRLF
+  for (let i = 0; i < lines.length - 1; i++) {
+    if (!lines[i].endsWith("\r")) {
+      batErrors.push(`${batRel}:${i + 1}: expected CRLF line ending`);
+      break;
+    }
+  }
+
+  let hasDelayedExpansion = false;
+  let parenDepth = 0;
+
+  for (let i = 0; i < lines.length; i++) {
+    const lineNo = i + 1;
+    const line = lines[i].replace(/\r$/, "");
+    const trimmed = line.trim();
+    if (!trimmed || /^rem(?:\s|$)/i.test(trimmed) || trimmed.startsWith("::")) {
+      continue;
+    }
+
+    if (/^\s*setlocal\b.*\bEnableDelayedExpansion\b/i.test(line)) {
+      hasDelayedExpansion = true;
+    } else if (/^\s*endlocal\b/i.test(line)) {
+      hasDelayedExpansion = false;
+    }
+
+    if (/!ERRORLEVEL!/i.test(line) && !hasDelayedExpansion) {
+      batErrors.push(
+        `${batRel}:${lineNo}: !ERRORLEVEL! used without active 'setlocal EnableDelayedExpansion'`
+      );
+    }
+
+    let inQuotes = false;
+    let escaped = false;
+    let lineInsideBlock = parenDepth > 0;
+    for (let j = 0; j < line.length; j++) {
+      const ch = line[j];
+      if (escaped) {
+        escaped = false;
+        continue;
+      }
+      if (ch === "^") {
+        escaped = true;
+        continue;
+      }
+      if (ch === '"') {
+        inQuotes = !inQuotes;
+        continue;
+      }
+      if (!inQuotes) {
+        if (ch === "(") {
+          parenDepth++;
+          lineInsideBlock = true;
+        } else if (ch === ")" && parenDepth > 0) {
+          parenDepth--;
+        }
+      }
+    }
+
+    if (lineInsideBlock && /%ERRORLEVEL%/i.test(line)) {
+      batErrors.push(
+        `${batRel}:${lineNo}: unguarded %ERRORLEVEL% inside parenthesized block; use 'if errorlevel 1' or EnableDelayedExpansion with !ERRORLEVEL!`
+      );
+    }
+  }
+
+  return batErrors;
+}
+
+const rootBatFiles = fs
+  .readdirSync(ROOT, { withFileTypes: true })
+  .filter((d) => d.isFile() && d.name.toLowerCase().endsWith(".bat"))
+  .map((d) => d.name)
+  .sort();
+const batTargets = [...new Set(["start-workshop.bat", "start-beamer.bat", ...rootBatFiles])];
+
+for (const batRel of batTargets) {
   const batPath = path.join(ROOT, batRel);
   if (!fs.existsSync(batPath)) {
     errors.push(`Missing launcher: ${batRel}`);
     continue;
   }
   const raw = fs.readFileSync(batPath, "utf8");
-  const lines = raw.split("\n");
-  // Ignore empty trailing element after final CRLF
-  for (let i = 0; i < lines.length - 1; i++) {
-    if (!lines[i].endsWith("\r")) {
-      errors.push(`${batRel}:${i + 1}: expected CRLF line ending`);
-      break;
-    }
-  }
+  errors.push(...lintBatchDelayedExpansion(raw, batRel));
 }
 
 // Isolation guide links from core docs
@@ -146,6 +236,8 @@ for (const scopedFile of [
   "stufe-3-obsidian-vault/.github/copilot-instructions.md",
   "modules/context-engineering-projekt/AGENTS.md",
   "modules/context-engineering-projekt/.github/copilot-instructions.md",
+  "modules/context-engineering-projekt/stufe-2-regeln/AGENTS.md",
+  "modules/context-engineering-projekt/stufe-2-regeln/.github/copilot-instructions.md",
 ]) {
   const p = path.join(ROOT, scopedFile);
   if (fs.existsSync(p)) {

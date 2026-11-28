@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  lintVault,
   parseFrontmatter,
   searchCorpus,
   stripMarkdownAndCitations,
@@ -53,13 +54,13 @@ test("parseFrontmatter handles hyphenated keys, inline YAML arrays, escaped quot
   assert.equal(body.trim(), "Inhalt hier.");
 });
 
-test("L1 & L2 corpora load with expected counts (68 / 10), slugs, and searchCorpus works", () => {
+test("L1 & L2 corpora load with expected counts (68 / 12), slugs, and searchCorpus works", () => {
   const l1 = loadArticlesFromDir(L1_DIR);
   assert.equal(l1.length, 68);
   assert.ok(l1.every((a) => a.slug && a.title && a.group && a.rel_path && a.source_file));
 
   const l2 = loadArticlesFromDir(L2_DIR);
-  assert.equal(l2.length, 10);
+  assert.equal(l2.length, 12);
   assert.ok(l2.every((a) => a.slug && a.title && a.group && a.rel_path && a.source_file));
 
   const hits = searchCorpus(l1, "Eisbär schwarze Haut Squalen", 5);
@@ -262,5 +263,228 @@ test("verifyClaim regression checks: no verb-only false contradictions, L2 Germa
   assert.equal(
     ibanViolation.mismatch_reasons.some((r) => /„no“/.test(r)),
     false
+  );
+  assert.equal(
+    ibanViolation.mismatch_reasons.some((r) => /„dürfen“|„duerfen“/i.test(r)),
+    false
+  );
+  assert.ok(
+    ibanViolation.mismatch_reasons.some((r) => /kundendaten|iban/i.test(r)),
+    `Expected Kundendaten/IBAN in mismatch_reasons, got: ${JSON.stringify(ibanViolation.mismatch_reasons)}`
+  );
+});
+
+test("frei vs frei-von scoped absence, range intervals, multi-dot thousands, compact units, IDs, months vs weeks, and compound number words", () => {
+  const l1 = loadArticlesFromDir(L1_DIR);
+  const l2 = loadArticlesFromDir(L2_DIR);
+
+  // 1. "frei" is not a global negation marker; "frei von" is scoped
+  const freeSwim = [
+    {
+      slug: "fisch-test",
+      title: "Fische",
+      category: "tierart",
+      group: "tierart",
+      body: "Fische bewegen sich frei im Meer.",
+    },
+  ];
+  assert.equal(verifyClaim(freeSwim, "Fische bewegen sich frei im Meer.").status, "belegt");
+  assert.equal(verifyClaim(freeSwim, "Fische bewegen sich im Meer.").status, "belegt");
+  assert.equal(
+    verifyClaim(l1, "Der Arktische Ozean ist in den Sommermonaten frei von Eis.").status,
+    "belegt"
+  );
+  assert.notEqual(
+    verifyClaim(l1, "Der Arktische Ozean ist im Sommer frei von Eis.").status,
+    "widerspruch"
+  );
+  assert.equal(
+    verifyClaim(l1, "Seeanemonen sind frei von Nesselzellen.").status,
+    "widerspruch"
+  );
+
+  // 2. Numeric intervals / ranges (20–29 °C, 20 bis 29 °C, 5–10 cm, 70–90 %)
+  const rangeArticles = [
+    {
+      slug: "korallen-range",
+      title: "Steinkorallen Riffbildung",
+      category: "konzept",
+      group: "konzept",
+      body: "Steinkorallen bilden Riffe bei 20–29 °C Wassertemperatur. Riffe bieten 70 bis 90 % Wellenschutz.",
+    },
+  ];
+  assert.equal(
+    verifyClaim(rangeArticles, "Steinkorallen bilden Riffe bei 25 °C.").status,
+    "belegt"
+  );
+  assert.equal(
+    verifyClaim(rangeArticles, "Riffe bieten 80 % Wellenschutz.").status,
+    "belegt"
+  );
+  assert.equal(
+    verifyClaim(rangeArticles, "Steinkorallen bilden Riffe bei 35 °C.").status,
+    "widerspruch"
+  );
+  assert.equal(
+    verifyClaim(l1, "Der Eisbär hat eine 7 cm dicke Fettschicht unter der Haut.").status,
+    "belegt"
+  );
+  assert.equal(
+    verifyClaim(l1, "Der Eisbär hat eine 25 cm dicke Fettschicht unter der Haut.").status,
+    "widerspruch"
+  );
+
+  // 3. Multi-dot thousands (1.000.000), compact 3m/3 m context, IDs, months vs weeks, compound German number words
+  const numArticles = [
+    {
+      slug: "zahlen-test",
+      title: "Zahlen und Einheiten",
+      category: "konzept",
+      group: "konzept",
+      body: [
+        "Das Projektbudget beträgt 1.000.000 Euro.",
+        "Der Walhai ist 3 m lang. Bei Störung gilt 3m Wartezeit.",
+        "Siehe architektur-entscheidung-01 für Details.",
+      ].join(" "),
+    },
+  ];
+  assert.equal(verifyClaim(numArticles, "Das Projektbudget beträgt 1 Mio. Euro.").status, "belegt");
+  assert.equal(verifyClaim(numArticles, "Der Walhai ist 3m lang.").status, "belegt");
+  assert.equal(verifyClaim(numArticles, "Bei Störung gilt 3 m Wartezeit.").status, "belegt");
+  assert.equal(
+    verifyClaim(numArticles, "Laut architektur-entscheidung-01 beträgt das Projektbudget 1.000.000 Euro.").status,
+    "belegt"
+  );
+  assert.equal(verifyClaim(l2, "Die RPO beträgt 15 m.").status, "belegt");
+
+  // Months vs weeks tolerance
+  assert.equal(
+    verifyClaim(l1, "Ohne Zooxanthellen sterben Korallen innerhalb von 2 Monaten ab.").status,
+    "belegt"
+  );
+  assert.equal(
+    verifyClaim(l1, "Ohne Zooxanthellen sterben Korallen innerhalb von 2 Wochen ab.").status,
+    "widerspruch"
+  );
+
+  // Compound German number words
+  assert.equal(verifyClaim(l1, "Der Eisbär besitzt zweiundvierzig Zähne.").status, "belegt");
+  assert.equal(verifyClaim(l1, "Der Eisbär hat achtunddreißig Zähne.").status, "widerspruch");
+  assert.equal(
+    verifyClaim(l1, "Im Schweizerischen Nationalpark leben fünfundvierzig Schneeleoparden.").status,
+    "nicht_belegt"
+  );
+
+  // 4. Upper/lower bounds and clause-scoped negation
+  assert.equal(
+    verifyClaim(l2, "Die RTO beträgt nicht mehr als 4 Stunden.").status,
+    "belegt"
+  );
+  assert.equal(
+    verifyClaim(l1, "Steinkorallen brauchen nicht weniger als 2,7 % Salzgehalt.").status,
+    "belegt"
+  );
+  const clauseNegCorpus = [
+    {
+      slug: "rto-clause",
+      title: "Zahlungsverkehr SLA",
+      category: "dokument",
+      group: "dokument",
+      body: "Die RTO beträgt 4 Stunden, allerdings gibt es keine pauschale Vertragsstrafe.",
+    },
+  ];
+  assert.equal(
+    verifyClaim(clauseNegCorpus, "Die RTO beträgt 4 Stunden, während 2 Stunden nicht vereinbart sind.").status,
+    "belegt"
+  );
+});
+
+test("cross-article bag-of-words hallucinations are rejected, umlaut plurals match, frontmatter hardened, and lintVault works", () => {
+  const l1 = loadArticlesFromDir(L1_DIR);
+
+  // 5. Cross-article hallucinations must NOT pass as belegt
+  for (const hallucination of [
+    "Der Eisbär lebt in der Savanne.",
+    "Der Eisbär lebt in der Antarktis.",
+    "Der Eisbär hat grünes Fell.",
+    "Der Eisbär hat 42 Beine.",
+  ]) {
+    const res = verifyClaim(l1, hallucination);
+    assert.notEqual(res.status, "belegt", `Hallucination unexpectedly passed as belegt: ${hallucination}`);
+  }
+
+  // Authentic linked multi-clause synthesis still passes as belegt
+  assert.equal(
+    verifyClaim(
+      l1,
+      "Der Eisbär lebt in der Arktis, und dort könnte der Arktische Ozean 2030 eisfrei sein."
+    ).status,
+    "belegt"
+  );
+
+  // 6. German umlaut plurals & hardened parseFrontmatter
+  const umlautCorpus = [
+    {
+      slug: "tiere-umlaut",
+      title: "Tiere und Merkmale",
+      category: "konzept",
+      group: "konzept",
+      body: "Ein Bär hat scharfe Zähne. Ein Fuchs jagt eine Maus. Ein Huhn scharrt im Hof.",
+    },
+  ];
+  assert.ok(searchCorpus(umlautCorpus, "Baeren Zahn Fuechse Maeuse Huehner", 5).length > 0);
+  assert.equal(verifyClaim(umlautCorpus, "Bären besitzen Zähne.").status, "belegt");
+  assert.equal(verifyClaim(umlautCorpus, "Füchse, Mäuse und Hühner im Hof.").status, "belegt");
+
+  const hardenedFm = [
+    "---",
+    'title: "Thema #1: Test" # trailing comment',
+    "status: active # inline comment",
+    'tags: ["alpha, beta", \'gamma, delta\', plain] # array comment',
+    "---",
+    "Body text.",
+  ].join("\n");
+  const { meta, body } = parseFrontmatter(hardenedFm);
+  assert.equal(meta.title, "Thema #1: Test");
+  assert.equal(meta.status, "active");
+  assert.deepEqual(meta.tags, ["alpha, beta", "gamma, delta", "plain"]);
+  assert.equal(body.trim(), "Body text.");
+
+  // 7. lintVault detects orphans, broken links, and cross-document numeric conflicts
+  const lintDocs = [
+    {
+      slug: "doc-a",
+      title: "Dokument A",
+      body: "Die RTO beträgt 6 Stunden laut [[missing-doc]].",
+    },
+    {
+      slug: "doc-b",
+      title: "Dokument B",
+      body: "Die RTO beträgt 4 Stunden laut [[doc-a]].",
+    },
+    {
+      slug: "doc-c",
+      title: "Dokument C",
+      body: "",
+    },
+  ];
+  const lintRes = lintVault(lintDocs, {
+    "doc-c": "Ein einzelner Artikel ohne eingehende Links.",
+  });
+  assert.equal(lintRes.totalArticles, 3);
+  assert.equal(lintRes.orphanCount, 2); // doc-b and doc-c have 0 incoming links
+  assert.deepEqual(
+    lintRes.orphans.map((o) => o.slug).sort(),
+    ["doc-b", "doc-c"]
+  );
+  assert.equal(lintRes.brokenLinkCount, 1);
+  assert.deepEqual(lintRes.brokenLinks, [{ sourceSlug: "doc-a", targetSlug: "missing-doc" }]);
+  assert.ok(lintRes.conflictCount >= 1);
+  assert.ok(
+    lintRes.conflicts.some(
+      (c) =>
+        c.claims.some((cl) => cl.slug === "doc-a" && cl.numbers.includes("6")) &&
+        c.claims.some((cl) => cl.slug === "doc-b" && cl.numbers.includes("4"))
+    )
   );
 });

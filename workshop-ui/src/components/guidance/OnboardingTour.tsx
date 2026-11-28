@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, HelpCircle, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,58 +10,84 @@ export interface OnboardingTourProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelectStep?: (step: WorkshopStepId) => void;
+  autoOpen?: boolean;
 }
 
 const TOUR_STATIONS: {
-  selector: string;
-  fallbackSelector?: string;
+  selectors: string[];
   title: string;
   body: string;
   stepHint?: WorkshopStepId;
 }[] = [
   {
-    selector: '[data-tour="tool-mode"]',
+    selectors: [
+      '[data-tour="goal-tool-matrix"]',
+      '[data-testid="goal-tool-matrix"]',
+      '[data-tour="tool-mode"]',
+    ],
     title: "1 · Ziel & Werkzeug wählen",
-    body: "Wähle dein Ziel (Prompting, App bauen, Präsentation oder KI im Arbeitsalltag) und schalte jederzeit zwischen Web-Chat, Desktop & Projects, IDE (VS Code/Cursor) oder CLI Code-Agent um.",
+    body: "Wähle dein Ziel (Prompting, App bauen, Präsentation oder KI im Arbeitsalltag) und dein Werkzeug (Web-Chat, Desktop & Projects, IDE oder Code-Agent) — umschalten geht jederzeit.",
     stepHint: "start",
   },
   {
-    selector: '[data-tour="step-nav"]',
-    fallbackSelector: '[data-tour="step-nav-mobile"]',
+    selectors: ['[data-tour="step-nav"]', '[data-tour="step-nav-mobile"]'],
     title: "2 · Workshop in 4 klaren Schritten",
-    body: "Schritte 01–03 zeigen den gemeinsamen Aha-Kern zu besseren Prompts & Leitplanken. In Schritt 04 folgt dein gewähltes Ziel-Labor inkl. Output-Prüfung.",
+    body: "Schritte 01–03 zeigen den Aha-Kern zu besseren Prompts, Leitplanken & Wissensnetzen. In Schritt 04 folgt dein gewähltes Ziel-Labor mit lokaler Output-Prüfung.",
   },
   {
-    selector: '[data-tour="checklist-trigger"]',
+    selectors: ['[data-tour="checklist-trigger"]'],
     title: "3 · Echte Ergebnis-Nachweise",
-    body: "Hier siehst du deine nachgewiesenen Meilensteine (Debug-Test, Output-Validator, Rubrik & Takeaway-Kit).",
+    body: "Hier siehst du deinen Fortschritt über echte Nachweise (Setup, Methoden-Vergleich, Debug-Test, Output-Validator, Ziel-Rubrik & Hausregel).",
   },
   {
-    selector: '[data-tour="help-trigger"]',
+    selectors: ['[data-tour="help-trigger"]'],
     title: "4 · Hilfe, Glossar & FAQ",
-    body: "Unklare Begriffe wie „Markdown (.md)“, „SCQA“ oder „Halluzination“? Ein Klick auf Hilfe öffnet Erklärungen, Chat-Links und Antworten.",
+    body: "Unklare Begriffe wie „Markdown (.md)“, „SCQA“ oder „Halluzination“? Ein Klick auf Hilfe öffnet Erklärungen, Direkt-Links und die Tool-Matrix.",
   },
 ];
 
-function findVisibleTarget(selector: string, fallbackSelector?: string): HTMLElement | null {
-  for (const sel of fallbackSelector ? [selector, fallbackSelector] : [selector]) {
+function findVisibleTarget(selectors: string[]): { el: HTMLElement; matchedSelector: string } | null {
+  for (const sel of selectors) {
     const el = document.querySelector(sel) as HTMLElement | null;
     if (!el) continue;
     const r = el.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0) return el;
+    if (r.width > 0 && r.height > 0) return { el, matchedSelector: sel };
   }
   return null;
 }
 
-export function OnboardingTour({ open, onOpenChange, onSelectStep }: OnboardingTourProps) {
+export function OnboardingTour({
+  open,
+  onOpenChange,
+  onSelectStep,
+  autoOpen = false,
+}: OnboardingTourProps) {
   const prefersReduced = useReducedMotion();
   const [idx, setIdx] = useState<number>(0);
-  const [rect, setRect] = useState<{ top: number; left: number; width: number; height: number } | null>(null);
+  const [rect, setRect] = useState<{
+    top: number;
+    left: number;
+    width: number;
+    height: number;
+    isBottomNav: boolean;
+  } | null>(null);
+  const [cardHeight, setCardHeight] = useState<number>(220);
   const dialogCardRef = useRef<HTMLDivElement | null>(null);
   const prevFocusedRef = useRef<HTMLElement | null>(null);
   const attemptedStepHintRef = useRef<string | null>(null);
 
   const station = TOUR_STATIONS[idx] || TOUR_STATIONS[0];
+
+  useEffect(() => {
+    if (!autoOpen || typeof window === "undefined") return;
+    try {
+      if (localStorage.getItem(ONBOARDING_STORAGE_KEY) === "1") return;
+    } catch {
+      return;
+    }
+    const timer = window.setTimeout(() => onOpenChange(true), 450);
+    return () => window.clearTimeout(timer);
+  }, [autoOpen, onOpenChange]);
 
   function dismiss() {
     try {
@@ -114,17 +140,23 @@ export function OnboardingTour({ open, onOpenChange, onSelectStep }: OnboardingT
     if (!open) return;
     let timerId: number | undefined;
     function updateRect() {
-      const el = findVisibleTarget(station.selector, station.fallbackSelector);
-      if (!el) {
+      const found = findVisibleTarget(station.selectors);
+      if (!found) {
         setRect(null);
         return;
       }
-      const r = el.getBoundingClientRect();
-      setRect({ top: r.top - 4, left: r.left - 4, width: r.width + 8, height: r.height + 8 });
+      const r = found.el.getBoundingClientRect();
+      setRect({
+        top: r.top - 4,
+        left: r.left - 4,
+        width: r.width + 8,
+        height: r.height + 8,
+        isBottomNav: found.matchedSelector === '[data-tour="step-nav-mobile"]',
+      });
     }
     function measure() {
-      const el = findVisibleTarget(station.selector, station.fallbackSelector);
-      if (!el) {
+      const found = findVisibleTarget(station.selectors);
+      if (!found) {
         if (
           station.stepHint &&
           onSelectStep &&
@@ -133,12 +165,12 @@ export function OnboardingTour({ open, onOpenChange, onSelectStep }: OnboardingT
           attemptedStepHintRef.current = `${idx}:${station.stepHint}`;
           onSelectStep(station.stepHint);
           timerId = window.setTimeout(() => {
-            const retryEl = findVisibleTarget(station.selector, station.fallbackSelector);
-            if (!retryEl) {
+            const retryFound = findVisibleTarget(station.selectors);
+            if (!retryFound) {
               setRect(null);
               return;
             }
-            retryEl.scrollIntoView({
+            retryFound.el.scrollIntoView({
               block: "nearest",
               behavior: prefersReduced ? "auto" : "smooth",
             });
@@ -149,7 +181,7 @@ export function OnboardingTour({ open, onOpenChange, onSelectStep }: OnboardingT
         setRect(null);
         return;
       }
-      el.scrollIntoView({ block: "nearest", behavior: prefersReduced ? "auto" : "smooth" });
+      found.el.scrollIntoView({ block: "nearest", behavior: prefersReduced ? "auto" : "smooth" });
       updateRect();
       timerId = window.setTimeout(updateRect, prefersReduced ? 0 : 220);
     }
@@ -161,24 +193,41 @@ export function OnboardingTour({ open, onOpenChange, onSelectStep }: OnboardingT
       window.removeEventListener("resize", updateRect);
       window.removeEventListener("scroll", updateRect, true);
     };
-  }, [open, idx, station.selector, station.fallbackSelector, station.stepHint, onSelectStep, prefersReduced]);
+  }, [open, idx, station, onSelectStep, prefersReduced]);
+
+  useLayoutEffect(() => {
+    if (!open || !dialogCardRef.current) return;
+    const h = dialogCardRef.current.offsetHeight;
+    if (h > 0 && h !== cardHeight) {
+      setCardHeight(h);
+    }
+  }, [open, idx, rect, cardHeight]);
 
   if (!open) return null;
 
   const isLast = idx >= TOUR_STATIONS.length - 1;
-  const cardTop = rect
-    ? Math.min(window.innerHeight - 230, Math.max(16, rect.top + rect.height + 12))
-    : undefined;
-  const cardLeft = rect
-    ? Math.min(window.innerWidth - 340, Math.max(16, rect.left))
-    : undefined;
+  const margin = 16;
+  const cardTop = (() => {
+    if (!rect || typeof window === "undefined") return undefined;
+    const spaceBelow = window.innerHeight - (rect.top + rect.height + 12);
+    const shouldPlaceAbove =
+      rect.isBottomNav || (spaceBelow < cardHeight + margin && rect.top - cardHeight - 12 >= margin);
+    if (shouldPlaceAbove) {
+      return Math.max(margin, rect.top - cardHeight - 12);
+    }
+    return Math.min(window.innerHeight - cardHeight - margin, Math.max(margin, rect.top + rect.height + 12));
+  })();
+  const cardLeft =
+    rect && typeof window !== "undefined"
+      ? Math.min(window.innerWidth - Math.min(328, window.innerWidth - 32) - margin, Math.max(margin, rect.left))
+      : undefined;
 
   return (
     <div
       className="fixed inset-0 z-50"
       role="dialog"
       aria-modal="true"
-      aria-label="Kurze Orientierungstour"
+      aria-label="30-Sekunden-Orientierung"
     >
       {/* Clickable Full-Viewport Backdrop */}
       <div
@@ -221,7 +270,7 @@ export function OnboardingTour({ open, onOpenChange, onSelectStep }: OnboardingT
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-brand-ink">
             <HelpCircle className="h-3.5 w-3.5" />
             <span>
-              Orientierung · {idx + 1} / {TOUR_STATIONS.length}
+              30-Sekunden-Orientierung · {idx + 1} / {TOUR_STATIONS.length}
             </span>
           </span>
           <button

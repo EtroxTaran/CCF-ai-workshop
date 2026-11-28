@@ -4,7 +4,7 @@
  * Generates or safely merges absolute-path MCP server entries for local stdio usage.
  *
  * Usage:
- *   node mcp-server/setup-client.mjs --client <claude|claude-desktop|opencode|gemini|antigravity|codex|vscode|cursor|windsurf|all> [--scope user|project] [--module <slug>] [--node-bin <path>] [--force] [--dry-run] [--print] [--help]
+ *   node mcp-server/setup-client.mjs --client <claude|claude-desktop|opencode|gemini|antigravity|codex|vscode|cursor|windsurf|all> [--scope user|project] [--dir <path>] [--module <slug>] [--node-bin <path>] [--force] [--dry-run] [--print] [--help]
  */
 
 import fs from "node:fs";
@@ -46,7 +46,40 @@ export const TRACKED_PROJECT_FILES = new Set([
   path.join(REPO_ROOT, "stufe-3-obsidian-vault", ".codex", "config.toml"),
   path.join(REPO_ROOT, "stufe-3-obsidian-vault", ".vscode", "mcp.json"),
   path.join(REPO_ROOT, "stufe-3-obsidian-vault", ".cursor", "mcp.json"),
+  path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".mcp.json"),
+  path.join(REPO_ROOT, "modules", "context-engineering-projekt", "opencode.json"),
+  path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".gemini", "settings.json"),
+  path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".codex", "config.toml"),
+  path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".vscode", "mcp.json"),
+  path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".cursor", "mcp.json"),
 ]);
+
+function normalizeTrackedPath(filePath) {
+  const resolved = path.resolve(filePath);
+  return process.platform === "win32" ? resolved.toLowerCase() : resolved;
+}
+
+const NORMALIZED_TRACKED_PROJECT_FILES = new Set(
+  [...TRACKED_PROJECT_FILES].map((p) => normalizeTrackedPath(p))
+);
+
+export function isTrackedProjectFile(filePath) {
+  return NORMALIZED_TRACKED_PROJECT_FILES.has(normalizeTrackedPath(filePath));
+}
+
+export function resolveProjectRoot(dirArg = "", cwd = process.cwd(), repoRoot = REPO_ROOT) {
+  const cleanDir = String(dirArg || "").trim();
+  if (cleanDir) {
+    return path.resolve(cwd, cleanDir);
+  }
+  const resolvedCwd = path.resolve(cwd);
+  const resolvedRepo = path.resolve(repoRoot);
+  const rel = path.relative(resolvedRepo, resolvedCwd);
+  if (rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel))) {
+    return resolvedCwd;
+  }
+  return resolvedRepo;
+}
 
 export function serverKeyForModule(moduleSlug = "") {
   const clean = String(moduleSlug || "").trim();
@@ -64,6 +97,7 @@ Optionen:
   --client <name>    Ziel-Client: ${VALID_CLIENTS.join(", ")} oder all
   --scope <scope>    Konfigurations-Ebene: user (Standard – gilt global ohne Git-Änderung) oder project
                      Hinweis: antigravity, claude-desktop und windsurf unterstützen nur --scope user
+  --dir <path>       Optional: Zielverzeichnis für --scope project (Standard: aktuelles Verzeichnis im Repo, sonst Repo-Root)
   --module <slug>    Optional: Themen-Modul (z. B. context-engineering-projekt)
   --node-bin <path>  Optional: Node.js-Binary (Standard: node; ohne Wert oder 'execPath' nutzt aktuelles Node-Binary)
   --force            Erlaubt das Überschreiben bereits eingecheckter Projekt-Konfigurationen
@@ -84,6 +118,7 @@ export function parseArgs(argv) {
   const opts = {
     client: "",
     scope: "user",
+    dir: "",
     module: "",
     nodeBin: "node",
     force: false,
@@ -109,6 +144,10 @@ export function parseArgs(argv) {
       opts.scope = argv[++i].toLowerCase();
     } else if (arg.startsWith("--scope=")) {
       opts.scope = arg.slice("--scope=".length).toLowerCase();
+    } else if (arg === "--dir" && i + 1 < argv.length) {
+      opts.dir = argv[++i];
+    } else if (arg.startsWith("--dir=")) {
+      opts.dir = arg.slice("--dir=".length);
     } else if (arg === "--module" && i + 1 < argv.length) {
       opts.module = argv[++i].toLowerCase();
     } else if (arg.startsWith("--module=")) {
@@ -134,7 +173,7 @@ function resolvePathEnv(options = {}) {
   const platform = options.platform || process.platform;
   const home = options.homeDir || os.homedir();
   const env = options.env || process.env;
-  const repoRoot = options.repoRoot || REPO_ROOT;
+  const repoRoot = options.projectDir || options.repoRoot || REPO_ROOT;
   const p = platform === "win32" ? path.win32 : path.posix;
   return { platform, home, env, repoRoot, p };
 }
@@ -178,7 +217,7 @@ export function getUserWindsurfConfigPath(options = {}) {
 export function getUserOpencodeConfigPath(options = {}) {
   const { platform, home, env, p } = resolvePathEnv(options);
   const baseConfig =
-    platform === "linux" && env.XDG_CONFIG_HOME
+    (platform === "linux" || platform === "darwin") && env.XDG_CONFIG_HOME
       ? env.XDG_CONFIG_HOME
       : p.join(home, ".config");
   return p.join(baseConfig, "opencode", "opencode.json");
@@ -231,10 +270,94 @@ export function getTargetPath(client, scope = "user", options = {}) {
   throw new Error(`Unbekannter Client: ${client}`);
 }
 
+export function stripJsonc(text) {
+  const src = String(text || "").replace(/^\uFEFF/, "");
+  let noComments = "";
+  let inString = false;
+  let escaped = false;
+
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    const next = src[i + 1];
+    if (inString) {
+      noComments += ch;
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      noComments += ch;
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      i += 2;
+      while (i < src.length && src[i] !== "\n" && src[i] !== "\r") {
+        i++;
+      }
+      if (i < src.length) {
+        noComments += src[i];
+      }
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      i += 2;
+      while (i < src.length && !(src[i] === "*" && src[i + 1] === "/")) {
+        i++;
+      }
+      if (i < src.length) {
+        i += 1;
+      }
+      continue;
+    }
+    noComments += ch;
+  }
+
+  let out = "";
+  inString = false;
+  escaped = false;
+  for (let i = 0; i < noComments.length; i++) {
+    const ch = noComments[i];
+    if (inString) {
+      out += ch;
+      if (escaped) {
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      continue;
+    }
+    if (ch === ",") {
+      let j = i + 1;
+      while (j < noComments.length && /\s/.test(noComments[j])) {
+        j++;
+      }
+      if (noComments[j] === "}" || noComments[j] === "]") {
+        continue;
+      }
+    }
+    out += ch;
+  }
+  return out;
+}
+
 export function mergeJsonConfig(existingText, rootKey, entryKey, entryValue, extraTop = {}) {
   let obj = {};
-  if (existingText && existingText.trim()) {
-    obj = JSON.parse(existingText);
+  const cleaned = stripJsonc(existingText);
+  if (cleaned.trim()) {
+    obj = JSON.parse(cleaned);
     if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
       throw new Error("Bestehende JSON-Konfiguration ist kein JSON-Objekt.");
     }
@@ -323,6 +446,49 @@ function advanceTomlMultilineState(line, initialDelim) {
   return multilineDelim;
 }
 
+function parseTomlTablePath(rawPath) {
+  const segments = [];
+  let current = "";
+  let quote = null;
+  let escaped = false;
+  for (let i = 0; i < rawPath.length; i++) {
+    const ch = rawPath[i];
+    if (quote === '"') {
+      if (escaped) {
+        current += ch;
+        escaped = false;
+      } else if (ch === "\\") {
+        escaped = true;
+      } else if (ch === '"') {
+        quote = null;
+      } else {
+        current += ch;
+      }
+      continue;
+    }
+    if (quote === "'") {
+      if (ch === "'") {
+        quote = null;
+      } else {
+        current += ch;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+      continue;
+    }
+    if (ch === ".") {
+      segments.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += ch;
+  }
+  segments.push(current.trim());
+  return segments.filter((s) => s.length > 0);
+}
+
 export function mergeCodexToml(existingText, moduleSlug = "", nodeBin = "node") {
   const srvKey = serverKeyForModule(moduleSlug);
   const argsArr =
@@ -340,7 +506,7 @@ export function mergeCodexToml(existingText, moduleSlug = "", nodeBin = "node") 
     return sectionBlock + "\n";
   }
 
-  // Remove existing [mcp_servers.<srvKey>] and legacy [mcp_servers.<srvKey>.env] sections cleanly
+  // Remove existing [mcp_servers.<srvKey>] (bare or quoted) and any nested subtables (.env, .timeouts, etc.)
   const lines = existingText.split(/\r?\n/);
   const kept = [];
   let skipping = false;
@@ -353,10 +519,12 @@ export function mergeCodexToml(existingText, moduleSlug = "", nodeBin = "node") 
       if (headerMatch && headerMatch[1].length === headerMatch[3].length) {
         const isArrayTable = headerMatch[1] === "[[";
         const secName = headerMatch[2].trim();
+        const segs = parseTomlTablePath(secName);
         if (
           !isArrayTable &&
-          (secName === `mcp_servers.${srvKey}` ||
-            secName === `mcp_servers.${srvKey}.env`)
+          segs.length >= 2 &&
+          segs[0] === "mcp_servers" &&
+          segs[1] === srvKey
         ) {
           skipping = true;
           multilineDelim = advanceTomlMultilineState(line, multilineDelim);
@@ -463,6 +631,10 @@ export function main() {
     process.exit(1);
   }
 
+  const projectRoot =
+    opts.scope === "project" ? resolveProjectRoot(opts.dir, process.cwd(), REPO_ROOT) : REPO_ROOT;
+  let hadError = false;
+
   for (const client of clients) {
     if (opts.scope === "project" && USER_ONLY_CLIENTS.has(client)) {
       console.log(`=== ${client.toUpperCase()} (${opts.scope}) ===`);
@@ -472,41 +644,50 @@ export function main() {
       continue;
     }
 
-    const targetPath = getTargetPath(client, opts.scope);
-    const existingText =
-      !opts.printOnly && fs.existsSync(targetPath)
-        ? fs.readFileSync(targetPath, "utf8")
-        : "";
-    const nextText = buildConfigForClient(client, existingText, opts.module, {
-      nodeBin: opts.nodeBin,
-    });
-
+    const targetPath = getTargetPath(client, opts.scope, { repoRoot: projectRoot });
     console.log(`=== ${client.toUpperCase()} (${opts.scope}) ===`);
     console.log(`Pfad: ${targetPath}`);
     if (client === "antigravity") {
       console.log("UI-Hinweis: Additional Options (...) > MCP Servers");
     }
 
-    if (opts.dryRun || opts.printOnly) {
-      console.log(nextText.trimEnd());
-      console.log("");
-      continue;
-    }
+    try {
+      const existingText =
+        !opts.printOnly && fs.existsSync(targetPath)
+          ? fs.readFileSync(targetPath, "utf8")
+          : "";
+      const nextText = buildConfigForClient(client, existingText, opts.module, {
+        nodeBin: opts.nodeBin,
+      });
 
-    if (
-      opts.scope === "project" &&
-      TRACKED_PROJECT_FILES.has(targetPath) &&
-      !opts.force
-    ) {
-      console.log(
-        "Status: Übersprungen — Projekt-Konfiguration ist bereits im Repo vorkonfiguriert. Nutze --scope user (empfohlen) oder --force.\n"
-      );
-      continue;
-    }
+      if (opts.dryRun || opts.printOnly) {
+        console.log(nextText.trimEnd());
+        console.log("");
+        continue;
+      }
 
-    fs.mkdirSync(path.dirname(targetPath), { recursive: true });
-    fs.writeFileSync(targetPath, nextText, "utf8");
-    console.log("Status: Gespeichert (bestehende Einträge erhalten).\n");
+      if (
+        opts.scope === "project" &&
+        isTrackedProjectFile(targetPath) &&
+        !opts.force
+      ) {
+        console.log(
+          "Status: Übersprungen — Projekt-Konfiguration ist bereits im Repo vorkonfiguriert. Nutze --scope user (empfohlen) oder --force.\n"
+        );
+        continue;
+      }
+
+      fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+      fs.writeFileSync(targetPath, nextText, "utf8");
+      console.log("Status: Gespeichert (bestehende Einträge erhalten).\n");
+    } catch (err) {
+      hadError = true;
+      console.error(`Fehler bei '${client}' (${targetPath}): ${err.message}\n`);
+    }
+  }
+
+  if (hadError) {
+    process.exit(1);
   }
 }
 

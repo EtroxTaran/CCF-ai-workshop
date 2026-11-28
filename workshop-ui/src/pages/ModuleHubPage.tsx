@@ -8,6 +8,7 @@ import {
   HelpCircle,
   Layers,
   Monitor,
+  Presentation,
   Search,
   ShieldCheck,
   Sparkles,
@@ -62,6 +63,16 @@ export function ModuleHubPage() {
       .catch((err) => setError(err instanceof Error ? err.message : String(err)));
   }, []);
 
+  const hasL3Modules = useMemo(
+    () => (catalog?.modules || []).some((m) => m.level === "L3"),
+    [catalog]
+  );
+
+  const levelOptions = useMemo(
+    () => (hasL3Modules ? (["ALL", "L1", "L2", "L3"] as const) : (["ALL", "L1", "L2"] as const)),
+    [hasL3Modules]
+  );
+
   const filteredModules = useMemo(() => {
     const list = catalog?.modules || [];
     return list.filter((m) => {
@@ -111,6 +122,21 @@ export function ModuleHubPage() {
             </span>
           </div>
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            <a
+              href="#/beamer"
+              className="hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-muted md:inline-flex"
+            >
+              <Monitor className="h-3.5 w-3.5 text-brand-ink" />
+              <span>Trainer-Bühne</span>
+            </a>
+            <a
+              href="#/beamer-presenter"
+              className="hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border bg-card px-2.5 text-xs font-medium text-foreground hover:bg-muted lg:inline-flex"
+            >
+              <Presentation className="h-3.5 w-3.5 text-brand-ink" />
+              <span>Presenter-Konsole</span>
+            </a>
+
             <Sheet open={helpOpen} onOpenChange={setHelpOpen}>
               <SheetTrigger asChild>
                 <Button
@@ -149,13 +175,13 @@ export function ModuleHubPage() {
                       </li>
                       <li>
                         <strong className="text-foreground">L2 · Praxis &amp; Governance:</strong>{" "}
-                        Vertiefung mit 10 synthetischen Projekt-, SLA- und Runbook-Dokumenten
-                        (<em>Kernbank 2026</em>).
+                        Vertiefung mit 12 synthetischen Projekt-, SLA-, Budget- und
+                        Runbook-Dokumenten (<em>Kernbank 2026</em>).
                       </li>
                       <li>
-                        <strong className="text-foreground">L3 · Vertiefung (geplant):</strong>{" "}
+                        <strong className="text-foreground">L3 · Vertiefung (Backlog):</strong>{" "}
                         Eigene MCP-Tools, Prompt-Injection-Lab und automatisierte Evals (aktuell
-                        als Ideen-Vorschau im Backlog).
+                        als geplante Themen im Backlog).
                       </li>
                     </ul>
                   </div>
@@ -217,19 +243,38 @@ export function ModuleHubPage() {
       <main className="mx-auto max-w-[1200px] space-y-10 px-4 py-8 sm:px-6 sm:py-10">
         {/* Hero */}
         <section className="rounded-3xl border border-[#232B20] bg-[#0B0F0A] p-6 text-[#F2F4EE] shadow-xl sm:p-8">
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#A9C23F]/40 bg-[#A9C23F]/15 px-3 py-1 text-xs font-semibold text-[#A9C23F]">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Erweiterbare Lernplattform · 100 % öffentliche / synthetische Daten</span>
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#A9C23F]/40 bg-[#A9C23F]/15 px-3 py-1 text-xs font-semibold text-[#A9C23F]">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Erweiterbare Lernplattform · 100 % öffentliche / synthetische Daten</span>
+              </div>
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+                Wähle dein Workshop-Modul
+              </h1>
+              <p className="text-sm leading-relaxed text-[#D3DACD] sm:text-base">
+                Jedes Thema bringt eigene Dokumente, Testfragen, Kurztext-Hilfen, Ergebnis-Prüfung
+                und eine eigene Trainer-Bühne mit — im Browser ohne Installation sowie in Desktop,
+                IDE oder Terminal.
+              </p>
             </div>
-            <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Wähle dein Workshop-Modul
-            </h1>
-            <p className="text-sm leading-relaxed text-[#D3DACD] sm:text-base">
-              Jedes Thema bringt eigene Dokumente, Testfragen, Kurztext-Hilfen, Ergebnis-Prüfung
-              und eine eigene Trainer-Bühne mit — im Browser ohne Installation sowie in Desktop,
-              IDE oder Terminal.
-            </p>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href="#/beamer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3 text-xs font-semibold text-white hover:bg-white/10"
+              >
+                <Monitor className="h-3.5 w-3.5 text-[#A9C23F]" />
+                <span>Trainer-Bühne</span>
+              </a>
+              <a
+                href="#/beamer-presenter"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#A9C23F]/45 bg-[#A9C23F]/15 px-3 text-xs font-semibold text-[#A9C23F] hover:bg-[#A9C23F]/25"
+              >
+                <Presentation className="h-3.5 w-3.5" />
+                <span>Presenter-Konsole</span>
+              </a>
+            </div>
           </div>
         </section>
 
@@ -238,7 +283,7 @@ export function ModuleHubPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex max-w-full flex-wrap items-center gap-2">
               <div className="inline-flex max-w-full flex-wrap rounded-xl border bg-muted p-1 text-xs">
-                {(["ALL", "L1", "L2", "L3"] as const).map((lvl) => (
+                {levelOptions.map((lvl) => (
                   <button
                     key={lvl}
                     type="button"
@@ -279,7 +324,8 @@ export function ModuleHubPage() {
           </div>
 
           <p className="text-xs text-muted-foreground">
-            L1 Einstieg · L2 Praxis &amp; Governance · L3 Vertiefung (geplant)
+            L1 Einstieg · L2 Praxis &amp; Governance
+            {hasL3Modules ? " · L3 Vertiefung" : " · L3 Ideen im Backlog weiter unten"}
           </p>
 
           {goalFilter !== "ALL" && (
@@ -288,7 +334,8 @@ export function ModuleHubPage() {
               className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/50 bg-secondary/40 px-3.5 py-2 text-xs font-medium text-foreground"
             >
               <span>
-                Gewähltes Ziel „{GOAL_LABELS[goalFilter]}“ wird beim Modulstart direkt vorausgewählt.
+                Gewähltes Ziel „{GOAL_LABELS[goalFilter]}“ wird beim Modulstart direkt
+                vorausgewählt.
               </span>
               <button
                 type="button"
@@ -310,14 +357,13 @@ export function ModuleHubPage() {
         {/* Active Module Grid */}
         <section className="grid gap-5 md:grid-cols-2">
           {filteredModules.length === 0 && !error ? (
-            <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-dashed bg-muted/25 p-6 md:col-span-2 sm:flex-row sm:items-center">
+            <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-dashed bg-muted/25 p-6 sm:flex-row sm:items-center md:col-span-2">
               <div className="space-y-1">
                 <h2 className="font-display text-lg font-bold text-foreground">
                   Kein aktives Modul für diese Filterauswahl
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Für {levelFilter === "L3" ? "Level L3 (Vertiefung)" : "diese Kombination"} gibt es
-                  aktuell noch kein aktives Modul — erste Ideen stehen im Backlog weiter unten.
+                  Für diese Kombination gibt es aktuell kein aktives Modul.
                 </p>
               </div>
               <Button
@@ -335,6 +381,10 @@ export function ModuleHubPage() {
           ) : (
             filteredModules.map((mod) => {
               const pct = readModuleProgressPct(mod.id, mod.checklistTotal || 6);
+              const beamerHref = mod.isDefault ? "#/beamer" : `#/m/${mod.id}/beamer`;
+              const presenterHref = mod.isDefault
+                ? "#/beamer-presenter"
+                : `#/m/${mod.id}/beamer-presenter`;
               return (
                 <article
                   key={mod.id}
@@ -412,12 +462,20 @@ export function ModuleHubPage() {
                         <ArrowRight className="h-3.5 w-3.5" />
                       </a>
                       <a
-                        href={mod.isDefault ? "#/beamer" : `#/m/${mod.id}/beamer`}
+                        href={beamerHref}
                         aria-label={`Trainer-Bühne (Moderation) für ${mod.title} öffnen`}
                         className="inline-flex h-9 items-center gap-1.5 rounded-lg border bg-card px-3 text-xs font-medium text-foreground hover:bg-muted"
                       >
                         <Monitor className="h-3.5 w-3.5 text-brand-ink" />
-                        <span>Trainer-Bühne (Moderation)</span>
+                        <span>Trainer-Bühne</span>
+                      </a>
+                      <a
+                        href={presenterHref}
+                        aria-label={`Presenter-Konsole für ${mod.title} öffnen`}
+                        className="inline-flex h-9 items-center gap-1.5 rounded-lg border bg-card px-3 text-xs font-medium text-foreground hover:bg-muted"
+                      >
+                        <Presentation className="h-3.5 w-3.5 text-brand-ink" />
+                        <span>Presenter-Konsole</span>
                       </a>
                     </div>
                   </div>
@@ -479,7 +537,7 @@ export function ModuleHubPage() {
                     {idea.level}
                   </Badge>
                   <Badge variant="secondary" className="text-[10px] font-medium">
-                    Vorschau · Noch nicht verfügbar
+                    Geplant (Backlog)
                   </Badge>
                 </div>
                 <div className="text-sm font-semibold text-foreground">{idea.title}</div>

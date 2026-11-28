@@ -37,7 +37,7 @@
     {
       "id": "context-engineering-projekt",
       "title": "Context Engineering · Projekt & Betrieb",
-      "subtitle": "Eigene Leitplanken, Skills & vernetzter Projekt-Vault an 10 synthetischen Dokumenten (Kernbank 2026)",
+      "subtitle": "Eigene Leitplanken, Skills & vernetzter Projekt-Vault an 12 synthetischen Dokumenten (Kernbank 2026)",
       "level": "L2",
       "badge": "Praxis · Synthetisches Projekt",
       "domainLabel": "Kernbank 2026 · Projekt, SLA & Governance",
@@ -47,7 +47,7 @@
         60,
         90
       ],
-      "articleCount": 10,
+      "articleCount": 12,
       "checklistTotal": 6,
       "goals": [
         "prompting",
@@ -61,7 +61,8 @@
         "Skills",
         "Runbooks",
         "RFP",
-        "RTO/RPO"
+        "RTO/RPO",
+        "Budget & Security"
       ],
       "isDefault": false,
       "mcpSupported": true

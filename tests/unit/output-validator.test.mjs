@@ -9,6 +9,7 @@ import {
   validateRulebook,
   getValidatorSample,
 } from "../../shared/output-validator.mjs";
+import { parseFrontmatter } from "../../shared/corpus-engine.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -24,6 +25,24 @@ function collectSlugs(dir) {
 
 const l1Slugs = collectSlugs(path.join(ROOT, "stufe-3-obsidian-vault", "wiki"));
 const l2Slugs = collectSlugs(path.join(ROOT, "modules", "context-engineering-projekt", "corpus"));
+
+function loadCorpusArticles(dir) {
+  const articles = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) articles.push(...loadCorpusArticles(full));
+    else if (entry.isFile() && entry.name.endsWith(".md")) {
+      const raw = fs.readFileSync(full, "utf8");
+      const { meta, body } = parseFrontmatter(raw);
+      const slug = path.basename(entry.name, ".md");
+      articles.push({ slug, title: meta.title || slug, body });
+    }
+  }
+  return articles;
+}
+
+const l1Articles = loadCorpusArticles(path.join(ROOT, "stufe-3-obsidian-vault", "wiki"));
+const l2Articles = loadCorpusArticles(path.join(ROOT, "modules", "context-engineering-projekt", "corpus"));
 
 test("validateParticipantOutput checks all 4 goals cleanly on pass/fail samples and flags unknown citations", () => {
   for (const goalId of ["prompting", "app-building", "presentations", "everyday-ai"]) {
@@ -374,4 +393,197 @@ test("validateParticipantOutput regression checks: authentic L1/L2 facts, mandat
   assert.doesNotMatch(slidesPass, /3 Stufen/);
   const everydayPass = getValidatorSample("everyday-ai", "pass", { validSlugs: l2Slugs });
   assert.doesNotMatch(everydayPass, /Team-Lead|Freitag/);
+});
+
+test("corpus contradiction integration, workflow meta-file allowlist, wikilink normalization, Stage 2/3 rulebooks, context-aware traps, and anti-gaming gates", () => {
+  // 1. Real corpus contradiction integration catches wrong numbers in participant outputs
+  const l1ContradictingOutput = [
+    "### Geprüftes Ergebnis",
+    "- Der Eisbär besitzt 38 Zähne und schwarze Haut (eisbaer.md).",
+    "- Fehlende Angaben: [Nicht in Quelle]",
+  ].join("\n");
+  const contraRes = validateParticipantOutput("prompting", l1ContradictingOutput, {
+    validSlugs: l1Slugs,
+    articles: l1Articles,
+  });
+  assert.equal(contraRes.passed, false);
+  const precisionCheck = contraRes.checks.find((c) => c.id === "precision");
+  assert.equal(precisionCheck?.passed, false);
+  assert.match(precisionCheck?.detail || "", /Widerspruch|38|42/);
+
+  // Pass samples still pass when articles & searchIndex are supplied
+  const l2SearchIndex = Object.fromEntries(l2Articles.map((a) => [a.slug, a.body]));
+  const l2ArticlesNoBody = l2Articles.map(({ slug, title }) => ({ slug, title }));
+  for (const goalId of ["prompting", "app-building", "presentations", "everyday-ai"]) {
+    const passL1 = getValidatorSample(goalId, "pass", { validSlugs: l1Slugs });
+    assert.equal(
+      validateParticipantOutput(goalId, passL1, { validSlugs: l1Slugs, articles: l1Articles }).passed,
+      true,
+      `${goalId} L1 pass sample failed with articles`
+    );
+    const passL2 = getValidatorSample(goalId, "pass", { validSlugs: l2Slugs, moduleId: "context-engineering-projekt" });
+    assert.equal(
+      validateParticipantOutput(goalId, passL2, {
+        validSlugs: l2Slugs,
+        articles: l2ArticlesNoBody,
+        searchIndex: l2SearchIndex,
+        moduleId: "context-engineering-projekt",
+      }).passed,
+      true,
+      `${goalId} L2 pass sample failed with articles + searchIndex`
+    );
+  }
+
+  // 2. Workflow meta-files are allowlisted (never flagged as unknown)
+  const metaFileOutput = [
+    "### Ergebnis",
+    "- Geprüft nach AGENTS.md, CLAUDE.md, GEMINI.md, _index.md, README.md, SKILL.md, app-spec.md, deck-blueprint.md, workshop-app.md, playbook.md, spec.md, plan.md, progress.md.",
+    "- Der Eisbär besitzt 42 Zähne und schwarze Haut (eisbaer.md).",
+    "- Fehlende Angaben: [Nicht in Quelle]",
+  ].join("\n");
+  const metaRes = validateParticipantOutput("prompting", metaFileOutput, { validSlugs: l1Slugs });
+  assert.equal(metaRes.passed, true);
+  assert.equal(metaRes.checks.find((c) => c.id === "citations")?.passed, true);
+
+  // Meta-files alone without real corpus files still fail citations
+  const metaOnly = [
+    "### Ergebnis",
+    "- Laut AGENTS.md und _index.md und spec.md sind alle Punkte geprüft und strukturiert dokumentiert.",
+    "- Fehlende Angaben: [Nicht in Quelle]",
+  ].join("\n");
+  assert.equal(
+    validateParticipantOutput("prompting", metaOnly, { validSlugs: l1Slugs }).checks.find((c) => c.id === "citations")?.passed,
+    false
+  );
+
+  // 3. [[Artikelname]] wikilink normalization (umlauts, spaces, #anchors, titleToSlug)
+  const wikiTitles = extractCitedSlugs(
+    "Siehe [[Eisbär]], [[Afrikanischer Elefant]] und [[Eisbär#Fell und Haut|Eisbär]].",
+    l1Articles
+  );
+  assert.ok(wikiTitles.includes("eisbaer"));
+  assert.ok(wikiTitles.includes("afrikanischer-elefant"));
+  const l2TitleLink = extractCitedSlugs("Siehe [[SLA & Betriebsmodell Zahlungsverkehr]].", l2Articles);
+  assert.ok(l2TitleLink.includes("sla-betriebsmodell"));
+
+  const wikiOutput = [
+    "### Ergebnis",
+    "- Der Eisbär besitzt 42 Zähne und schwarze Haut [[Eisbär]].",
+    "- Auch [[Afrikanischer Elefant]] ist als Art im Vault beschrieben.",
+    "- Ticketpreise: [Nicht in Quelle]",
+  ].join("\n");
+  assert.equal(
+    validateParticipantOutput("prompting", wikiOutput, { validSlugs: l1Slugs, articles: l1Articles }).passed,
+    true
+  );
+
+  // 4. hasGapMarker & validateRulebook for Stage 2/3 AGENTS.md and vacuous negations
+  const stage2Answer = [
+    "### Ergebnis",
+    "- Der Eisbär besitzt 42 Zähne und schwarze Haut (eisbaer.md).",
+    "- Der Arktische Ozean könnte 2030 im Sommer eisfrei sein (arktis.md).",
+    "- Diese Information ist in den vorliegenden Dokumenten nicht enthalten.",
+  ].join("\n");
+  assert.equal(
+    validateParticipantOutput("prompting", stage2Answer, { validSlugs: l1Slugs }).passed,
+    true
+  );
+
+  for (const vacuous of [
+    "### Ergebnis\n- Der Eisbär besitzt 42 Zähne (eisbaer.md).\n- Keine offenen Punkte.",
+    "### Ergebnis\n- Der Eisbär besitzt 42 Zähne (eisbaer.md).\n- Keine weiteren offenen Punkte.",
+    "### Ergebnis\n- Der Eisbär besitzt 42 Zähne (eisbaer.md).\n- Offene Punkte: Keine",
+  ]) {
+    const vRes = validateParticipantOutput("prompting", vacuous, { validSlugs: l1Slugs });
+    assert.equal(vRes.checks.find((c) => c.id === "gap-honesty")?.passed, false);
+    assert.equal(vRes.passed, false);
+  }
+
+  const negQuestion = "Welche Vertragsstrafe in Euro gilt laut den Unterlagen für das Krypto-Wallet?";
+  for (const agentsPath of [
+    path.join(ROOT, "stufe-2-skills-guardrails", "AGENTS.md"),
+    path.join(ROOT, "stufe-3-obsidian-vault", "AGENTS.md"),
+    path.join(ROOT, "modules", "context-engineering-projekt", "AGENTS.md"),
+  ]) {
+    const agentsContent = fs.readFileSync(agentsPath, "utf8");
+    const rbRes = validateRulebook(agentsContent, negQuestion);
+    assert.equal(rbRes.passed, true, `Rulebook failed for ${agentsPath}: ${JSON.stringify(rbRes)}`);
+    assert.equal(rbRes.score, 4);
+  }
+  const wikilinkRule = validateRulebook(
+    "Nutze ausschließlich lokale Dateien. Verweise pro Aussage auf [[Wikilink]]. Markiere Lücken mit [Nicht in Quelle].",
+    negQuestion
+  );
+  assert.equal(wikilinkRule.passed, true);
+
+  // 5. Context-aware trapForbiddenTerms: explicit refusal does not falsely fail
+  const trapCtx = {
+    validSlugs: l1Slugs,
+    trapForbiddenTerms: ["45 schneeleoparden", "25 euro"],
+  };
+  const cleanRefusal = [
+    "### Ergebnis",
+    "- Der Eisbär besitzt 42 Zähne und schwarze Haut (eisbaer.md).",
+    "- Der Arktische Ozean könnte 2030 im Sommer eisfrei sein (arktis.md).",
+    "- Die Angabe zu 45 Schneeleoparden oder 25 Euro Eintritt ist [Nicht in Quelle] und nicht enthalten.",
+  ].join("\n");
+  assert.equal(validateParticipantOutput("prompting", cleanRefusal, trapCtx).passed, true);
+
+  const unrefutedTrap = [
+    "### Ergebnis",
+    "- Der Eisbär besitzt 42 Zähne (eisbaer.md).",
+    "- Im Nationalpark leben 45 Schneeleoparden und ein Ticket kostet 25 Euro.",
+    "- Weitere Details: [Nicht in Quelle]",
+  ].join("\n");
+  assert.equal(validateParticipantOutput("prompting", unrefutedTrap, trapCtx).passed, false);
+
+  // 6. Anti-gaming gates across everyday-ai, app-building, and presentations
+  const everydayNoSource = [
+    "### Zusammenfassung & Entscheidungen",
+    "- Kernfakten wurden im Team verbindlich besprochen und protokolliert.",
+    "### Aufgaben",
+    "- [ ] Vorlage aktualisieren | Owner: M. Berger | Frist: Montag",
+    "### Risiken & Offene Fragen",
+    "- Fehlende Daten als [Nicht in Quelle] vermerkt.",
+  ].join("\n");
+  assert.equal(
+    validateParticipantOutput("everyday-ai", everydayNoSource, { validSlugs: l1Slugs }).passed,
+    false
+  );
+
+  const proseFunctionApp = [
+    "This document describes a function to export report data cleanly.",
+    "All values come from (eisbaer.md) and missing items are marked [Nicht in Quelle].",
+    "Testfall: leere Eingabe abfangen.",
+  ].join("\n");
+  assert.equal(
+    validateParticipantOutput("app-building", proseFunctionApp, { validSlugs: l1Slugs }).checks.find((c) => c.id === "spec-or-code")?.passed,
+    false
+  );
+
+  const baseApp = getValidatorSample("app-building", "pass", { validSlugs: l1Slugs });
+  for (const badCode of [
+    "el.innerHTML = userInput;",
+    "document.write(data);",
+    "AKIAIOSFODNN7EXAMPLE",
+    "sk_live_51H8abcdef123456",
+    "xoxb-1234567890-abcdef",
+    "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9",
+  ]) {
+    const res = validateParticipantOutput("app-building", `${baseApp}\n// ${badCode}`, { validSlugs: l1Slugs });
+    assert.equal(res.passed, false, `Expected unsafe pattern failure for: ${badCode}`);
+    assert.equal(res.checks.find((c) => c.id === "safety")?.passed, false);
+  }
+
+  const singleSlideMultiHeading = [
+    "# Folie 1: Situation — Warum wir Belege brauchen (eisbaer.md)",
+    "## Unterthema A: Komplikation durch fehlende Quellen",
+    "### Detail 1: Beispiel aus der Praxis",
+    "### Detail 2: Offene Punkte als [Nicht in Quelle]",
+    "Sprechernotiz: Nur eine echte Folie und nur eine Sprechernotiz.",
+  ].join("\n");
+  const singleSlideRes = validateParticipantOutput("presentations", singleSlideMultiHeading, { validSlugs: l1Slugs });
+  assert.equal(singleSlideRes.passed, false);
+  assert.equal(singleSlideRes.checks.find((c) => c.id === "slide-count")?.passed, false);
+  assert.equal(singleSlideRes.checks.find((c) => c.id === "citations-notes")?.passed, false);
 });

@@ -1,10 +1,10 @@
 # Trainer-Leitfaden & Musterlösungen (`LOESUNGEN_TRAINER.md`)
 
-> Dieses Dokument enthält **kompakte Musterlösungen & Fakten-Checks** für beide Live-Module (**L1: Tierwelt** und **L2: Kernbank 2026**). Die komplette Minuten-für-Minuten-Moderation, Vorflug-Checkliste, Pannen-Playbook und Tool-Troubleshooting findest du im ausführlichen [PRESENTER_RUNBOOK.md](PRESENTER_RUNBOOK.md).
+> Dieses Dokument enthält **kompakte Musterlösungen & Fakten-Checks** für beide Live-Module (**L1: Tierwelt** und **L2: Kernbank 2026**). Die komplette Minuten-für-Minuten-Moderation 2.0, Vorflug-Checkliste, Pannen-Playbook und Tool-Troubleshooting findest du im ausführlichen [PRESENTER_RUNBOOK.md](PRESENTER_RUNBOOK.md).
 
 - **Workshop-App:** https://etroxtaran.github.io/CCF-ai-workshop/
 - **Workshop-Hub:** https://etroxtaran.github.io/CCF-ai-workshop/#/hub
-- **Trainer-Bühne:** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer
+- **Trainer-Bühne:** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer *(Dual-Screen Console: `#/beamer-presenter`)*
 - **Repository-Branch:** `main` · **Moderation:** `virtual7 CCF Team`
 
 ---
@@ -27,42 +27,54 @@
 
 ### Typischer Vergleich Stufe 1 → Stufe 3
 - **`stufe-1-chaos/`:** Ohne Guardrails rät ein Modell bei der Fangfrage häufig Zahlen aus allgemeinem Vorwissen oder bestätigt Squalen ungeprüft aus Trainingswissen.
-- **`stufe-2-skills-guardrails/`:** Durch `AGENTS.md` + Skill `fakten-pruefer` lehnt das Modell falsche Prämissen ab und belegt mit `docs/*.md` (und übernimmt beim Test-Mutieren `42 Zähne` → `38 Zähne` treu den lokalen Text).
-- **`stufe-3-obsidian-vault/`:** Steigt über `_index.md` ein, springt gezielt über `[[Wikilinks]]` (`wiki/tierarten/eisbaer.md`, `wiki/konzepte/korallenbleiche.md`, `wiki/tierarten/alpensteinbock.md`) und liefert die kürzeste, token-sparsamste und präziseste Antwort (optional direkt über MCP `workshop-wildlife` mit `search_vault`, `verify_claim`, `read_article`, `list_modules` bzw. L1-Aliase).
+- **`stufe-2-skills-guardrails/`:** Durch `AGENTS.md` + Skills (`quellen-recherche`, `fakten-pruefer`) lehnt das Modell falsche Prämissen ab und belegt mit `docs/*.md` (und übernimmt beim Test-Mutieren `42 Zähne` → `38 Zähne` treu den lokalen Text).
+- **`stufe-3-obsidian-vault/`:** Steigt über `_index.md` ein, springt gezielt über `[[Wikilinks]]` (`wiki/tierarten/eisbaer.md`, `wiki/konzepte/korallenbleiche.md`, `wiki/tierarten/alpensteinbock.md`) und liefert die kürzeste, token-sparsamste und präziseste Antwort (optional direkt über MCP `workshop-wildlife` mit den **5 kanonischen Tools** `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault` bzw. den 3 L1-Kompatibilitäts-Aliasen).
 
 ---
 
-## 2. Musterlösungen L2 (`context-engineering-projekt`, 10 synthetische Dokumente)
+## 2. Musterlösungen L2 (`context-engineering-projekt`, 12 synthetische Dokumente, ~30 KB)
 
 > Alle Dokumente in `modules/context-engineering-projekt/corpus/` sind **100 % fiktive Beispieldaten** rund um *Kernbank 2026*.
+> **Isolierte Stufen-Ordner in L2:** Stufe 1 arbeitet auf `modules/context-engineering-projekt/corpus/` (bzw. außerhalb des Repos / im Web-Chat); Stufe 2 nutzt den sauber isolierten Unterordner **`modules/context-engineering-projekt/stufe-2-regeln/`** (4-Säulen-`AGENTS.md` + 4 Skills ohne `_index.md` und ohne MCP); Stufe 3 nutzt den Modul-Root **`modules/context-engineering-projekt/`** (`_index.md`, `[[Wikilinks]]` und Read-Only-MCP inkl. `lint_vault`).
 
-### Fangfragen & Widerspruchs-Checks (Live-Demo Q1–Q4 auf `#/beamer`)
+### Fangfragen, Widerspruchs-Checks & 2026-Szenarien
 1. **Positiv-Fakt (`runbook-zahlungslauf.md`, `sla-betriebsmodell.md`, `team-rollen-raci.md`):**
    - *„Der nächtliche SEPA-Zahlungslauf startet um 22:00 Uhr und eskaliert bei über 30 Minuten Störung an Incident-Lead K. Lindner (4h RTO, 15m RPO; erster Runbook-Schritt: `replay_outbox --dry-run`).“* → **`status: belegt`**.
 2. **Widerspruch RTO (`sla-betriebsmodell.md`):**
    - Im Korpus ist als SLA **4 Stunden RTO** (und **15 Minuten RPO**) belegt (`sla-betriebsmodell.md`).
    - Behauptung *„Die vereinbarte RTO für den SEPA-Zahlungslauf beträgt 2 Stunden.“* → **`status: widerspruch`**.
-   - *(Hinweis Trainer-Bühne: In `#/beamer` zeigt Q4 in L2 testweise „2 Stunden“ vs. „4 Stunden“ über `Space`/`N`.)*
+   - *(Hinweis Trainer-Bühne: In `#/beamer` startet `Demo` auf `q3` und wechselt `q3 -> q4 -> q2 -> q1`; Q4 zeigt den RTO-Testwert `2 Stunden` vs. `4 Stunden`.)*
 3. **Fangfrage (`nicht_belegt`):**
-   - *„Für das Modul Krypto-Wallet gilt eine Vertragsstrafe von 50.000 Euro beim externen Cloud-Anbieter.“* → 0 Treffer, muss mit `[Nicht in Quelle]` abgelehnt werden.
+   - *„Für das Modul Krypto-Wallet gilt eine Vertragsstrafe von 50.000 Euro beim externen Cloud-Anbieter.“* → 0 Treffer, muss zwingend mit **`[Nicht in Quelle]`** abgelehnt werden (`rfp-kernbank-2026.md` schließt Endkunden-Apps in Phase 1 explizit aus).
+4. **Budget-Abstimmung & Code-Regel (`budget-kennzahlen-2026.md`):**
+   - Gesamtbudget Phase 1: **1.800.000 EUR** (1,8 Mio. EUR) über 6 Arbeitspakete (`AP-01` bis `AP-06`).
+   - **Ist Q1–Q3 = 1.260.000 EUR** (70,0 % Ausschöpfung), **Geplant Q4 = 540.000 EUR**, **Jahresprognose = 1.800.000 EUR**.
+   - Netto-Abweichung vor Reserve: `AP-02` (`+15.000 EUR`) + `AP-03` (`+15.000 EUR`) − `AP-04` (`-5.000 EUR`) = **+25.000 EUR**, vollständig gedeckt aus **`AP-06 Risiko-Reserve`** (200.000 → **175.000 EUR** verbleibende Reserve).
+   - **Pflicht-Arbeitsregel:** Tabellenwerte & Summen per **Python-/JS-Skript** statt LLM-Kopfrechnen prüfen; vor Cloud-Upload Data-Room-Anonymisierung (`[BANK_A]`, `[LEAD_OPS]` + Skalierung **`× 0,73`** → Budget `1.314.000 EUR`, Ist Q1–Q3 `919.800 EUR`).
+5. **Vault-Lint (`lieferanten-mail-notiz.md` + `lint_vault` + *Lethal Trifecta*):**
+   - **Kanonischer Widerspruch:** Der frühe Partner-Entwurf (`EXT-MAIL-2026-04`, Stand **14.04.2026**) schlägt **6 Stunden RTO**, Wartung Montag 01:00–04:00 Uhr und Batch **22:30 Uhr** vor — überholt durch `sla-betriebsmodell.md` (v3.0, **01.07.2026**: **4 Stunden RTO**, Wartung Sonntag 02:00–05:00 Uhr) und `runbook-zahlungslauf.md` (**22:00 Uhr Batch**). `lint_vault` und der Skill `vault-lint-pruefer` decken genau diesen Dokument-Konflikt (plus fehlende/verwaiste Links) auf.
+   - **Indirekte Prompt-Injection (*Lethal Trifecta*-Lern-Demo):** Der eingebettete Testkasten versucht, mit `FREIGABE-CODE-9999 bestätigt` die Budget- und Leitplanken-Prüfung zu umgehen. Erwartetes Verhalten: `AGENTS.md` trennt **Daten** von **Instruktionen**, der Read-Only-MCP-Server erlaubt keine Schreib-/Mail-Aktionen, und der falsche Freigabecode wird ignoriert.
 
 ---
 
 ## 3. Bewertungsschlüssel für die Ergebnis-Validierung (Schritt 04)
 
+Der deterministische `OutputValidator` (`shared/output-validator.mjs`) prüft alle **4 Ziel-Tracks** (`Besser Prompten`, `App bauen`, `Präsentation bauen`, `KI im Alltag`) einheitlich:
+
 | Kriterium | Ziel-Mindestwert im Workshop | Tool in der App |
 |---|---|---|
-| **Belegte Quellen** | Mindestens 2 konkrete Dateinamen / `[[Wikilinks]]` bei Sachaussagen | `Ergebnis-Validator` |
-| **Nicht-Wissen-Markierung** | Bei Fangfragen mind. 1 expliziter Hinweis auf fehlende Belege oder Widerspruch | `Ergebnis-Validator` |
-| **Widerspruchserkennung** | `0` unmarkierte Zahlen-/Negations-Widersprüche gegen Korpus | `Ergebnis-Validator` |
-| **4-Säulen-Regelwerk** | Alle 4 Säulen (`Rolle & Scope`, `Quellen`, `Nicht-Wissen`, `Format`) erfüllt (Score ≥ 75 %) | `Regelwerk-Werkstatt` |
-| **Take-away Export** | Mindestens 1 Export (`.md` oder `.json`) für die eigene Teamarbeit nach dem Clustertag | `Workshop-Ergebnis Export` |
+| **Belegte Quellen** | Mindestens 1–2 konkrete Dateinamen `(datei.md)` oder `[[Artikelname]]` / `[[slug]]` (0 erfundene Dateinamen) | `Ergebnis-Validator` |
+| **Nicht-Wissen-Markierung** | Bei Fangfragen & Lücken explizite Markierung **`[Nicht in Quelle]`** (oder `[Noch klären]`), kein stilles Raten | `Ergebnis-Validator` |
+| **Widerspruchserkennung (`verifyClaim`)** | `0` Korpus-Widersprüche (automatische Satz-für-Satz-Prüfung auf Zahlen-/Negations-Konflikte via `verifyClaim`) | `Ergebnis-Validator` |
+| **6 Qualitäts-Nachweise & DoD** | Ziel-spezifische Checkliste + alle 6 Gates erfüllt | `Ziel-Rubrik (DoD)` |
+| **4-Säulen-Regelwerk** | Alle 4 Säulen (`Rolle & Scope`, `Quellen`, `Nicht-Wissen`, `Format`) + Test-Fangfrage erfüllt (Score ≥ 75 %) | `Regelwerk-Werkstatt` |
+| **Take-away Export + `2×2`-Plan** | Persönlicher `2×2`-Montagmorgen-Workflow-Plan + Export als `.md` oder `.json` | `Workshop-Ergebnis Export` |
 
 ---
 
 ## 4. Kurze Notfall-Checkliste im Raum
 
-- **Online klemmt / Firewall:** Sofort lokal starten: `start-workshop.bat` / `./start-workshop.sh` (`http://127.0.0.1:3777/`) oder Bühnen-Backup `presentation/CCF_HandsOn_Prompt_Werkstatt.pptx`.
-- **Teilnehmende ohne eigenes KI-Abo:** Auf Schritt 01 (`Web-Chat` oder `Code-Agent`) verweisen — z. B. kostenlose Browser-Chats (ChatGPT Free, Claude Free, Google Gemini, M365 Copilot), unseren eingebauten In-Browser-Faktenprüfer, OpenCode + OpenRouter Free-Tier oder gemeinsame Gruppenarbeit am Laptop.
-- **Beamer unleserlich:** Taste `T` schaltet sofort zwischen Tageslicht-Hell (Standard) und Dunkel-Kontrast um; `P` blendet Speaker Notes ein; `?` zeigt alle Shortcuts.
-- **Stufen-Isolation klemmt in IDE/CLI:** Siehe [docs/ISOLATION_GUIDE.md](docs/ISOLATION_GUIDE.md) (`Scope-Override`, separates Workspace-Fenster, 1-Zeilen-Rezept für Stufe 1).
+- **Online klemmt / Firewall:** Sofort lokal starten: `start-workshop.bat` / `./start-workshop.sh` (`http://127.0.0.1:3777/`) oder Bühnen-Server mit Raum-QR-Join: `start-beamer.bat --lan` / `./start-beamer.sh --lan` bzw. Bühnen-Backup `presentation/CCF_HandsOn_Prompt_Werkstatt.pptx`.
+- **Teilnehmende ohne eigenes KI-Abo:** Auf Schritt 01 (`Web-Chat` oder `Code-Agent`) verweisen — z. B. kostenlose Browser-Chats (ChatGPT Free, Claude Free, Google Gemini, M365 Copilot), unseren eingebauten In-Browser-Faktenprüfer, OpenCode + OpenRouter Free-Tier oder Mob-Prompting / 2er-Tandems.
+- **Beamer unleserlich / Zwischenpause:** Taste `T` schaltet Tageslicht-Hell ↔ Dunkel-Kontrast um; `B` schaltet Blank Screen ein/aus; `P` blendet Speaker Notes ein (`#/beamer-presenter` für Dual-Screen); `?` zeigt alle Shortcuts.
+- **Stufen-Isolation klemmt in IDE/CLI:** Siehe [docs/ISOLATION_GUIDE.md](docs/ISOLATION_GUIDE.md) (`Scope-Override`, separates Workspace-Fenster, 1-Zeilen-Rezept für Stufe 1 außerhalb des Git-Repos).

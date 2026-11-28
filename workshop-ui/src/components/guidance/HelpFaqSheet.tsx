@@ -199,7 +199,7 @@ export function HelpFaqSheet({
           {/* Guided Spotlight Tour Launch */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/50 bg-secondary/40 p-3">
             <div className="min-w-0 text-xs">
-              <div className="font-semibold text-foreground">Neu hier? (15 Sekunden)</div>
+              <div className="font-semibold text-foreground">Neu hier? 30-Sekunden-Orientierung</div>
               <div className="text-muted-foreground">
                 4 kurze Hinweise direkt auf den wichtigsten Knöpfen anzeigen.
               </div>
@@ -220,7 +220,7 @@ export function HelpFaqSheet({
               }}
             >
               <Compass className="h-3.5 w-3.5" />
-              <span>Tour starten</span>
+              <span>30-Sekunden-Orientierung starten</span>
             </Button>
           </div>
 
@@ -357,6 +357,29 @@ export function HelpFaqSheet({
                   <Download className="h-3.5 w-3.5" />
                   <span>Alle Workshop-Ordner als ZIP laden</span>
                 </a>
+              </div>
+
+              <div className="space-y-2 rounded-xl border bg-card p-4">
+                <div className="font-display text-sm font-bold text-foreground">
+                  Moderation &amp; Trainer-Bühne
+                </div>
+                <p className="text-muted-foreground">
+                  Für Präsentation im Raum oder Dual-Screen-Moderation stehen zwei Bühnen-Ansichten bereit:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href="#/beamer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/40 px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary hover:bg-secondary/40"
+                  >
+                    <span>Trainer-Bühne (#/beamer)</span>
+                  </a>
+                  <a
+                    href="#/beamer-presenter"
+                    className="inline-flex items-center gap-1.5 rounded-lg border bg-muted/40 px-3 py-1.5 text-xs font-semibold text-foreground hover:border-primary hover:bg-secondary/40"
+                  >
+                    <span>Presenter Console (#/beamer-presenter)</span>
+                  </a>
+                </div>
               </div>
             </TabsContent>
 

@@ -41,6 +41,7 @@ export interface GoalToolMatrixChooserProps {
   onSelectToolMode: (mode: ToolMode) => void;
   onContinue: () => void;
   moduleTitle: string;
+  compactLiveMode?: boolean;
 }
 
 export function GoalToolMatrixChooser({
@@ -52,13 +53,17 @@ export function GoalToolMatrixChooser({
   onSelectToolMode,
   onContinue,
   moduleTitle,
+  compactLiveMode = false,
 }: GoalToolMatrixChooserProps) {
   const [showHelper, setShowHelper] = useState(false);
 
   return (
     <section
       data-testid="goal-tool-matrix"
-      className="space-y-6 rounded-3xl border border-brand-lime/45 bg-card p-5 shadow-sm sm:p-6"
+      data-tour="goal-tool-matrix"
+      className={`rounded-3xl border border-brand-lime/45 bg-card shadow-sm ${
+        compactLiveMode ? "space-y-4 p-4 sm:p-5" : "space-y-6 p-5 sm:p-6"
+      }`}
     >
       {/* Top Bar */}
       <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
@@ -221,15 +226,15 @@ export function GoalToolMatrixChooser({
                 aria-pressed={isActive}
                 data-testid={`tool-card-${mode.id}`}
                 onClick={() => onSelectToolMode(mode.id)}
-                className={`flex flex-col justify-between gap-3 rounded-2xl border p-4 text-left transition-all ${
+                className={`flex flex-col justify-between gap-3 overflow-hidden rounded-2xl border p-4 text-left transition-all ${
                   isActive
                     ? "border-primary bg-secondary/45 ring-1 ring-primary"
                     : "bg-card hover:bg-muted/40"
                 }`}
               >
                 <div className="space-y-2">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="flex items-center gap-2 font-display text-sm font-bold text-foreground">
+                  <div className="flex flex-wrap items-start justify-between gap-1.5">
+                    <span className="flex min-w-0 items-center gap-2 font-display text-sm font-bold text-foreground">
                       <Icon className="h-4 w-4 shrink-0 text-brand-ink" />
                       <span>{mode.label}</span>
                     </span>
@@ -238,7 +243,7 @@ export function GoalToolMatrixChooser({
                         <Check className="h-3 w-3" />
                       </span>
                     ) : (
-                      <Badge variant="outline" className="shrink-0 text-[10px]">
+                      <Badge variant="outline" className="max-w-full whitespace-normal text-left text-[10px] leading-tight">
                         {mode.badge}
                       </Badge>
                     )}

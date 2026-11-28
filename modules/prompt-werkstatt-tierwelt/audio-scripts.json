@@ -8,8 +8,8 @@
   "step-01": {
     "title": "Einstieg in 20 Sekunden erklärt",
     "durationLabel": "0:20",
-    "tts": "Willkommen bei Schritt eins! Öffne am besten jetzt schon ChatGPT, Claude, Langdock, Gemini oder M365 Copilot. Hier oben wählst du nur dein Ziel und genau ein Werkzeug aus: Web-Chat im Browser, Desktop und Projects mit lokalen Ordnern, IDE und Editor wie Antigravity, Cursor, Windsurf oder VS Code, oder den CLI Code-Agent im Terminal. Umschalten geht jederzeit ohne Verlust.",
-    "transcript": "Öffne am besten jetzt schon ChatGPT, Claude, Langdock, Gemini oder M365 Copilot. Hier oben wählst du dein Ziel und genau ein Werkzeug aus: Web-Chat (Browser), Desktop & Projects (Ordner/Assistants), IDE & Editor (Antigravity, Cursor, Windsurf, VS Code) oder CLI Code-Agent (Terminal) — umschalten geht jederzeit ohne Verlust."
+    "tts": "Willkommen bei Schritt eins! Öffne am besten jetzt schon ChatGPT, Claude, Langdock, Gemini oder M365 Copilot. Hier oben wählst du nur dein Ziel und genau ein Werkzeug aus: Web-Chat im Browser, Desktop und Ordner mit lokalen Dateien oder Assistants, IDE und Editor wie Antigravity, Cursor, Windsurf oder VS Code, oder den Code-Agent im Terminal. Umschalten geht jederzeit ohne Verlust.",
+    "transcript": "Öffne am besten jetzt schon ChatGPT, Claude, Langdock, Gemini oder M365 Copilot. Hier oben wählst du dein Ziel und genau ein Werkzeug aus: Web-Chat (Browser), Desktop & Ordner (Ordner/Assistants), IDE & Editor (Antigravity, Cursor, Windsurf, VS Code) oder Code-Agent (Terminal) — umschalten geht jederzeit ohne Verlust."
   },
   "step-02": {
     "title": "Prompt-Methoden in 20 Sekunden erklärt",
@@ -24,9 +24,9 @@
     "transcript": "Schalte nacheinander durch Stufe 1, 2 und 3 und starte pro Stufe immer einen frischen Chat. Stelle zuerst die Fangfrage: Ohne Regeln (Stufe 1) rät die KI oft Zahlen dazu. Ab Stufe 2 greifen feste Hausregeln — sie lehnt ehrlich ab."
   },
   "step-04": {
-    "title": "Praxis-Pfade & Transfer in 20 Sekunden",
-    "durationLabel": "0:20",
-    "tts": "Schritt vier ist deine freie Praxis-Phase! Suche dir genau einen Pfad aus: Fakten prüfen in der Wissensbasis, eine schicke Übersichtsseite bauen oder eine kleine interaktive Web-App erzeugen. Alle nötigen Texte werden automatisch mitkopiert oder als Markdown-Datei heruntergeladen.",
-    "transcript": "Wähle genau einen Praxis-Pfad nach Lust und Rolle: Fakten prüfen, eine schicke Übersichtsseite bauen oder eine kleine interaktive Web-App erzeugen. Jeder Web-Chat-Prompt kopiert hier automatisch alle passenden Quelltexte mit — und ganz unten findest du Vorlagen für deinen Arbeitsalltag."
+    "title": "Ziel-Labor, Output-Validator & Playbook in 25 Sekunden",
+    "durationLabel": "0:25",
+    "tts": "Schritt vier ist dein dreißigminütiges Ziel-Labor! Wähle genau eines der vier Ziele: Besseres Prompting, Anwendung bauen, Präsentationen bauen oder KI im Arbeitsalltag. Arbeite deinen Dreischritt-Fahrplan durch, prüfe das fertige Ergebnis im Output-Validator auf echte Quellen und Lücken, und exportiere dein persönliches Montagmorgen-Playbook samt Regelwerk.",
+    "transcript": "Wähle dein konkretes Ziel aus den 4 Tracks: Besseres Prompting, Anwendung bauen, Präsentationen bauen oder KI im Arbeitsalltag. Prüfe dein fertiges KI-Ergebnis anschließend im Output-Validator auf echte Quellenbelege und „[Nicht in Quelle]“, hake die Ziel-Rubrik ab und exportiere dein Montagmorgen-Playbook (inkl. 4-Säulen-Regelwerk & Takeaway-Kit)."
   }
 }

@@ -1,6 +1,16 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
+  AlertTriangle,
   ArrowLeft,
   CheckCircle2,
   ChevronLeft,
@@ -8,8 +18,9 @@ import {
   Code2,
   Compass,
   Eye,
+  EyeOff,
+  Flame,
   FolderOpen,
-  GitBranch,
   Globe,
   Hand,
   HelpCircle,
@@ -18,6 +29,8 @@ import {
   Maximize2,
   MessageSquareText,
   Minimize2,
+  Minus,
+  Monitor,
   Moon,
   Network,
   Pause,
@@ -29,7 +42,9 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  Swords,
   Terminal,
+  Users,
   Volume2,
   VolumeX,
 } from "lucide-react";
@@ -38,14 +53,16 @@ import {
   type DemoQuestionKey,
 } from "@/components/BeamerDemoSimulator";
 import { CopyButton } from "@/components/CopyButton";
-import { McpPacketAnimatic } from "@/components/guidance/McpPacketAnimatic";
-import { ObsidianKnowledgeGraph } from "@/components/ObsidianKnowledgeGraph";
+import {
+  McpPacketAnimatic,
+  type McpPacketAnimaticProps,
+} from "@/components/guidance/McpPacketAnimatic";
+import type { ObsidianKnowledgeGraphProps } from "@/components/ObsidianKnowledgeGraph";
 import { QrCodeSvg } from "@/components/QrCodeSvg";
 import { StageBackdrop } from "@/components/StageBackdrop";
 import { Virtual7Logo } from "@/components/Virtual7Logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -53,31 +70,90 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { DEFAULT_MODULE_ID, fetchCatalog, fetchModuleData } from "@/lib/moduleLoader";
-import { scalePhasesExact } from "../lib/scalePhases";
+import { Input } from "@/components/ui/input";
+import {
+  createBeamerChannel,
+  readPersistedBeamerState,
+  writePersistedBeamerState,
+  type BeamerSyncCommand,
+  type BeamerSyncState,
+} from "@/lib/beamerSync";
+import {
+  DEFAULT_MODULE_ID,
+  fetchCatalog,
+  fetchModuleData,
+  fetchModuleSearchIndex,
+} from "@/lib/moduleLoader";
+import { computePhaseGroupMinutes, scalePhasesExact } from "@/lib/scalePhases";
 import {
   isSoundMuted,
   playOneMinuteChime,
   playStageGong,
+  playTestGong,
   setSoundMuted,
   toggleSoundMuted,
   unlockAudioContext,
 } from "@/lib/soundFx";
 import type {
-  BeamerMode,
+  BeamerStageMode,
+  CorpusSearchIndex,
   EventOverlaySpec,
   ModuleCatalogEntry,
   PhaseItem,
   ToolMode,
+  VaultArticle,
   WorkshopDataset,
 } from "@/types/workshop";
 
-type DemoSubTab = "stages" | "methods" | "layers" | "graph" | "mcp";
+const LazyObsidianKnowledgeGraph = lazy(() =>
+  import("@/components/ObsidianKnowledgeGraph").then((m) => ({
+    default: m.ObsidianKnowledgeGraph as ComponentType<
+      ObsidianKnowledgeGraphProps & { darkMode?: boolean }
+    >,
+  }))
+);
 
-const DEMO_QUESTION_CYCLE: DemoQuestionKey[] = ["q1", "q2", "q3", "q4"];
-const DEMO_TAB_ORDER: DemoSubTab[] = ["stages", "methods", "layers", "graph", "mcp"];
+const LazyWarmupSlide = lazy(() =>
+  import("@/components/beamer/BeamerWarmupSlide").then((m) => ({
+    default: m.BeamerWarmupSlide,
+  }))
+);
 
-const STAGE_MODE_LABELS: Record<BeamerMode, string> = {
+const LazyLiveFactCheckTab = lazy(() =>
+  import("@/components/beamer/BeamerLiveFactCheckTab").then((m) => ({
+    default: m.BeamerLiveFactCheckTab,
+  }))
+);
+
+const LazyPromptBattleView = lazy(() =>
+  import("@/components/beamer/BeamerPromptBattleView").then((m) => ({
+    default: m.BeamerPromptBattleView,
+  }))
+);
+
+const McpPacketAnimaticExtended = McpPacketAnimatic as ComponentType<
+  McpPacketAnimaticProps & {
+    articles?: VaultArticle[];
+    searchIndex?: CorpusSearchIndex | null;
+  }
+>;
+
+type DemoSubTab = "stages" | "methods" | "layers" | "graph" | "mcp" | "live";
+
+const DEMO_QUESTION_CYCLE: DemoQuestionKey[] = ["q3", "q4", "q2", "q1"];
+const DEMO_TAB_ORDER: DemoSubTab[] = ["stages", "methods", "layers", "graph", "mcp", "live"];
+
+const DEFAULT_RAG_SLUGS = [
+  { slug: "anemonenfische", note: "Start · [[anemonenfische]]: Geringer Sialinsäure-Anteil schützt vor Nesselzellen" },
+  { slug: "seeanemonen", note: "Sprung 1/5 · [[seeanemonen]]: 7 von 10 Symbioseanemonen in Stichodactylidae" },
+  { slug: "symbiose", note: "Sprung 2/5 · [[symbiose]]: Ektosymbiose (Clownfisch) vs. Endosymbiose (Koralle)" },
+  { slug: "steinkorallen", note: "Sprung 3/5 · [[steinkorallen]]: Riffbildung bei 20–29 °C mit Zooxanthellen" },
+  { slug: "korallenbleiche", note: "Sprung 4/5 · [[korallenbleiche]]: Ab ~29 °C Abstoßung, Tod binnen ~8 Wochen" },
+  { slug: "korallenriff", note: "Sprung 5/5 · [[korallenriff]]: Synthese komplett · 70–90 % Wellenschutz" },
+];
+
+const STAGE_MODE_LABELS: Record<BeamerStageMode, string> = {
+  warmup: "Warm-Up",
   stage: "Bühne (Stage)",
   demo: "Keynote-Demo",
   qr: "QR-Beitritt",
@@ -90,6 +166,7 @@ const DEMO_TAB_LABELS: Record<DemoSubTab, string> = {
   layers: "5 Ebenen",
   graph: "Wissens-Graph",
   mcp: "MCP-Fluss",
+  live: "Live-Check",
 };
 
 const TOOL_MODE_CARDS: { id: ToolMode; label: string; icon: typeof Globe }[] = [
@@ -102,21 +179,21 @@ const TOOL_MODE_CARDS: { id: ToolMode; label: string; icon: typeof Globe }[] = [
 const OUTRO_PROMPTS = [
   {
     num: "01",
-    title: "Handzeichen · Aha-Kern",
+    title: "What? · Aha-Kern",
     prompt:
-      "Wo war euer größter Aha-Moment: beim Prompt-Struktur-Vergleich (CO-STAR/RISEN), bei der Fangfrage oder beim Live-Kontext-Test?",
+      "Was hat dich heute am meisten überrascht: CO-STAR/RISEN, die Fangfrage [Nicht in Quelle] oder der Kontext-Check?",
   },
   {
     num: "02",
-    title: "Handzeichen · Ziel-Labor",
+    title: "So What? · Ziel-Labor",
     prompt:
-      "Welches Ziel habt ihr im Labor validiert: Prompting, eine eigene App, eine Präsentation oder ein Alltags-Workflow?",
+      "Welche Regel oder Struktur aus deinem Labor hat Halluzinationen zuverlässig gestoppt?",
   },
   {
     num: "03",
-    title: "Transfer-Brücke · Nächste Woche",
+    title: "Now What? · Montagmorgen",
     prompt:
-      "Welche geprüfte Regel oder Takeaway-Vorlage nehmt ihr am Montag direkt mit in euren Alltag?",
+      "Welchen EINEN wiederkehrenden Task testest du innerhalb von 72 Stunden ab Montag mit deiner neuen Regel?",
   },
 ];
 
@@ -129,14 +206,21 @@ const OUTRO_TAKEAWAYS = [
   {
     title: "Guardrails stoppen Halluzinationen",
     detail:
-      "Verbindliche Regeln + Quellenpflicht zwingen die KI zu belegbaren Aussagen – oder einem ehrlichen „Nicht enthalten“.",
+      "Verbindliche Regeln + Quellenpflicht zwingen die KI zu belegbaren Aussagen – oder einem ehrlichen „[Nicht in Quelle]“.",
   },
   {
-    title: "Strukturiertes Wissen + schmale Tools skalieren",
+    title: "Stunde 1 von 10",
     detail:
-      "Eine Einstiegskarte (_index.md), Querverweise und gezielte MCP-Werkzeuge ersetzen blindes Suchen.",
+      "Verlässliche KI-Routine entsteht in ~10 Praxisstunden — heute war Stunde 1 von 10.",
   },
 ];
+
+interface LanInfoResponse {
+  host?: string;
+  port?: number;
+  isLanBound?: boolean;
+  lanUrls?: string[];
+}
 
 function renderInlineCode(text: string) {
   const parts = String(text || "").split(/(`[^`]+`)/g);
@@ -148,6 +232,98 @@ function renderInlineCode(text: string) {
     ) : (
       part
     )
+  );
+}
+
+/**
+ * Renders markdown pipe tables (e.g. RISEN+CoT comparison table) as clean styled HTML tables
+ * instead of raw `| ... |` pipe text on the projector.
+ */
+function renderStructuredExcerpt(excerpt: string) {
+  const lines = String(excerpt || "").split(/\r?\n/);
+  const blocks: Array<{ kind: "text"; lines: string[] } | { kind: "table"; headers: string[]; rows: string[][] }> = [];
+
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (line.startsWith("|") && line.endsWith("|")) {
+      const tableLines: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith("|")) {
+        tableLines.push(lines[i].trim());
+        i++;
+      }
+      if (tableLines.length >= 2) {
+        const parseCells = (row: string) =>
+          row
+            .replace(/^\|/, "")
+            .replace(/\|$/, "")
+            .split("|")
+            .map((c) => c.trim());
+        const headers = parseCells(tableLines[0]);
+        const isSep = /^[\s|:-]+$/.test(tableLines[1]);
+        const bodyRows = tableLines.slice(isSep ? 2 : 1).map(parseCells);
+        blocks.push({ kind: "table", headers, rows: bodyRows });
+      } else {
+        blocks.push({ kind: "text", lines: tableLines });
+      }
+    } else {
+      const textLines: string[] = [];
+      while (i < lines.length && !(lines[i].trim().startsWith("|") && lines[i].trim().endsWith("|"))) {
+        textLines.push(lines[i]);
+        i++;
+      }
+      blocks.push({ kind: "text", lines: textLines });
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {blocks.map((blk, bIdx) => {
+        if (blk.kind === "table") {
+          return (
+            <div key={bIdx} className="overflow-x-auto rounded-xl border bg-card">
+              <table className="w-full border-collapse text-left text-[clamp(1rem,1.25vw,1.25rem)]">
+                <thead>
+                  <tr className="border-b bg-muted/70">
+                    {blk.headers.map((h, hIdx) => (
+                      <th key={hIdx} className="px-4 py-2.5 font-display font-bold text-foreground">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {blk.rows.map((row, rIdx) => (
+                    <tr key={rIdx} className="border-b last:border-b-0">
+                      {row.map((cell, cIdx) => (
+                        <td
+                          key={cIdx}
+                          className={`px-4 py-2.5 align-top leading-snug ${
+                            cIdx === 0 ? "font-bold text-brand-ink" : "text-foreground"
+                          }`}
+                        >
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+        const content = blk.lines.join("\n").trim();
+        if (!content) return null;
+        return (
+          <div
+            key={bIdx}
+            className="whitespace-pre-wrap break-words font-sans text-[clamp(1.1rem,1.35vw,1.38rem)] font-medium leading-snug text-foreground"
+          >
+            {content}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
@@ -172,6 +348,11 @@ function formatPhasePillLabel(phase: PhaseItem, isScaled: boolean): string {
   return label
     ? `Phase ${phase.number} · ${label} (${phase.durationMin} Min.)`
     : `Phase ${phase.number} (${phase.durationMin} Min.)`;
+}
+
+function formatScaledHeadline(headline: string, durationMin: number, isScaled: boolean): string {
+  if (!isScaled) return headline;
+  return headline.replace(/^\d+\s*Min\./i, `${durationMin} Min.`);
 }
 
 function cleanLayerLabel(label: string): string {
@@ -233,28 +414,39 @@ function BeamerAppInner({
   moduleId: string;
 }) {
   const prefersReduced = useReducedMotion();
-  const [darkBeamer, setDarkBeamer] = useState<boolean>(false);
-  const [stageMode, setStageMode] = useState<BeamerMode>("stage");
+  const persistedInit = useMemo(() => readPersistedBeamerState(moduleId), [moduleId]);
+  const isFinance = moduleId === "context-engineering-projekt";
 
-  // Live-Session Overlay (nur in sessionStorage, ueberschreibt keine Repo-Daten)
-  const overlayStorageKey = `v7-overlay:${moduleId}`;
+  const [darkBeamer, setDarkBeamer] = useState<boolean>(() => Boolean(persistedInit?.darkBeamer));
+  const [stageMode, setStageMode] = useState<BeamerStageMode>(
+    () => persistedInit?.stageMode || "stage"
+  );
+  const [blankScreen, setBlankScreen] = useState<boolean>(
+    () => Boolean(persistedInit?.blankScreen)
+  );
+  const [helpBannerVisible, setHelpBannerVisible] = useState<boolean>(
+    () => Boolean(persistedInit?.helpBannerVisible)
+  );
+
   const [overlayOpen, setOverlayOpen] = useState<boolean>(false);
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
   const [speakerNotesOpen, setSpeakerNotesOpen] = useState<boolean>(false);
   const [qrMode, setQrMode] = useState<"online" | "local">("online");
+  const [lanInfo, setLanInfo] = useState<LanInfoResponse | null>(null);
+  const [customLanUrl, setCustomLanUrl] = useState<string>("");
+  const [outroView, setOutroView] = useState<"debrief" | "battle">("debrief");
   const [catalogModules, setCatalogModules] = useState<ModuleCatalogEntry[]>([]);
+  const [moduleSearchIndex, setModuleSearchIndex] = useState<CorpusSearchIndex | null>(null);
 
   const baseTotalDuration = useMemo(
     () => data.phases.reduce((sum, p) => sum + p.durationMin, 0) || 60,
     [data.phases]
   );
+
   const [durationPreset, setDurationPreset] = useState<number>(() => {
-    try {
-      const saved = sessionStorage.getItem(`v7-beamer-duration:${moduleId}`);
-      const parsed = saved ? Number(saved) : NaN;
-      if (Number.isFinite(parsed) && parsed >= 15) return parsed;
-    } catch {
-      // ignore
+    const fromShared = persistedInit?.overlay?.durationPresetMin;
+    if (typeof fromShared === "number" && Number.isFinite(fromShared) && fromShared >= 15) {
+      return fromShared;
     }
     return baseTotalDuration;
   });
@@ -264,24 +456,8 @@ function BeamerAppInner({
     [data.phases, durationPreset, baseTotalDuration]
   );
 
-  const activeDurationTotal = useMemo(
-    () => scaledPhases.reduce((sum, p) => sum + p.durationMin, 0),
-    [scaledPhases]
-  );
-
-  const ahaGroupMin = useMemo(
-    () =>
-      scaledPhases
-        .filter((p) => p.phaseGroup === "aha-kern")
-        .reduce((sum, p) => sum + p.durationMin, 0),
-    [scaledPhases]
-  );
-
-  const praxisGroupMin = useMemo(
-    () =>
-      scaledPhases
-        .filter((p) => p.phaseGroup === "praxis-pfad")
-        .reduce((sum, p) => sum + p.durationMin, 0),
+  const phaseGroupMins = useMemo(
+    () => computePhaseGroupMinutes(scaledPhases),
     [scaledPhases]
   );
 
@@ -291,6 +467,23 @@ function BeamerAppInner({
       .catch(() => undefined);
   }, []);
 
+  // Fetch /api/lan-info when running locally so Offline-LAN QR picks real LAN IP automatically
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const host = window.location.hostname;
+    if (host !== "127.0.0.1" && host !== "localhost") return;
+    let active = true;
+    fetch("/api/lan-info")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((info: LanInfoResponse | null) => {
+        if (active && info) setLanInfo(info);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const [overlay, setOverlay] = useState<EventOverlaySpec>(() => {
     const defaults: EventOverlaySpec = {
       unitLabel: data.eventOverlay?.unitLabel || data.meta.cluster,
@@ -298,47 +491,71 @@ function BeamerAppInner({
       outroBanner: data.eventOverlay?.outroBanner || "13:00 Uhr Unit-Programm & World Café",
       roomHint: data.eventOverlay?.roomHint || "",
     };
-    try {
-      const saved = sessionStorage.getItem(overlayStorageKey);
-      if (saved) return { ...defaults, ...JSON.parse(saved) };
-    } catch {
-      // ignore
+    const saved = persistedInit?.overlay;
+    if (saved) {
+      return {
+        unitLabel: saved.unitLabel || defaults.unitLabel,
+        timeSlot: saved.timeSlot || defaults.timeSlot,
+        outroBanner: saved.outroBanner || defaults.outroBanner,
+        roomHint: saved.roomHint ?? defaults.roomHint,
+        organizerNote: saved.organizerNote ?? defaults.organizerNote,
+      };
     }
     return defaults;
   });
 
-  const updateOverlay = useCallback(
-    (patch: Partial<EventOverlaySpec>) => {
-      setOverlay((prev) => {
-        const next = { ...prev, ...patch };
-        try {
-          sessionStorage.setItem(overlayStorageKey, JSON.stringify(next));
-        } catch {
-          // ignore
-        }
-        return next;
-      });
-    },
-    [overlayStorageKey]
-  );
+  const updateOverlay = useCallback((patch: Partial<EventOverlaySpec>) => {
+    setOverlay((prev) => ({ ...prev, ...patch }));
+  }, []);
 
-  // Stage Timer & Audio state
-  const [phaseIdx, setPhaseIdx] = useState<number>(0);
-  const [secondsLeft, setSecondsLeft] = useState<number>(scaledPhases[0].durationMin * 60);
+  const initialPhaseIdx = useMemo(() => {
+    const saved = persistedInit?.phaseIdx;
+    if (typeof saved === "number" && saved >= 0 && saved < scaledPhases.length) {
+      return saved;
+    }
+    return 0;
+  }, [persistedInit?.phaseIdx, scaledPhases.length]);
+
+  const [phaseIdx, setPhaseIdx] = useState<number>(initialPhaseIdx);
+  const [secondsLeft, setSecondsLeft] = useState<number>(() => {
+    if (
+      typeof persistedInit?.secondsLeft === "number" &&
+      persistedInit.secondsLeft >= 0 &&
+      persistedInit.secondsLeft <= 7200
+    ) {
+      return persistedInit.secondsLeft;
+    }
+    return (scaledPhases[initialPhaseIdx]?.durationMin || 10) * 60;
+  });
+  const [overtimeSeconds, setOvertimeSeconds] = useState<number>(() =>
+    typeof persistedInit?.overtimeSeconds === "number" && persistedInit.overtimeSeconds >= 0
+      ? persistedInit.overtimeSeconds
+      : 0
+  );
   const [running, setRunning] = useState<boolean>(false);
+  const [resetConfirmPending, setResetConfirmPending] = useState<boolean>(false);
   const [audioMuted, setAudioMuted] = useState<boolean>(() => isSoundMuted());
   const [solutionOpen, setSolutionOpen] = useState<boolean>(false);
   const [nowClock, setNowClock] = useState<string>(() => formatWallClock());
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
-  // Demo progressive Keynote reveal state
-  const [demoTab, setDemoTab] = useState<DemoSubTab>("stages");
-  const [demoQuestionKey, setDemoQuestionKey] = useState<DemoQuestionKey>("q1");
-  const [demoRevealStep, setDemoRevealStep] = useState<number>(0);
-  const [q4Mutated, setQ4Mutated] = useState<boolean>(true);
-  const [methodRevealCount, setMethodRevealCount] = useState<number>(0);
+  // Demo progressive Keynote reveal state (Runbook default: q3 Fangfrage)
+  const [demoTab, setDemoTab] = useState<DemoSubTab>(
+    () => persistedInit?.demoTab || "stages"
+  );
+  const [demoQuestionKey, setDemoQuestionKey] = useState<DemoQuestionKey>(
+    () => persistedInit?.demoQuestionKey || "q3"
+  );
+  const [demoRevealStep, setDemoRevealStep] = useState<number>(() =>
+    typeof persistedInit?.demoRevealStep === "number" ? persistedInit.demoRevealStep : 0
+  );
+  const [q4Mutated, setQ4Mutated] = useState<boolean>(() => persistedInit?.q4Mutated ?? true);
+  const [spotlightMethodIdx, setSpotlightMethodIdx] = useState<number>(0);
+  const [methodSpotlightRevealed, setMethodSpotlightRevealed] = useState<boolean>(false);
   const [layerRevealCount, setLayerRevealCount] = useState<number>(1);
   const [mcpMode, setMcpMode] = useState<"search" | "verify">("search");
+  const [mcpTriggerPulse, setMcpTriggerPulse] = useState<number>(0);
+  const [graphWalkIdx, setGraphWalkIdx] = useState<number | null>(null);
 
   const fired60Ref = useRef<boolean>(false);
   const fired0Ref = useRef<boolean>(false);
@@ -354,26 +571,106 @@ function BeamerAppInner({
       data.testQuestions[0],
     [activePhase.activeQuestionId, data.testQuestions]
   );
+
+  // Lazy-load searchIndex when MCP or Live-Check tab is opened
+  useEffect(() => {
+    if (stageMode !== "demo") return;
+    if (demoTab !== "mcp" && demoTab !== "live") return;
+    if (moduleSearchIndex !== null) return;
+    let active = true;
+    fetchModuleSearchIndex(moduleId)
+      .then((idx) => {
+        if (active) setModuleSearchIndex(idx);
+      })
+      .catch(() => {
+        if (active) setModuleSearchIndex({});
+      });
+    return () => {
+      active = false;
+    };
+  }, [demoTab, moduleId, moduleSearchIndex, stageMode]);
+
   const appHref = moduleId === DEFAULT_MODULE_ID ? "#/" : `#/m/${moduleId}`;
   const cleanPagesBase = `${data.meta.pagesUrl.split("#")[0].replace(/\/$/, "")}/`;
   const onlineJoinUrl =
     moduleId === DEFAULT_MODULE_ID ? cleanPagesBase : `${cleanPagesBase}#/m/${moduleId}`;
-  const localJoinUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}${window.location.pathname.replace(/\/beamer\/?.*$/, "/")}${appHref}`
-      : onlineJoinUrl;
-  const joinUrl = qrMode === "local" ? localJoinUrl : onlineJoinUrl;
+
+  const defaultLocalJoinUrl = useMemo(() => {
+    if (typeof window === "undefined") return onlineJoinUrl;
+    const detectedLan = lanInfo?.isLanBound ? lanInfo?.lanUrls?.[0] : undefined;
+    if (detectedLan) {
+      return `${detectedLan.replace(/\/$/, "")}/${appHref}`;
+    }
+    return `${window.location.origin}${window.location.pathname.replace(/\/beamer\/?.*$/, "/")}${appHref}`;
+  }, [appHref, lanInfo?.isLanBound, lanInfo?.lanUrls, onlineJoinUrl]);
+
+  const activeLocalJoinUrl = customLanUrl.trim() || defaultLocalJoinUrl;
+  const isLoopbackLanUrl =
+    /^https?:\/\/(?:127\.0\.0\.1|localhost)(?::\d+)?\b/i.test(activeLocalJoinUrl);
+  const joinUrl = qrMode === "local" ? activeLocalJoinUrl : onlineJoinUrl;
   const outroPrompts = data.animatics?.outroPrompts || OUTRO_PROMPTS;
   const outroTakeaways = data.animatics?.outroTakeaways || OUTRO_TAKEAWAYS;
 
-  // Keep fullscreen state in sync if user presses Escape
+  const ragWalkSteps = useMemo(
+    () => (data.taxonomy?.ragWalkSteps?.length ? data.taxonomy.ragWalkSteps : DEFAULT_RAG_SLUGS),
+    [data.taxonomy?.ragWalkSteps]
+  );
+
+  // Build canonical BeamerSyncState snapshot
+  const buildSnapshot = useCallback(
+    (): BeamerSyncState => ({
+      moduleId,
+      stageMode,
+      phaseIdx,
+      secondsLeft,
+      overtimeSeconds,
+      running,
+      darkBeamer,
+      blankScreen,
+      helpBannerVisible,
+      demoTab,
+      demoQuestionKey,
+      demoRevealStep,
+      q4Mutated,
+      overlay: {
+        unitLabel: overlay.unitLabel || "",
+        timeSlot: overlay.timeSlot || "",
+        outroBanner: overlay.outroBanner || "",
+        organizerNote: overlay.organizerNote || "",
+        roomHint: overlay.roomHint || "",
+        durationPresetMin: durationPreset,
+      },
+      updatedAt: Date.now(),
+    }),
+    [
+      blankScreen,
+      darkBeamer,
+      demoQuestionKey,
+      demoRevealStep,
+      demoTab,
+      durationPreset,
+      helpBannerVisible,
+      moduleId,
+      overtimeSeconds,
+      overlay,
+      phaseIdx,
+      q4Mutated,
+      running,
+      secondsLeft,
+      stageMode,
+    ]
+  );
+
+  const channelRef = useRef<ReturnType<typeof createBeamerChannel> | null>(null);
+
+  // Sync fullscreen state
   useEffect(() => {
     const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
 
-  // Sync .dark onto document.documentElement so Radix Dialog/Toaster inherit theme cleanly
+  // Sync .dark onto document.documentElement
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle("dark", darkBeamer);
@@ -382,7 +679,7 @@ function BeamerAppInner({
     };
   }, [darkBeamer]);
 
-  // Reset sound muted on unmount so returning to #/beamer starts strictly muted
+  // Reset sound muted on mount & unmount so #/beamer ALWAYS starts strictly muted
   useEffect(() => {
     setSoundMuted(true);
     setAudioMuted(true);
@@ -399,16 +696,27 @@ function BeamerAppInner({
     return () => window.clearInterval(id);
   }, []);
 
-  // Countdown tick
+  // Clear Reset confirmation timeout automatically
+  useEffect(() => {
+    if (!resetConfirmPending) return;
+    const t = window.setTimeout(() => setResetConfirmPending(false), 3500);
+    return () => window.clearTimeout(t);
+  }, [resetConfirmPending]);
+
+  // Countdown + Overtime (+MM:SS) tick
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(() => {
-      setSecondsLeft((prev) => (prev <= 1 ? 0 : prev - 1));
+      if (secondsLeftRef.current > 0) {
+        setSecondsLeft((prev) => Math.max(0, prev - 1));
+      } else {
+        setOvertimeSeconds((ot) => ot + 1);
+      }
     }, 1000);
     return () => window.clearInterval(id);
   }, [running]);
 
-  // Edge-triggered Web Audio chimes & automatic stop at 00:00
+  // Edge-triggered Web Audio chimes at 01:00 and 00:00 (continues into Overtime!)
   useEffect(() => {
     if (!running) return;
     if (secondsLeft === 60 && !fired60Ref.current) {
@@ -417,14 +725,11 @@ function BeamerAppInner({
         playOneMinuteChime();
       }
     }
-    if (secondsLeft === 0) {
-      if (!fired0Ref.current) {
-        fired0Ref.current = true;
-        if (!audioMuted) {
-          playStageGong();
-        }
+    if (secondsLeft === 0 && !fired0Ref.current) {
+      fired0Ref.current = true;
+      if (!audioMuted) {
+        playStageGong();
       }
-      setRunning(false);
     }
   }, [running, secondsLeft, audioMuted]);
 
@@ -434,16 +739,10 @@ function BeamerAppInner({
   }, []);
 
   const toggleRunning = useCallback(() => {
+    setResetConfirmPending(false);
     if (!runningRef.current) {
       if (!isSoundMuted()) {
         unlockAudioContext();
-      }
-      if (secondsLeftRef.current <= 0) {
-        fired60Ref.current = false;
-        fired0Ref.current = false;
-        const resetSec = activePhase.durationMin * 60;
-        secondsLeftRef.current = resetSec;
-        setSecondsLeft(resetSec);
       }
       runningRef.current = true;
       setRunning(true);
@@ -451,31 +750,56 @@ function BeamerAppInner({
       runningRef.current = false;
       setRunning(false);
     }
-  }, [activePhase.durationMin]);
+  }, []);
 
   const addOneMinute = useCallback(() => {
+    setOvertimeSeconds((ot) => {
+      if (ot >= 60) return ot - 60;
+      const remainder = 60 - ot;
+      setSecondsLeft((prev) => {
+        const next = prev + remainder;
+        if (next > 60) fired60Ref.current = false;
+        if (next > 0) fired0Ref.current = false;
+        return next;
+      });
+      return 0;
+    });
+  }, []);
+
+  const subOneMinute = useCallback(() => {
     setSecondsLeft((prev) => {
-      const next = prev + 60;
-      if (next > 60) fired60Ref.current = false;
-      fired0Ref.current = false;
+      const next = Math.max(0, prev - 60);
+      if (next === 0) fired0Ref.current = true;
       return next;
     });
   }, []);
 
   const resetPhaseTimer = useCallback(() => {
     setRunning(false);
+    setResetConfirmPending(false);
     fired60Ref.current = false;
     fired0Ref.current = false;
+    setOvertimeSeconds(0);
     setSecondsLeft(activePhase.durationMin * 60);
   }, [activePhase.durationMin]);
+
+  const requestResetWithGuard = useCallback(() => {
+    if (runningRef.current && !resetConfirmPending) {
+      setResetConfirmPending(true);
+      return;
+    }
+    resetPhaseTimer();
+  }, [resetConfirmPending, resetPhaseTimer]);
 
   const goPhase = useCallback(
     (idx: number) => {
       const clamped = Math.max(0, Math.min(scaledPhases.length - 1, idx));
       setPhaseIdx(clamped);
       setRunning(false);
+      setResetConfirmPending(false);
       fired60Ref.current = false;
       fired0Ref.current = false;
+      setOvertimeSeconds(0);
       setSecondsLeft(scaledPhases[clamped].durationMin * 60);
       setSolutionOpen(false);
     },
@@ -485,20 +809,100 @@ function BeamerAppInner({
   const applyDurationPreset = useCallback(
     (presetMin: number) => {
       setDurationPreset(presetMin);
-      try {
-        sessionStorage.setItem(`v7-beamer-duration:${moduleId}`, String(presetMin));
-      } catch {
-        // ignore
-      }
       const nextScaled = scalePhasesExact(data.phases, presetMin);
       const scaledMin = nextScaled[phaseIdx]?.durationMin || 10;
       setRunning(false);
+      setResetConfirmPending(false);
       fired60Ref.current = false;
       fired0Ref.current = false;
+      setOvertimeSeconds(0);
       setSecondsLeft(scaledMin * 60);
     },
-    [data.phases, moduleId, phaseIdx]
+    [data.phases, phaseIdx]
   );
+
+  // Persist + Broadcast snapshot whenever state changes
+  useEffect(() => {
+    const snap = buildSnapshot();
+    writePersistedBeamerState(moduleId, snap);
+    channelRef.current?.post({ type: "STATE_SNAPSHOT", state: snap });
+  }, [buildSnapshot, moduleId]);
+
+  // Bidirectional BroadcastChannel handler for Presenter Console
+  useEffect(() => {
+    const handleMsg = (msg: BeamerSyncCommand) => {
+      if (msg.type !== "COMMAND") return;
+      if (msg.payload) {
+        const p = msg.payload;
+        if (p.stageMode) setStageMode(p.stageMode);
+        if (typeof p.phaseIdx === "number") goPhase(p.phaseIdx);
+        if (p.demoTab) setDemoTab(p.demoTab);
+        if (p.demoQuestionKey) setDemoQuestionKey(p.demoQuestionKey);
+        if (typeof p.demoRevealStep === "number") setDemoRevealStep(p.demoRevealStep);
+        if (typeof p.q4Mutated === "boolean") setQ4Mutated(p.q4Mutated);
+        if (typeof p.darkBeamer === "boolean") setDarkBeamer(p.darkBeamer);
+        if (typeof p.blankScreen === "boolean") setBlankScreen(p.blankScreen);
+        if (typeof p.helpBannerVisible === "boolean") setHelpBannerVisible(p.helpBannerVisible);
+        if (p.overlay) {
+          setOverlay((prev) => ({ ...prev, ...p.overlay }));
+          if (typeof p.overlay.durationPresetMin === "number") {
+            applyDurationPreset(p.overlay.durationPresetMin);
+          }
+        }
+      }
+      switch (msg.action) {
+        case "TOGGLE_RUN":
+          toggleRunning();
+          break;
+        case "PREV_PHASE":
+          goPhase(phaseIdx - 1);
+          break;
+        case "NEXT_PHASE":
+          goPhase(phaseIdx + 1);
+          break;
+        case "ADD_MIN":
+          addOneMinute();
+          break;
+        case "SUB_MIN":
+          subOneMinute();
+          break;
+        case "RESET_TIMER":
+          resetPhaseTimer();
+          break;
+        case "TOGGLE_THEME":
+          setDarkBeamer((v) => !v);
+          break;
+        case "TOGGLE_BLANK":
+          setBlankScreen((v) => !v);
+          break;
+        case "TOGGLE_HELP_BANNER":
+          setHelpBannerVisible((v) => !v);
+          break;
+        case "TEST_GONG":
+          playTestGong();
+          break;
+        case "REQUEST_SYNC":
+          channelRef.current?.post({ type: "STATE_SNAPSHOT", state: buildSnapshot() });
+          break;
+      }
+    };
+
+    const ch = createBeamerChannel(handleMsg);
+    channelRef.current = ch;
+    return () => {
+      ch.close();
+      channelRef.current = null;
+    };
+  }, [
+    addOneMinute,
+    applyDurationPreset,
+    buildSnapshot,
+    goPhase,
+    phaseIdx,
+    resetPhaseTimer,
+    subOneMinute,
+    toggleRunning,
+  ]);
 
   const advanceDemoReveal = useCallback(() => {
     if (demoTab === "stages") {
@@ -508,20 +912,35 @@ function BeamerAppInner({
         const curIdx = DEMO_QUESTION_CYCLE.indexOf(demoQuestionKey);
         const nextKey = DEMO_QUESTION_CYCLE[(curIdx + 1) % DEMO_QUESTION_CYCLE.length];
         setDemoQuestionKey(nextKey);
-        setDemoRevealStep(1);
+        // Runbook requirement: reset to 0 on next question (NO Stage 1 spoiler!)
+        setDemoRevealStep(0);
       }
       return;
     }
     if (demoTab === "methods") {
-      setMethodRevealCount((prev) =>
-        prev >= data.promptMethods.length ? 0 : prev + 1
-      );
+      if (!methodSpotlightRevealed) {
+        setMethodSpotlightRevealed(true);
+      } else {
+        setSpotlightMethodIdx((prev) => (prev + 1) % Math.max(1, data.promptMethods.length));
+        setMethodSpotlightRevealed(false);
+      }
       return;
     }
     if (demoTab === "layers") {
       setLayerRevealCount((prev) =>
         prev >= data.architectureLayers.length ? 1 : prev + 1
       );
+      return;
+    }
+    if (demoTab === "graph") {
+      setGraphWalkIdx((prev) => {
+        if (prev === null) return 0;
+        return (prev + 1) % ragWalkSteps.length;
+      });
+      return;
+    }
+    if (demoTab === "mcp") {
+      setMcpTriggerPulse((n) => n + 1);
     }
   }, [
     data.architectureLayers.length,
@@ -529,7 +948,41 @@ function BeamerAppInner({
     demoQuestionKey,
     demoRevealStep,
     demoTab,
+    methodSpotlightRevealed,
+    ragWalkSteps.length,
   ]);
+
+  const retreatDemoReveal = useCallback(() => {
+    if (demoTab === "stages") {
+      if (demoRevealStep > 0) {
+        setDemoRevealStep((prev) => Math.max(0, prev - 1));
+      } else {
+        const curIdx = DEMO_QUESTION_CYCLE.indexOf(demoQuestionKey);
+        const prevKey =
+          DEMO_QUESTION_CYCLE[(curIdx - 1 + DEMO_QUESTION_CYCLE.length) % DEMO_QUESTION_CYCLE.length];
+        setDemoQuestionKey(prevKey);
+        setDemoRevealStep(0);
+      }
+      return;
+    }
+    if (demoTab === "methods") {
+      setSpotlightMethodIdx(
+        (prev) => (prev - 1 + Math.max(1, data.promptMethods.length)) % Math.max(1, data.promptMethods.length)
+      );
+      setMethodSpotlightRevealed(false);
+      return;
+    }
+    if (demoTab === "layers") {
+      setLayerRevealCount((prev) => Math.max(1, prev - 1));
+      return;
+    }
+    if (demoTab === "graph") {
+      setGraphWalkIdx((prev) => {
+        if (prev === null) return 0;
+        return (prev - 1 + ragWalkSteps.length) % ragWalkSteps.length;
+      });
+    }
+  }, [data.promptMethods.length, demoQuestionKey, demoRevealStep, demoTab, ragWalkSteps.length]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -545,7 +998,7 @@ function BeamerAppInner({
     }
   }, []);
 
-  // Global keyboard shortcuts with strict input/dialog/modifier guards
+  // Global keyboard & presentation clicker shortcuts
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -557,6 +1010,14 @@ function BeamerAppInner({
         tag === "SELECT" ||
         target?.isContentEditable
       ) {
+        return;
+      }
+
+      if (blankScreen) {
+        if (e.key === "Escape" || e.key === "b" || e.key === "B" || e.key === ".") {
+          e.preventDefault();
+          setBlankScreen(false);
+        }
         return;
       }
 
@@ -594,7 +1055,9 @@ function BeamerAppInner({
         }
       }
 
-      if (e.key === "1") {
+      if (e.key === "0") {
+        setStageMode("warmup");
+      } else if (e.key === "1") {
         setStageMode("stage");
       } else if (e.key === "2") {
         setStageMode("demo");
@@ -602,6 +1065,9 @@ function BeamerAppInner({
         setStageMode("qr");
       } else if (e.key === "4") {
         setStageMode("outro");
+      } else if (e.key === "b" || e.key === "B" || e.key === ".") {
+        e.preventDefault();
+        setBlankScreen(true);
       } else if (e.key === "t" || e.key === "T") {
         setDarkBeamer((v) => !v);
       } else if (e.key === "m" || e.key === "M") {
@@ -614,13 +1080,55 @@ function BeamerAppInner({
       } else if (e.key === "f" || e.key === "F") {
         toggleFullscreen();
       } else if (e.key === "r" || e.key === "R") {
-        resetPhaseTimer();
-      } else if (e.key === "+") {
+        requestResetWithGuard();
+      } else if (e.key === "+" || e.key === "=") {
         addOneMinute();
+      } else if (e.key === "-") {
+        subOneMinute();
       } else if (e.key === "ArrowRight") {
-        goPhase(phaseIdx + 1);
+        e.preventDefault();
+        if (stageMode === "demo") {
+          if (demoTab === "methods") {
+            setSpotlightMethodIdx((prev) => (prev + 1) % Math.max(1, data.promptMethods.length));
+            setMethodSpotlightRevealed(false);
+          } else {
+            const cur = DEMO_TAB_ORDER.indexOf(demoTab);
+            setDemoTab(DEMO_TAB_ORDER[(cur + 1) % DEMO_TAB_ORDER.length]);
+          }
+        } else {
+          goPhase(phaseIdx + 1);
+        }
       } else if (e.key === "ArrowLeft") {
-        goPhase(phaseIdx - 1);
+        e.preventDefault();
+        if (stageMode === "demo") {
+          if (demoTab === "methods") {
+            setSpotlightMethodIdx(
+              (prev) =>
+                (prev - 1 + Math.max(1, data.promptMethods.length)) %
+                Math.max(1, data.promptMethods.length)
+            );
+            setMethodSpotlightRevealed(false);
+          } else {
+            const cur = DEMO_TAB_ORDER.indexOf(demoTab);
+            setDemoTab(DEMO_TAB_ORDER[(cur - 1 + DEMO_TAB_ORDER.length) % DEMO_TAB_ORDER.length]);
+          }
+        } else {
+          goPhase(phaseIdx - 1);
+        }
+      } else if (e.key === "PageDown") {
+        e.preventDefault();
+        if (stageMode === "demo") {
+          advanceDemoReveal();
+        } else {
+          goPhase(phaseIdx + 1);
+        }
+      } else if (e.key === "PageUp") {
+        e.preventDefault();
+        if (stageMode === "demo") {
+          retreatDemoReveal();
+        } else {
+          goPhase(phaseIdx - 1);
+        }
       } else if ((e.key === "s" || e.key === "S") && stageMode === "stage") {
         e.preventDefault();
         setSolutionOpen((v) => !v);
@@ -639,14 +1147,19 @@ function BeamerAppInner({
   }, [
     addOneMinute,
     advanceDemoReveal,
+    blankScreen,
+    data.promptMethods.length,
+    demoTab,
     goPhase,
     handleToggleMute,
     overlayOpen,
     phaseIdx,
-    resetPhaseTimer,
+    requestResetWithGuard,
+    retreatDemoReveal,
     shortcutsOpen,
     solutionOpen,
     stageMode,
+    subOneMinute,
     toggleFullscreen,
     toggleRunning,
   ]);
@@ -659,22 +1172,41 @@ function BeamerAppInner({
   const remainingPct = Math.max(0, Math.min(100, (secondsLeft / totalPhaseSec) * 100));
   const isFinalMinute = secondsLeft > 0 && secondsLeft <= 60;
   const isTimeUp = secondsLeft === 0;
-  const rawRepoUrl = (data.meta.repoUrl || "").replace(/\/+$/, "");
-  const normalizedRepoUrl = rawRepoUrl.endsWith(".git") ? rawRepoUrl : `${rawRepoUrl}.git`;
-  const cloneCommand = `git clone -b main ${normalizedRepoUrl}`;
+  const isValidatorMilestone =
+    activePhase.phaseGroup === "praxis-pfad" && secondsLeft <= 7 * 60;
 
   // Progress ring geometry
   const ringRadius = 46;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference * (1 - remainingPct / 100);
 
+  const presenterHref =
+    moduleId === DEFAULT_MODULE_ID
+      ? "#/beamer-presenter"
+      : `#/m/${moduleId}/beamer-presenter`;
+
+  const currentPhaseGroupBadge = (() => {
+    if (activePhase.phaseGroup === "demo") return `${phaseGroupMins.demo} Min. Keynote-Demo`;
+    if (activePhase.phaseGroup === "aha-kern") {
+      return `${phaseGroupMins["aha-kern"]} Min. gemeinsamer Aha-Kern`;
+    }
+    if (activePhase.phaseGroup === "praxis-pfad") {
+      return `${phaseGroupMins["praxis-pfad"]} Min. freier Praxis-Pfad`;
+    }
+    return `${phaseGroupMins.debrief} Min. Debrief & Transfer`;
+  })();
+
+  const activeMethod =
+    data.promptMethods[spotlightMethodIdx % Math.max(1, data.promptMethods.length)] ||
+    data.promptMethods[0];
+
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground lg:h-dvh lg:overflow-hidden">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       {/* Slim Trainer Header */}
-      <header className="relative flex min-h-14 flex-wrap items-center justify-between gap-2 border-b bg-card/90 px-3 py-2 backdrop-blur-md sm:px-4 lg:h-14 lg:flex-nowrap lg:px-6 lg:py-0">
-        {/* Left Brand + Inline Module Switcher */}
-        <div className="flex min-w-0 items-center gap-2">
-          <Virtual7Logo compact className="text-foreground" />
+      <header className="relative flex min-h-14 flex-wrap items-center justify-between gap-2 border-b bg-card/90 px-3 py-2 backdrop-blur-md sm:px-4 xl:flex-nowrap xl:px-5 xl:py-1.5">
+        {/* Left Brand + Inline Module Switcher + Room Hint */}
+        <div className="flex min-w-0 shrink items-center gap-2">
+          <Virtual7Logo compact className="shrink-0 text-foreground" />
           <span
             data-testid="beamer-mobile-module-pill"
             className="inline-flex max-w-[165px] items-center gap-1 truncate rounded-md border bg-muted/60 px-2 py-0.5 text-[11px] font-semibold text-foreground sm:hidden"
@@ -692,7 +1224,7 @@ function BeamerAppInner({
                   window.location.hash =
                     nextId === DEFAULT_MODULE_ID ? "#/beamer" : `#/m/${nextId}/beamer`;
                 }}
-                className="h-8 max-w-[230px] rounded-lg border bg-muted/60 px-2 text-xs font-semibold text-foreground"
+                className="h-8 max-w-[165px] truncate rounded-lg border bg-muted/60 px-2 text-xs font-semibold text-foreground 2xl:max-w-[225px]"
               >
                 {catalogModules.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -700,36 +1232,27 @@ function BeamerAppInner({
                   </option>
                 ))}
               </select>
-              {overlay.unitLabel && (
-                <Badge variant="outline" className="hidden text-[11px] md:inline-flex">
-                  {overlay.unitLabel}
-                </Badge>
-              )}
             </div>
           ) : (
-            <span className="hidden truncate text-sm font-semibold tracking-tight text-muted-foreground xl:inline">
+            <span className="hidden truncate text-sm font-semibold tracking-tight text-muted-foreground 2xl:inline">
               {overlay.unitLabel || data.meta.cluster} · {data.meta.title}
             </span>
           )}
-          {overlay.timeSlot && (
-            <Badge variant="outline" className="hidden text-[11px] xl:inline-flex">
-              {overlay.timeSlot}
-            </Badge>
-          )}
         </div>
 
-        {/* Center 4-Mode Switcher */}
+        {/* Center 5-Mode Switcher (0 Warm-Up .. 4 Outro) */}
         <nav
           aria-label="Trainer-Bühne Modi"
           className="no-scrollbar inline-flex max-w-full shrink-0 flex-wrap items-center gap-1 rounded-xl border bg-muted/85 p-1 sm:flex-nowrap sm:overflow-x-auto"
         >
           {(
             [
+              { id: "warmup", num: "0", label: "Warm-Up" },
               { id: "stage", num: "1", label: "Stage" },
               { id: "demo", num: "2", label: "Demo" },
               { id: "qr", num: "3", label: "QR Join" },
               { id: "outro", num: "4", label: "Outro" },
-            ] as { id: BeamerMode; num: string; label: string }[]
+            ] as { id: BeamerStageMode; num: string; label: string }[]
           ).map((m) => {
             const active = stageMode === m.id;
             return (
@@ -740,7 +1263,7 @@ function BeamerAppInner({
                   e.currentTarget.blur();
                   setStageMode(m.id);
                 }}
-                className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-bold transition-colors sm:px-3 ${
+                className={`whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold transition-colors 2xl:px-3 2xl:text-sm ${
                   active
                     ? "bg-brand-lime text-brand-obsidian shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
@@ -754,8 +1277,8 @@ function BeamerAppInner({
         </nav>
 
         {/* Right Compact Stage Controls */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {/* Show compact timer badge ONLY outside Stage mode so Stage giant timer stays the primary MM:SS */}
+        <div className="flex shrink-0 items-center gap-1 2xl:gap-1.5">
+          {/* Compact timer badge outside Stage mode */}
           {stageMode !== "stage" && (
             <button
               type="button"
@@ -765,12 +1288,17 @@ function BeamerAppInner({
               }}
               title="Zurück zu Stage-Countdown (1)"
               className={`num-tabular hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-bold sm:inline-flex ${
-                isFinalMinute && running
+                isTimeUp || (isFinalMinute && running)
                   ? "border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400"
                   : "bg-muted/70 text-foreground"
               }`}
             >
               <span>{formatMMSS(secondsLeft)}</span>
+              {overtimeSeconds > 0 && (
+                <span className="text-rose-600 dark:text-rose-400">
+                  +{formatMMSS(overtimeSeconds)}
+                </span>
+              )}
             </button>
           )}
 
@@ -791,13 +1319,13 @@ function BeamerAppInner({
               <ChevronLeft className="h-4 w-4" />
             </Button>
             <span className="num-tabular px-1.5 font-mono text-xs font-bold">
-              {phaseIdx + 1}/{data.phases.length}
+              {phaseIdx + 1}/{scaledPhases.length}
             </span>
             <Button
               type="button"
               size="icon"
               variant="ghost"
-              disabled={phaseIdx === data.phases.length - 1}
+              disabled={phaseIdx === scaledPhases.length - 1}
               onClick={(e) => {
                 e.currentTarget.blur();
                 goPhase(phaseIdx + 1);
@@ -823,14 +1351,26 @@ function BeamerAppInner({
             className="h-8 shrink-0 gap-1.5 px-2.5"
             title="Bühnen-Gong stumm / aktiv (M)"
           >
-            {audioMuted ? (
-              <VolumeX className="h-4 w-4" />
-            ) : (
-              <Volume2 className="h-4 w-4" />
-            )}
+            {audioMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
             <span className="hidden text-xs font-bold sm:inline">
               {audioMuted ? "Stumm (M)" : "Gong aktiv (M)"}
             </span>
+          </Button>
+
+          {/* 1-Click Test Gong */}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              playTestGong();
+            }}
+            className="hidden h-8 shrink-0 gap-1 px-2 text-xs font-semibold 2xl:inline-flex"
+            title="Gong testen (T-10 Soundcheck)"
+          >
+            <Volume2 className="h-3.5 w-3.5 text-brand-ink" />
+            <span>Gong testen</span>
           </Button>
 
           {/* Daylight / Dark Toggle (T) */}
@@ -849,6 +1389,23 @@ function BeamerAppInner({
             {darkBeamer ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
 
+          {/* Dual-Screen Presenter Console 1-click button */}
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              window.open(presenterHref, "v7-beamer-presenter", "noopener");
+            }}
+            className="hidden h-8 shrink-0 gap-1 px-2 text-xs font-bold lg:inline-flex"
+            title="Private Dual-Screen Presenter-Konsole in neuem Fenster öffnen"
+          >
+            <Monitor className="h-3.5 w-3.5 text-brand-ink" />
+            <span className="hidden 2xl:inline">Presenter-</span>
+            <span>Konsole</span>
+          </Button>
+
           {/* Fullscreen */}
           <Button
             type="button"
@@ -860,13 +1417,9 @@ function BeamerAppInner({
             }}
             className="hidden h-8 w-8 shrink-0 sm:inline-flex"
             aria-label="Vollbild"
-            title="Vollbild umschalten"
+            title="Vollbild umschalten (F)"
           >
-            {isFullscreen ? (
-              <Minimize2 className="h-4 w-4" />
-            ) : (
-              <Maximize2 className="h-4 w-4" />
-            )}
+            {isFullscreen ? <Minimize2 className="h-4 w-4" /> : <Maximize2 className="h-4 w-4" />}
           </Button>
 
           {/* Speaker Notes Toggle (P) */}
@@ -921,15 +1474,15 @@ function BeamerAppInner({
           {/* Hub Link */}
           <a
             href="#/hub"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-card text-foreground transition-colors hover:bg-muted sm:w-auto sm:gap-1.5 sm:px-2.5"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border bg-card text-foreground transition-colors hover:bg-muted 2xl:w-auto 2xl:gap-1.5 2xl:px-2.5"
             aria-label="Hub · Alle Workshop-Module"
             title="Alle Module (Hub)"
           >
             <LayoutGrid className="h-3.5 w-3.5 text-brand-ink" />
-            <span className="hidden text-xs font-semibold lg:inline">Hub</span>
+            <span className="hidden text-xs font-semibold 2xl:inline">Hub</span>
           </a>
 
-          {/* Return link to static Participant Workshop App */}
+          {/* Return link to Participant Workshop App */}
           <a
             href={appHref}
             onClick={(e) => {
@@ -940,11 +1493,12 @@ function BeamerAppInner({
                 window.dispatchEvent(new HashChangeEvent("hashchange"));
               }
             }}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border bg-card px-2.5 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border bg-card px-2 text-xs font-semibold text-foreground transition-colors hover:bg-muted 2xl:gap-1.5 2xl:px-2.5"
             title="Zur Workshop-App"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Workshop-App</span>
+            <span className="sr-only 2xl:not-sr-only">Workshop-</span>
+            <span className="hidden sm:inline">App</span>
           </a>
         </div>
 
@@ -957,802 +1511,1113 @@ function BeamerAppInner({
         </div>
       </header>
 
-      {/* Single-Surface Projection Workspace (ZERO <aside> sidebar) */}
+      {/* Single-Surface Projection Workspace */}
       <main
-        className={`relative flex min-h-0 min-w-0 flex-1 flex-col justify-between overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:px-10 lg:py-6 ${
-          stageMode === "stage" || stageMode === "qr" ? "stage-atmosphere" : ""
+        className={`relative flex min-h-0 min-w-0 flex-1 flex-col justify-between p-4 sm:p-6 lg:px-10 lg:py-6 ${
+          stageMode === "stage" || stageMode === "qr" || stageMode === "warmup"
+            ? "stage-atmosphere"
+            : ""
         }`}
       >
-        {(stageMode === "stage" || stageMode === "qr") && (
+        {(stageMode === "stage" || stageMode === "qr" || stageMode === "warmup") && (
           <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <StageBackdrop className="absolute -right-28 -top-24 h-[460px] w-[460px] opacity-25 dark:opacity-40" />
           </div>
         )}
 
-        {/* Mode Panels (instant switch without AnimatePresence mode="wait" unmount lag) */}
-          {/* MODE 1: STAGE / AKTUELLE PHASE */}
-          {stageMode === "stage" && (
-            <motion.div
-              key={`stage-${activePhase.id}`}
-              initial={prefersReduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: prefersReduced ? 0 : 0.12 }}
-              className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-between gap-5"
-            >
-              {/* Upper Hero: Giant Countdown FIRST in DOM/Visual order + Phase Headline */}
-              <div className="grid items-center gap-5 lg:grid-cols-12">
-                {/* Giant Countdown Focal Block */}
-                <div className="card-elevated flex flex-wrap items-center justify-between gap-4 rounded-3xl border bg-card p-5 lg:col-span-5">
-                  <div className="flex items-center gap-4">
-                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28">
-                      <svg
-                        viewBox="0 0 112 112"
-                        className="h-full w-full -rotate-90"
-                        aria-hidden="true"
-                      >
-                        <circle
-                          cx="56"
-                          cy="56"
-                          r={ringRadius}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="8"
-                          className="text-muted"
-                        />
-                        <circle
-                          cx="56"
-                          cy="56"
-                          r={ringRadius}
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="8"
-                          strokeLinecap="round"
-                          strokeDasharray={ringCircumference}
-                          strokeDashoffset={ringOffset}
-                          className={
-                            isFinalMinute || isTimeUp
-                              ? "text-rose-600 transition-all duration-500 dark:text-rose-400"
-                              : "text-brand-lime transition-all duration-500"
-                          }
-                        />
-                      </svg>
-                      <span className="num-tabular absolute font-mono text-xs font-bold text-muted-foreground">
-                        {Math.round(remainingPct)}%
-                      </span>
-                    </div>
+        {/* MODE 0: WARM-UP */}
+        {stageMode === "warmup" && (
+          <Suspense
+            fallback={
+              <div className="flex flex-1 items-center justify-center text-base text-muted-foreground">
+                Warm-Up wird geladen…
+              </div>
+            }
+          >
+            <LazyWarmupSlide
+              title={data.meta.title}
+              unitLabel={overlay.unitLabel || data.meta.cluster}
+              roomHint={overlay.roomHint}
+              joinUrl={joinUrl}
+              liveFacilitatorConfig={data.liveFacilitatorConfig}
+              onJumpToQr={() => setStageMode("qr")}
+              onJumpToDemo={() => setStageMode("demo")}
+            />
+          </Suspense>
+        )}
 
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
-                          Etappen-Timer
-                        </span>
-                        {isTimeUp && (
-                          <Badge variant="danger">Zeit abgelaufen</Badge>
-                        )}
-                        {isFinalMinute && running && (
-                          <Badge variant="warning">Letzte Minute</Badge>
-                        )}
-                      </div>
-                      <div
-                        className={`num-tabular mt-1 font-mono text-[clamp(3rem,6vw,5.5rem)] font-extrabold leading-none tracking-tight ${
-                          isTimeUp || (isFinalMinute && running)
-                            ? "text-rose-700 dark:text-rose-400"
-                            : "text-foreground"
-                        }`}
-                      >
-                        {formatMMSS(secondsLeft)}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Timer Controls */}
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant={running ? "outline" : "accent"}
-                      aria-label={running ? "Pause — Timer anhalten (Space)" : "Start — Timer starten (Space)"}
-                      onClick={(e) => {
-                        e.currentTarget.blur();
-                        toggleRunning();
-                      }}
-                      className="gap-1.5 font-bold"
-                    >
-                      {running ? (
-                        <>
-                          <Pause className="h-4 w-4" />
-                          <span>Pause</span>
-                        </>
-                      ) : (
-                        <>
-                          <Play className="h-4 w-4" />
-                          <span>Start</span>
-                        </>
-                      )}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-label="1m hinzufügen"
-                      onClick={(e) => {
-                        e.currentTarget.blur();
-                        addOneMinute();
-                      }}
-                      className="gap-1 font-mono font-bold"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                      <span>1m</span>
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      aria-label="Zurücksetzen"
-                      onClick={(e) => {
-                        e.currentTarget.blur();
-                        resetPhaseTimer();
-                      }}
-                    >
-                      <RotateCcw className="h-4 w-4" />
-                    </Button>
-                  </div>
+        {/* MODE 1: STAGE / AKTUELLE PHASE */}
+        {stageMode === "stage" && (
+          <motion.div
+            key={`stage-${activePhase.id}`}
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: prefersReduced ? 0 : 0.12 }}
+            className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col justify-between gap-4"
+          >
+            {/* Optional Help / Tandem Banner toggled by Trainer */}
+            {helpBannerVisible && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-amber-500 bg-amber-500/15 px-5 py-3 text-base font-bold text-foreground sm:text-lg">
+                <div className="flex items-center gap-2.5">
+                  <Users className="h-6 w-6 shrink-0 text-amber-700 dark:text-amber-300" />
+                  <span>
+                    Hilfe gewünscht oder kein KI-Zugang? Roten Klebezettel nach oben / Handzeichen — wir kommen direkt zum Platz!
+                  </span>
                 </div>
+                <Button size="sm" variant="outline" onClick={() => setHelpBannerVisible(false)}>
+                  Ausblenden
+                </Button>
+              </div>
+            )}
 
-                {/* Phase Headline & Key Takeaway */}
-                <div className="space-y-3 lg:col-span-7">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="num-tabular rounded-full bg-brand-lime px-3.5 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-brand-obsidian">
-                      {formatPhasePillLabel(activePhase, durationPreset !== baseTotalDuration)}
+            {/* Min-48 / 7-Min-Remaining Validator Milestone Banner */}
+            {isValidatorMilestone && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-brand-lime bg-brand-lime/20 px-5 py-3 text-base font-bold text-foreground sm:text-lg">
+                <div className="flex items-center gap-2.5">
+                  <CheckCircle2 className="h-6 w-6 shrink-0 text-brand-ink" />
+                  <span>
+                    Validator-Meilenstein ({Math.ceil(secondsLeft / 60)} Min. Rest): Zwischenstand jetzt in Schritt 04 im OutputValidator prüfen &amp; Rubrik abhaken!
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Upper Hero: Giant Countdown + Phase Headline */}
+            <div className="grid items-center gap-5 lg:grid-cols-12">
+              {/* Giant Countdown Focal Block */}
+              <div className="card-elevated flex flex-wrap items-center justify-between gap-4 rounded-3xl border bg-card p-5 lg:col-span-5">
+                <div className="flex items-center gap-4">
+                  <div className="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28">
+                    <svg
+                      viewBox="0 0 112 112"
+                      className="h-full w-full -rotate-90"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="56"
+                        cy="56"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        className="text-muted"
+                      />
+                      <circle
+                        cx="56"
+                        cy="56"
+                        r={ringRadius}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={ringOffset}
+                        className={
+                          isFinalMinute || isTimeUp
+                            ? "text-rose-600 transition-all duration-500 dark:text-rose-400"
+                            : "text-brand-lime transition-all duration-500"
+                        }
+                      />
+                    </svg>
+                    <span className="num-tabular absolute font-mono text-sm font-bold text-muted-foreground">
+                      {Math.round(remainingPct)}%
                     </span>
-                    <Badge variant="outline" className="text-xs font-semibold">
-                      {activePhase.phaseGroup === "aha-kern"
-                        ? `${ahaGroupMin} Min. gemeinsamer Aha-Kern`
-                        : `${praxisGroupMin} Min. freier Praxis-Pfad`}
-                    </Badge>
-                    <Badge variant="secondary" className="text-xs font-semibold">
-                      {data.meta.title}
-                    </Badge>
                   </div>
 
-                  <h1 className="font-display text-[clamp(1.75rem,3.1vw,3.15rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground">
-                    {activePhase.beamerHeadline}
-                  </h1>
-
-                  <p className="text-[clamp(1.05rem,1.35vw,1.35rem)] font-medium leading-snug text-muted-foreground">
-                    {activePhase.keyTakeaway}
-                  </p>
-                </div>
-              </div>
-
-              {/* Middle Focus: 4-Column Werkzeug-Hilfe Cues */}
-              <div className="grid gap-4 border-y py-4 md:grid-cols-2 xl:grid-cols-4 md:gap-4">
-                {TOOL_MODE_CARDS.map((tool) => {
-                  const Icon = tool.icon;
-                  const cueText =
-                    activePhase.modeCues[tool.id] || activePhase.modeCues.agent || "";
-                  return (
-                    <div
-                      key={tool.id}
-                      className="space-y-1.5 rounded-xl border bg-card/60 p-3.5"
-                    >
-                      <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
-                        <Icon className="h-4 w-4 shrink-0" />
-                        <span>{tool.label}</span>
-                      </div>
-                      <p className="text-[clamp(0.95rem,1.2vw,1.25rem)] font-medium leading-snug text-foreground">
-                        {cueText}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {activePhase.phaseGroup === "praxis-pfad" && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/40 bg-secondary/35 px-4 py-2.5 text-xs sm:text-sm">
-                  <span className="font-bold text-brand-ink">4 Ziele wählbar in Schritt 01 &amp; 04:</span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {["1 · Prompting", "2 · App bauen", "3 · Präsentation", "4 · KI im Arbeitsalltag"].map(
-                      (g) => (
-                        <Badge key={g} variant="outline" className="bg-card font-semibold">
-                          {g}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
+                        Etappen-Timer
+                      </span>
+                      {isTimeUp && overtimeSeconds === 0 && (
+                        <Badge variant="danger">Zeit abgelaufen</Badge>
+                      )}
+                      {overtimeSeconds > 0 && (
+                        <Badge variant="danger" className="num-tabular font-mono text-sm font-extrabold">
+                          +{formatMMSS(overtimeSeconds)}
                         </Badge>
-                      )
-                    )}
+                      )}
+                      {isFinalMinute && running && (
+                        <Badge variant="warning">Letzte Minute</Badge>
+                      )}
+                    </div>
+                    <div
+                      className={`num-tabular mt-1 font-mono text-[clamp(3rem,6vw,5.5rem)] font-extrabold leading-none tracking-tight ${
+                        isTimeUp || (isFinalMinute && running)
+                          ? "text-rose-700 dark:text-rose-400"
+                          : "text-foreground"
+                      }`}
+                    >
+                      {formatMMSS(secondsLeft)}
+                    </div>
                   </div>
                 </div>
-              )}
 
-              {/* Bottom Anchor: Active Test Question Spotlight */}
-              <div
-                className={`card-elevated rounded-2xl border bg-card p-5 ${
-                  activeQuestion.isTrap
-                    ? "border-l-4 border-l-rose-600"
-                    : "border-l-4 border-l-brand-lime"
-                }`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex min-w-0 flex-wrap items-center gap-2">
-                    <Badge variant={activeQuestion.isTrap ? "danger" : "lime"}>
-                      Testfrage {activeQuestion.number} · {activeQuestion.type}
-                    </Badge>
-                    {activeQuestion.isTrap && (
-                      <Badge
-                        variant="outline"
-                        className="border-rose-600/40 bg-rose-500/10 font-mono text-rose-700 dark:text-rose-300"
-                      >
-                        0 Treffer in {data.vaultArticles.length} Dateien
-                      </Badge>
-                    )}
-                  </div>
-
+                {/* Timer Controls (-1m, Start/Pause, +1m, Reset with 2-click confirm) */}
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     type="button"
                     size="sm"
-                    variant={solutionOpen ? "accent" : "outline"}
-                    className="shrink-0 whitespace-nowrap"
+                    variant={running ? "outline" : "accent"}
+                    aria-label={running ? "Pause — Timer anhalten (Space)" : "Start — Timer starten (Space)"}
                     onClick={(e) => {
                       e.currentTarget.blur();
-                      setSolutionOpen((v) => !v);
+                      toggleRunning();
+                    }}
+                    className="gap-1.5 text-sm font-bold"
+                  >
+                    {running ? (
+                      <>
+                        <Pause className="h-4 w-4" />
+                        <span>Pause</span>
+                      </>
+                    ) : (
+                      <>
+                        <Play className="h-4 w-4" />
+                        <span>Start</span>
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label="1m abziehen"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      subOneMinute();
+                    }}
+                    className="gap-1 font-mono text-sm font-bold"
+                  >
+                    <Minus className="h-3.5 w-3.5" />
+                    <span>1m</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    aria-label="1m hinzufügen"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      addOneMinute();
+                    }}
+                    className="gap-1 font-mono text-sm font-bold"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>1m</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={resetConfirmPending ? "destructive" : "outline"}
+                    aria-label="Zurücksetzen"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      requestResetWithGuard();
+                    }}
+                    className="gap-1 font-semibold"
+                  >
+                    <RotateCcw className="h-4 w-4" />
+                    {resetConfirmPending && <span className="text-xs">Wirklich?</span>}
+                  </Button>
+                </div>
+              </div>
+
+              {/* Phase Headline & Key Takeaway */}
+              <div className="space-y-3 lg:col-span-7">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="num-tabular rounded-full bg-brand-lime px-3.5 py-1 font-mono text-xs font-extrabold uppercase tracking-wider text-brand-obsidian sm:text-sm">
+                    {formatPhasePillLabel(activePhase, durationPreset !== baseTotalDuration)}
+                  </span>
+                  <Badge variant="outline" className="text-xs font-semibold sm:text-sm">
+                    {currentPhaseGroupBadge}
+                  </Badge>
+                  <Badge variant="secondary" className="text-xs font-semibold sm:text-sm">
+                    {data.meta.title}
+                  </Badge>
+                  {overlay.unitLabel && (
+                    <Badge variant="outline" className="text-xs font-semibold sm:text-sm">
+                      {overlay.unitLabel}
+                    </Badge>
+                  )}
+                  {overlay.timeSlot && (
+                    <Badge variant="outline" className="text-xs font-semibold sm:text-sm">
+                      {overlay.timeSlot}
+                    </Badge>
+                  )}
+                  {overlay.roomHint && (
+                    <Badge variant="secondary" className="text-xs font-bold sm:text-sm">
+                      {overlay.roomHint}
+                    </Badge>
+                  )}
+                </div>
+
+                <h1 className="font-display text-[clamp(1.85rem,3.1vw,3.15rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground">
+                  {formatScaledHeadline(
+                    activePhase.beamerHeadline,
+                    activePhase.durationMin,
+                    durationPreset !== baseTotalDuration
+                  )}
+                </h1>
+
+                <p className="text-[clamp(1.15rem,1.5vw,1.5rem)] font-medium leading-snug text-muted-foreground">
+                  {activePhase.keyTakeaway}
+                </p>
+              </div>
+            </div>
+
+            {/* Middle Focus: 4-Column Werkzeug-Hilfe Cues (10m legible >= 18-22px) */}
+            <div className="grid gap-4 border-y py-4 md:grid-cols-2 xl:grid-cols-4">
+              {TOOL_MODE_CARDS.map((tool) => {
+                const Icon = tool.icon;
+                const cueText =
+                  activePhase.modeCues[tool.id] || activePhase.modeCues.agent || "";
+                return (
+                  <div
+                    key={tool.id}
+                    className="space-y-2 rounded-xl border bg-card/60 p-4"
+                  >
+                    <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{tool.label}</span>
+                    </div>
+                    <p className="text-[clamp(1.125rem,1.35vw,1.38rem)] font-medium leading-snug text-foreground">
+                      {cueText}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {activePhase.phaseGroup === "praxis-pfad" && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/40 bg-secondary/35 px-4 py-2.5 text-sm sm:text-base">
+                <span className="font-bold text-brand-ink">4 Ziele wählbar in Schritt 01 &amp; 04:</span>
+                <div className="flex flex-wrap gap-2">
+                  {["1 · Prompting", "2 · App bauen", "3 · Präsentation", "4 · KI im Arbeitsalltag"].map(
+                    (g) => (
+                      <Badge key={g} variant="outline" className="bg-card text-sm font-semibold">
+                        {g}
+                      </Badge>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Bottom Anchor: Active Test Question Spotlight */}
+            <div
+              className={`card-elevated rounded-2xl border bg-card p-5 ${
+                activeQuestion.isTrap
+                  ? "border-l-4 border-l-rose-600"
+                  : "border-l-4 border-l-brand-lime"
+              }`}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-2">
+                  <Badge variant={activeQuestion.isTrap ? "danger" : "lime"} className="text-xs sm:text-sm">
+                    Testfrage {activeQuestion.number} · {activeQuestion.type}
+                  </Badge>
+                  {activeQuestion.isTrap && (
+                    <Badge
+                      variant="outline"
+                      className="border-rose-600/40 bg-rose-500/10 font-mono text-xs text-rose-700 dark:text-rose-300 sm:text-sm"
+                    >
+                      0 Treffer in {data.vaultArticles.length} Dateien
+                    </Badge>
+                  )}
+                </div>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={solutionOpen ? "accent" : "outline"}
+                  className="shrink-0 whitespace-nowrap text-sm font-bold"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setSolutionOpen((v) => !v);
+                  }}
+                >
+                  <Eye className="h-4 w-4" />
+                  <span>{solutionOpen ? "Lösung schließen (S)" : "Lösung (S)"}</span>
+                </Button>
+              </div>
+
+              <p className="mt-2.5 font-display text-[clamp(1.25rem,1.65vw,1.75rem)] font-bold leading-snug text-foreground">
+                „{activeQuestion.question}“
+              </p>
+
+              <p className="mt-2 text-base font-medium text-muted-foreground sm:text-lg">
+                <strong className="text-foreground">Beobachtung: </strong>
+                {renderInlineCode(activeQuestion.whatToWatch)}
+              </p>
+            </div>
+          </motion.div>
+        )}
+
+        {/* MODE 2: DEMO (PROGRESSIVE KEYNOTE REVEAL + SPOTLIGHT + GRAPH + MCP + LIVE-CHECK) */}
+        {stageMode === "demo" && (
+          <motion.div
+            key="mode-demo"
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: prefersReduced ? 0 : 0.12 }}
+            className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col justify-between gap-4"
+          >
+            {/* Demo Header & Sub-Tabs */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
+                  Keynote-Demo · Progressive Enthüllung (Space / N / PageDown)
+                </div>
+                <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                  Warum Struktur, Regeln &amp; Wissen alles verändern
+                </h1>
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="Demo Stationen"
+                className="no-scrollbar inline-flex max-w-full flex-wrap gap-1 rounded-xl border bg-muted p-1 sm:flex-nowrap sm:overflow-x-auto"
+              >
+                {(
+                  [
+                    { id: "stages", label: "Stufe 1 → 2 → 3" },
+                    { id: "methods", label: "4 Prompt-Methoden" },
+                    { id: "layers", label: "5 Ebenen" },
+                    { id: "graph", label: "Wissens-Graph" },
+                    { id: "mcp", label: "MCP-Fluss" },
+                    { id: "live", label: "Live-Check" },
+                  ] as { id: DemoSubTab; label: string }[]
+                ).map((tab) => {
+                  const active = demoTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        setDemoTab(tab.id);
+                      }}
+                      className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm ${
+                        active
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Sub-tab 1: Stufe 1 -> 2 -> 3 Simulator */}
+            {demoTab === "stages" && (
+              <BeamerDemoSimulator
+                questionKey={demoQuestionKey}
+                onSelectQuestion={(nextKey) => {
+                  setDemoQuestionKey(nextKey);
+                  setDemoRevealStep(0);
+                }}
+                revealStep={demoRevealStep}
+                onRevealStepChange={setDemoRevealStep}
+                q4Mutated={q4Mutated}
+                onToggleQ4Mutated={() => setQ4Mutated((v) => !v)}
+                questions={data.testQuestions}
+                demoScenarios={data.animatics?.demoScenarios}
+              />
+            )}
+
+            {/* Sub-tab 2: 4 Prompt-Methoden — 1-at-a-time Spotlight Comparator */}
+            {demoTab === "methods" && activeMethod && (
+              <div className="flex flex-1 flex-col justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-3.5">
+                  <div className="min-w-0 flex-1 text-base font-semibold text-foreground sm:text-lg">
+                    Aufgabe:{" "}
+                    <span className="text-muted-foreground">{data.promptComparisonTask}</span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex flex-wrap gap-1 rounded-xl border bg-muted p-1">
+                      {data.promptMethods.map((m, idx) => {
+                        const active = idx === spotlightMethodIdx % data.promptMethods.length;
+                        return (
+                          <button
+                            key={m.id}
+                            type="button"
+                            onClick={() => {
+                              setSpotlightMethodIdx(idx);
+                              setMethodSpotlightRevealed(false);
+                            }}
+                            className={`rounded-lg px-3 py-1.5 text-sm font-bold transition-colors ${
+                              active
+                                ? "bg-brand-lime text-brand-obsidian shadow-sm"
+                                : "text-muted-foreground hover:text-foreground"
+                            }`}
+                          >
+                            {m.name.split("(")[0].trim()}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="inline-flex items-center gap-1">
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        aria-label="Vorherige Methode"
+                        onClick={() => {
+                          setSpotlightMethodIdx(
+                            (prev) =>
+                              (prev - 1 + data.promptMethods.length) % data.promptMethods.length
+                          );
+                          setMethodSpotlightRevealed(false);
+                        }}
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="outline"
+                        aria-label="Nächste Methode"
+                        onClick={() => {
+                          setSpotlightMethodIdx((prev) => (prev + 1) % data.promptMethods.length);
+                          setMethodSpotlightRevealed(false);
+                        }}
+                      >
+                        <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Big 10m-Readable Spotlight Card */}
+                <div className="card-elevated flex flex-1 flex-col justify-between gap-5 rounded-3xl border border-t-4 border-t-brand-lime bg-card p-6">
+                  <div className="grid gap-5 lg:grid-cols-12">
+                    {/* Left: Method Anatomy */}
+                    <div className="space-y-4 lg:col-span-5">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <Badge variant="lime" className="text-sm font-extrabold">
+                          {activeMethod.badge}
+                        </Badge>
+                        <Badge variant="outline" className="font-mono text-sm">
+                          {activeMethod.structuredComparison.formatTag}
+                        </Badge>
+                      </div>
+
+                      <h2 className="font-display text-[clamp(1.6rem,2.5vw,2.4rem)] font-extrabold leading-tight text-foreground">
+                        {activeMethod.name}
+                      </h2>
+
+                      <p className="text-[clamp(1.125rem,1.4vw,1.4rem)] font-medium leading-snug text-muted-foreground">
+                        {activeMethod.bestFor}
+                      </p>
+
+                      <div className="flex flex-wrap gap-2">
+                        {activeMethod.components.map((c) => (
+                          <Badge key={c} variant="secondary" className="px-3 py-1 text-sm font-semibold">
+                            {c}
+                          </Badge>
+                        ))}
+                      </div>
+
+                      <div className="space-y-2 rounded-2xl border bg-muted/35 p-4 text-base sm:text-lg">
+                        <p className="font-medium text-foreground">
+                          <strong className="text-brand-ink">Wirkung: </strong>
+                          {activeMethod.strength}
+                        </p>
+                        <p className="font-medium text-muted-foreground">
+                          <strong className="text-rose-600 dark:text-rose-400">Risiko: </strong>
+                          {activeMethod.risk}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Right: Revealable Output Excerpt (with rendered HTML table!) */}
+                    <div className="flex flex-col justify-between lg:col-span-7">
+                      {methodSpotlightRevealed ? (
+                        <div className="flex flex-1 flex-col justify-between gap-4 rounded-2xl border-2 border-brand-lime/55 bg-secondary/35 p-5">
+                          <div className="space-y-3">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-bold uppercase tracking-wider text-brand-ink">
+                                {activeMethod.structuredComparison.label || "Ergebnis-Ausschnitt"}
+                              </span>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => setMethodSpotlightRevealed(false)}
+                              >
+                                Verdecken
+                              </Button>
+                            </div>
+                            {renderStructuredExcerpt(activeMethod.structuredComparison.excerpt)}
+                          </div>
+
+                          <div className="border-t pt-3 text-base font-bold text-brand-ink sm:text-lg">
+                            {activeMethod.expectedSnippet}
+                          </div>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setMethodSpotlightRevealed(true)}
+                          className="flex min-h-[280px] flex-1 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-brand-lime/60 bg-muted/35 p-6 text-center transition-colors hover:bg-secondary/40"
+                        >
+                          <Eye className="h-10 w-10 text-brand-ink" />
+                          <div className="font-display text-2xl font-extrabold text-foreground">
+                            Ergebnis-Ausschnitt aufdecken
+                          </div>
+                          <p className="text-base font-medium text-muted-foreground sm:text-lg">
+                            Space / N / Klick deckt die formatierte Ausgabe auf · ← / → wechselt die Methode
+                          </p>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Sub-tab 3: 5 Ebenen (Thick Block Architecture Stack) */}
+            {demoTab === "layers" && (
+              <div className="flex flex-1 flex-col justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-base font-semibold text-muted-foreground">
+                    <Layers className="h-5 w-5 text-brand-ink" />
+                    <span>
+                      Von der flüchtigen Einzelfrage zur verbindlichen System-Architektur (
+                      {layerRevealCount}/{data.architectureLayers.length} aufgedeckt)
+                    </span>
+                  </div>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      setLayerRevealCount((c) =>
+                        c >= data.architectureLayers.length ? 1 : data.architectureLayers.length
+                      );
                     }}
                   >
-                    <Eye className="h-4 w-4" />
-                    <span>{solutionOpen ? "Lösung schließen (S)" : "Lösung (S)"}</span>
+                    {layerRevealCount >= data.architectureLayers.length
+                      ? "Auf Ebene 1 zurück"
+                      : `Alle ${data.architectureLayers.length} Ebenen zeigen`}
                   </Button>
                 </div>
 
-                <p className="mt-2.5 font-display text-[clamp(1.15rem,1.55vw,1.65rem)] font-bold leading-snug text-foreground">
-                  „{activeQuestion.question}“
-                </p>
-
-                <p className="mt-2 text-base font-medium text-muted-foreground">
-                  <strong className="text-foreground">Beobachtung: </strong>
-                  {renderInlineCode(activeQuestion.whatToWatch)}
-                </p>
-              </div>
-            </motion.div>
-          )}
-
-          {/* MODE 2: DEMO (PROGRESSIVE KEYNOTE REVEAL + EMBEDDED GRAPH + MCP) */}
-          {stageMode === "demo" && (
-            <motion.div
-              key="mode-demo"
-              initial={prefersReduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: prefersReduced ? 0 : 0.12 }}
-              className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col justify-between gap-4"
-            >
-              {/* Demo Header & Sub-Tabs */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
-                    Keynote-Demo · Progressive Enthüllung (Space / N)
-                  </div>
-                  <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                    Warum Struktur, Regeln &amp; Wissen alles verändern
-                  </h1>
-                </div>
-
-                <div
-                  role="tablist"
-                  aria-label="Demo Stationen"
-                  className="no-scrollbar inline-flex max-w-full flex-wrap gap-1 rounded-xl border bg-muted p-1 sm:flex-nowrap sm:overflow-x-auto"
-                >
-                  {(
-                    [
-                      { id: "stages", label: "Stufe 1 → 2 → 3" },
-                      { id: "methods", label: "4 Prompt-Methoden" },
-                      { id: "layers", label: "5 Ebenen" },
-                      { id: "graph", label: "Wissens-Graph" },
-                      { id: "mcp", label: "MCP-Fluss" },
-                    ] as { id: DemoSubTab; label: string }[]
-                  ).map((tab) => {
-                    const active = demoTab === tab.id;
+                <div className="grid flex-1 gap-3">
+                  {data.architectureLayers.map((l, idx) => {
+                    const revealed = idx < layerRevealCount;
+                    const powerPct = (idx + 1) * 20;
                     return (
                       <button
-                        key={tab.id}
+                        key={l.layer}
                         type="button"
-                        role="tab"
-                        aria-selected={active}
                         onClick={(e) => {
                           e.currentTarget.blur();
-                          setDemoTab(tab.id);
+                          setLayerRevealCount(idx + 1);
                         }}
-                        className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm ${
-                          active
-                            ? "bg-card text-foreground shadow-sm"
-                            : "text-muted-foreground hover:text-foreground"
+                        className={`card-elevated grid w-full items-center gap-3 rounded-2xl border-2 px-5 py-4 text-left transition-all md:grid-cols-12 ${
+                          revealed
+                            ? "border-brand-lime/55 bg-card"
+                            : "border-dashed border-border bg-muted/40 opacity-65 hover:opacity-100"
                         }`}
                       >
-                        {tab.label}
+                        <div className="md:col-span-3">
+                          <div className="font-display text-lg font-extrabold text-foreground sm:text-xl">
+                            {cleanLayerLabel(l.layer)}
+                          </div>
+                          <div className="text-base font-semibold text-brand-ink">
+                            {l.analogy}
+                          </div>
+                        </div>
+
+                        <div className="text-base font-medium text-muted-foreground sm:text-lg md:col-span-3">
+                          <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground/80">
+                            Durchsetzung
+                          </span>
+                          {revealed ? l.authority : "Space / N / Klick aufdecken"}
+                        </div>
+
+                        <div className="text-base font-medium text-foreground sm:text-lg md:col-span-4">
+                          <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground/80">
+                            Beispiel · {l.persistence}
+                          </span>
+                          {revealed ? renderInlineCode(l.example) : "…"}
+                        </div>
+
+                        <div className="flex items-center gap-2.5 md:col-span-2">
+                          <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
+                            <div
+                              className="h-full rounded-full bg-brand-lime transition-all duration-300"
+                              style={{ width: `${powerPct}%` }}
+                            />
+                          </div>
+                          <span className="num-tabular font-mono text-base font-extrabold text-foreground">
+                            {powerPct}%
+                          </span>
+                        </div>
                       </button>
                     );
                   })}
                 </div>
               </div>
+            )}
 
-              {/* Sub-tab 1: Stufe 1 -> 2 -> 3 Simulator */}
-              {demoTab === "stages" && (
-                <BeamerDemoSimulator
-                  questionKey={demoQuestionKey}
-                  onSelectQuestion={(nextKey) => {
-                    setDemoQuestionKey(nextKey);
-                    setDemoRevealStep(0);
-                  }}
-                  revealStep={demoRevealStep}
-                  onRevealStepChange={setDemoRevealStep}
-                  q4Mutated={q4Mutated}
-                  onToggleQ4Mutated={() => setQ4Mutated((v) => !v)}
-                  questions={data.testQuestions}
-                  demoScenarios={data.animatics?.demoScenarios}
-                />
-              )}
-
-              {/* Sub-tab 2: 4 Prompt-Methoden with Real Result Snippets */}
-              {demoTab === "methods" && (
-                <div className="flex flex-1 flex-col gap-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3">
-                    <div className="text-sm font-semibold text-foreground sm:text-base">
-                      Aufgabe: <span className="text-muted-foreground">{data.promptComparisonTask}</span>
+            {/* Sub-tab 4: Embedded Projector-Scale ObsidianKnowledgeGraph */}
+            {demoTab === "graph" && (
+              <div className="flex flex-1 flex-col gap-3">
+                {graphWalkIdx !== null && ragWalkSteps[graphWalkIdx] && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime bg-secondary/45 px-4 py-2 text-base font-bold text-foreground">
+                    <span>{ragWalkSteps[graphWalkIdx].note}</span>
+                    <span className="font-mono text-sm text-brand-ink">
+                      Space / N: Nächster Sprung ({graphWalkIdx + 1}/{ragWalkSteps.length})
+                    </span>
+                  </div>
+                )}
+                <Suspense
+                  fallback={
+                    <div className="flex min-h-[420px] items-center justify-center rounded-2xl border bg-card text-base text-muted-foreground">
+                      Wissens-Graph wird geladen…
                     </div>
-                    <div className="flex items-center gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        onClick={(e) => {
-                          e.currentTarget.blur();
-                          setMethodRevealCount((c) =>
-                            c >= data.promptMethods.length ? 0 : data.promptMethods.length
-                          );
-                        }}
-                      >
-                        {methodRevealCount >= data.promptMethods.length
-                          ? "Alle einklappen"
-                          : "Alle zeigen"}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="grid flex-1 gap-4 md:grid-cols-2">
-                    {data.promptMethods.map((m, idx) => {
-                      const revealed = idx < methodRevealCount;
-                      return (
-                        <div
-                          key={m.id}
-                          className="card-elevated flex flex-col justify-between rounded-2xl border bg-card p-5"
-                        >
-                          <div className="space-y-3">
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <h2 className="font-display text-xl font-bold text-foreground">
-                                {m.name}
-                              </h2>
-                              <Badge variant="lime">{m.badge}</Badge>
-                            </div>
-
-                            <p className="text-base font-medium text-muted-foreground">
-                              {m.bestFor}
-                            </p>
-
-                            <div className="flex flex-wrap gap-1.5">
-                              {m.components.map((c) => (
-                                <Badge key={c} variant="outline" className="text-xs">
-                                  {c}
-                                </Badge>
-                              ))}
-                            </div>
-
-                            {revealed ? (
-                              <div className="space-y-2 rounded-xl border border-brand-lime/40 bg-secondary/35 p-3.5">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-xs font-bold uppercase tracking-wider text-brand-ink">
-                                    Ergebnis-Ausschnitt
-                                  </span>
-                                  <Badge variant="secondary" className="font-mono text-xs">
-                                    {m.structuredComparison.formatTag}
-                                  </Badge>
-                                </div>
-                                <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-snug text-foreground sm:text-base">
-                                  {m.structuredComparison.excerpt}
-                                </pre>
-                                <p className="border-t pt-2 text-xs font-semibold text-brand-ink sm:text-sm">
-                                  {m.expectedSnippet}
-                                </p>
-                              </div>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.currentTarget.blur();
-                                  setMethodRevealCount(idx + 1);
-                                }}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed border-brand-lime/50 bg-muted/40 px-4 py-4 text-sm font-bold text-brand-ink transition-colors hover:bg-secondary/40"
-                              >
-                                <Eye className="h-4 w-4" />
-                                <span>Space / N / Klick: Ergebnis-Ausschnitt aufdecken</span>
-                              </button>
-                            )}
-                          </div>
-
-                          <p className="mt-3 border-t pt-2.5 text-sm font-medium text-foreground">
-                            <strong className="text-brand-ink">Wirkung: </strong>
-                            {m.strength}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Sub-tab 3: 5 Ebenen (Thick Block Architecture Stack) */}
-              {demoTab === "layers" && (
-                <div className="flex flex-1 flex-col justify-between gap-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground">
-                      <Layers className="h-4 w-4 text-brand-ink" />
-                      <span>
-                        Von der flüchtigen Einzelfrage zur verbindlichen System-Architektur (
-                        {layerRevealCount}/{data.architectureLayers.length} aufgedeckt)
-                      </span>
-                    </div>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={(e) => {
-                        e.currentTarget.blur();
-                        setLayerRevealCount((c) =>
-                          c >= data.architectureLayers.length ? 1 : data.architectureLayers.length
-                        );
-                      }}
-                    >
-                      {layerRevealCount >= data.architectureLayers.length
-                        ? "Auf Ebene 1 zurück"
-                        : `Alle ${data.architectureLayers.length} Ebenen zeigen`}
-                    </Button>
-                  </div>
-
-                  <div className="grid flex-1 gap-3">
-                    {data.architectureLayers.map((l, idx) => {
-                      const revealed = idx < layerRevealCount;
-                      const powerPct = (idx + 1) * 20;
-                      return (
-                        <button
-                          key={l.layer}
-                          type="button"
-                          onClick={(e) => {
-                            e.currentTarget.blur();
-                            setLayerRevealCount(idx + 1);
-                          }}
-                          className={`card-elevated grid w-full items-center gap-3 rounded-2xl border-2 px-5 py-4 text-left transition-all md:grid-cols-12 ${
-                            revealed
-                              ? "border-brand-lime/55 bg-card"
-                              : "border-dashed border-border bg-muted/40 opacity-65 hover:opacity-100"
-                          }`}
-                        >
-                          <div className="md:col-span-3">
-                            <div className="font-display text-lg font-extrabold text-foreground sm:text-xl">
-                              {cleanLayerLabel(l.layer)}
-                            </div>
-                            <div className="text-sm font-semibold text-brand-ink">
-                              {l.analogy}
-                            </div>
-                          </div>
-
-                          <div className="text-sm font-medium text-muted-foreground sm:text-base md:col-span-3">
-                            <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground/80">
-                              Durchsetzung
-                            </span>
-                            {revealed ? l.authority : "Space / N / Klick aufdecken"}
-                          </div>
-
-                          <div className="text-sm font-medium text-foreground sm:text-base md:col-span-4">
-                            <span className="block text-xs font-bold uppercase tracking-wider text-muted-foreground/80">
-                              Beispiel · {l.persistence}
-                            </span>
-                            {revealed ? renderInlineCode(l.example) : "…"}
-                          </div>
-
-                          <div className="flex items-center gap-2.5 md:col-span-2">
-                            <div className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
-                              <div
-                                className="h-full rounded-full bg-brand-lime transition-all duration-300"
-                                style={{ width: `${powerPct}%` }}
-                              />
-                            </div>
-                            <span className="num-tabular font-mono text-sm font-extrabold text-foreground">
-                              {powerPct}%
-                            </span>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Sub-tab 4: Embedded Projector-Scale ObsidianKnowledgeGraph */}
-              {demoTab === "graph" && (
-                <div className="flex flex-1 flex-col gap-3">
-                  <ObsidianKnowledgeGraph
+                  }
+                >
+                  <LazyObsidianKnowledgeGraph
                     articles={data.vaultArticles}
                     vaultIndexMarkdown={data.stages[2]?.indexMd}
                     taxonomy={data.taxonomy}
+                    unitLabel={isFinance ? "Dokumente" : "Artikel"}
+                    darkMode={darkBeamer}
+                    externalSelectedSlug={
+                      graphWalkIdx !== null ? ragWalkSteps[graphWalkIdx]?.slug : undefined
+                    }
                     projectorMode
                   />
-                </div>
-              )}
+                </Suspense>
+              </div>
+            )}
 
-              {/* Sub-tab 5: Embedded Projector-Scale McpPacketAnimatic */}
-              {demoTab === "mcp" && (
-                <div className="flex flex-1 flex-col justify-center gap-4">
-                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-3.5">
-                    <div className="flex items-center gap-2 text-base font-bold text-foreground">
-                      <Network className="h-5 w-5 text-brand-ink" />
-                      <span>Lokaler MCP-Server: Schmale Werkzeuge statt Raten</span>
-                    </div>
-                    <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border bg-muted p-1">
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.currentTarget.blur();
-                          setMcpMode("search");
-                        }}
-                        className={`max-w-full whitespace-normal rounded-lg px-3 py-1.5 text-left font-mono text-xs font-bold transition-colors sm:text-sm ${
-                          mcpMode === "search"
-                            ? "bg-brand-lime text-brand-obsidian"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {data.animatics?.mcpPacket?.searchToolName || "search_vault"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.currentTarget.blur();
-                          setMcpMode("verify");
-                        }}
-                        className={`max-w-full whitespace-normal rounded-lg px-3 py-1.5 text-left font-mono text-xs font-bold transition-colors sm:text-sm ${
-                          mcpMode === "verify"
-                            ? "bg-brand-lime text-brand-obsidian"
-                            : "text-muted-foreground hover:text-foreground"
-                        }`}
-                      >
-                        {data.animatics?.mcpPacket?.verifyToolName || "verify_claim"}
-                      </button>
-                    </div>
+            {/* Sub-tab 5: Embedded Projector-Scale McpPacketAnimatic */}
+            {demoTab === "mcp" && (
+              <div className="flex flex-1 flex-col justify-center gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-5 py-3.5">
+                  <div className="flex items-center gap-2 text-lg font-bold text-foreground">
+                    <Network className="h-5 w-5 text-brand-ink" />
+                    <span>Lokaler MCP-Server: Schmale Werkzeuge statt Raten (Space / N sendet Paket)</span>
                   </div>
-
-                  <McpPacketAnimatic
-                    projectorMode
-                    defaultView="klartext"
-                    toolMode="agent"
-                    mode={mcpMode}
-                    spec={data.animatics?.mcpPacket}
-                    articleCount={data.vaultArticles.length}
-                    className="dark:!border-border"
-                  />
+                  <div className="inline-flex max-w-full flex-wrap gap-1 rounded-xl border bg-muted p-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        setMcpMode("search");
+                      }}
+                      className={`max-w-full whitespace-normal rounded-lg px-3 py-1.5 text-left font-mono text-sm font-bold transition-colors ${
+                        mcpMode === "search"
+                          ? "bg-brand-lime text-brand-obsidian"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {data.animatics?.mcpPacket?.searchToolName || "search_vault"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        setMcpMode("verify");
+                      }}
+                      className={`max-w-full whitespace-normal rounded-lg px-3 py-1.5 text-left font-mono text-sm font-bold transition-colors ${
+                        mcpMode === "verify"
+                          ? "bg-brand-lime text-brand-obsidian"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {data.animatics?.mcpPacket?.verifyToolName || "verify_claim"}
+                    </button>
+                  </div>
                 </div>
-              )}
-            </motion.div>
-          )}
 
-          {/* MODE 3: QR JOIN (STATIC GITHUB PAGES + GIT CLONE) */}
-          {stageMode === "qr" && (
-            <motion.div
-              key="mode-qr"
-              initial={prefersReduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: prefersReduced ? 0 : 0.12 }}
-              className="relative z-10 mx-auto flex w-full max-w-[1180px] flex-1 flex-col items-center justify-center gap-8 rounded-3xl bg-[radial-gradient(circle_at_30%_50%,rgba(169,194,63,0.14),transparent_60%)] p-4 sm:p-6 lg:flex-row lg:gap-14"
-            >
-              {/* Giant High-Contrast QR Frame */}
-              <div className="relative max-w-full shrink-0">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -left-2.5 -top-2.5 h-7 w-7 rounded-tl-2xl border-l-[3px] border-t-[3px] border-brand-lime"
+                <McpPacketAnimaticExtended
+                  projectorMode
+                  defaultView="klartext"
+                  toolMode="agent"
+                  mode={mcpMode}
+                  triggerPulse={mcpTriggerPulse}
+                  spec={data.animatics?.mcpPacket}
+                  articleCount={data.vaultArticles.length}
+                  articles={data.vaultArticles}
+                  searchIndex={moduleSearchIndex}
+                  className="dark:!border-border"
                 />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -right-2.5 -top-2.5 h-7 w-7 rounded-tr-2xl border-r-[3px] border-t-[3px] border-brand-lime"
+              </div>
+            )}
+
+            {/* Sub-tab 6: Real Live-Check & lintVault Auditor (Shift+6) */}
+            {demoTab === "live" && (
+              <Suspense
+                fallback={
+                  <div className="flex min-h-[360px] items-center justify-center rounded-2xl border bg-card text-base text-muted-foreground">
+                    Live-Prüflabor wird geladen…
+                  </div>
+                }
+              >
+                <LazyLiveFactCheckTab
+                  moduleId={moduleId}
+                  vaultArticles={data.vaultArticles}
+                  starterArticles={data.starterArticles}
+                  labPresets={data.labPresets}
                 />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-7 w-7 rounded-bl-2xl border-b-[3px] border-l-[3px] border-brand-lime"
+              </Suspense>
+            )}
+          </motion.div>
+        )}
+
+        {/* MODE 3: QR JOIN (RESPONSIVE 340–460PX QR + LAN-AUTO + LOOPBACK WARNING + ROOM HINT) */}
+        {stageMode === "qr" && (
+          <motion.div
+            key="mode-qr"
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: prefersReduced ? 0 : 0.12 }}
+            className="relative z-10 mx-auto flex w-full max-w-[1220px] flex-1 flex-col items-center justify-center gap-8 rounded-3xl bg-[radial-gradient(circle_at_30%_50%,rgba(169,194,63,0.14),transparent_60%)] p-4 sm:p-6 lg:flex-row lg:gap-14"
+          >
+            {/* Giant High-Contrast QR Frame (340-460px, ISO margin=4 quiet zone) */}
+            <div className="relative max-w-full shrink-0">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-2.5 -top-2.5 h-7 w-7 rounded-tl-2xl border-l-[3px] border-t-[3px] border-brand-lime"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-2.5 -top-2.5 h-7 w-7 rounded-tr-2xl border-r-[3px] border-t-[3px] border-brand-lime"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-2.5 -left-2.5 h-7 w-7 rounded-bl-2xl border-b-[3px] border-l-[3px] border-brand-lime"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-7 w-7 rounded-br-2xl border-b-[3px] border-r-[3px] border-brand-lime"
+              />
+              <div className="lime-glow rounded-3xl bg-white p-4 shadow-2xl ring-2 ring-brand-lime/50 sm:p-5">
+                <QrCodeSvg
+                  value={joinUrl}
+                  margin={4}
+                  className="w-[min(82vw,clamp(340px,34vw,460px))]"
                 />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-2.5 -right-2.5 h-7 w-7 rounded-br-2xl border-b-[3px] border-r-[3px] border-brand-lime"
-                />
-                <div className="lime-glow rounded-3xl bg-white p-3 shadow-2xl ring-2 ring-brand-lime/50 sm:p-5">
-                  <QrCodeSvg value={joinUrl} size={310} />
+              </div>
+            </div>
+
+            {/* Clean Join URL, LAN Controls & 3 Onboarding Steps (NO git clone clutter) */}
+            <div className="min-w-0 max-w-xl flex-1 space-y-5 text-center lg:text-left">
+              <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                <div className="inline-flex items-center gap-2 rounded-full border border-brand-lime/45 bg-brand-lime/15 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-brand-ink sm:text-sm">
+                  <QrCode className="h-4 w-4" />
+                  {data.meta.title} · {overlay.unitLabel || data.meta.cluster}
+                  {overlay.timeSlot ? ` · ${overlay.timeSlot}` : ""}
+                </div>
+                {overlay.roomHint && (
+                  <Badge variant="lime" className="text-xs font-extrabold sm:text-sm">
+                    {overlay.roomHint}
+                  </Badge>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+                <div className="inline-flex rounded-xl border bg-muted p-1 text-xs sm:text-sm">
+                  <button
+                    type="button"
+                    onClick={() => setQrMode("online")}
+                    className={`rounded-lg px-3 py-1 font-bold ${
+                      qrMode === "online"
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    GitHub Pages
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQrMode("local")}
+                    className={`rounded-lg px-3 py-1 font-bold ${
+                      qrMode === "local"
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    Lokal / Offline-LAN
+                  </button>
                 </div>
               </div>
 
-              {/* URL, Git Clone & 3 Onboarding Steps */}
-              <div className="min-w-0 max-w-xl space-y-5 text-center lg:text-left">
-                <div className="flex flex-wrap items-center gap-2">
-                  <div className="inline-flex items-center gap-2 rounded-full border border-brand-lime/45 bg-brand-lime/15 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-brand-ink">
-                    <QrCode className="h-3.5 w-3.5" />
-                    {data.meta.title} · {overlay.unitLabel || data.meta.cluster}
-                    {overlay.timeSlot ? ` · ${overlay.timeSlot}` : ""}
-                  </div>
-                  <div className="inline-flex rounded-lg border bg-muted p-0.5 text-xs">
-                    <button
-                      type="button"
-                      onClick={() => setQrMode("online")}
-                      className={`rounded-md px-2.5 py-1 font-semibold ${
-                        qrMode === "online"
-                          ? "bg-card text-foreground shadow-sm"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      GitHub Pages
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQrMode("local")}
-                      className={`rounded-md px-2.5 py-1 font-semibold ${
-                        qrMode === "local"
-                          ? "bg-card text-foreground shadow-sm"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      Lokal / Offline-LAN
-                    </button>
-                  </div>
-                </div>
+              <h1 className="font-display text-[clamp(2rem,3.5vw,3.5rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-foreground">
+                Scannen &amp; direkt starten
+              </h1>
 
-                <h1 className="font-display text-[clamp(2rem,3.5vw,3.5rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-foreground">
-                  Scannen &amp; direkt starten
-                </h1>
+              {/* Primary Join URL */}
+              <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3.5">
+                <span className="wrap-safe font-mono text-base font-bold text-brand-ink sm:text-xl">
+                  {joinUrl}
+                </span>
+                <CopyButton text={joinUrl} label="URL" />
+              </div>
 
-                {/* Primary GitHub Pages URL */}
-                <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-3.5">
-                  <span className="wrap-safe font-mono text-base font-bold text-brand-ink sm:text-xl">
-                    {joinUrl}
-                  </span>
-                  <CopyButton text={joinUrl} label="URL" />
-                </div>
-
-                {/* Git Clone Command */}
-                <div className="space-y-1.5">
-                  <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-muted/60 px-4 py-3">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <GitBranch className="h-4 w-4 shrink-0 text-brand-ink" />
-                      <code className="wrap-safe font-mono text-xs font-semibold text-foreground sm:text-sm">
-                        {cloneCommand}
-                      </code>
-                    </div>
-                    <CopyButton text={cloneCommand} label="Clone" />
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    <strong className="text-foreground">Am besten am Laptop öffnen</strong>{" "}
-                    (Split-Screen neben dem Chat) — Git Clone ist optional nur für{" "}
-                    <strong className="text-foreground">Code-Agent</strong>!
-                  </p>
-                </div>
-
-                {/* 3 Onboarding Cards */}
-                <div className="grid gap-3 text-left sm:grid-cols-3">
-                  {[
-                    {
-                      n: "01",
-                      t: "QR scannen oder Link im Browser öffnen",
-                    },
-                    {
-                      n: "02",
-                      t: "Ziel & Werkzeug wählen: Prompting / App / Deck / Alltag × Web / Desktop / IDE / CLI",
-                    },
-                    {
-                      n: "03",
-                      t: `${activeDurationTotal} Min. · Aha-Kern + Ziel-Labor + Ergebnis-Check`,
-                    },
-                  ].map((st) => (
-                    <div key={st.n} className="card-elevated rounded-xl border bg-card/90 p-3.5">
-                      <div className="num-tabular font-mono text-xs font-bold text-brand-ink">
-                        {st.n}
+              {/* Loopback Warning Banner + Custom LAN URL Override in local mode */}
+              {qrMode === "local" && (
+                <div className="space-y-3 text-left">
+                  {isLoopbackLanUrl && (
+                    <div className="flex items-start gap-3 rounded-2xl border-2 border-amber-500 bg-amber-500/15 p-4 text-sm font-medium text-foreground sm:text-base">
+                      <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
+                      <div>
+                        <strong className="font-bold">Loopback-Adresse aktiv:</strong> Smartphones und andere Laptops können{" "}
+                        <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs">127.0.0.1</code> /{" "}
+                        <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs">localhost</code> nicht scannen. Starte lokal mit{" "}
+                        <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs">
+                          start-beamer.bat --lan
+                        </code>{" "}
+                        (bzw. <code className="rounded bg-card px-1.5 py-0.5 font-mono text-xs">./start-beamer.sh --lan</code>) oder trage unten eure Raum-IP ein.
                       </div>
-                      <div className="mt-1 text-sm font-semibold leading-snug text-foreground">
-                        {st.t}
+                    </div>
+                  )}
+                  <label className="block space-y-1">
+                    <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                      Benutzerdefinierte LAN-URL (optional)
+                    </span>
+                    <Input
+                      value={customLanUrl}
+                      onChange={(e) => setCustomLanUrl(e.target.value)}
+                      placeholder={defaultLocalJoinUrl}
+                      className="font-mono text-sm"
+                    />
+                  </label>
+                </div>
+              )}
+
+              {/* 3 Onboarding Cards */}
+              <div className="grid gap-3 text-left sm:grid-cols-3">
+                {[
+                  {
+                    n: "01",
+                    t: "QR scannen oder Link im Browser öffnen",
+                  },
+                  {
+                    n: "02",
+                    t: "Ziel & Werkzeug wählen (Split-Screen neben deinem KI-Chat)",
+                  },
+                  {
+                    n: "03",
+                    t: `${phaseGroupMins.total} Min. · Aha-Kern + Ziel-Labor + Ergebnis-Check`,
+                  },
+                ].map((st) => (
+                  <div key={st.n} className="card-elevated rounded-xl border bg-card/90 p-3.5">
+                    <div className="num-tabular font-mono text-xs font-bold text-brand-ink">
+                      {st.n}
+                    </div>
+                    <div className="mt-1 text-sm font-semibold leading-snug text-foreground sm:text-base">
+                      {st.t}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </motion.div>
+        )}
+
+        {/* MODE 4: OUTRO / DEBRIEF & PROMPT BATTLE SHOWDOWN */}
+        {stageMode === "outro" && (
+          <motion.div
+            key="mode-outro"
+            initial={prefersReduced ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: prefersReduced ? 0 : 0.12 }}
+            className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-between gap-5"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-brand-lime/45 bg-brand-lime/15 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-brand-ink sm:text-sm">
+                    <Hand className="h-3.5 w-3.5" />
+                    Moderierter Abschluss · {overlay.unitLabel || data.meta.cluster}
+                  </div>
+                  {overlay.roomHint && (
+                    <Badge variant="outline" className="text-xs font-bold sm:text-sm">
+                      {overlay.roomHint}
+                    </Badge>
+                  )}
+                </div>
+                <h1 className="font-display text-[clamp(1.85rem,3.2vw,3.1rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground">
+                  {outroView === "battle"
+                    ? "Side-by-Side Prompt Battle & Hallucination Bounty"
+                    : "Was nehmt ihr in den Montagmorgen mit?"}
+                </h1>
+              </div>
+
+              {/* Showdown Toggle */}
+              <div className="inline-flex rounded-xl border bg-muted p-1">
+                <button
+                  type="button"
+                  onClick={() => setOutroView("debrief")}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                    outroView === "debrief"
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Hand className="h-4 w-4 text-brand-ink" />
+                  <span>Debrief (W³)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setOutroView("battle")}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                    outroView === "battle"
+                      ? "bg-brand-lime text-brand-obsidian shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <Swords className="h-4 w-4" />
+                  <span>Showdown / Prompt-Battle</span>
+                </button>
+              </div>
+            </div>
+
+            {outroView === "battle" ? (
+              <Suspense
+                fallback={
+                  <div className="flex flex-1 items-center justify-center text-base text-muted-foreground">
+                    Prompt-Battle wird geladen…
+                  </div>
+                }
+              >
+                <LazyPromptBattleView
+                  moduleId={moduleId}
+                  hallucinationPrompt={
+                    (
+                      data.liveFacilitatorConfig as
+                        | { hallucinationBounty?: { challenge?: string } }
+                        | undefined
+                    )?.hallucinationBounty?.challenge ||
+                    data.liveFacilitatorConfig?.hallucinationBountySnippet?.prompt
+                  }
+                />
+              </Suspense>
+            ) : (
+              <>
+                {/* 3 Moderated Hand-Raise Debrief Prompts (W³) */}
+                <div className="grid gap-4 md:grid-cols-3">
+                  {outroPrompts.map((item) => (
+                    <div
+                      key={item.num}
+                      className="card-elevated flex flex-col justify-between rounded-2xl border border-t-4 border-t-brand-lime bg-card p-5"
+                    >
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="num-tabular font-mono text-2xl font-extrabold text-brand-ink">
+                            {item.num}
+                          </span>
+                          <Badge variant="lime" className="text-xs sm:text-sm">
+                            {item.title}
+                          </Badge>
+                        </div>
+                        <p className="text-[clamp(1.15rem,1.45vw,1.45rem)] font-semibold leading-snug text-foreground">
+                          {item.prompt}
+                        </p>
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-            </motion.div>
-          )}
 
-          {/* MODE 4: OUTRO / DEBRIEF & 13:00 UHR */}
-          {stageMode === "outro" && (
-            <motion.div
-              key="mode-outro"
-              initial={prefersReduced ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: prefersReduced ? 0 : 0.12 }}
-              className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-1 flex-col justify-between gap-5"
-            >
-              <div className="space-y-2">
-                <div className="inline-flex items-center gap-2 rounded-full border border-brand-lime/45 bg-brand-lime/15 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-brand-ink">
-                  <Hand className="h-3.5 w-3.5" />
-                  Moderierter Abschluss · {overlay.unitLabel || data.meta.cluster}
-                </div>
-                <h1 className="font-display text-[clamp(1.85rem,3.2vw,3.1rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground">
-                  Was nehmt ihr in den Alltag mit?
-                </h1>
-              </div>
-
-              {/* 3 Moderated Hand-Raise Debrief Prompts */}
-              <div className="grid gap-4 md:grid-cols-3">
-                {outroPrompts.map((item) => (
-                  <div
-                    key={item.num}
-                    className="card-elevated flex flex-col justify-between rounded-2xl border border-t-4 border-t-brand-lime bg-card p-5"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <span className="num-tabular font-mono text-2xl font-extrabold text-brand-ink">
-                          {item.num}
-                        </span>
-                        <Badge variant="lime">{item.title}</Badge>
+                {/* 3 Key Take-aways */}
+                <div className="grid gap-4 md:grid-cols-3">
+                  {outroTakeaways.map((tk) => (
+                    <div
+                      key={tk.title}
+                      className="flex items-start gap-3 rounded-2xl border bg-muted/55 p-4"
+                    >
+                      <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                      <div>
+                        <h2 className="font-display text-lg font-bold text-foreground sm:text-xl">
+                          {tk.title}
+                        </h2>
+                        <p className="mt-1 text-base font-medium leading-snug text-muted-foreground">
+                          {tk.detail}
+                        </p>
                       </div>
-                      <p className="text-[clamp(1.1rem,1.4vw,1.45rem)] font-semibold leading-snug text-foreground">
-                        {item.prompt}
-                      </p>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
 
-              {/* 3 Key Take-aways */}
-              <div className="grid gap-4 md:grid-cols-3">
-                {outroTakeaways.map((tk) => (
-                  <div
-                    key={tk.title}
-                    className="flex items-start gap-3 rounded-2xl border bg-muted/55 p-4"
-                  >
-                    <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                {/* Unit-Programm / Ausblick Banner */}
+                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-brand-lime bg-brand-lime/15 px-6 py-4">
+                  <div className="flex items-center gap-3">
+                    <Compass className="h-7 w-7 shrink-0 text-brand-ink" />
                     <div>
-                      <h2 className="font-display text-lg font-bold text-foreground">
-                        {tk.title}
-                      </h2>
-                      <p className="mt-1 text-sm font-medium leading-snug text-muted-foreground sm:text-base">
-                        {tk.detail}
-                      </p>
+                      <div className="text-xs font-bold uppercase tracking-[0.1em] text-brand-ink sm:text-sm">
+                        Ausblick{overlay.roomHint ? ` · ${overlay.roomHint}` : ""}
+                      </div>
+                      <div className="font-display text-xl font-extrabold text-foreground sm:text-2xl">
+                        {overlay.outroBanner ||
+                          data.eventOverlay?.outroBanner ||
+                          "13:00 Uhr Unit-Programm & World Café"}
+                      </div>
                     </div>
                   </div>
-                ))}
-              </div>
-
-              {/* Unit-Programm / Ausblick Banner */}
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-brand-lime bg-brand-lime/15 px-6 py-4">
-                <div className="flex items-center gap-3">
-                  <Compass className="h-7 w-7 shrink-0 text-brand-ink" />
-                  <div>
-                    <div className="text-xs font-bold uppercase tracking-[0.1em] text-brand-ink">
-                      Ausblick{overlay.roomHint ? ` · ${overlay.roomHint}` : ""}
-                    </div>
-                    <div className="font-display text-xl font-extrabold text-foreground sm:text-2xl">
-                      {overlay.outroBanner ||
-                        data.eventOverlay?.outroBanner ||
-                        "13:00 Uhr Unit-Programm & World Café"}
-                    </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="outline" className="gap-1.5 bg-card px-3 py-1.5 text-sm font-bold">
+                      <Flame className="h-4 w-4 text-brand-ink" />
+                      <span>Stunde 1 von 10</span>
+                    </Badge>
+                    <Badge variant="lime" className="px-4 py-1.5 text-sm font-extrabold">
+                      {data.transferBridge.length}-Rollen Transfer-Brücke aktiv
+                    </Badge>
                   </div>
                 </div>
-                <Badge variant="lime" className="px-4 py-1.5 text-sm font-extrabold">
-                  {data.transferBridge.length}-Rollen Transfer-Brücke aktiv
-                </Badge>
-              </div>
-            </motion.div>
-          )}
+              </>
+            )}
+          </motion.div>
+        )}
       </main>
+
+      {/* Blank Screen Overlay (B or .) */}
+      {blankScreen && (
+        <div
+          role="dialog"
+          aria-label="Fokus-Pause (Blank Screen)"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-background/98 p-8 text-center backdrop-blur-md"
+        >
+          <EyeOff className="h-12 w-12 text-brand-ink" />
+          <div className="space-y-2">
+            <h2 className="font-display text-3xl font-extrabold text-foreground sm:text-5xl">
+              Kurze Fokus-Pause
+            </h2>
+            <p className="text-lg font-medium text-muted-foreground sm:text-xl">
+              Blick nach vorn — weiter geht’s in wenigen Sekunden
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            onClick={() => setBlankScreen(false)}
+            className="gap-2 font-bold"
+          >
+            <Eye className="h-5 w-5" />
+            <span>Bühne wieder zeigen (B / .)</span>
+          </Button>
+        </div>
+      )}
 
       {/* Optional Speaker Notes Cue Bar (P) */}
       {speakerNotesOpen && (
         <aside
           data-testid="beamer-speaker-notes"
-          className="border-t border-brand-lime/50 bg-secondary/40 px-4 py-2.5 text-xs lg:px-6"
+          className="border-t border-brand-lime/50 bg-secondary/40 px-4 py-2.5 text-sm lg:px-6"
         >
           <div className="mx-auto flex max-w-[1260px] flex-wrap items-center justify-between gap-3">
             <div className="min-w-0 space-y-0.5">
@@ -1760,29 +2625,42 @@ function BeamerAppInner({
                 Moderation-Hinweis ({STAGE_MODE_LABELS[stageMode]} · Phase {activePhase.number})
               </div>
               <p className="text-foreground">
-                {stageMode === "stage"
-                  ? `Kernaussage: „${activePhase.keyTakeaway}“ · Danach mit Space Timer starten oder mit S Lösung aufdecken.`
-                  : stageMode === "demo"
-                    ? `Aktiver Tab: ${DEMO_TAB_LABELS[demoTab]} · Mit Space/N schrittweise aufdecken, mit Shift+1..5 zwischen Demo-Tabs wechseln.`
-                    : stageMode === "qr"
-                      ? "Teilnehmende öffnen den Link am Laptop (Split-Screen) und wählen zuerst Ziel + Werkzeug."
-                      : "2–3 Teilnehmende aus verschiedenen Zielen (Prompting / App / Deck / Alltag) ihr Takeaway-Kit kurz zeigen lassen."}
+                {stageMode === "warmup"
+                  ? "BCG 758-Consultant Jagged Frontier (+40 % vs. −19 pp) anmoderieren & Two Truths per Handzeichen abfragen."
+                  : stageMode === "stage"
+                    ? `Kernaussage: „${activePhase.keyTakeaway}“ · Danach mit Space Timer starten oder mit S Lösung aufdecken.`
+                    : stageMode === "demo"
+                      ? `Aktiver Tab: ${DEMO_TAB_LABELS[demoTab]} · Mit Space/N/PageDown schrittweise aufdecken, mit Shift+1..6 zwischen Demo-Tabs wechseln.`
+                      : stageMode === "qr"
+                        ? "Teilnehmende öffnen den Link am Laptop (Split-Screen) und wählen zuerst Ziel + Werkzeug."
+                        : "2 Min. Peer Audit, danach Side-by-Side Showdown oder W³ + Montag 2×2."}
               </p>
             </div>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() => setSpeakerNotesOpen(false)}
-            >
-              Schließen (P)
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => window.open(presenterHref, "v7-beamer-presenter", "noopener")}
+              >
+                <Monitor className="mr-1.5 h-4 w-4" />
+                Presenter-Konsole
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setSpeakerNotesOpen(false)}
+              >
+                Schließen (P)
+              </Button>
+            </div>
           </div>
         </aside>
       )}
 
-      {/* Bottom Timeline & Shortcut Bar */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t bg-card/90 px-4 py-2 text-xs text-muted-foreground lg:px-6">
+      {/* Bottom Timeline & Shortcut Bar (10m legible) */}
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t bg-card/90 px-4 py-2.5 text-sm text-muted-foreground lg:px-6">
         <div className="no-scrollbar flex max-w-full flex-wrap items-center gap-1.5 sm:flex-nowrap sm:overflow-x-auto">
           {scaledPhases.map((p, idx) => {
             const active = idx === phaseIdx;
@@ -1795,7 +2673,7 @@ function BeamerAppInner({
                   goPhase(idx);
                   setStageMode("stage");
                 }}
-                className={`max-w-full rounded-lg px-2.5 py-1 text-left font-semibold transition-colors sm:whitespace-nowrap ${
+                className={`max-w-full rounded-lg px-3 py-1 text-left text-sm font-semibold transition-colors sm:whitespace-nowrap ${
                   active
                     ? "bg-brand-lime text-brand-obsidian"
                     : "hover:bg-muted hover:text-foreground"
@@ -1812,11 +2690,11 @@ function BeamerAppInner({
           <button
             type="button"
             onClick={() => setShortcutsOpen(true)}
-            className="hidden font-mono text-[11px] hover:text-foreground xl:inline"
+            className="hidden font-mono text-xs hover:text-foreground xl:inline"
           >
-            1–4 Modi · T Licht/Dunkel · M Gong · P Notizen · ? Alle Kürzel
+            0–4 Modi · B Pause · T Licht/Dunkel · M Gong · P Notizen · ? Kürzel
           </button>
-          <span className="num-tabular font-mono font-bold text-foreground">
+          <span className="num-tabular font-mono text-base font-bold text-foreground">
             {nowClock}
           </span>
         </div>
@@ -1867,7 +2745,7 @@ function BeamerAppInner({
         </DialogContent>
       </Dialog>
 
-      {/* Live-Session Overlay Settings Dialog (sessionStorage only) */}
+      {/* Live-Session Overlay Settings Dialog (persisted via beamerSync.ts) */}
       <Dialog open={overlayOpen} onOpenChange={setOverlayOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
@@ -1876,8 +2754,7 @@ function BeamerAppInner({
               <span>Session-Overlay für diesen Termin</span>
             </DialogTitle>
             <DialogDescription>
-              Passt Cluster-Name, Zeitfenster, Raum und Abschluss-Banner nur für deine aktuelle
-              Browser-Session an (verändert keine Repo-Dateien).
+              Passt Cluster-Name, Zeitfenster, Raum und Dauer-Preset dauerhaft in diesem Browser an (verändert keine Repo-Dateien).
             </DialogDescription>
           </DialogHeader>
 
@@ -1955,12 +2832,6 @@ function BeamerAppInner({
                   };
                   setOverlay(defaults);
                   applyDurationPreset(baseTotalDuration);
-                  try {
-                    sessionStorage.removeItem(overlayStorageKey);
-                    sessionStorage.removeItem(`v7-beamer-duration:${moduleId}`);
-                  } catch {
-                    // ignore
-                  }
                 }}
               >
                 Zurücksetzen
@@ -1982,18 +2853,18 @@ function BeamerAppInner({
               <span>Trainer-Bühne · Alle Tastenkürzel</span>
             </DialogTitle>
             <DialogDescription>
-              Schnellsteuerung für die Bühne — ohne Maus zwischen Demo, Timer und QR wechseln.
+              Schnellsteuerung für Bühne &amp; Funk-Clicker — ohne Maus zwischen Warm-Up, Demo, Timer und QR wechseln.
             </DialogDescription>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-2 text-xs">
             {[
-              ["1 / 2 / 3 / 4", "Stage / Demo / QR Join / Outro"],
-              ["Shift + 1..5", "Direkt zu Demo-Tab 1–5 springen"],
-              ["Space / N", "Timer Start/Pause oder Demo aufdecken"],
-              ["← / →", "Vorherige / Nächste Phase"],
-              ["+ / R", "+1 Minute / Phase zurücksetzen"],
-              ["S", "Lösung der Testfrage öffnen"],
-              ["P", "Sprechernotizen ein-/ausblenden"],
+              ["0 / 1 / 2 / 3 / 4", "Warm-Up / Stage / Demo / QR / Outro"],
+              ["Shift + 1..6", "Direkt zu Demo-Tab 1–6 (inkl. Live-Check)"],
+              ["Space / N / PageDown", "Timer Start/Pause oder Demo aufdecken"],
+              ["← / → / PageUp", "Phasen (Stage) bzw. Demo-Tabs/Methoden"],
+              ["+ / - / R", "+1 Min. / -1 Min. / Reset (2× bei Lauf)"],
+              ["B / .", "Blank Screen (Fokus-Pause ein/aus)"],
+              ["S / P", "Lösung öffnen (S) / Notizen (P)"],
               ["T / M / F", "Hell-Dunkel / Gong / Vollbild"],
             ].map(([key, desc]) => (
               <div key={key} className="rounded-lg border bg-muted/35 p-2.5">

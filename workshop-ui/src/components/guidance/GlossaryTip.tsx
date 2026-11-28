@@ -125,13 +125,14 @@ export function GlossaryTip({
           role="dialog"
           aria-label={entry.term}
           style={{ top: pos.top, left: pos.left, width: pos.width }}
-          className="fixed z-50 block space-y-1.5 rounded-xl border bg-popover p-3 text-left text-popover-foreground shadow-lg"
+          className="fixed z-50 block space-y-1.5 rounded-xl border bg-popover p-3 text-left normal-case tracking-normal text-popover-foreground shadow-lg"
         >
           <span className="flex items-start justify-between gap-2">
             <span className="font-display text-xs font-bold text-foreground">{entry.term}</span>
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 setPinned(false);
                 setHovered(false);
                 triggerRef.current?.focus();

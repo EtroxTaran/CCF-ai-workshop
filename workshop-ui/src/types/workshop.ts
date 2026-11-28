@@ -1,7 +1,9 @@
 export type ToolMode = "web" | "desktop" | "ide" | "agent";
 export type GoalId = "prompting" | "app-building" | "presentations" | "everyday-ai";
 export type WorkshopStepId = "start" | "methods" | "stages" | "paths";
+export type PhaseGroup = "demo" | "aha-kern" | "praxis-pfad" | "debrief";
 export type BeamerMode = "stage" | "demo" | "qr" | "outro";
+export type BeamerStageMode = BeamerMode | "warmup";
 export type ModuleLevel = "L1" | "L2" | "L3";
 
 export interface GoalTrackStepSpec {
@@ -193,7 +195,7 @@ export interface WorkshopStepSpec {
   num: string;
   label: string;
   short: string;
-  phaseGroup: "aha-kern" | "praxis-pfad";
+  phaseGroup: PhaseGroup;
   phaseLabel: string;
 }
 
@@ -219,7 +221,7 @@ export interface OpenCodeHelpSpec {
 export interface PhaseItem {
   id: string;
   number: number;
-  phaseGroup: "aha-kern" | "praxis-pfad";
+  phaseGroup: PhaseGroup;
   timeRange: string;
   durationMin: number;
   title: string;
@@ -274,6 +276,7 @@ export interface TestQuestion {
   focusStages: string[];
   isTrap?: boolean;
   webChatPrompt?: string;
+  webChatPromptGuarded?: string;
   webChatWatch?: string;
   webChatSolution?: string;
   manipulationCheck?: {
@@ -399,6 +402,54 @@ export interface ReflectionPillSpec {
   hint: string;
 }
 
+export interface ValidationContextSpec {
+  acceptedFactTokens?: string[];
+  trapForbiddenTerms?: string[];
+  weakSample?: string;
+  strongSample?: string;
+  expectedDomainTerms?: string[];
+}
+
+export interface TwoTruthsSet {
+  id: string;
+  title?: string;
+  statements: Array<{
+    text: string;
+    isLie: boolean;
+    explanation: string;
+    sourceSlug?: string;
+  }>;
+}
+
+export interface LiveFacilitatorConfig {
+  bcgStudyStat?: {
+    headline: string;
+    insideFrontier: string;
+    outsideFrontier: string;
+    source: string;
+  };
+  twoTruthsItems?: TwoTruthsSet[];
+  hallucinationBountySnippet?: {
+    prompt: string;
+    sampleOutput: string;
+    plantedLies: number;
+    lieHighlights: string[];
+  };
+  fastFinisherRedTeamQuest?: string;
+  anonymizationSample?: {
+    rawSnippet: string;
+    maskedSnippet: string;
+    multiplierLabel: string;
+  };
+  lethalTrifectaScenario?: {
+    title: string;
+    privateData: string;
+    untrustedInput: string;
+    externalAction: string;
+    safeMitigation: string;
+  };
+}
+
 export interface WorkshopDataset {
   meta: WorkshopMeta;
   moduleId?: string;
@@ -413,6 +464,8 @@ export interface WorkshopDataset {
   stagePackSpecs?: { packs: StagePackSpecItem[] };
   checklistItems?: ChecklistItemSpec[];
   reflectionPills?: ReflectionPillSpec[];
+  validationContext?: ValidationContextSpec;
+  liveFacilitatorConfig?: LiveFacilitatorConfig;
   steps: WorkshopStepSpec[];
   toolModes: ToolModeSpec[];
   openCodeHelp: OpenCodeHelpSpec;

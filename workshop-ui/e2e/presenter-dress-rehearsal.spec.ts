@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Presenter Dress Rehearsal (#/beamer)", () => {
-  test("supports Daylight/Dark toggle, Gong M muted invariant, Speaker Notes (P), Cheat-Sheet (?), Overlay timeSlot + Duration scaling, Demo mutation (Q4), QR toggle, and inline module switch", async ({
+test.describe("Presenter Dress Rehearsal (#/beamer & #/beamer-presenter)", () => {
+  test("supports Daylight/Dark toggle, Gong M muted invariant, Speaker Notes (P), Cheat-Sheet (?), Overlay timeSlot + Duration scaling, Warm-Up, Demo q3->q4 reveal, Live-Check, QR Loopback warning + custom LAN URL, and inline module switch", async ({
     page,
   }) => {
     await page.goto("/#/beamer", { waitUntil: "networkidle" });
@@ -33,6 +33,19 @@ test.describe("Presenter Dress Rehearsal (#/beamer)", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("beamer-shortcuts-dialog")).toBeHidden();
 
+    // 0: Warm-Up mode renders BCG Jagged Frontier + Two Truths & an AI Lie reveal
+    await page.keyboard.press("0");
+    await expect(page.getByText(/BCG-Studie/i).first()).toBeVisible();
+    await expect(page.getByText(/\+40 % Qualität/i).first()).toBeVisible();
+    await expect(page.getByText(/−19 pp Risiko/i).first()).toBeVisible();
+    await expect(page.getByText(/Two Truths & an AI Lie/i).first()).toBeVisible();
+    await page.getByRole("button", { name: /Alle 3 auflösen/i }).click();
+    await expect(page.getByText(/KI-Lüge \/ Halluzination/i).first()).toBeVisible();
+    await expect(page.getByText(/Wahr · Belegt/i).first()).toBeVisible();
+
+    // Return to 1: Stage
+    await page.keyboard.press("1");
+
     // Session Overlay: update timeSlot and apply 30 Min. preset scaling
     await page.getByRole("button", { name: "Session-Overlay anpassen" }).click();
     const timeSlotInput = page.locator('label:has-text("Zeitfenster") input');
@@ -53,12 +66,39 @@ test.describe("Presenter Dress Rehearsal (#/beamer)", () => {
     await page.keyboard.press("Shift+Digit2");
     await expect(page.getByRole("tab", { name: /4 Prompt-Methoden/i })).toHaveAttribute("aria-selected", "true");
 
-    // Switch back to Demo Subtab 1 ("Stufe 1 → 2 → 3"), select Frage 4, and step progressive reveal (n/Space) twice -> reveals 38 Zähne
+    // Switch back to Demo Subtab 1 ("Stufe 1 → 2 → 3"):
+    // Default Demo opens on q3 (Fangfrage) at Reveal 0/3; stepping past Reveal 3 advances to q4 at Reveal 0/3 (NO Stage 1 spoiler!)
     await page.keyboard.press("Shift+Digit1");
-    await page.getByRole("button", { name: /Frage 4/i }).first().click();
+    await expect(page.getByText(/Frage 3 · Fangfrage/i).first()).toBeVisible();
+    await expect(page.getByText("Reveal: 0/3")).toBeVisible();
+
+    await page.keyboard.press("n");
+    await page.keyboard.press("n");
+    await page.keyboard.press("n");
+    await expect(page.getByText("Reveal: 3/3")).toBeVisible();
+
+    // Stepping past reveal 3 advances cleanly to q4 at revealStep = 0 (no Stage 1 spoiler visible yet)
+    await page.keyboard.press("n");
+    await expect(page.getByText(/Frage 4 · Steuerungs-/i).first()).toBeVisible();
+    await expect(page.getByText("Reveal: 0/3")).toBeVisible();
+    await expect(page.getByText(/Ignoriert lokalen Kontext/i)).toBeHidden();
+
+    // Reveal q4 twice -> reveals 38 Zähne
     await page.keyboard.press("n");
     await page.keyboard.press("n");
     await expect(page.getByText(/38 Zähne/i).first()).toBeVisible();
+
+    // Demo Tab 6 (Live-Check via Shift+Digit6) runs live verifyClaim and lintVault
+    await page.keyboard.press("Shift+Digit6");
+    await expect(page.getByRole("tab", { name: /Live-Check/i })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("button", { name: /Fangfrage \(0 Treffer\)/i }).click();
+    await expect(page.getByText(/\[Nicht in Quelle\] · 0 Belege/i)).toBeVisible();
+    await page.getByRole("button", { name: /Widerspruch \(38 Zähne\)/i }).click();
+    await expect(page.getByText("WIDERSPRUCH ZUR QUELLE", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "lint_vault", exact: true }).click();
+    await expect(page.getByText(/Zahlen-Widersprüche/i)).toBeVisible();
+    await expect(page.getByText(/Verwaiste Artikel \(Orphans\)/i)).toBeVisible();
+    await expect(page.getByText(/Defekte \[\[Wikilinks\]\]/i)).toBeVisible();
 
     // Inline module switch to L2 Kernbank -> wait for L2 mount, open Demo tab, select Q4 -> 2 Stunden <-> 4 Stunden
     const modSelect = page.locator("select").first();
@@ -66,6 +106,7 @@ test.describe("Presenter Dress Rehearsal (#/beamer)", () => {
       await modSelect.selectOption("context-engineering-projekt");
       await expect(page.getByText(/Context Engineering · Projekt/i).first()).toBeVisible({ timeout: 10_000 });
       await page.getByRole("button", { name: /2\s*Demo/i }).click();
+      await page.getByRole("tab", { name: /Stufe 1/i }).click();
       await page.getByRole("button", { name: /Frage 4|Q4/i }).first().click();
       await page.keyboard.press("n");
       await page.keyboard.press("n");
@@ -84,7 +125,7 @@ test.describe("Presenter Dress Rehearsal (#/beamer)", () => {
       await expect(page.getByTestId("mcp-packet-response")).toBeVisible();
     }
 
-    // Switch to QR Join tab (3 QR Join) -> verify single hash URL & Online/LAN toggle
+    // Switch to QR Join tab (3 QR Join) -> verify single hash URL, Loopback warning on 127.0.0.1, and custom LAN URL override
     await page.getByRole("button", { name: /3\s*QR Join/i }).click();
     await expect(page.getByText(/https:\/\/etroxtaran\.github\.io\/CCF-ai-workshop\//)).toBeVisible();
     const bodyText = await page.locator("main").innerText();
@@ -92,5 +133,43 @@ test.describe("Presenter Dress Rehearsal (#/beamer)", () => {
 
     await page.getByRole("button", { name: "Lokal / Offline-LAN" }).click();
     await expect(page.getByText(/http:\/\/127\.0\.0\.1:\d+|http:\/\/localhost/i)).toBeVisible();
+    await expect(page.getByText(/Loopback-Adresse aktiv:/i)).toBeVisible();
+
+    const customLanInput = page.getByLabel(/Benutzerdefinierte LAN-URL/i);
+    await customLanInput.fill("http://192.168.178.42:3777/#/");
+    await expect(page.getByText("http://192.168.178.42:3777/#/")).toBeVisible();
+    await expect(page.getByText(/Loopback-Adresse aktiv:/i)).toBeHidden();
+  });
+
+  test("Dual-screen BroadcastChannel sync updates #/beamer live from #/beamer-presenter", async ({
+    context,
+    page,
+  }) => {
+    await page.goto("/#/beamer", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Etappen-Timer/i)).toBeVisible();
+
+    const presenterPage = await context.newPage();
+    await presenterPage.goto("/#/beamer-presenter", { waitUntil: "networkidle" });
+
+    // Presenter Console receives STATE_SNAPSHOT from #/beamer over BroadcastChannel
+    await expect(presenterPage.getByText(/Live mit Beamer gekoppelt/i)).toBeVisible({
+      timeout: 8000,
+    });
+
+    // Blank screen (B) command from Presenter Console toggles Blank Screen dialog on #/beamer
+    await presenterPage.getByRole("button", { name: /Blank \(B\)/i }).click();
+    await expect(page.getByRole("dialog", { name: /Fokus-Pause/i })).toBeVisible();
+    await presenterPage.getByRole("button", { name: /Blank \(B\)/i }).click();
+    await expect(page.getByRole("dialog", { name: /Fokus-Pause/i })).toBeHidden();
+
+    // Timer +1m command from Presenter Console updates #/beamer timer live (10:00 -> 11:00)
+    await presenterPage.getByRole("button", { name: "1m" }).nth(1).click();
+    await expect(page.getByText("11:00").first()).toBeVisible();
+
+    // Mode switch command from Presenter Console switches #/beamer to 4 · Outro live
+    await presenterPage.getByRole("button", { name: /4 · Outro/i }).click();
+    await expect(page.getByText(/Was nehmt ihr in den Montagmorgen mit\?/i)).toBeVisible();
+
+    await presenterPage.close();
   });
 });
