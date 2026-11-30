@@ -5,7 +5,12 @@ import net from "node:net";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { MIME_TYPES } from "../../workshop-ui/server.mjs";
+import {
+  MIME_TYPES,
+  classifyNetworkInterface,
+  getLanInterfaces,
+  getLanUrls,
+} from "../../workshop-ui/server.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const SERVER_PATH = path.join(ROOT, "workshop-ui", "server.mjs");
@@ -161,6 +166,64 @@ test("offline server --lan binds 0.0.0.0 and exposes LAN metadata on /api/lan-in
     assert.ok(Array.isArray(info.lanUrls));
     for (const u of info.lanUrls) {
       assert.match(u, new RegExp(`^http://\\d+\\.\\d+\\.\\d+\\.\\d+:${port}/$`));
+    }
+  } finally {
+    proc.kill("SIGTERM");
+    await new Promise((resolve) => proc.once("exit", resolve));
+  }
+});
+
+test("R1 #7 & #8: NIC classification prioritizes physical LAN over VPN/virtual/APIPA, /sw.js is no-cache, and /beamer/ routes 302 redirect", async () => {
+  // 1. Unit-level NIC classification & sorting
+  assert.equal(classifyNetworkInterface("utun3", "10.8.0.2"), "vpn");
+  assert.equal(classifyNetworkInterface("Tailscale", "100.100.1.5"), "vpn");
+  assert.equal(classifyNetworkInterface("vEthernet (WSL)", "172.24.0.1"), "virtual");
+  assert.equal(classifyNetworkInterface("WLAN", "192.168.178.42"), "lan");
+  assert.equal(classifyNetworkInterface("Ethernet", "10.0.1.15"), "lan");
+
+  const mockIfaces = {
+    lo0: [{ address: "127.0.0.1", family: "IPv4", internal: true }],
+    apipa: [{ address: "169.254.12.34", family: "IPv4", internal: false }],
+    "vEthernet (WSL)": [{ address: "172.25.16.1", family: "IPv4", internal: false }],
+    "Cisco AnyConnect": [{ address: "10.99.0.10", family: "IPv4", internal: false }],
+    Tailscale: [{ address: "100.64.5.5", family: "IPv4", internal: false }],
+    Ethernet: [{ address: "192.168.1.50", family: "IPv4", internal: false }],
+    WLAN: [{ address: "192.168.1.77", family: "IPv4", internal: false }],
+  };
+  const sortedIfaces = getLanInterfaces(mockIfaces);
+  assert.equal(sortedIfaces.some((i) => i.address.startsWith("127.") || i.address.startsWith("169.254.")), false);
+  assert.equal(sortedIfaces[0].kind, "lan");
+  assert.equal(sortedIfaces[0].name, "WLAN"); // Wi-Fi prioritized on equal RFC1918 LAN
+
+  const lanUrls = getLanUrls(mockIfaces, 3777);
+  assert.deepEqual(lanUrls, ["http://192.168.1.77:3777/", "http://192.168.1.50:3777/"]);
+
+  // 2. Live HTTP checks: /sw.js Cache-Control: no-cache and /beamer/ / /beamer-presenter/ / /hub/ / /m/.../beamer/ 302 redirects
+  const port = await getFreePort();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const proc = spawn(process.execPath, [SERVER_PATH], {
+    cwd: ROOT,
+    env: { ...process.env, PORT: String(port), HOST: "127.0.0.1" },
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+
+  try {
+    await waitForListening(proc, `${baseUrl}/`);
+
+    const swRes = await fetch(`${baseUrl}/sw.js`);
+    assert.equal(swRes.status, 200);
+    assert.equal(swRes.headers.get("cache-control"), "no-cache");
+
+    for (const [reqPath, expectedLoc] of [
+      ["/beamer/", "/#/beamer"],
+      ["/beamer-presenter/", "/#/beamer-presenter"],
+      ["/hub/", "/#/hub"],
+      ["/m/context-engineering-projekt/beamer/?q=1", "/#/m/context-engineering-projekt/beamer?q=1"],
+    ]) {
+      const redir = await fetch(`${baseUrl}${reqPath}`, { redirect: "manual" });
+      assert.equal(redir.status, 302, `Expected 302 for ${reqPath}`);
+      assert.equal(redir.headers.get("location"), expectedLoc);
+      assert.equal(redir.headers.get("cache-control"), "no-cache");
     }
   } finally {
     proc.kill("SIGTERM");

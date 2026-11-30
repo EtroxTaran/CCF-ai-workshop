@@ -289,6 +289,10 @@ test("mcp-server hardens JSON-RPC, negotiates protocolVersion, validates args, n
     // Protocol version negotiation
     const initNew = await client.request("initialize", { protocolVersion: "2025-03-26", capabilities: {} });
     assert.equal(initNew.result?.protocolVersion, "2025-03-26");
+    const initJune = await client.request("initialize", { protocolVersion: "2025-06-18", capabilities: {} });
+    assert.equal(initJune.result?.protocolVersion, "2025-06-18");
+    const initNov = await client.request("initialize", { protocolVersion: "2025-11-25", capabilities: {} });
+    assert.equal(initNov.result?.protocolVersion, "2025-11-25");
     const initUnknown = await client.request("initialize", { protocolVersion: "1999-01-01", capabilities: {} });
     assert.equal(initUnknown.result?.protocolVersion, "2025-03-26");
 
@@ -384,7 +388,9 @@ test("mcp-server hardens JSON-RPC, negotiates protocolVersion, validates args, n
     assert.equal(lintL1.result?.isError, undefined);
     const lintL1Parsed = JSON.parse(lintL1.result.content[0].text);
     assert.equal(lintL1Parsed.module, "prompt-werkstatt-tierwelt");
-    assert.ok(lintL1Parsed && typeof lintL1Parsed === "object");
+    assert.equal(lintL1Parsed.orphanCount, 0);
+    assert.equal(lintL1Parsed.brokenLinkCount, 0);
+    assert.equal(lintL1Parsed.conflictCount, 0);
 
     const lintL2 = await client.request("tools/call", {
       name: "lint_vault",
@@ -393,6 +399,9 @@ test("mcp-server hardens JSON-RPC, negotiates protocolVersion, validates args, n
     assert.equal(lintL2.result?.isError, undefined);
     const lintL2Parsed = JSON.parse(lintL2.result.content[0].text);
     assert.equal(lintL2Parsed.module, "context-engineering-projekt");
+    assert.equal(lintL2Parsed.orphanCount, 0);
+    assert.equal(lintL2Parsed.brokenLinkCount, 0);
+    assert.ok(lintL2Parsed.conflictCount >= 1);
   } finally {
     await client.close();
   }

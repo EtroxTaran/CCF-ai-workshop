@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -6,8 +6,9 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  EyeOff,
   ExternalLink,
+  Eye,
+  EyeOff,
   HelpCircle,
   LayoutGrid,
   Minus,
@@ -15,34 +16,73 @@ import {
   Pause,
   Play,
   Plus,
+  QrCode,
   Radio,
   RotateCcw,
   ShieldAlert,
   Sparkles,
   Sun,
+  Swords,
   Users,
   Volume2,
+  VolumeX,
 } from "lucide-react";
 import { Virtual7Logo } from "@/components/Virtual7Logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  clearPersistedBeamerState,
   createBeamerChannel,
   readPersistedBeamerState,
   writePersistedBeamerState,
+  type BeamerChannelHandle,
   type BeamerSyncAction,
+  type BeamerSyncCommand,
   type BeamerSyncState,
+  type DemoSyncAction,
+  type WarmupSyncAction,
 } from "@/lib/beamerSync";
 import { DEFAULT_MODULE_ID, fetchCatalog, fetchModuleData } from "@/lib/moduleLoader";
+import { normalizeLiveFacilitatorConfig } from "@/lib/normalizeFacilitator";
 import { computePhaseGroupMinutes, scalePhasesExact } from "@/lib/scalePhases";
-import { playTestGong } from "@/lib/soundFx";
-import type { BeamerStageMode, ModuleCatalogEntry, WorkshopDataset } from "@/types/workshop";
+import type {
+  BeamerStageMode,
+  ModuleCatalogEntry,
+  PhaseItem,
+  WorkshopDataset,
+} from "@/types/workshop";
+
+const DEFAULT_NEUTRAL_OUTRO_BANNER = "72h-Anker & eigene Team-Regel für den nächsten Werktag";
+const DEFAULT_RAG_COUNT = 6;
+
+interface LanInterfaceEntry {
+  address: string;
+  name: string;
+  kind: "lan" | "vpn" | "virtual" | "other";
+}
+
+interface LanInfoResponse {
+  host?: string;
+  port?: number;
+  isLanBound?: boolean;
+  lanUrls?: string[];
+  interfaces?: LanInterfaceEntry[];
+}
 
 function formatMMSS(sec: number): string {
   const safe = Math.max(0, Math.floor(sec));
   const m = Math.floor(safe / 60);
   const s = safe % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function openBeamerStageWindow(hash: string) {
+  if (typeof window === "undefined") return;
+  const w = window.open(hash, "v7-beamer-stage");
+  if (w) {
+    w.opener = null;
+    w.focus();
+  }
 }
 
 const MODE_OPTIONS: { id: BeamerStageMode; num: string; label: string }[] = [
@@ -69,44 +109,6 @@ const DEMO_QUESTIONS: { id: BeamerSyncState["demoQuestionKey"]; label: string }[
   { id: "q1", label: "Q1 · Detail" },
 ];
 
-const RUNBOOK_BLOCKS = [
-  {
-    id: "warmup",
-    badge: "Min. 00–03 · 0: Warm-Up",
-    title: "BCG 758-Consultant Jagged Frontier + Two Truths & an AI Lie",
-    script:
-      "„KI liefert +40 % bessere Ergebnisse innerhalb ihrer Grenze — aber −19 Prozentpunkte schlechter außerhalb, wenn wir blind vertrauen. Welche dieser 3 Aussagen ist erfunden? Kurzes Handzeichen!“",
-  },
-  {
-    id: "demo",
-    badge: "Min. 03–10 · 2: Demo (q3 → q4 → Live-Check)",
-    title: "Fangfrage zuerst, dann Kontext-Check & Vault-Audit",
-    script:
-      "„Startet auf Q3 (Fangfrage): Space zeigt Stufe 1 (rät frei) → Stufe 2 ([Nicht in Quelle]) → Stufe 3 (_index.md). Danach Q4 (lokaler Wert schlägt Trainingswissen), dann Shift+6 für einen spontanen Live-Check + lint_vault!“",
-  },
-  {
-    id: "aha",
-    badge: "Min. 10–25 · Phase 2: Aha-Kern",
-    title: "Alle am gleichen Fall · Hallucination Bounty + Compound Rule",
-    script:
-      "„Kein Split im Raum! Erst 4 Min. Hallucination Bounty (wer entlarvt den Fehler zuerst mit Dateiname?), dann Faded Guardrail Template gemeinsam reparieren, am Ende 1 Fehler = 1 dauerhafte Regel formulieren.“",
-  },
-  {
-    id: "praxis",
-    badge: "Min. 25–50 · Phase 3: Praxis-Sprint",
-    title: "Live Focus Lanes (Browser vs. IDE/Agent) + Min-43/48 Validator-Cue",
-    script:
-      "„Grüner Zettel = läuft, roter Zettel = stille Hilfe! In 3er-Tischen alle 6 Min. Driver/Architect/Critic rotieren. Bei 7 Min. Restzeit (Min. 43/48): Alle kopieren den Zwischenstand in Schritt 04 in den OutputValidator!“",
-  },
-  {
-    id: "debrief",
-    badge: "Min. 50–60 · 4: Outro & Showdown",
-    title: "2-Min. Peer Audit + Prompt Battle + W³ + Montag 2×2",
-    script:
-      "„2 Min. Nachbar-Audit (4 binäre Checks), 3 Min. Side-by-Side Prompt Battle (welcher Guardrail hat gestoppt?), dann What / So What / Now What, 2×2-Matrix & 72h-Commitment: Heute war Stunde 1 von 10!“",
-  },
-];
-
 const ROOM_TRIAGE_CARDS = [
   {
     title: "VPN / Firewall blockiert ChatGPT oder Claude.ai",
@@ -130,6 +132,63 @@ const ROOM_TRIAGE_CARDS = [
   },
 ];
 
+function buildDefaultBeamerState(
+  moduleId: string,
+  data: WorkshopDataset | null,
+  scaledPhases: PhaseItem[],
+  persisted?: Partial<BeamerSyncState> | null
+): BeamerSyncState {
+  const p = persisted || {};
+  const phaseIdx =
+    typeof p.phaseIdx === "number" && p.phaseIdx >= 0 && p.phaseIdx < Math.max(1, scaledPhases.length)
+      ? p.phaseIdx
+      : 0;
+  const fallbackSec = (scaledPhases[phaseIdx]?.durationMin || 10) * 60;
+  return {
+    moduleId,
+    stageMode: p.stageMode || "stage",
+    phaseIdx,
+    secondsLeft: typeof p.secondsLeft === "number" ? p.secondsLeft : fallbackSec,
+    overtimeSeconds: typeof p.overtimeSeconds === "number" ? p.overtimeSeconds : 0,
+    running: Boolean(p.running),
+    darkBeamer: Boolean(p.darkBeamer),
+    blankScreen: Boolean(p.blankScreen),
+    helpBannerVisible: Boolean(p.helpBannerVisible),
+    audioMuted: typeof p.audioMuted === "boolean" ? p.audioMuted : true,
+    solutionOpen: Boolean(p.solutionOpen),
+    outroView: p.outroView === "battle" ? "battle" : "debrief",
+    qrMode: p.qrMode === "local" ? "local" : "online",
+    qrModeExplicit: Boolean(p.qrModeExplicit),
+    selectedLanUrl: p.selectedLanUrl || "",
+    customLanUrl: p.customLanUrl || "",
+    warmupRoundIdx: typeof p.warmupRoundIdx === "number" ? p.warmupRoundIdx : 0,
+    warmupRevealed:
+      p.warmupRevealed && typeof p.warmupRevealed === "object" ? p.warmupRevealed : {},
+    demoTab: p.demoTab || "stages",
+    demoQuestionKey: p.demoQuestionKey || "q3",
+    demoRevealStep: typeof p.demoRevealStep === "number" ? p.demoRevealStep : 0,
+    q4Mutated: p.q4Mutated ?? true,
+    spotlightMethodIdx: typeof p.spotlightMethodIdx === "number" ? p.spotlightMethodIdx : 0,
+    methodSpotlightRevealed: Boolean(p.methodSpotlightRevealed),
+    layerRevealCount: typeof p.layerRevealCount === "number" ? p.layerRevealCount : 1,
+    mcpMode: p.mcpMode === "verify" ? "verify" : "search",
+    mcpTriggerPulse: typeof p.mcpTriggerPulse === "number" ? p.mcpTriggerPulse : 0,
+    graphWalkIdx: p.graphWalkIdx !== undefined ? p.graphWalkIdx : null,
+    overlay: {
+      unitLabel: p.overlay?.unitLabel || data?.eventOverlay?.unitLabel || data?.meta.cluster || "",
+      timeSlot: p.overlay?.timeSlot || data?.eventOverlay?.timeSlot || data?.meta.timeSlot || "",
+      outroBanner:
+        p.overlay?.outroBanner ||
+        data?.eventOverlay?.outroBanner ||
+        DEFAULT_NEUTRAL_OUTRO_BANNER,
+      organizerNote: p.overlay?.organizerNote || data?.eventOverlay?.organizerNote || "",
+      roomHint: p.overlay?.roomHint || data?.eventOverlay?.roomHint || "",
+      durationPresetMin: p.overlay?.durationPresetMin ?? null,
+    },
+    updatedAt: p.updatedAt || Date.now(),
+  };
+}
+
 export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
   const safeModuleId = moduleId || DEFAULT_MODULE_ID;
   const [data, setData] = useState<WorkshopDataset | null>(null);
@@ -138,56 +197,65 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
   const [liveState, setLiveState] = useState<BeamerSyncState | null>(() => {
     const p = readPersistedBeamerState(safeModuleId);
     if (!p) return null;
-    return {
-      moduleId: safeModuleId,
-      stageMode: p.stageMode || "stage",
-      phaseIdx: typeof p.phaseIdx === "number" ? p.phaseIdx : 0,
-      secondsLeft: typeof p.secondsLeft === "number" ? p.secondsLeft : 600,
-      overtimeSeconds: typeof p.overtimeSeconds === "number" ? p.overtimeSeconds : 0,
-      running: Boolean(p.running),
-      darkBeamer: Boolean(p.darkBeamer),
-      blankScreen: Boolean(p.blankScreen),
-      helpBannerVisible: Boolean(p.helpBannerVisible),
-      demoTab: p.demoTab || "stages",
-      demoQuestionKey: p.demoQuestionKey || "q3",
-      demoRevealStep: typeof p.demoRevealStep === "number" ? p.demoRevealStep : 0,
-      q4Mutated: p.q4Mutated ?? true,
-      overlay: {
-        unitLabel: p.overlay?.unitLabel || "",
-        timeSlot: p.overlay?.timeSlot || "",
-        outroBanner: p.overlay?.outroBanner || "",
-        organizerNote: p.overlay?.organizerNote || "",
-        roomHint: p.overlay?.roomHint || "",
-        durationPresetMin: p.overlay?.durationPresetMin ?? null,
-      },
-      updatedAt: p.updatedAt || Date.now(),
-    };
+    return buildDefaultBeamerState(safeModuleId, null, [], p);
   });
   const [resetArmed, setResetArmed] = useState(false);
   const [channelConnected, setChannelConnected] = useState(false);
+  const [lanInfo, setLanInfo] = useState<LanInfoResponse | null>(null);
 
-  const channel = useMemo(
-    () =>
-      createBeamerChannel((msg) => {
-        if (msg.type === "STATE_SNAPSHOT") {
-          setChannelConnected(true);
-          if (!msg.state.moduleId || msg.state.moduleId === safeModuleId) {
-            setLiveState(msg.state);
-          }
-        }
-      }),
-    [safeModuleId]
-  );
+  const channelRef = useRef<BeamerChannelHandle | null>(null);
+  const safeModuleIdRef = useRef(safeModuleId);
+  safeModuleIdRef.current = safeModuleId;
 
+  // Fetch /api/lan-info whenever not on GitHub Pages so Offline-LAN NIC selector stays available in Presenter too
   useEffect(() => {
-    channel.post({ type: "COMMAND", action: "REQUEST_SYNC" });
+    if (typeof window === "undefined") return;
+    if (window.location.hostname.endsWith("github.io")) return;
+    let active = true;
+    fetch("/api/lan-info")
+      .then((r) => {
+        const ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (!r.ok || !ct.includes("application/json")) return null;
+        return r.json();
+      })
+      .then((info: LanInfoResponse | null) => {
+        if (active && info && typeof info.isLanBound === "boolean") {
+          setLanInfo(info);
+        }
+      })
+      .catch(() => undefined);
     return () => {
-      channel.close();
+      active = false;
     };
-  }, [channel]);
+  }, []);
+
+  // StrictMode-safe channel lifecycle (created inside useEffect, never inside useMemo)
+  useEffect(() => {
+    const ch = createBeamerChannel((msg: BeamerSyncCommand) => {
+      if (msg.type !== "STATE_SNAPSHOT") return;
+      setChannelConnected(true);
+      const incomingMod = msg.state.moduleId;
+      if (incomingMod && incomingMod !== safeModuleIdRef.current) {
+        setLiveState(msg.state);
+        window.location.hash =
+          incomingMod === DEFAULT_MODULE_ID
+            ? "#/beamer-presenter"
+            : `#/m/${incomingMod}/beamer-presenter`;
+        return;
+      }
+      setLiveState(msg.state);
+    });
+    channelRef.current = ch;
+    ch.post({ type: "COMMAND", action: "REQUEST_SYNC" });
+    return () => {
+      ch.close();
+      channelRef.current = null;
+    };
+  }, [safeModuleId]);
 
   useEffect(() => {
     let active = true;
+    setLoadError(null);
     fetchModuleData(safeModuleId)
       .then((loaded) => {
         if (active) setData(loaded);
@@ -211,42 +279,447 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
     return () => window.clearTimeout(t);
   }, [resetArmed]);
 
+  const baseTotalDuration = useMemo(
+    () => (data ? data.phases.reduce((sum, p) => sum + p.durationMin, 0) || 60 : 60),
+    [data]
+  );
+
   const scaledPhases = useMemo(() => {
     if (!data) return [];
-    const baseTotal = data.phases.reduce((sum, p) => sum + p.durationMin, 0) || 60;
-    const target = liveState?.overlay?.durationPresetMin || baseTotal;
+    const target = liveState?.overlay?.durationPresetMin || baseTotalDuration;
     return scalePhasesExact(data.phases, target);
-  }, [data, liveState?.overlay?.durationPresetMin]);
+  }, [baseTotalDuration, data, liveState?.overlay?.durationPresetMin]);
 
   const groupMins = useMemo(() => computePhaseGroupMinutes(scaledPhases), [scaledPhases]);
 
-  const sendCommand = useCallback(
-    (action: BeamerSyncAction, payload?: Partial<BeamerSyncState>) => {
-      if (action === "TEST_GONG") {
-        playTestGong();
-      }
-      channel.post({ type: "COMMAND", action, payload });
+  const runbookBlocks = useMemo(() => {
+    const pad = (n: number) => String(Math.max(0, Math.round(n))).padStart(2, "0");
+    const demoTotal = groupMins.demo;
+    const warmupMin = Math.max(1, Math.round(demoTotal * 0.3));
+    const demoMin = Math.max(1, demoTotal - warmupMin);
+    const ahaEnd = demoTotal + groupMins["aha-kern"];
+    const praxisMin = groupMins["praxis-pfad"];
+    const praxisEnd = ahaEnd + praxisMin;
+    const validatorRestMin = Math.max(1, Math.round(Math.min(7, praxisMin * 0.3)));
+    const validatorCueAt = Math.max(ahaEnd + 1, praxisEnd - validatorRestMin);
+    const debriefEnd = praxisEnd + groupMins.debrief;
 
-      // Optimistically mirror into local state & storage so console works even standalone
+    return [
+      {
+        id: "warmup",
+        badge: `Min. 00–${pad(warmupMin)} (${warmupMin} Min.) · 0: Warm-Up`,
+        title: "BCG / Kontext-Effekt + Two Truths & an AI Lie",
+        script:
+          "„KI liefert +40 % bessere Ergebnisse innerhalb ihrer Grenze — aber −19 Prozentpunkte schlechter außerhalb, wenn wir blind vertrauen. Welche dieser 3 Aussagen ist erfunden? Kurzes Handzeichen!“",
+      },
+      {
+        id: "demo",
+        badge: `Min. ${pad(warmupMin)}–${pad(demoTotal)} (${demoMin} Min.) · 2: Demo (q3 → q4 → Live-Check)`,
+        title: "Fangfrage zuerst, dann Kontext-Check & Vault-Audit",
+        script:
+          "„Startet auf Q3 (Fangfrage): Space zeigt Stufe 1 (rät frei) → Stufe 2 ([Nicht in Quelle]) → Stufe 3 (_index.md). Danach Q4 (lokaler Wert schlägt Trainingswissen), dann Shift+6 für einen spontanen Live-Check + lint_vault!“",
+      },
+      {
+        id: "aha",
+        badge: `Min. ${pad(demoTotal)}–${pad(ahaEnd)} (${groupMins["aha-kern"]} Min.) · Phase 2: Aha-Kern`,
+        title: "Alle am gleichen Fall · Hallucination Bounty + Compound Rule",
+        script:
+          "„Kein Split im Raum! Erst 4 Min. Hallucination Bounty (wer entlarvt den Fehler zuerst mit Dateiname?), dann Faded Guardrail Template gemeinsam reparieren, am Ende 1 Fehler = 1 dauerhafte Regel formulieren.“",
+      },
+      {
+        id: "praxis",
+        badge: `Min. ${pad(ahaEnd)}–${pad(praxisEnd)} (${praxisMin} Min.) · Phase 3: Praxis-Sprint`,
+        title: `Live Focus Lanes (Browser vs. IDE/Agent) + Min-${validatorCueAt} Validator-Cue`,
+        script: `„Grüner Zettel = läuft, roter Zettel = stille Hilfe! In 3er-Tischen alle 6 Min. Driver/Architect/Critic rotieren. Bei ${validatorRestMin} Min. Restzeit (Min. ${validatorCueAt}): Alle kopieren den Zwischenstand in Schritt 04 in den OutputValidator!“`,
+      },
+      {
+        id: "debrief",
+        badge: `Min. ${pad(praxisEnd)}–${pad(debriefEnd)} (${groupMins.debrief} Min.) · 4: Outro & Showdown`,
+        title: "2-Min. Peer Audit + Prompt Battle + W³ + Montag 2×2",
+        script:
+          "„2 Min. Nachbar-Audit (4 binäre Checks), 3 Min. Side-by-Side Prompt Battle (welcher Guardrail hat gestoppt?), dann What / So What / Now What, 2×2-Matrix & 72h-Commitment: Heute war Stunde 1 von 10!“",
+      },
+    ];
+  }, [groupMins]);
+
+  const sendCommand = useCallback(
+    (
+      action: Exclude<BeamerSyncAction, "REQUEST_SYNC">,
+      options?: {
+        payload?: Partial<BeamerSyncState>;
+        warmupAction?: WarmupSyncAction;
+        demoAction?: DemoSyncAction;
+      }
+    ) => {
+      const payload = options?.payload;
+      channelRef.current?.post({
+        type: "COMMAND",
+        action,
+        ...(payload ? { payload } : {}),
+        ...(options?.warmupAction ? { warmupAction: options.warmupAction } : {}),
+        ...(options?.demoAction ? { demoAction: options.demoAction } : {}),
+      });
+
+      if (action === "TEST_GONG" || action === "SWITCH_MODULE") {
+        return;
+      }
+
+      if (action === "RESET_SESSION") {
+        clearPersistedBeamerState(safeModuleId, true);
+        const freshBase = buildDefaultBeamerState(safeModuleId, data, scalePhasesExact(data?.phases || [], baseTotalDuration));
+        freshBase.qrMode = lanInfo?.isLanBound ? "local" : "online";
+        freshBase.selectedLanUrl = lanInfo?.isLanBound ? lanInfo.lanUrls?.[0] || "" : "";
+        setLiveState(freshBase);
+        return;
+      }
+
+      // Optimistically mirror into local state & storage even on cold start (liveState === null)
       setLiveState((prev) => {
-        if (!prev) return prev;
+        const base =
+          prev || buildDefaultBeamerState(safeModuleId, data, scaledPhases, readPersistedBeamerState(safeModuleId));
         const next: BeamerSyncState = {
-          ...prev,
-          ...payload,
+          ...base,
+          ...(payload || {}),
+          overlay: {
+            ...base.overlay,
+            ...(payload?.overlay || {}),
+          },
           updatedAt: Date.now(),
         };
-        if (action === "TOGGLE_THEME") next.darkBeamer = !prev.darkBeamer;
-        if (action === "TOGGLE_BLANK") next.blankScreen = !prev.blankScreen;
-        if (action === "TOGGLE_HELP_BANNER") next.helpBannerVisible = !prev.helpBannerVisible;
-        if (action === "TOGGLE_RUN") next.running = !prev.running;
-        if (action === "ADD_MIN") next.secondsLeft = prev.secondsLeft + 60;
-        if (action === "SUB_MIN") next.secondsLeft = Math.max(0, prev.secondsLeft - 60);
+        if (action === "TOGGLE_THEME") next.darkBeamer = !base.darkBeamer;
+        if (action === "TOGGLE_BLANK") next.blankScreen = !base.blankScreen;
+        if (action === "TOGGLE_HELP_BANNER") next.helpBannerVisible = !base.helpBannerVisible;
+        if (action === "TOGGLE_MUTE") next.audioMuted = !base.audioMuted;
+        if (action === "TOGGLE_SOLUTION") next.solutionOpen = !base.solutionOpen;
+        if (action === "TOGGLE_RUN") next.running = !base.running;
+        if (action === "ADD_MIN") {
+          if (base.overtimeSeconds >= 60) {
+            next.overtimeSeconds = base.overtimeSeconds - 60;
+          } else {
+            next.secondsLeft = base.secondsLeft + (60 - base.overtimeSeconds);
+            next.overtimeSeconds = 0;
+          }
+        }
+        if (action === "SUB_MIN") next.secondsLeft = Math.max(0, base.secondsLeft - 60);
+        if (action === "PREV_PHASE") {
+          const prevIdx = Math.max(0, base.phaseIdx - 1);
+          next.phaseIdx = prevIdx;
+          next.running = false;
+          next.overtimeSeconds = 0;
+          next.secondsLeft = (scaledPhases[prevIdx]?.durationMin || 10) * 60;
+          next.solutionOpen = false;
+        }
+        if (action === "NEXT_PHASE") {
+          const nextIdx = Math.min(Math.max(0, scaledPhases.length - 1), base.phaseIdx + 1);
+          next.phaseIdx = nextIdx;
+          next.running = false;
+          next.overtimeSeconds = 0;
+          next.secondsLeft = (scaledPhases[nextIdx]?.durationMin || 10) * 60;
+          next.solutionOpen = false;
+        }
+        if (action === "RESET_TIMER") {
+          next.running = false;
+          next.overtimeSeconds = 0;
+          next.secondsLeft = (scaledPhases[base.phaseIdx]?.durationMin || 10) * 60;
+        }
+        if (action === "SET_OUTRO_VIEW" && payload?.outroView) {
+          next.outroView = payload.outroView;
+        }
+        if (action === "SET_QR_MODE" && payload?.qrMode) {
+          next.qrMode = payload.qrMode;
+          next.qrModeExplicit = true;
+        }
+        if (action === "SET_LAN_URL") {
+          if (payload?.selectedLanUrl !== undefined) next.selectedLanUrl = payload.selectedLanUrl;
+          if (payload?.customLanUrl !== undefined) next.customLanUrl = payload.customLanUrl;
+        }
+        if (action === "SET_DURATION_PRESET" && typeof payload?.overlay?.durationPresetMin === "number") {
+          const presetMin = payload.overlay.durationPresetMin;
+          next.overlay.durationPresetMin = presetMin;
+          if (data) {
+            const nextScaled = scalePhasesExact(data.phases, presetMin);
+            next.secondsLeft = (nextScaled[base.phaseIdx]?.durationMin || 10) * 60;
+          }
+          next.running = false;
+          next.overtimeSeconds = 0;
+        }
+        if (action === "WARMUP_ACTION" && options?.warmupAction) {
+          const wa = options.warmupAction;
+          if (wa.type === "SET_ROUND") {
+            next.warmupRoundIdx = wa.roundIdx;
+            next.warmupRevealed = {};
+          } else if (wa.type === "TOGGLE_STATEMENT") {
+            next.warmupRevealed = {
+              ...base.warmupRevealed,
+              [wa.idx]: !base.warmupRevealed[wa.idx],
+            };
+          } else if (wa.type === "REVEAL_ALL") {
+            const all: Record<number, boolean> = {};
+            for (let i = 0; i < wa.count; i++) all[i] = true;
+            next.warmupRevealed = all;
+          } else if (wa.type === "RESET") {
+            next.warmupRevealed = {};
+          }
+        }
+        if (action === "DEMO_ACTION" && options?.demoAction) {
+          const da = options.demoAction;
+          const ragLen = data?.taxonomy?.ragWalkSteps?.length || DEFAULT_RAG_COUNT;
+          const methodsLen = Math.max(1, data?.promptMethods.length || 4);
+          const layersLen = Math.max(1, data?.architectureLayers.length || 5);
+          if (da.type === "SET_METHOD") {
+            next.stageMode = "demo";
+            next.demoTab = "methods";
+            next.spotlightMethodIdx = da.idx;
+            next.methodSpotlightRevealed = false;
+          } else if (da.type === "TOGGLE_METHOD_REVEAL") {
+            next.stageMode = "demo";
+            next.demoTab = "methods";
+            next.methodSpotlightRevealed = !base.methodSpotlightRevealed;
+          } else if (da.type === "SET_LAYER_COUNT") {
+            next.stageMode = "demo";
+            next.demoTab = "layers";
+            next.layerRevealCount = da.count;
+          } else if (da.type === "MCP_TRIGGER") {
+            next.stageMode = "demo";
+            next.demoTab = "mcp";
+            next.mcpTriggerPulse = base.mcpTriggerPulse + 1;
+          } else if (da.type === "SET_MCP_MODE") {
+            next.stageMode = "demo";
+            next.demoTab = "mcp";
+            next.mcpMode = da.mode;
+          } else if (da.type === "GRAPH_STEP") {
+            next.stageMode = "demo";
+            next.demoTab = "graph";
+            next.graphWalkIdx = da.idx;
+          } else if (da.type === "ADVANCE") {
+            if (base.demoTab === "stages") {
+              if (base.demoRevealStep < 3) {
+                next.demoRevealStep = base.demoRevealStep + 1;
+              } else {
+                const cycle: BeamerSyncState["demoQuestionKey"][] = ["q3", "q4", "q2", "q1"];
+                next.demoQuestionKey = cycle[(cycle.indexOf(base.demoQuestionKey) + 1) % cycle.length];
+                next.demoRevealStep = 0;
+              }
+            } else if (base.demoTab === "methods") {
+              if (!base.methodSpotlightRevealed) next.methodSpotlightRevealed = true;
+              else {
+                next.spotlightMethodIdx = (base.spotlightMethodIdx + 1) % methodsLen;
+                next.methodSpotlightRevealed = false;
+              }
+            } else if (base.demoTab === "layers") {
+              next.layerRevealCount = base.layerRevealCount >= layersLen ? 1 : base.layerRevealCount + 1;
+            } else if (base.demoTab === "graph") {
+              next.graphWalkIdx = base.graphWalkIdx === null ? 0 : (base.graphWalkIdx + 1) % ragLen;
+            } else if (base.demoTab === "mcp") {
+              next.mcpTriggerPulse = base.mcpTriggerPulse + 1;
+            }
+          } else if (da.type === "RETREAT") {
+            if (base.demoTab === "stages") {
+              if (base.demoRevealStep > 0) {
+                next.demoRevealStep = base.demoRevealStep - 1;
+              } else {
+                const cycle: BeamerSyncState["demoQuestionKey"][] = ["q3", "q4", "q2", "q1"];
+                next.demoQuestionKey =
+                  cycle[(cycle.indexOf(base.demoQuestionKey) - 1 + cycle.length) % cycle.length];
+                next.demoRevealStep = 0;
+              }
+            } else if (base.demoTab === "methods") {
+              next.spotlightMethodIdx = (base.spotlightMethodIdx - 1 + methodsLen) % methodsLen;
+              next.methodSpotlightRevealed = false;
+            } else if (base.demoTab === "layers") {
+              next.layerRevealCount = Math.max(1, base.layerRevealCount - 1);
+            } else if (base.demoTab === "graph") {
+              next.graphWalkIdx =
+                base.graphWalkIdx === null ? 0 : (base.graphWalkIdx - 1 + ragLen) % ragLen;
+            }
+          }
+        }
         writePersistedBeamerState(safeModuleId, next);
         return next;
       });
     },
-    [channel, safeModuleId]
+    [baseTotalDuration, data, lanInfo, safeModuleId, scaledPhases]
   );
+
+  const effectiveState: BeamerSyncState = useMemo(
+    () =>
+      liveState ||
+      buildDefaultBeamerState(safeModuleId, data, scaledPhases, readPersistedBeamerState(safeModuleId)),
+    [data, liveState, safeModuleId, scaledPhases]
+  );
+
+  const effectiveStateRef = useRef(effectiveState);
+  effectiveStateRef.current = effectiveState;
+  const sendCommandRef = useRef(sendCommand);
+  sendCommandRef.current = sendCommand;
+
+  // Keyboard & presentation clicker shortcuts matching Stage rules
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      const st = effectiveStateRef.current;
+      const send = sendCommandRef.current;
+
+      if (e.shiftKey && e.code.startsWith("Digit")) {
+        const idx = Number(e.code.replace("Digit", "")) - 1;
+        if (idx >= 0 && idx < DEMO_TABS.length) {
+          e.preventDefault();
+          send("PATCH_STATE", {
+            payload: { stageMode: "demo", demoTab: DEMO_TABS[idx].id },
+          });
+          return;
+        }
+      }
+
+      if (e.key === "0") {
+        send("PATCH_STATE", { payload: { stageMode: "warmup" } });
+      } else if (e.key === "1") {
+        send("PATCH_STATE", { payload: { stageMode: "stage" } });
+      } else if (e.key === "2") {
+        send("PATCH_STATE", { payload: { stageMode: "demo" } });
+      } else if (e.key === "3") {
+        send("PATCH_STATE", { payload: { stageMode: "qr" } });
+      } else if (e.key === "4") {
+        send("PATCH_STATE", { payload: { stageMode: "outro" } });
+      } else if (e.key === "b" || e.key === "B" || e.key === ".") {
+        e.preventDefault();
+        send("TOGGLE_BLANK");
+      } else if (e.key === "t" || e.key === "T") {
+        send("TOGGLE_THEME");
+      } else if (e.key === "m" || e.key === "M") {
+        send("TOGGLE_MUTE");
+      } else if (e.key === "s" || e.key === "S") {
+        if (st.stageMode === "stage") {
+          e.preventDefault();
+          send("TOGGLE_SOLUTION");
+        }
+      } else if (e.key === "r" || e.key === "R") {
+        if (st.running && !resetArmed) {
+          setResetArmed(true);
+        } else {
+          setResetArmed(false);
+          send("RESET_TIMER");
+        }
+      } else if (e.key === "+" || e.key === "=") {
+        send("ADD_MIN");
+      } else if (e.key === "-") {
+        send("SUB_MIN");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        if (st.stageMode === "demo") {
+          const methodsLen = Math.max(1, data?.promptMethods.length || 4);
+          if (st.demoTab === "methods") {
+            if (st.spotlightMethodIdx < methodsLen - 1) {
+              send("DEMO_ACTION", {
+                demoAction: { type: "SET_METHOD", idx: st.spotlightMethodIdx + 1 },
+              });
+            } else {
+              send("PATCH_STATE", { payload: { demoTab: "layers" } });
+            }
+          } else {
+            const cur = DEMO_TABS.findIndex((t) => t.id === st.demoTab);
+            const nextTab = DEMO_TABS[(cur + 1) % DEMO_TABS.length].id;
+            send("PATCH_STATE", {
+              payload: {
+                demoTab: nextTab,
+                ...(nextTab === "methods"
+                  ? { spotlightMethodIdx: 0, methodSpotlightRevealed: false }
+                  : {}),
+              },
+            });
+          }
+        } else if (st.stageMode === "stage") {
+          send("NEXT_PHASE");
+        }
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        if (st.stageMode === "demo") {
+          const methodsLen = Math.max(1, data?.promptMethods.length || 4);
+          if (st.demoTab === "methods") {
+            if (st.spotlightMethodIdx > 0) {
+              send("DEMO_ACTION", {
+                demoAction: { type: "SET_METHOD", idx: st.spotlightMethodIdx - 1 },
+              });
+            } else {
+              send("PATCH_STATE", { payload: { demoTab: "stages" } });
+            }
+          } else {
+            const cur = DEMO_TABS.findIndex((t) => t.id === st.demoTab);
+            const prevTab = DEMO_TABS[(cur - 1 + DEMO_TABS.length) % DEMO_TABS.length].id;
+            send("PATCH_STATE", {
+              payload: {
+                demoTab: prevTab,
+                ...(prevTab === "methods"
+                  ? { spotlightMethodIdx: methodsLen - 1, methodSpotlightRevealed: false }
+                  : {}),
+              },
+            });
+          }
+        } else if (st.stageMode === "stage") {
+          send("PREV_PHASE");
+        }
+      } else if (e.key === "PageDown") {
+        e.preventDefault();
+        if (st.stageMode === "demo") {
+          send("DEMO_ACTION", { demoAction: { type: "ADVANCE" } });
+        } else if (st.stageMode === "stage") {
+          send("NEXT_PHASE");
+        }
+      } else if (e.key === "PageUp") {
+        e.preventDefault();
+        if (st.stageMode === "demo") {
+          send("DEMO_ACTION", { demoAction: { type: "RETREAT" } });
+        } else if (st.stageMode === "stage") {
+          send("PREV_PHASE");
+        }
+      } else if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
+        if (st.stageMode === "stage") {
+          send("TOGGLE_RUN");
+        } else if (st.stageMode === "demo") {
+          send("DEMO_ACTION", { demoAction: { type: "ADVANCE" } });
+        }
+      } else if ((e.key === "n" || e.key === "N") && st.stageMode === "demo") {
+        e.preventDefault();
+        send("DEMO_ACTION", { demoAction: { type: "ADVANCE" } });
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [data?.promptMethods.length, resetArmed]);
+
+  const warmupSets = useMemo(
+    () => (data ? normalizeLiveFacilitatorConfig(data.liveFacilitatorConfig).twoTruthsSets : []),
+    [data]
+  );
+
+  const lanOptions = useMemo(() => {
+    if (!lanInfo?.isLanBound) return [] as { url: string; label: string }[];
+    const proto = typeof window !== "undefined" ? window.location.protocol : "http:";
+    const port =
+      lanInfo.port ||
+      (typeof window !== "undefined" && window.location.port ? Number(window.location.port) : 3777);
+    if (lanInfo.interfaces?.length) {
+      return lanInfo.interfaces.map((iface) => ({
+        url: `${proto}//${iface.address}:${port}`,
+        label: `${iface.address} (${iface.name}${
+          iface.kind === "vpn" ? " · VPN" : iface.kind === "virtual" ? " · Virtuell" : ""
+        })`,
+      }));
+    }
+    return (lanInfo.lanUrls || []).map((url) => ({ url, label: url }));
+  }, [lanInfo]);
 
   if (loadError) {
     return (
@@ -267,36 +740,14 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
     );
   }
 
-  const effectiveState: BeamerSyncState = liveState || {
-    moduleId: safeModuleId,
-    stageMode: "stage",
-    phaseIdx: 0,
-    secondsLeft: (scaledPhases[0]?.durationMin || 10) * 60,
-    overtimeSeconds: 0,
-    running: false,
-    darkBeamer: false,
-    blankScreen: false,
-    helpBannerVisible: false,
-    demoTab: "stages",
-    demoQuestionKey: "q3",
-    demoRevealStep: 0,
-    q4Mutated: true,
-    overlay: {
-      unitLabel: data.eventOverlay?.unitLabel || data.meta.cluster,
-      timeSlot: data.eventOverlay?.timeSlot || data.meta.timeSlot,
-      outroBanner: data.eventOverlay?.outroBanner || "",
-      organizerNote: data.eventOverlay?.organizerNote || "",
-      roomHint: data.eventOverlay?.roomHint || "",
-      durationPresetMin: null,
-    },
-    updatedAt: Date.now(),
-  };
-
   const activePhase = scaledPhases[effectiveState.phaseIdx] || scaledPhases[0];
   const nextPhase = scaledPhases[effectiveState.phaseIdx + 1] || null;
+  const targetQuestionId =
+    effectiveState.stageMode === "demo"
+      ? effectiveState.demoQuestionKey
+      : activePhase?.activeQuestionId;
   const activeQuestion =
-    data.testQuestions.find((q) => q.id === activePhase?.activeQuestionId) ||
-    data.testQuestions[0];
+    data.testQuestions.find((q) => q.id === targetQuestionId) || data.testQuestions[0];
 
   const totalScheduleSec = scaledPhases.reduce((s, p) => s + p.durationMin * 60, 0) || 3600;
   const completedBeforeSec = scaledPhases
@@ -311,12 +762,14 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
   );
 
   const beamerHash = safeModuleId === DEFAULT_MODULE_ID ? "#/beamer" : `#/m/${safeModuleId}/beamer`;
+  const activeDurationPreset = effectiveState.overlay.durationPresetMin || baseTotalDuration;
+  const activeWarmupSet = warmupSets[effectiveState.warmupRoundIdx % Math.max(1, warmupSets.length)];
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
       {/* Private Trainer Header */}
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b bg-card/95 px-4 py-2.5 backdrop-blur-md lg:px-6">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-2 border-b bg-card/95 px-4 py-2.5 backdrop-blur-md lg:px-6">
+        <div className="flex flex-wrap items-center gap-2">
           <Virtual7Logo compact className="text-foreground" />
           <Badge variant="lime" className="font-mono text-xs font-extrabold">
             PRESENTER-KONSOLE (PRIVAT)
@@ -331,6 +784,7 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
               value={safeModuleId}
               onChange={(e) => {
                 const nextId = e.target.value;
+                sendCommand("SWITCH_MODULE", { payload: { moduleId: nextId } });
                 window.location.hash =
                   nextId === DEFAULT_MODULE_ID
                     ? "#/beamer-presenter"
@@ -347,13 +801,34 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button
+            type="button"
+            size="sm"
+            variant={effectiveState.audioMuted ? "outline" : "accent"}
+            aria-pressed={!effectiveState.audioMuted}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              sendCommand("TOGGLE_MUTE");
+            }}
+            className="gap-1 font-semibold"
+          >
+            {effectiveState.audioMuted ? (
+              <VolumeX className="h-4 w-4" />
+            ) : (
+              <Volume2 className="h-4 w-4" />
+            )}
+            <span>{effectiveState.audioMuted ? "Stumm (M)" : "Gong aktiv (M)"}</span>
+          </Button>
           <Button
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => sendCommand("TEST_GONG")}
-            className="gap-1.5 font-semibold"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              sendCommand("TEST_GONG");
+            }}
+            className="gap-1 font-semibold"
           >
             <Volume2 className="h-4 w-4 text-brand-ink" />
             <span>Gong testen</span>
@@ -362,8 +837,11 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => sendCommand("TOGGLE_THEME")}
-            className="gap-1.5 font-semibold"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              sendCommand("TOGGLE_THEME");
+            }}
+            className="gap-1 font-semibold"
           >
             {effectiveState.darkBeamer ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             <span>{effectiveState.darkBeamer ? "Tageslicht" : "Dunkel"}</span>
@@ -371,9 +849,25 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
           <Button
             type="button"
             size="sm"
+            variant="outline"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              sendCommand("RESET_SESSION");
+            }}
+            className="gap-1 font-semibold text-rose-700 hover:bg-rose-500/10 dark:text-rose-400"
+          >
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Session neu starten</span>
+          </Button>
+          <Button
+            type="button"
+            size="sm"
             variant="accent"
-            onClick={() => window.open(beamerHash, "v7-beamer-stage", "noopener")}
-            className="gap-1.5 font-bold"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              openBeamerStageWindow(beamerHash);
+            }}
+            className="gap-1 font-bold"
           >
             <ExternalLink className="h-4 w-4" />
             <span>Beamer öffnen</span>
@@ -439,7 +933,10 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 type="button"
                 size="sm"
                 variant={effectiveState.running ? "outline" : "accent"}
-                onClick={() => sendCommand("TOGGLE_RUN")}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  sendCommand("TOGGLE_RUN");
+                }}
                 className="gap-1.5 font-bold"
               >
                 {effectiveState.running ? (
@@ -458,7 +955,10 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => sendCommand("SUB_MIN")}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  sendCommand("SUB_MIN");
+                }}
                 className="gap-1 font-mono font-bold"
               >
                 <Minus className="h-3.5 w-3.5" />
@@ -468,7 +968,10 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => sendCommand("ADD_MIN")}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  sendCommand("ADD_MIN");
+                }}
                 className="gap-1 font-mono font-bold"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -478,7 +981,8 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 type="button"
                 size="sm"
                 variant={resetArmed ? "destructive" : "outline"}
-                onClick={() => {
+                onClick={(e) => {
+                  e.currentTarget.blur();
                   if (effectiveState.running && !resetArmed) {
                     setResetArmed(true);
                     return;
@@ -500,7 +1004,10 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                   size="sm"
                   variant="outline"
                   disabled={effectiveState.phaseIdx === 0}
-                  onClick={() => sendCommand("PREV_PHASE")}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    sendCommand("PREV_PHASE");
+                  }}
                 >
                   <ChevronLeft className="h-4 w-4" />
                   <span>Vorherige</span>
@@ -510,19 +1017,38 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                   size="sm"
                   variant="outline"
                   disabled={effectiveState.phaseIdx >= scaledPhases.length - 1}
-                  onClick={() => sendCommand("NEXT_PHASE")}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    sendCommand("NEXT_PHASE");
+                  }}
                 >
                   <span>Nächste Phase</span>
                   <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={effectiveState.solutionOpen ? "accent" : "outline"}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    sendCommand("TOGGLE_SOLUTION");
+                  }}
+                  className="gap-1"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                  <span>Lösung (S)</span>
+                </Button>
                 <Button
                   type="button"
                   size="sm"
                   variant={effectiveState.blankScreen ? "accent" : "outline"}
-                  onClick={() => sendCommand("TOGGLE_BLANK")}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    sendCommand("TOGGLE_BLANK");
+                  }}
                   className="gap-1"
                 >
                   <EyeOff className="h-3.5 w-3.5" />
@@ -532,7 +1058,10 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                   type="button"
                   size="sm"
                   variant={effectiveState.helpBannerVisible ? "accent" : "outline"}
-                  onClick={() => sendCommand("TOGGLE_HELP_BANNER")}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    sendCommand("TOGGLE_HELP_BANNER");
+                  }}
                   className="gap-1"
                 >
                   <Users className="h-3.5 w-3.5" />
@@ -540,9 +1069,36 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 </Button>
               </div>
             </div>
+
+            {/* Duration Presets */}
+            <div className="flex flex-wrap items-center gap-1.5 border-t pt-3">
+              <span className="text-xs font-semibold text-muted-foreground">Dauer-Preset:</span>
+              {[30, 45, 60, 90].map((minVal) => (
+                <button
+                  key={minVal}
+                  type="button"
+                  aria-pressed={activeDurationPreset === minVal}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    sendCommand("SET_DURATION_PRESET", {
+                      payload: {
+                        overlay: { ...effectiveState.overlay, durationPresetMin: minVal },
+                      },
+                    });
+                  }}
+                  className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                    activeDurationPreset === minVal
+                      ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                      : "bg-muted/40 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {minVal} Min.
+                </button>
+              ))}
+            </div>
           </div>
 
-          {/* Remote Beamer Mode & Demo Controls */}
+          {/* Remote Beamer Mode & Sub-Mode Controls */}
           <div className="card-elevated space-y-3 rounded-2xl border bg-card p-5">
             <div className="text-xs font-bold uppercase tracking-wider text-brand-ink">
               Bühnen-Modus fernsteuern
@@ -552,7 +1108,10 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 <button
                   key={m.id}
                   type="button"
-                  onClick={() => sendCommand("REQUEST_SYNC", { stageMode: m.id })}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    sendCommand("PATCH_STATE", { payload: { stageMode: m.id } });
+                  }}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
                     effectiveState.stageMode === m.id
                       ? "border-brand-lime bg-brand-lime text-brand-obsidian"
@@ -564,6 +1123,76 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
               ))}
             </div>
 
+            {/* Warm-Up Remote Controls */}
+            {effectiveState.stageMode === "warmup" && (
+              <div className="space-y-2 border-t pt-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Warm-Up · Two Truths fernsteuern
+                </div>
+                {warmupSets.length > 1 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {warmupSets.map((ws, idx) => (
+                      <button
+                        key={ws.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.currentTarget.blur();
+                          sendCommand("WARMUP_ACTION", {
+                            warmupAction: { type: "SET_ROUND", roundIdx: idx },
+                          });
+                        }}
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                          effectiveState.warmupRoundIdx % warmupSets.length === idx
+                            ? "border-brand-lime bg-secondary text-foreground"
+                            : "bg-muted/40 text-muted-foreground"
+                        }`}
+                      >
+                        Runde {idx + 1}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {[0, 1, 2].map((idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        sendCommand("WARMUP_ACTION", {
+                          warmupAction: { type: "TOGGLE_STATEMENT", idx },
+                        });
+                      }}
+                      className={`rounded-md border px-2.5 py-1 font-mono text-xs font-bold ${
+                        effectiveState.warmupRevealed[idx]
+                          ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                          : "bg-muted/40 text-muted-foreground"
+                      }`}
+                    >
+                      0{idx + 1}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      const count = activeWarmupSet?.statements.length || 3;
+                      const allOpen = Array.from({ length: count }).every(
+                        (_, i) => effectiveState.warmupRevealed[i]
+                      );
+                      sendCommand("WARMUP_ACTION", {
+                        warmupAction: allOpen ? { type: "RESET" } : { type: "REVEAL_ALL", count },
+                      });
+                    }}
+                    className="ml-auto rounded-md border bg-muted/50 px-2.5 py-1 text-xs font-semibold hover:border-brand-lime"
+                  >
+                    Alle auflösen / Verdecken
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Demo Remote Controls */}
             <div className="space-y-2 border-t pt-3">
               <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 Demo-Tab &amp; Frage
@@ -573,9 +1202,12 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                   <button
                     key={t.id}
                     type="button"
-                    onClick={() =>
-                      sendCommand("REQUEST_SYNC", { stageMode: "demo", demoTab: t.id })
-                    }
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("PATCH_STATE", {
+                        payload: { stageMode: "demo", demoTab: t.id },
+                      });
+                    }}
                     className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
                       effectiveState.stageMode === "demo" && effectiveState.demoTab === t.id
                         ? "border-brand-lime bg-secondary text-foreground"
@@ -591,14 +1223,17 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                   <button
                     key={q.id}
                     type="button"
-                    onClick={() =>
-                      sendCommand("REQUEST_SYNC", {
-                        stageMode: "demo",
-                        demoTab: "stages",
-                        demoQuestionKey: q.id,
-                        demoRevealStep: 0,
-                      })
-                    }
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("PATCH_STATE", {
+                        payload: {
+                          stageMode: "demo",
+                          demoTab: "stages",
+                          demoQuestionKey: q.id,
+                          demoRevealStep: 0,
+                        },
+                      });
+                    }}
                     className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
                       effectiveState.demoQuestionKey === q.id
                         ? "border-brand-lime bg-brand-lime/20 text-foreground"
@@ -615,13 +1250,16 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                   <button
                     key={step}
                     type="button"
-                    onClick={() =>
-                      sendCommand("REQUEST_SYNC", {
-                        stageMode: "demo",
-                        demoTab: "stages",
-                        demoRevealStep: step,
-                      })
-                    }
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("PATCH_STATE", {
+                        payload: {
+                          stageMode: "demo",
+                          demoTab: "stages",
+                          demoRevealStep: step,
+                        },
+                      });
+                    }}
                     className={`rounded-md border px-2.5 py-1 font-mono text-xs font-bold ${
                       effectiveState.demoRevealStep === step
                         ? "border-brand-lime bg-brand-lime text-brand-obsidian"
@@ -633,15 +1271,258 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 ))}
                 <button
                   type="button"
-                  onClick={() =>
-                    sendCommand("REQUEST_SYNC", { q4Mutated: !effectiveState.q4Mutated })
-                  }
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    sendCommand("PATCH_STATE", {
+                      payload: { q4Mutated: !effectiveState.q4Mutated },
+                    });
+                  }}
                   className="ml-auto rounded-md border bg-muted/50 px-2.5 py-1 text-xs font-semibold hover:border-brand-lime"
                 >
                   Q4: {effectiveState.q4Mutated ? "Mutiert (Test)" : "Original"}
                 </button>
               </div>
+
+              {/* Demo Tabs 2-5 Sub-Controls */}
+              {effectiveState.stageMode === "demo" && effectiveState.demoTab === "methods" && (
+                <div className="flex flex-wrap items-center gap-1.5 border-t pt-2">
+                  {data.promptMethods.map((m, idx) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        sendCommand("DEMO_ACTION", {
+                          demoAction: { type: "SET_METHOD", idx },
+                        });
+                      }}
+                      className={`rounded-md border px-2 py-1 text-xs font-semibold ${
+                        effectiveState.spotlightMethodIdx % data.promptMethods.length === idx
+                          ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                          : "bg-muted/40 text-muted-foreground"
+                      }`}
+                    >
+                      {m.name.split("(")[0].trim()}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("DEMO_ACTION", {
+                        demoAction: { type: "TOGGLE_METHOD_REVEAL" },
+                      });
+                    }}
+                    className="ml-auto rounded-md border bg-muted/50 px-2.5 py-1 text-xs font-semibold hover:border-brand-lime"
+                  >
+                    {effectiveState.methodSpotlightRevealed
+                      ? "Ergebnis verdecken"
+                      : "Ergebnis aufdecken"}
+                  </button>
+                </div>
+              )}
+
+              {effectiveState.stageMode === "demo" && effectiveState.demoTab === "layers" && (
+                <div className="flex flex-wrap items-center gap-1.5 border-t pt-2">
+                  <span className="text-xs font-semibold text-muted-foreground">Ebenen:</span>
+                  {data.architectureLayers.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        sendCommand("DEMO_ACTION", {
+                          demoAction: { type: "SET_LAYER_COUNT", count: idx + 1 },
+                        });
+                      }}
+                      className={`rounded-md border px-2.5 py-1 font-mono text-xs font-bold ${
+                        effectiveState.layerRevealCount === idx + 1
+                          ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                          : "bg-muted/40 text-muted-foreground"
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              {effectiveState.stageMode === "demo" && effectiveState.demoTab === "graph" && (
+                <div className="flex flex-wrap items-center gap-2 border-t pt-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      const ragLen = data.taxonomy?.ragWalkSteps?.length || DEFAULT_RAG_COUNT;
+                      const nextIdx =
+                        effectiveState.graphWalkIdx === null
+                          ? 0
+                          : (effectiveState.graphWalkIdx + 1) % ragLen;
+                      sendCommand("DEMO_ACTION", {
+                        demoAction: { type: "GRAPH_STEP", idx: nextIdx },
+                      });
+                    }}
+                  >
+                    Graph-Walk {effectiveState.graphWalkIdx === null ? "starten" : "weiter"}
+                  </Button>
+                  {effectiveState.graphWalkIdx !== null && (
+                    <span className="font-mono text-xs text-muted-foreground">
+                      Sprung {effectiveState.graphWalkIdx + 1}/
+                      {data.taxonomy?.ragWalkSteps?.length || DEFAULT_RAG_COUNT}
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {effectiveState.stageMode === "demo" && effectiveState.demoTab === "mcp" && (
+                <div className="flex flex-wrap items-center gap-1.5 border-t pt-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("DEMO_ACTION", {
+                        demoAction: { type: "SET_MCP_MODE", mode: "search" },
+                      });
+                    }}
+                    className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
+                      effectiveState.mcpMode === "search"
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    search_vault
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("DEMO_ACTION", {
+                        demoAction: { type: "SET_MCP_MODE", mode: "verify" },
+                      });
+                    }}
+                    className={`rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${
+                      effectiveState.mcpMode === "verify"
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    verify_claim
+                  </button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="accent"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("DEMO_ACTION", { demoAction: { type: "MCP_TRIGGER" } });
+                    }}
+                    className="ml-auto"
+                  >
+                    Paket senden
+                  </Button>
+                </div>
+              )}
             </div>
+
+            {/* QR Join Controls */}
+            {effectiveState.stageMode === "qr" && (
+              <div className="space-y-2 border-t pt-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <QrCode className="h-3.5 w-3.5 text-brand-ink" />
+                  <span>QR-Modus &amp; LAN-Adapter</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("SET_QR_MODE", { payload: { qrMode: "online" } });
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      effectiveState.qrMode === "online"
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    GitHub Pages
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("SET_QR_MODE", { payload: { qrMode: "local" } });
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      effectiveState.qrMode === "local"
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    Lokal / Offline-LAN
+                  </button>
+                </div>
+                {effectiveState.qrMode === "local" && lanOptions.length > 0 && (
+                  <select
+                    aria-label="Netzwerk-Adapter in Konsole wählen"
+                    value={effectiveState.selectedLanUrl || lanOptions[0].url}
+                    onChange={(e) =>
+                      sendCommand("SET_LAN_URL", {
+                        payload: { selectedLanUrl: e.target.value },
+                      })
+                    }
+                    className="h-8 w-full rounded-lg border bg-muted/60 px-2 font-mono text-xs font-semibold"
+                  >
+                    {lanOptions.map((opt) => (
+                      <option key={opt.url} value={opt.url}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+            )}
+
+            {/* Outro Toggle */}
+            {effectiveState.stageMode === "outro" && (
+              <div className="space-y-2 border-t pt-3">
+                <div className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  Outro-Ansicht
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("SET_OUTRO_VIEW", { payload: { outroView: "debrief" } });
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      effectiveState.outroView === "debrief"
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    Debrief (W³)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("SET_OUTRO_VIEW", { payload: { outroView: "battle" } });
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      effectiveState.outroView === "battle"
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    <Swords className="h-3.5 w-3.5" />
+                    <span>Showdown / Prompt-Battle</span>
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Private Room Disaster & Sticky-Note Triage */}
@@ -709,7 +1590,7 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
               <p className="text-sm text-muted-foreground">
                 {nextPhase
                   ? nextPhase.keyTakeaway
-                  : "2×2 Workflow Audit Matrix & 72h-Commitment einsammeln — Hour 1 of 10!"}
+                  : "2×2 Workflow Audit Matrix & 72h-Commitment einsammeln — Stunde 1 von 10!"}
               </p>
             </div>
           </div>
@@ -748,8 +1629,10 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
               </div>
               <a
                 href={beamerHash}
-                target="_blank"
-                rel="noreferrer"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openBeamerStageWindow(beamerHash);
+                }}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink hover:underline"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -758,7 +1641,7 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
             </div>
 
             <div className="space-y-2.5">
-              {RUNBOOK_BLOCKS.map((blk) => (
+              {runbookBlocks.map((blk) => (
                 <div key={blk.id} className="rounded-xl border bg-muted/30 p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-mono text-xs font-extrabold text-brand-ink">

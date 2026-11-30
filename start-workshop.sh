@@ -17,17 +17,20 @@ cd "$SCRIPT_DIR"
 PORT="${PORT:-3777}"
 APP_URL="http://127.0.0.1:${PORT}/"
 LAN_MODE=0
-NODE_ARGS=()
+LAN_HINT=""
+NODE_ARGS=("workshop-ui/server.mjs")
 PY_BIND="127.0.0.1"
 
-for arg in "$@"; do
-  case "$arg" in
+while [ "$#" -gt 0 ]; do
+  case "$1" in
     --lan)
       LAN_MODE=1
-      NODE_ARGS=("--lan")
+      LAN_HINT=" --lan"
+      NODE_ARGS=("workshop-ui/server.mjs" "--lan")
       PY_BIND="0.0.0.0"
       ;;
   esac
+  shift
 done
 
 echo ""
@@ -52,13 +55,13 @@ fi
 is_port_busy() {
   local port="$1"
   if command -v node >/dev/null 2>&1; then
-    node -e "const n=require('net');const s=n.createConnection({host:'127.0.0.1',port:${port}},()=>{s.end();process.exit(0);});s.on('error',()=>process.exit(1));setTimeout(()=>process.exit(1),500);" >/dev/null 2>&1
+    node -e "const n=require('net'),p=Number(process.argv[1]);if(!Number.isFinite(p)||p<=0)process.exit(1);const s=n.createConnection({host:'127.0.0.1',port:p},()=>{s.end();process.exit(0);});s.on('error',()=>process.exit(1));setTimeout(()=>process.exit(1),500);" "$port" >/dev/null 2>&1
     return $?
   elif command -v python3 >/dev/null 2>&1; then
-    python3 -c "import socket,sys;s=socket.socket();s.settimeout(0.5);sys.exit(0 if s.connect_ex(('127.0.0.1',${port}))==0 else 1)" >/dev/null 2>&1
+    python3 -c "import socket,sys;s=socket.socket();s.settimeout(0.5);sys.exit(0 if s.connect_ex(('127.0.0.1',int(sys.argv[1])))==0 else 1)" "$port" >/dev/null 2>&1
     return $?
   elif command -v python >/dev/null 2>&1; then
-    python -c "import socket,sys;s=socket.socket();s.settimeout(0.5);sys.exit(0 if s.connect_ex(('127.0.0.1',${port}))==0 else 1)" >/dev/null 2>&1
+    python -c "import socket,sys;s=socket.socket();s.settimeout(0.5);sys.exit(0 if s.connect_ex(('127.0.0.1',int(sys.argv[1])))==0 else 1)" "$port" >/dev/null 2>&1
     return $?
   fi
   return 1
@@ -66,7 +69,7 @@ is_port_busy() {
 
 if is_port_busy "$PORT"; then
   echo "[FEHLER] Port ${PORT} ist bereits belegt."
-  echo "Starte mit anderem Port, z. B.: PORT=3778 $0${LAN_MODE:+ --lan}"
+  echo "Starte mit anderem Port, z. B.: PORT=3778 $0${LAN_HINT}"
   exit 1
 fi
 
@@ -104,7 +107,7 @@ open_browser() {
 if command -v node >/dev/null 2>&1 && node -e "process.exit(parseInt(process.versions.node,10)>=18?0:1)" >/dev/null 2>&1; then
   echo "[OK] Node.js 18+ gefunden - starte statischen Offline-Backup-Server für Workshop-App (#/)..."
   open_browser "$APP_URL"
-  PORT="$PORT" exec node workshop-ui/server.mjs "${NODE_ARGS[@]}"
+  PORT="$PORT" exec node "${NODE_ARGS[@]}"
 elif command -v node >/dev/null 2>&1; then
   echo "[WARNUNG] Gefundenes Node.js ist älter als v18 - weiche auf Python-Backup aus..."
 fi

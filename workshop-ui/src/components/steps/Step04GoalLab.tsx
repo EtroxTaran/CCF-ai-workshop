@@ -12,19 +12,38 @@ import {
   MondayWorkflowAuditCard,
   type MondayPlanSnapshot,
 } from "@/components/guidance/MondayWorkflowAuditCard";
-import { OutputValidatorWidget } from "@/components/guidance/OutputValidatorWidget";
-import { PeerRubricModal } from "@/components/guidance/PeerRubricModal";
+import {
+  OutputValidatorWidget,
+  readStoredValidatorDraft,
+  type ValidatorDraftSnapshot,
+} from "@/components/guidance/OutputValidatorWidget";
+import {
+  PeerRubricModal,
+  readStoredPeerRubricAnswers,
+  type PeerRubricAnswers,
+} from "@/components/guidance/PeerRubricModal";
 import {
   WorkshopSummaryExport,
   type OutcomeGateStatus,
 } from "@/components/guidance/WorkshopSummaryExport";
 import { InBrowserCorpusLab } from "@/components/participant/InBrowserCorpusLab";
 import { McpConfigTabs } from "@/components/participant/McpConfigTabs";
+import {
+  PENDING_STEP4_TAB_KEY,
+  STEP4_TAB_EVENT,
+} from "@/components/participant/OutcomeGatesDrawer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { compactToCharLimit, MAX_SAFE_CLIPBOARD_CHARS } from "@/lib/compactPacks";
+import {
+  compactToCharLimit,
+  compactToM365Limit,
+  MAX_M365_COPILOT_CHARS,
+  MAX_SAFE_CLIPBOARD_CHARS,
+} from "@/lib/compactPacks";
 import { downloadMarkdownFile } from "@/lib/exportCorpusMd";
+import { normalizeLiveFacilitatorConfig } from "@/lib/normalizeFacilitator";
+import { useM365CompactMode } from "@/hooks/useWorkshopState";
 import type {
   ModuleValidationContext,
   OutputValidationResult,
@@ -35,7 +54,6 @@ import type {
   ExpressPackage,
   GoalId,
   GoalTrackSpec,
-  LiveFacilitatorConfig,
   ToolMode,
   ToolModeSpec,
   WorkshopDataset,
@@ -85,6 +103,24 @@ export interface Step04GoalLabProps {
 
 type Step4Tab = "lab" | "corpus" | "security" | "rulebook" | "mcp";
 
+const VALID_STEP4_TABS = new Set<Step4Tab>(["lab", "corpus", "security", "rulebook", "mcp"]);
+
+function consumePendingStep4Tab(): Step4Tab | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const val = sessionStorage.getItem(PENDING_STEP4_TAB_KEY);
+    if (val) {
+      sessionStorage.removeItem(PENDING_STEP4_TAB_KEY);
+      if (VALID_STEP4_TABS.has(val as Step4Tab)) {
+        return val as Step4Tab;
+      }
+    }
+  } catch {
+    // ignore sessionStorage errors
+  }
+  return null;
+}
+
 export function Step04GoalLab({
   data,
   moduleId,
@@ -121,11 +157,57 @@ export function Step04GoalLab({
   resetEpoch,
 }: Step04GoalLabProps) {
   const prefersReduced = useReducedMotion();
-  const [step4Tab, setStep4Tab] = useState<Step4Tab>("lab");
+  const [m365Compact, setM365Compact] = useM365CompactMode();
+  const [showWebMcp, setShowWebMcp] = useState(false);
+  const canShowMcpTab = toolMode !== "web" || showWebMcp;
+
+  const [step4Tab, setStep4Tab] = useState<Step4Tab>(() => {
+    const pending = consumePendingStep4Tab();
+    if (pending && (pending !== "mcp" || toolMode !== "web")) return pending;
+    return "lab";
+  });
+
+  const [validatedDraft, setValidatedDraft] = useState<ValidatorDraftSnapshot | null>(() =>
+    readStoredValidatorDraft(moduleId, goalId)
+  );
+  const [peerAnswers, setPeerAnswers] = useState<PeerRubricAnswers>(() =>
+    readStoredPeerRubricAnswers(moduleId, goalId)
+  );
+
+  useEffect(() => {
+    setValidatedDraft(readStoredValidatorDraft(moduleId, goalId));
+    setPeerAnswers(readStoredPeerRubricAnswers(moduleId, goalId));
+  }, [moduleId, goalId, resetEpoch]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onTabEvent = (e: Event) => {
+      const requested = (e as CustomEvent<{ tab?: string }>).detail?.tab;
+      if (requested && VALID_STEP4_TABS.has(requested as Step4Tab)) {
+        if (requested === "mcp" && !canShowMcpTab) return;
+        setStep4Tab(requested as Step4Tab);
+        try {
+          sessionStorage.removeItem(PENDING_STEP4_TAB_KEY);
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener(STEP4_TAB_EVENT, onTabEvent);
+    return () => window.removeEventListener(STEP4_TAB_EVENT, onTabEvent);
+  }, [canShowMcpTab]);
+
+  useEffect(() => {
+    if (!canShowMcpTab && step4Tab === "mcp") {
+      setStep4Tab("lab");
+    }
+  }, [canShowMcpTab, step4Tab]);
 
   // Preload corpusSearchIndex so OutputValidatorWidget contradiction checks run live immediately
   useEffect(() => {
-    void ensureCorpusIndex();
+    void ensureCorpusIndex().catch(() => {
+      // handled cleanly inside ensureCorpusIndex
+    });
   }, [ensureCorpusIndex]);
 
   // Reset active tab back to Ziel-Labor if global reset runs
@@ -134,35 +216,10 @@ export function Step04GoalLab({
   }, [resetEpoch]);
 
   // Normalize optional L2/L1 facilitator config shapes cleanly
-  const normalizedTrifecta = useMemo(() => {
-    const raw = data.liveFacilitatorConfig?.lethalTrifectaScenario as
-      | (NonNullable<LiveFacilitatorConfig["lethalTrifectaScenario"]> & {
-          legs?: string[];
-          defense?: string;
-        })
-      | undefined;
-    if (!raw) return undefined;
-    return {
-      title: raw.title,
-      privateData: raw.privateData || raw.legs?.[0] || "",
-      untrustedInput: raw.untrustedInput || raw.legs?.[1] || "",
-      externalAction: raw.externalAction || raw.legs?.[2] || "",
-      safeMitigation: raw.safeMitigation || raw.defense || "",
-    };
-  }, [data.liveFacilitatorConfig?.lethalTrifectaScenario]);
-
-  const fastFinisherQuestText = useMemo(() => {
-    const cfg = data.liveFacilitatorConfig as
-      | (LiveFacilitatorConfig & {
-          fastFinisherQuest?: { title?: string; tasks?: string[] };
-        })
-      | undefined;
-    if (cfg?.fastFinisherRedTeamQuest) return cfg.fastFinisherRedTeamQuest;
-    if (cfg?.fastFinisherQuest?.tasks?.length) {
-      return cfg.fastFinisherQuest.tasks.join(" · ");
-    }
-    return undefined;
-  }, [data.liveFacilitatorConfig]);
+  const normalizedFacilitator = useMemo(
+    () => normalizeLiveFacilitatorConfig(data.liveFacilitatorConfig),
+    [data.liveFacilitatorConfig]
+  );
 
   const activeGoalValidation = outputValidations[goalId];
   const anyGoalValidated = Object.values(outputValidations).some((v) => Boolean(v?.passed));
@@ -201,7 +258,12 @@ export function Step04GoalLab({
           {activeGoalTrack.outcomeSummary} (Werkzeug:{" "}
           <strong className="text-foreground">{currentToolModeSpec.label}</strong>)
         </p>
-        <AudioGuideChip clipId="step-04" moduleId={moduleId} audioGuides={data.audioGuides} />
+        <AudioGuideChip
+          clipId="step-04"
+          moduleId={moduleId}
+          audioGuides={data.audioGuides}
+          toolMode={toolMode}
+        />
       </div>
 
       {/* 4-Goal Quick Switcher (legacy 3-card praxisPaths retired cleanly) */}
@@ -243,34 +305,53 @@ export function Step04GoalLab({
         })}
       </div>
 
-      {/* Controlled Flat Tabs (zero nested accordions) */}
+      {/* Controlled Flat Tabs (zero nested accordions; keep toggle outside role="tablist") */}
       <Tabs
         value={step4Tab}
         onValueChange={(v) => setStep4Tab(v as Step4Tab)}
         className="space-y-6"
       >
-        <TabsList className="no-scrollbar flex h-auto w-full flex-wrap justify-start gap-1 rounded-xl border bg-muted p-1.5">
-          <TabsTrigger value="lab" className="gap-1.5 px-3 py-2 text-xs font-semibold">
-            <Sparkles className="h-3.5 w-3.5 text-brand-ink" />
-            <span>Ziel-Labor &amp; Validierung</span>
-          </TabsTrigger>
-          <TabsTrigger value="corpus" className="gap-1.5 px-3 py-2 text-xs font-semibold">
-            <Wrench className="h-3.5 w-3.5 text-brand-ink" />
-            <span>Faktenprüfer &amp; Vault-Lint</span>
-          </TabsTrigger>
-          <TabsTrigger value="security" className="gap-1.5 px-3 py-2 text-xs font-semibold">
-            <ShieldAlert className="h-3.5 w-3.5 text-brand-ink" />
-            <span>Security &amp; Anonymisierung</span>
-          </TabsTrigger>
-          <TabsTrigger value="rulebook" className="gap-1.5 px-3 py-2 text-xs font-semibold">
-            <BookCheck className="h-3.5 w-3.5 text-brand-ink" />
-            <span>Regel-Werkbank &amp; Montag</span>
-          </TabsTrigger>
-          <TabsTrigger value="mcp" className="gap-1.5 px-3 py-2 text-xs font-semibold">
-            <FileCode2 className="h-3.5 w-3.5 text-brand-ink" />
-            <span>MCP-Setup</span>
-          </TabsTrigger>
-        </TabsList>
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-muted p-1.5">
+          <TabsList className="no-scrollbar flex h-auto flex-1 flex-wrap justify-start gap-1 border-0 bg-transparent p-0">
+            <TabsTrigger value="lab" className="gap-1.5 px-3 py-2 text-xs font-semibold">
+              <Sparkles className="h-3.5 w-3.5 text-brand-ink" />
+              <span>Ziel-Labor &amp; Validierung</span>
+            </TabsTrigger>
+            <TabsTrigger value="corpus" className="gap-1.5 px-3 py-2 text-xs font-semibold">
+              <Wrench className="h-3.5 w-3.5 text-brand-ink" />
+              <span>Faktenprüfer &amp; Vault-Lint</span>
+            </TabsTrigger>
+            <TabsTrigger value="security" className="gap-1.5 px-3 py-2 text-xs font-semibold">
+              <ShieldAlert className="h-3.5 w-3.5 text-brand-ink" />
+              <span>Security &amp; Anonymisierung</span>
+            </TabsTrigger>
+            <TabsTrigger value="rulebook" className="gap-1.5 px-3 py-2 text-xs font-semibold">
+              <BookCheck className="h-3.5 w-3.5 text-brand-ink" />
+              <span>Regel-Werkbank &amp; Montag</span>
+            </TabsTrigger>
+            {canShowMcpTab && (
+              <TabsTrigger value="mcp" className="gap-1.5 px-3 py-2 text-xs font-semibold">
+                <FileCode2 className="h-3.5 w-3.5 text-brand-ink" />
+                <span>MCP-Setup</span>
+              </TabsTrigger>
+            )}
+          </TabsList>
+          {toolMode === "web" && (
+            <button
+              type="button"
+              data-testid="toggle-web-mcp"
+              aria-pressed={showWebMcp}
+              onClick={() => {
+                const next = !showWebMcp;
+                setShowWebMcp(next);
+                if (!next && step4Tab === "mcp") setStep4Tab("lab");
+              }}
+              className="ml-auto rounded-lg border bg-card px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+            >
+              {showWebMcp ? "Entwickler: MCP ausblenden" : "Entwickler: MCP-Setup"}
+            </button>
+          )}
+        </div>
 
         {/* Tab 1: Active 3-Step Deep Goal Lab + OutputValidator + GoalRubric + PeerRubricModal */}
         <TabsContent value="lab" forceMount className="space-y-8 data-[state=inactive]:hidden">
@@ -279,25 +360,42 @@ export function Step04GoalLab({
               <h2 className="font-display text-lg font-bold text-foreground">
                 Dein 3-Schritte-Fahrplan ({currentToolModeSpec.label})
               </h2>
-              {toolMode !== "agent" && (
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    downloadMarkdownFile(
-                      `fokus-korpus-${data.starterArticles.length}-${unitSlug}.md`,
-                      stagePacks.all12,
-                      `${data.starterArticles.length} Fokus-${unitPlural} (.md) heruntergeladen`
-                    )
-                  }
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>
-                    {data.starterArticles.length} Fokus-{unitPlural} (.md)
-                  </span>
-                </Button>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {toolMode === "web" && (
+                  <button
+                    type="button"
+                    data-testid="m365-compact-toggle"
+                    aria-pressed={m365Compact}
+                    onClick={() => setM365Compact(!m365Compact)}
+                    className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                      m365Compact
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-card text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {m365Compact ? "✓ M365-Safe (≤ 3.800 Z.)" : "M365-Safe (≤ 3.800 Z.)"}
+                  </button>
+                )}
+                {toolMode !== "agent" && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      downloadMarkdownFile(
+                        `fokus-korpus-${data.starterArticles.length}-${unitSlug}.md`,
+                        stagePacks.all12,
+                        `${data.starterArticles.length} Fokus-${unitPlural} (.md) heruntergeladen`
+                      )
+                    }
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>
+                      {data.starterArticles.length} Fokus-{unitPlural} (.md)
+                    </span>
+                  </Button>
+                )}
+              </div>
             </div>
 
             <div className="space-y-4">
@@ -305,11 +403,14 @@ export function Step04GoalLab({
                 const modePrompt = gStep.promptsByMode[toolMode] || gStep.promptsByMode.web;
                 const stepMinutes = scaledGoalStepDurations[gStepIdx] ?? gStep.durationMin;
                 const includeCompactBundle =
-                  toolMode === "web" && !gStep.isActionStep && gStep.num !== "03";
+                  toolMode === "web" &&
+                  (gStep.includeCorpusBundle ?? (!gStep.isActionStep && gStep.num !== "03"));
                 const rawBundledWeb = includeCompactBundle
                   ? `${modePrompt}\n\n---\nFOKUS-${unitUpper} (${expressPackCount} · Kompakt):\n\n${stagesExpressPack.content}`
                   : modePrompt;
-                const bundledWeb = compactToCharLimit(rawBundledWeb, MAX_SAFE_CLIPBOARD_CHARS);
+                const bundledWeb = m365Compact
+                  ? compactToM365Limit(rawBundledWeb, MAX_M365_COPILOT_CHARS)
+                  : compactToCharLimit(rawBundledWeb, MAX_SAFE_CLIPBOARD_CHARS);
                 const bundledApproxLabel = `~${Math.max(100, Math.round(bundledWeb.length / 100) * 100).toLocaleString("de-DE")} Z.`;
                 return (
                   <div key={gStep.id} className="space-y-3 rounded-2xl border bg-card p-5">
@@ -401,7 +502,8 @@ export function Step04GoalLab({
 
           <div id="output-validator-section" className="scroll-mt-20">
             <OutputValidatorWidget
-              key={`${moduleId}-${goalId}`}
+              key={`${moduleId}-${goalId}-${resetEpoch}`}
+              moduleId={moduleId}
               goalId={goalId}
               goalTitle={activeGoalTrack.shortLabel}
               ctx={validationContext}
@@ -410,6 +512,7 @@ export function Step04GoalLab({
               savedPassed={Boolean(activeGoalValidation?.passed)}
               savedScore={activeGoalValidation?.score}
               onValidated={onValidated}
+              onDraftChange={setValidatedDraft}
             />
           </div>
 
@@ -422,7 +525,17 @@ export function Step04GoalLab({
                 setRubricChecked((prev) => ({ ...prev, [itemId]: !prev[itemId] }))
               }
             />
-            <PeerRubricModal fastFinisherQuest={fastFinisherQuestText} />
+            <PeerRubricModal
+              fastFinisherQuest={
+                data.liveFacilitatorConfig?.fastFinisherRedTeamQuest ||
+                data.liveFacilitatorConfig?.fastFinisherQuest ||
+                normalizedFacilitator.fastFinisherQuestText
+              }
+              moduleId={moduleId}
+              goalId={goalId}
+              onAnswersChange={setPeerAnswers}
+              resetEpoch={resetEpoch}
+            />
           </div>
         </TabsContent>
 
@@ -442,13 +555,14 @@ export function Step04GoalLab({
         {/* Tab 3: Security & Anonymization Drills */}
         <TabsContent value="security" forceMount className="space-y-6 data-[state=inactive]:hidden">
           <AnonymizationDrillCard isFinance={isSyntheticData} />
-          <LethalTrifectaCard scenario={normalizedTrifecta} />
+          <LethalTrifectaCard scenario={normalizedFacilitator.lethalTrifectaScenario} />
         </TabsContent>
 
         {/* Tab 4: Rulebook Builder + Monday Workflow Audit + Transfer-Brücke */}
         <TabsContent value="rulebook" forceMount className="space-y-8 data-[state=inactive]:hidden">
           <ByouRuleBuilder
             key={`${moduleId}-${resetEpoch}`}
+            moduleId={moduleId}
             rolePresets={data.transferBridge}
             toolMode={toolMode}
             onRulebookChange={onRulebookChange}
@@ -518,14 +632,16 @@ export function Step04GoalLab({
         </TabsContent>
 
         {/* Tab 5: 9-Client MCP Setup */}
-        <TabsContent value="mcp" forceMount className="data-[state=inactive]:hidden">
-          <McpConfigTabs
-            mcpConfigs={data.mcpConfigs}
-            stageFolders={stageFolders}
-            toolMode={toolMode}
-            isSyntheticData={isSyntheticData}
-          />
-        </TabsContent>
+        {canShowMcpTab && (
+          <TabsContent value="mcp" forceMount className="data-[state=inactive]:hidden">
+            <McpConfigTabs
+              mcpConfigs={data.mcpConfigs}
+              stageFolders={stageFolders}
+              toolMode={toolMode}
+              isSyntheticData={isSyntheticData}
+            />
+          </TabsContent>
+        )}
       </Tabs>
 
       {/* Always-accessible Verified Workshop Outcome Summary & Takeaway Export */}
@@ -541,6 +657,19 @@ export function Step04GoalLab({
         generatedTrapQuestion={rulebookSnapshot.trapQuestion}
         generatedRuleFormat={rulebookSnapshot.format}
         mondayPlan={mondayPlan}
+        validatedOutput={
+          validatedDraft?.result
+            ? {
+                input: validatedDraft.input,
+                score: validatedDraft.result.score,
+                maxScore: validatedDraft.result.maxScore,
+                passed: validatedDraft.result.passed,
+                summary: validatedDraft.result.summary,
+                isDemoResult: validatedDraft.isDemoResult,
+              }
+            : null
+        }
+        peerRubricAnswers={peerAnswers}
         onResetToStart={() => onGoToStep("start")}
       />
     </div>

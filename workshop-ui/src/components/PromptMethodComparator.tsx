@@ -6,8 +6,13 @@ import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { WebChatWorkflowPlayer } from "@/components/guidance/WalkthroughPlayers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { compactToCharLimit, MAX_SAFE_CLIPBOARD_CHARS } from "@/lib/compactPacks";
+import {
+  compactToCharLimit,
+  compactToM365Limit,
+  MAX_SAFE_CLIPBOARD_CHARS,
+} from "@/lib/compactPacks";
 import { downloadMarkdownFile } from "@/lib/exportCorpusMd";
+import { useM365CompactMode } from "@/hooks/useWorkshopState";
 import type { ExpressPackage, PromptMethod, ToolMode } from "@/types/workshop";
 
 interface PromptMethodComparatorProps {
@@ -63,6 +68,13 @@ export function PromptMethodComparator({
   const [hoveredPart, setHoveredPart] = useState<string | null>(null);
   const [pinnedPart, setPinnedPart] = useState<string | null>(null);
   const [reverseBooster, setReverseBooster] = useState<boolean>(false);
+  const [m365Compact, setM365Compact] = useM365CompactMode();
+  const [methodsMarked, setMethodsMarked] = useState<boolean>(false);
+
+  const markExplored = () => {
+    setMethodsMarked(true);
+    onCopyPrompt?.();
+  };
 
   const REVERSE_PROMPT_PREFLIGHT =
     "Reverse-Prompting-Regel: Stelle mir zuerst 5 gezielte Rückfragen zu Ziel, Zielgruppe, fehlenden Kennzahlen und Ausgabeformat, bevor du die eigentliche Antwort schreibst.";
@@ -86,8 +98,10 @@ export function PromptMethodComparator({
         : expressPackage.promptHeaderTemplate
             .replace("{{PROMPT}}", effectivePrompt)
             .replace("{{TEXTS}}", expressPackage.content);
-    return compactToCharLimit(raw, MAX_SAFE_CLIPBOARD_CHARS);
-  }, [expressPackage, active.id, effectivePrompt, reverseBooster]);
+    return m365Compact
+      ? compactToM365Limit(raw)
+      : compactToCharLimit(raw, MAX_SAFE_CLIPBOARD_CHARS);
+  }, [expressPackage, active.id, effectivePrompt, reverseBooster, m365Compact]);
 
   function downloadTextsMd() {
     const mdContent = [
@@ -102,7 +116,7 @@ export function PromptMethodComparator({
       mdContent,
       `${expressPackage.sources.length} Kompakt-Texte (.md) heruntergeladen`
     );
-    onCopyPrompt?.();
+    markExplored();
   }
 
   const activeHighlight = pinnedPart ?? hoveredPart;
@@ -147,13 +161,38 @@ export function PromptMethodComparator({
   return (
     <div className="space-y-5">
       {/* Mode-aware guidance */}
-      <div className="rounded-2xl border border-brand-lime/40 bg-secondary/45 px-4 py-3 text-xs leading-relaxed text-foreground">
+      <div className="space-y-2 rounded-2xl border border-brand-lime/40 bg-secondary/45 px-4 py-3 text-xs leading-relaxed text-foreground">
         {toolMode === "web" ? (
           <>
-            <strong className="text-brand-ink">Web-Chat Kurzanleitung: </strong>
-            Wähle eine Methode und klicke auf <strong>„Kompakt-Paket ({approxCharsLabel})“</strong> —
-            dein Prompt steht ganz oben, alle {expressPackage.sources.length} Quelltexte mit{" "}
-            <code>(datei.md)</code> direkt darunter.
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <strong className="text-brand-ink">Web-Chat Kurzanleitung: </strong>
+                Wähle eine Methode und klicke auf{" "}
+                <strong>„Kompakt-Paket ({approxCharsLabel})“</strong> — dein Prompt steht ganz
+                oben, alle {expressPackage.sources.length} Quelltexte mit <code>(datei.md)</code>{" "}
+                direkt darunter.
+              </div>
+              <button
+                type="button"
+                data-testid="m365-compact-toggle"
+                aria-pressed={m365Compact}
+                onClick={() => setM365Compact(!m365Compact)}
+                className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                  m365Compact
+                    ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                    : "bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                {m365Compact ? "✓ M365-Safe (≤ 3.800 Z.)" : "M365-Safe (≤ 3.800 Z.)"}
+              </button>
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              <strong>Praxis-Hinweis (M365 Copilot &amp; ChatGPT):</strong> M365 Copilot schneidet
+              Chat-Eingaben oft ab ~4.000 Zeichen (bzw. ~30.000 Z. je Datei-Kontext) — aktiviere
+              dafür <strong>M365-Safe (≤ 3.800 Z.)</strong>. Bei großen Sammel-Uploads zitiert
+              ChatGPT teils nur den Sammel-Dateinamen statt einzelner <code>(datei.md)</code>-Blöcke;
+              unsere Kompakt-Pakete halten die <code>=== slug.md ===</code>-Köpfe sauber getrennt.
+            </p>
           </>
         ) : toolMode === "desktop" ? (
           <>
@@ -232,6 +271,7 @@ export function PromptMethodComparator({
                 setSelectedId(m.id);
                 setHoveredPart(null);
                 setPinnedPart(null);
+                markExplored();
               }}
               className={`relative min-w-0 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
                 isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
@@ -276,7 +316,10 @@ export function PromptMethodComparator({
           <button
             type="button"
             aria-pressed={reverseBooster}
-            onClick={() => setReverseBooster((prev) => !prev)}
+            onClick={() => {
+              setReverseBooster((prev) => !prev);
+              markExplored();
+            }}
             className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
               reverseBooster
                 ? "border-brand-lime bg-brand-lime text-brand-obsidian"
@@ -289,7 +332,7 @@ export function PromptMethodComparator({
             text={REVERSE_PROMPT_PREFLIGHT}
             label="5-Fragen-Booster kopieren"
             variant="outline"
-            onCopy={onCopyPrompt}
+            onCopy={markExplored}
           />
         </div>
       </div>
@@ -326,18 +369,32 @@ export function PromptMethodComparator({
                   label={`Kompakt-Paket (${approxCharsLabel})`}
                   toastMessage={`Prompt (oben) + Kompakt-Texte (${active.name}) kopiert`}
                   variant="default"
-                  onCopy={onCopyPrompt}
+                  onCopy={markExplored}
                 />
                 <CopyButton
                   text={effectivePrompt}
                   label="Nur Prompt"
                   toastMessage={`${active.name} (nur Prompt) in Zwischenablage kopiert`}
                   variant="outline"
-                  onCopy={onCopyPrompt}
+                  onCopy={markExplored}
                 />
                 <Button type="button" size="sm" variant="secondary" onClick={downloadTextsMd}>
                   <Download className="h-3.5 w-3.5" />
                   <span>{expressPackage.sources.length} Kompakt-Texte (.md)</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={methodsMarked ? "secondary" : "outline"}
+                  data-testid="mark-methods-explored-btn"
+                  onClick={markExplored}
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>
+                    {methodsMarked
+                      ? "Methoden geprüft (Nachweis 2)"
+                      : "Methoden & Vergleich geprüft (Nachweis 2)"}
+                  </span>
                 </Button>
               </div>
             </div>
@@ -356,7 +413,10 @@ export function PromptMethodComparator({
                     aria-pressed={isPinned}
                     onMouseEnter={() => setHoveredPart(comp)}
                     onMouseLeave={() => setHoveredPart(null)}
-                    onClick={() => setPinnedPart((prev) => (prev === comp ? null : comp))}
+                    onClick={() => {
+                      setPinnedPart((prev) => (prev === comp ? null : comp));
+                      markExplored();
+                    }}
                     className={`rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors ${
                       isHot
                         ? "border-brand-lime bg-brand-lime font-semibold text-brand-obsidian"

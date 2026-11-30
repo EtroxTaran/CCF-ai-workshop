@@ -277,6 +277,7 @@ function main() {
         "CLAUDE.md",
         "GEMINI.md",
         ".mcp.json",
+        ".agents/mcp_config.json",
         ".cursor/mcp.json",
         ".github/copilot-instructions.md",
         "opencode.json",
@@ -293,9 +294,16 @@ function main() {
       const serverKey = `workshop-${slug}`;
       const jsonMcpSpecs = [
         { rel: ".mcp.json", check: (o) => Boolean(o?.mcpServers?.[serverKey]?.command) },
+        { rel: ".agents/mcp_config.json", check: (o) => Boolean(o?.mcpServers?.[serverKey]?.command) },
         { rel: ".cursor/mcp.json", check: (o) => Boolean(o?.mcpServers?.[serverKey]?.command) },
         { rel: "opencode.json", check: (o) => Boolean(o?.mcp?.[serverKey]?.command) },
-        { rel: ".gemini/settings.json", check: (o) => Boolean(o?.mcpServers?.[serverKey]?.command) },
+        {
+          rel: ".gemini/settings.json",
+          check: (o) =>
+            Boolean(o?.mcpServers?.[serverKey]?.command) &&
+            Array.isArray(o?.mcp?.excluded) &&
+            o.mcp.excluded.length === 0,
+        },
         { rel: ".vscode/mcp.json", check: (o) => Boolean(o?.servers?.[serverKey]?.command) },
       ];
       for (const item of jsonMcpSpecs) {
@@ -317,6 +325,7 @@ function main() {
         const tomlTxt = fs.readFileSync(codexPath, "utf8");
         const hasHeader = tomlTxt.includes(`[mcp_servers.${serverKey}]`);
         const hasCmd = /command\s*=\s*"node"/.test(tomlTxt);
+        const hasEnabled = /enabled\s*=\s*true/.test(tomlTxt);
         const argsMatch = tomlTxt.match(/args\s*=\s*(\[[^\n]+\])/);
         let argsValid = false;
         if (argsMatch) {
@@ -327,7 +336,7 @@ function main() {
             argsValid = false;
           }
         }
-        if (!hasHeader || !hasCmd || !argsValid) {
+        if (!hasHeader || !hasCmd || !hasEnabled || !argsValid) {
           errors.push(`${slug}: modules/${slug}/.codex/config.toml invalid TOML MCP config`);
         }
       }
@@ -352,6 +361,9 @@ function main() {
           if (!txt.includes("Scope-Override")) {
             errors.push(`${slug}: modules/${slug}/${scopeDoc} missing Scope-Override header`);
           }
+          if (!txt.includes("lint_vault") || !txt.includes(".agents/mcp_config.json")) {
+            errors.push(`${slug}: modules/${slug}/${scopeDoc} must document lint_vault and .agents/mcp_config.json`);
+          }
           if (scopeDoc === "AGENTS.md") {
             const rb = validateRulebook(txt, trapPrompt);
             if (!rb.passed || rb.score !== 4) {
@@ -362,7 +374,28 @@ function main() {
         }
       }
 
-      // Verify clean Stage 2 isolation folder (stufe-2-regeln/)
+      // Verify skills parity across .agents/skills, .claude/skills, and .windsurf/skills
+      const srcSkillsDir = path.join(modRoot, "skills");
+      const expectedSkillNames = fs.existsSync(srcSkillsDir)
+        ? fs
+            .readdirSync(srcSkillsDir, { withFileTypes: true })
+            .filter((d) => d.isDirectory() && fs.existsSync(path.join(srcSkillsDir, d.name, "SKILL.md")))
+            .map((d) => d.name)
+            .sort()
+        : [];
+      for (const skillHostDir of [
+        path.join(modRoot, ".agents", "skills"),
+        path.join(modRoot, ".claude", "skills"),
+        path.join(modRoot, ".windsurf", "skills"),
+      ]) {
+        for (const skName of expectedSkillNames) {
+          if (!fs.existsSync(path.join(skillHostDir, skName, "SKILL.md"))) {
+            errors.push(`${slug}: missing skill mirror ${path.relative(ROOT, path.join(skillHostDir, skName, "SKILL.md"))}`);
+          }
+        }
+      }
+
+      // Verify clean self-contained Stage 2 isolation folder (stufe-2-regeln/)
       const stage2Dir = path.join(modRoot, "stufe-2-regeln");
       const stage2AgentsPath = path.join(stage2Dir, "AGENTS.md");
       if (!fs.existsSync(stage2AgentsPath)) {
@@ -377,9 +410,64 @@ function main() {
           errors.push(`${slug}: modules/${slug}/stufe-2-regeln/AGENTS.md failed validateRulebook() (${rb2.score}/4)`);
         }
       }
+
+      const stage2ClaudeSettings = path.join(stage2Dir, ".claude", "settings.json");
+      if (!fs.existsSync(stage2ClaudeSettings)) {
+        errors.push(`${slug}: missing modules/${slug}/stufe-2-regeln/.claude/settings.json`);
+      } else {
+        try {
+          const s2Settings = JSON.parse(fs.readFileSync(stage2ClaudeSettings, "utf8"));
+          if (s2Settings.enableAllProjectMcpServers !== false) {
+            errors.push(`${slug}: stufe-2-regeln/.claude/settings.json must set enableAllProjectMcpServers: false`);
+          }
+        } catch (err) {
+          errors.push(`${slug}: stufe-2-regeln/.claude/settings.json invalid JSON: ${err.message}`);
+        }
+      }
+
+      const corpusDiskDir = path.join(modRoot, "corpus");
+      const stage2CorpusDir = path.join(stage2Dir, "corpus");
+      const excludedInstr = new Set(["_index.md", "agents.md", "claude.md", "gemini.md", "copilot-instructions.md"]);
+      const expectedCorpusFiles = fs
+        .readdirSync(corpusDiskDir, { withFileTypes: true })
+        .filter((e) => e.isFile() && !e.name.startsWith(".") && e.name.toLowerCase().endsWith(".md") && !excludedInstr.has(e.name.toLowerCase()))
+        .map((e) => e.name)
+        .sort();
+      if (!fs.existsSync(stage2CorpusDir)) {
+        errors.push(`${slug}: missing self-contained modules/${slug}/stufe-2-regeln/corpus/`);
+      } else {
+        const actualS2Files = fs
+          .readdirSync(stage2CorpusDir, { withFileTypes: true })
+          .filter((e) => e.isFile() && e.name.toLowerCase().endsWith(".md"))
+          .map((e) => e.name)
+          .sort();
+        if (JSON.stringify(actualS2Files) !== JSON.stringify(expectedCorpusFiles)) {
+          errors.push(`${slug}: stufe-2-regeln/corpus/ mismatch (expected ${expectedCorpusFiles.length} files, got ${actualS2Files.length})`);
+        }
+      }
+
+      for (const s2SkillHost of [
+        path.join(stage2Dir, ".agents", "skills"),
+        path.join(stage2Dir, ".claude", "skills"),
+        path.join(stage2Dir, ".windsurf", "skills"),
+      ]) {
+        for (const skName of expectedSkillNames) {
+          const skPath = path.join(s2SkillHost, skName, "SKILL.md");
+          if (!fs.existsSync(skPath)) {
+            errors.push(`${slug}: missing Stage-2 skill mirror ${path.relative(ROOT, skPath)}`);
+          } else {
+            const skTxt = fs.readFileSync(skPath, "utf8");
+            if (/\[\[|Projekt-Vault|verwaiste Links|Wikilink- & Waisen-Check|\(×\s*0,73\)/i.test(skTxt)) {
+              errors.push(`${slug}: Stage-2 skill ${path.relative(ROOT, skPath)} leaks Stage-3/secret syntax`);
+            }
+          }
+        }
+      }
+
       for (const forbidden of [
         "_index.md",
         ".mcp.json",
+        ".agents/mcp_config.json",
         "opencode.json",
         ".cursor/mcp.json",
         ".gemini/settings.json",
@@ -391,6 +479,10 @@ function main() {
         }
       }
 
+      const expectedStage2Folder = `modules/${slug}/stufe-2-regeln`;
+      if (spec.stages?.[1]?.folder !== expectedStage2Folder) {
+        errors.push(`${slug}: module.json stages[1].folder must be '${expectedStage2Folder}', got '${spec.stages?.[1]?.folder}'`);
+      }
       const expectedStage3Folder = `modules/${slug}`;
       if (spec.stages?.[2]?.folder !== expectedStage3Folder) {
         errors.push(`${slug}: module.json stages[2].folder must be '${expectedStage3Folder}', got '${spec.stages?.[2]?.folder}'`);

@@ -36,6 +36,7 @@ import { GOAL_LABELS } from "@/data/goalTracks";
 import {
   buildAllArticlesMarkdown,
   buildStarterBundleMarkdown,
+  downloadCorpusBundle,
   downloadMarkdownFile,
 } from "@/lib/exportCorpusMd";
 import type {
@@ -129,6 +130,7 @@ export function Step01Start({
   ensureCorpusIndex,
 }: Step01StartProps) {
   const [matrixViewMode, setMatrixViewMode] = useState<"focus" | "all">("focus");
+  const [showWebCliHelp, setShowWebCliHelp] = useState(false);
   const isL1 = data.level !== "L2" && data.level !== "L3";
   const activeToolSpec = data.toolModes.find((m) => m.id === toolMode) || data.toolModes[0];
   const activeGoalTrack = goalTracks.find((g) => g.id === goalId) || goalTracks[0];
@@ -205,6 +207,7 @@ export function Step01Start({
           clipId="step-01"
           moduleId={moduleId}
           audioGuides={data.audioGuides}
+          toolMode={toolMode}
         />
 
         {!onboardingDone && !tourBannerDismissed && (
@@ -229,8 +232,8 @@ export function Step01Start({
         )}
       </div>
 
-      {/* 1-Click Quick-Switch to Finance-Praxis L2 when viewing L1 */}
-      {isL1 && (
+      {/* 1-Click Quick-Switch to Finance-Praxis L2 when viewing L1, and back to L1 when viewing L2 */}
+      {isL1 ? (
         <div
           data-testid="l2-quick-switch"
           className="flex flex-col justify-between gap-3 rounded-2xl border border-brand-lime/55 bg-secondary/30 p-4 sm:flex-row sm:items-center"
@@ -255,6 +258,33 @@ export function Step01Start({
             className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
           >
             <span>Zu Kernbank 2026 (L2)</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </a>
+        </div>
+      ) : (
+        <div
+          data-testid="l1-quick-switch"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-brand-lime/45 bg-secondary/25 p-4 sm:flex-row sm:items-center"
+        >
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="outline" className="gap-1 font-mono text-[11px]">
+                <span>L1 · Grundlagen-Modul</span>
+              </Badge>
+              <span className="font-display text-sm font-bold text-foreground">
+                Tierwelt &amp; Ökosysteme (L1)
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Zurück zum kompakten Einstiegsmodul mit 68 öffentlichen Wissensartikeln — gewähltes
+              Werkzeug und Zeit-Format bleiben erhalten.
+            </p>
+          </div>
+          <a
+            href={`#/?goal=${encodeURIComponent(goalId)}`}
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border bg-card px-3.5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted"
+          >
+            <span>Zurück zu Tierwelt (L1)</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </a>
         </div>
@@ -675,27 +705,86 @@ export function Step01Start({
                   {data.starterArticles.length} Fokus-{unitPlural} (.md)
                 </span>
               </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="download-clean-corpus-btn"
+                onClick={async () => {
+                  const idx = await ensureCorpusIndex();
+                  downloadCorpusBundle({
+                    vaultArticles: data.vaultArticles,
+                    corpusIndex: idx,
+                    moduleTitle: data.meta.title,
+                    indexMd: data.stages[2]?.indexMd,
+                    chatRulesTemplate: data.chatRulesTemplate,
+                  });
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Reines Wissens-Paket (.md, ohne Skripte)</span>
+              </Button>
               <Button type="button" size="sm" variant="outline" onClick={onOpenHelp}>
                 <HelpCircle className="h-3.5 w-3.5" />
                 <span>Alle Begriffe &amp; FAQ öffnen</span>
               </Button>
             </div>
           </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            <strong>Hinweis für Firmen-Chats:</strong> M365 Copilot begrenzt direkte Chat-Eingaben
+            oft auf ca. <strong>4.000 Zeichen</strong> (nutze dafür unseren{" "}
+            <strong>M365-Safe ≤ 3.800 Z.</strong>-Modus in Schritt 02–04) und Datei-Uploads je nach
+            Kontext auf ca. <strong>30.000 Zeichen</strong>. ChatGPT zitiert bei einer einzigen
+            großen Sammeldatei oft nur den Dateinamen — hier helfen Fokus-Pakete oder getrennte{" "}
+            <code>=== slug.md ===</code>-Köpfe. Das reine Wissens-Paket enthält keinerlei{" "}
+            <code>.bat</code>/<code>.sh</code>-Skripte.
+          </p>
           <AudioGuideChip
             clipId="what-is-markdown"
             moduleId={moduleId}
             audioGuides={data.audioGuides}
+            toolMode={toolMode}
           />
         </section>
       )}
 
-      {(toolMode === "agent" || toolMode === "web") && (
-        <Accordion
-          type="single"
-          collapsible
-          data-testid="free-help-accordion"
-          className="rounded-2xl border bg-card px-5"
-        >
+      {toolMode === "web" && !showWebCliHelp && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3 text-xs">
+          <span className="text-muted-foreground">
+            Kein eigenes KI-Abo? Alle 4 Web-Chat-Hubs oben bieten kostenlose Einstiege — und der
+            Faktenprüfer in Schritt 04 läuft komplett lokal im Browser.
+          </span>
+          <button
+            type="button"
+            data-testid="web-dev-toggle"
+            onClick={() => setShowWebCliHelp(true)}
+            className="shrink-0 rounded-lg border bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted"
+          >
+            Entwickler- &amp; CLI-Optionen (OpenCode/Git/MCP) anzeigen
+          </button>
+        </div>
+      )}
+
+      {(toolMode === "agent" || (toolMode === "web" && showWebCliHelp)) && (
+        <div className="space-y-2">
+          {toolMode === "web" && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                data-testid="web-dev-toggle"
+                onClick={() => setShowWebCliHelp(false)}
+                className="rounded-lg border bg-card px-2.5 py-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+              >
+                Entwickler- &amp; CLI-Optionen ausblenden
+              </button>
+            </div>
+          )}
+          <Accordion
+            type="single"
+            collapsible
+            data-testid="free-help-accordion"
+            className="rounded-2xl border bg-card px-5"
+          >
           <AccordionItem value="opencode" className="border-none">
             <AccordionTrigger className="font-display text-sm font-semibold">
               <span className="flex flex-wrap items-center gap-2 text-left">
@@ -730,6 +819,7 @@ export function Step01Start({
             </AccordionContent>
           </AccordionItem>
         </Accordion>
+        </div>
       )}
 
       <ToolHotspotGuide

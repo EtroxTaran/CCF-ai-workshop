@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -100,4 +102,72 @@ test.describe("Subpath (/CCF-ai-workshop/), responsive layouts, zero console/net
       ).toEqual([]);
     });
   }
+
+  test("1280x720 Beamer modes (0..4) and L2 Warm-Up have zero vertical or horizontal overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto("/#/beamer", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Etappen-Timer/i)).toBeVisible();
+
+    for (const key of ["0", "1", "2", "3", "4"]) {
+      await page.keyboard.press(key);
+      await page.waitForTimeout(150);
+      const dims = await page.evaluate(() => ({
+        hOverflow: document.documentElement.scrollWidth - window.innerWidth,
+        vOverflow: document.documentElement.scrollHeight - window.innerHeight,
+      }));
+      expect(dims.hOverflow, `Beamer mode ${key} horizontal overflow @ 1280x720`).toBeLessThanOrEqual(2);
+      expect(dims.vOverflow, `Beamer mode ${key} vertical overflow @ 1280x720`).toBeLessThanOrEqual(2);
+    }
+
+    // L2 Warm-Up 3-segment bcgStat grid at 1280x720
+    await page.goto("/#/m/context-engineering-projekt/beamer", { waitUntil: "networkidle" });
+    await expect(page.getByText(/Etappen-Timer/i)).toBeVisible();
+    await page.keyboard.press("0");
+    await expect(page.getByText(/70 % Prozess & Change/i)).toBeVisible();
+    const l2Dims = await page.evaluate(() => ({
+      hOverflow: document.documentElement.scrollWidth - window.innerWidth,
+      vOverflow: document.documentElement.scrollHeight - window.innerHeight,
+    }));
+    expect(l2Dims.hOverflow, "L2 Warm-Up horizontal overflow @ 1280x720").toBeLessThanOrEqual(2);
+    expect(l2Dims.vOverflow, "L2 Warm-Up vertical overflow @ 1280x720").toBeLessThanOrEqual(2);
+  });
+
+  test("Malformed hash URLs recover cleanly without pageerror and GitHub Pages 404.html redirects /CCF-ai-workshop/beamer/", async ({
+    browser,
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (err) => pageErrors.push(err.message));
+
+    await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));
+    for (const badHash of ["/#/%E0%A4%A", "/#/m/%E0%A4%A"]) {
+      await page.goto(badHash, { waitUntil: "networkidle" });
+      await expect(page.locator("#root")).not.toBeEmpty();
+      await expect(page.locator("main, header").first()).toBeVisible();
+    }
+    expect(pageErrors, `Unexpected pageerrors: ${pageErrors.join(" | ")}`).toEqual([]);
+
+    // Simulate a first-time GitHub Pages visitor (no SW installed yet) hitting dist/404.html on /CCF-ai-workshop/beamer/
+    const freshCtx = await browser.newContext({ serviceWorkers: "block" });
+    const freshPage = await freshCtx.newPage();
+    const failedAssetResponses: string[] = [];
+    freshPage.on("response", (res) => {
+      if (res.status() >= 400 && /\/assets\//.test(res.url())) {
+        failedAssetResponses.push(`${res.status()} ${res.url()}`);
+      }
+    });
+    const html404 = fs.readFileSync(path.resolve(process.cwd(), "dist", "404.html"), "utf8");
+    await freshPage.route("**/CCF-ai-workshop/beamer/", (route) =>
+      route.fulfill({ status: 404, contentType: "text/html; charset=utf-8", body: html404 })
+    );
+    await freshPage.goto("/CCF-ai-workshop/beamer/", { waitUntil: "networkidle" });
+    await freshPage.unroute("**/CCF-ai-workshop/beamer/");
+
+    await expect(freshPage).toHaveURL(/\/CCF-ai-workshop\/#\/beamer$/);
+    await expect(freshPage.getByText(/Etappen-Timer/i)).toBeVisible();
+    expect(failedAssetResponses).toEqual([]);
+    await freshCtx.close();
+  });
 });

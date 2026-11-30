@@ -59,15 +59,28 @@ export function ParticipantApp({ moduleId = DEFAULT_MODULE_ID }: { moduleId?: st
   const [loadError, setLoadError] = useState<string | null>(null);
   const [corpusIndex, setCorpusIndex] = useState<CorpusSearchIndex | null>(null);
   const indexPromiseRef = useRef<Promise<CorpusSearchIndex> | null>(null);
+  const activeModuleRef = useRef(moduleId);
+  activeModuleRef.current = moduleId;
 
   const ensureCorpusIndex = useMemo(
     () => async () => {
       if (corpusIndex) return corpusIndex;
+      const targetModuleId = moduleId;
       if (!indexPromiseRef.current) {
-        indexPromiseRef.current = fetchModuleSearchIndex(moduleId).then((loaded) => {
-          setCorpusIndex(loaded);
-          return loaded;
-        });
+        const pending = fetchModuleSearchIndex(targetModuleId)
+          .then((loaded) => {
+            if (activeModuleRef.current === targetModuleId) {
+              setCorpusIndex(loaded);
+            }
+            return loaded;
+          })
+          .catch((err) => {
+            if (indexPromiseRef.current === pending) {
+              indexPromiseRef.current = null;
+            }
+            throw err;
+          });
+        indexPromiseRef.current = pending;
       }
       return indexPromiseRef.current;
     },
@@ -96,7 +109,7 @@ export function ParticipantApp({ moduleId = DEFAULT_MODULE_ID }: { moduleId?: st
 
   if (loadError) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background p-6 text-center text-foreground">
         <p className="text-lg font-bold text-destructive">{loadError}</p>
         <a
           href="#/hub"
@@ -104,7 +117,7 @@ export function ParticipantApp({ moduleId = DEFAULT_MODULE_ID }: { moduleId?: st
         >
           Zur Modul-Übersicht (Hub)
         </a>
-      </div>
+      </main>
     );
   }
 

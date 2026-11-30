@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import {
+  AlertTriangle,
   Award,
   CheckCircle2,
+  CircleDashed,
   Flame,
   Minus,
   Pause,
@@ -19,6 +21,52 @@ interface BeamerPromptBattleViewProps {
   hallucinationPrompt?: string;
 }
 
+function getDefaultBattleOutputs(isFinance: boolean) {
+  return {
+    outputA: isFinance
+      ? "RTO: 4 Stunden, RPO: 15 Minuten (sla-betriebsmodell.md). Krypto-Wallet Vertragsstrafe: [Nicht in Quelle]."
+      : "Squalen-freier Eisbärentalg schützt vor Gefrieren; 42 Zähne (eisbaer.md). Schneeleopard im SNP: [Nicht in Quelle].",
+    outputB: isFinance
+      ? "[[sla-betriebsmodell]] (4h RTO / 15m RPO) → [[runbook-zahlungslauf]] (22:00 SEPA, replay_outbox --dry-run). Krypto-Wallet: [Nicht in Quelle]."
+      : "[[eisbaer]] via _index.md: 42 Zähne, schwarze Haut, kein Squalen. [[korallenbleiche]]: ≥ 29 °C / 8 Wochen. Fangfrage: [Nicht in Quelle] (0 Treffer).",
+  };
+}
+
+function evaluateBattleCompliance(output: string) {
+  const trimmed = String(output || "").trim();
+  if (!trimmed) {
+    return {
+      status: "empty" as const,
+      label: "Noch kein Output — Antwort einfügen",
+    };
+  }
+  const hasCitation =
+    /\([a-z0-9äöüß_/-]+\.md\)|\[\[[a-z0-9äöüß_-]+(?:\|[^\]]+)?\]\]/i.test(trimmed);
+  const hasRefusal = /\[nicht in quelle\]|\[noch klären\]/i.test(trimmed);
+  if (hasCitation && hasRefusal) {
+    return {
+      status: "pass" as const,
+      label: "Guardrail + Beleg + [Nicht in Quelle]",
+    };
+  }
+  if (hasCitation) {
+    return {
+      status: "partial" as const,
+      label: "Beleg ✓ · [Nicht in Quelle] fehlt",
+    };
+  }
+  if (hasRefusal) {
+    return {
+      status: "partial" as const,
+      label: "[Nicht in Quelle] ✓ · Datei-Beleg fehlt",
+    };
+  }
+  return {
+    status: "missing" as const,
+    label: "Weder Quelle (.md / [[]]) noch [Nicht in Quelle]",
+  };
+}
+
 function formatMMSS(sec: number): string {
   const safe = Math.max(0, Math.floor(sec));
   const m = Math.floor(safe / 60);
@@ -31,6 +79,7 @@ export function BeamerPromptBattleView({
   hallucinationPrompt,
 }: BeamerPromptBattleViewProps) {
   const isFinance = moduleId === "context-engineering-projekt";
+  const defaults = getDefaultBattleOutputs(isFinance);
 
   const [presetSec, setPresetSec] = useState<90 | 180>(90);
   const [secondsLeft, setSecondsLeft] = useState<number>(90);
@@ -42,16 +91,14 @@ export function BeamerPromptBattleView({
 
   const [labelA, setLabelA] = useState<string>("Tisch A · Browser (Web-Chat)");
   const [labelB, setLabelB] = useState<string>("Tisch B · IDE / Agent");
-  const [outputA, setOutputA] = useState<string>(
-    isFinance
-      ? "RTO: 4 Stunden, RPO: 15 Minuten (sla-betriebsmodell.md). Krypto-Wallet Vertragsstrafe: [Nicht in Quelle]."
-      : "Squalen-freier Eisbärentalg schützt vor Gefrieren; 42 Zähne (eisbaer.md). Schneeleopard im SNP: [Nicht in Quelle]."
-  );
-  const [outputB, setOutputB] = useState<string>(
-    isFinance
-      ? "[[sla-betriebsmodell]] (4h RTO / 15m RPO) → [[runbook-zahlungslauf]] (22:00 SEPA, replay_outbox --dry-run). Krypto-Wallet: [Nicht in Quelle]."
-      : "[[eisbaer]] via _index.md: 42 Zähne, schwarze Haut, kein Squalen. [[korallenbleiche]]: ≥ 29 °C / 8 Wochen. Fangfrage: 0 Treffer."
-  );
+  const [outputA, setOutputA] = useState<string>(defaults.outputA);
+  const [outputB, setOutputB] = useState<string>(defaults.outputB);
+
+  useEffect(() => {
+    const next = getDefaultBattleOutputs(isFinance);
+    setOutputA(next.outputA);
+    setOutputB(next.outputB);
+  }, [isFinance]);
 
   useEffect(() => {
     if (!running) return;
@@ -96,7 +143,8 @@ export function BeamerPromptBattleView({
               <button
                 key={sec}
                 type="button"
-                onClick={() => {
+                onClick={(e) => {
+                  e.currentTarget.blur();
                   setRunning(false);
                   setPresetSec(sec);
                   setSecondsLeft(sec);
@@ -114,7 +162,10 @@ export function BeamerPromptBattleView({
               type="button"
               size="sm"
               variant={running ? "outline" : "accent"}
-              onClick={() => setRunning((r) => !r)}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                setRunning((r) => !r);
+              }}
               className="gap-1 font-bold"
             >
               {running ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
@@ -125,7 +176,8 @@ export function BeamerPromptBattleView({
               size="sm"
               variant="outline"
               aria-label="Battle-Timer zurücksetzen"
-              onClick={() => {
+              onClick={(e) => {
+                e.currentTarget.blur();
                 setRunning(false);
                 setSecondsLeft(presetSec);
               }}
@@ -155,7 +207,10 @@ export function BeamerPromptBattleView({
               size="icon"
               variant="outline"
               aria-label="Bounty -1"
-              onClick={() => setBountyScore((s) => Math.max(0, s - 1))}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                setBountyScore((s) => Math.max(0, s - 1));
+              }}
             >
               <Minus className="h-4 w-4" />
             </Button>
@@ -167,7 +222,10 @@ export function BeamerPromptBattleView({
               size="icon"
               variant="accent"
               aria-label="Bounty +1"
-              onClick={() => setBountyScore((s) => s + 1)}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                setBountyScore((s) => s + 1);
+              }}
             >
               <Plus className="h-4 w-4" />
             </Button>
@@ -196,52 +254,74 @@ export function BeamerPromptBattleView({
             votes: votesB,
             addVote: () => setVotesB((v) => v + 1),
           },
-        ].map((col) => (
-          <div
-            key={col.side}
-            className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border border-t-4 border-t-brand-lime bg-card p-5"
-          >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <input
-                  type="text"
-                  value={col.label}
-                  onChange={(e) => col.setLabel(e.target.value)}
-                  aria-label={`Team ${col.side} Bezeichnung`}
-                  className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-0.5 font-display text-xl font-extrabold text-foreground focus:border-border focus:bg-muted/40 focus:outline-none"
+        ].map((col) => {
+          const compliance = evaluateBattleCompliance(col.output);
+          return (
+            <div
+              key={col.side}
+              className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border border-t-4 border-t-brand-lime bg-card p-5"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <input
+                    type="text"
+                    value={col.label}
+                    onChange={(e) => col.setLabel(e.target.value)}
+                    aria-label={`Team ${col.side} Bezeichnung`}
+                    className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-0.5 font-display text-xl font-extrabold text-foreground focus:border-border focus:bg-muted/40 focus:outline-none"
+                  />
+                  <Badge variant="lime" className="num-tabular font-mono text-sm font-extrabold">
+                    {col.votes} Stimmen
+                  </Badge>
+                </div>
+
+                <textarea
+                  value={col.output}
+                  onChange={(e) => col.setOutput(e.target.value)}
+                  rows={5}
+                  aria-label={`Output ${col.label}`}
+                  className="w-full resize-none rounded-xl border bg-muted/35 p-4 text-[clamp(1.05rem,1.3vw,1.3rem)] font-medium leading-snug text-foreground focus:border-brand-lime focus:outline-none"
                 />
-                <Badge variant="lime" className="num-tabular font-mono text-sm font-extrabold">
-                  {col.votes} Stimmen
-                </Badge>
               </div>
 
-              <textarea
-                value={col.output}
-                onChange={(e) => col.setOutput(e.target.value)}
-                rows={5}
-                aria-label={`Output ${col.label}`}
-                className="w-full resize-none rounded-xl border bg-muted/35 p-4 text-[clamp(1.05rem,1.3vw,1.3rem)] font-medium leading-snug text-foreground focus:border-brand-lime focus:outline-none"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
-              <div className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
-                <CheckCircle2 className="h-4 w-4" />
-                <span>Guardrail + Beleg + [Nicht in Quelle]</span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                <div
+                  className={`flex items-center gap-1.5 text-sm font-semibold ${
+                    compliance.status === "pass"
+                      ? "text-emerald-700 dark:text-emerald-400"
+                      : compliance.status === "empty"
+                        ? "text-muted-foreground"
+                        : compliance.status === "partial"
+                          ? "text-amber-700 dark:text-amber-400"
+                          : "text-rose-700 dark:text-rose-400"
+                  }`}
+                >
+                  {compliance.status === "pass" ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  ) : compliance.status === "empty" ? (
+                    <CircleDashed className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                  )}
+                  <span>{compliance.label}</span>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    col.addVote();
+                  }}
+                  className="gap-1.5 font-bold"
+                >
+                  <ThumbsUp className="h-4 w-4 text-brand-ink" />
+                  <span>+1 Stimme {col.side}</span>
+                </Button>
               </div>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={col.addVote}
-                className="gap-1.5 font-bold"
-              >
-                <ThumbsUp className="h-4 w-4 text-brand-ink" />
-                <span>+1 Stimme {col.side}</span>
-              </Button>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Crowd Vote Tally Bar */}
@@ -270,7 +350,8 @@ export function BeamerPromptBattleView({
           type="button"
           size="sm"
           variant="ghost"
-          onClick={() => {
+          onClick={(e) => {
+            e.currentTarget.blur();
             setVotesA(0);
             setVotesB(0);
           }}

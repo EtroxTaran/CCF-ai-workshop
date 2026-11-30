@@ -32,13 +32,31 @@ jobs:
       - name: Install Python verification dependency (python-pptx)
         run: python -m pip install --upgrade pip && pip install python-pptx
 
-      - name: Rebuild generated data & check for stale-build drift
+      - name: Install Workshop UI dependencies (provides qrcode for PPTX build)
+        working-directory: workshop-ui
+        run: npm ci
+
+      - name: Rebuild generated data, verify PPTX freshness & check for stale-build drift
         run: |
           python scripts/export_ui_data.py
           node scripts/build_modules.mjs --check
           node scripts/validate_modules.mjs
           node scripts/check_links_and_scripts.mjs
-          python scripts/build_presentation.py
+          python scripts/build_presentation.py --out "${{ runner.temp }}/expected.pptx"
+          python - "${{ runner.temp }}/expected.pptx" presentation/CCF_HandsOn_Prompt_Werkstatt.pptx << 'PY'
+          import sys, zipfile
+          expected_path, committed_path = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(expected_path, "r") as ze, zipfile.ZipFile(committed_path, "r") as zc:
+              en, cn = ze.namelist(), zc.namelist()
+              if en != cn:
+                  print(f"ERROR: PPTX zip entry list differs: expected={en} committed={cn}", file=sys.stderr)
+                  sys.exit(1)
+              diffs = [n for n in en if ze.read(n) != zc.read(n)]
+              if diffs:
+                  print(f"ERROR: Committed presentation/CCF_HandsOn_Prompt_Werkstatt.pptx is stale in entries: {diffs}", file=sys.stderr)
+                  sys.exit(1)
+          print("PPTX ZIP-entry byte parity OK")
+          PY
           git diff --exit-code scripts/legacy-export/ workshop-ui/public/modules/
           if [ -n "$(git status --porcelain scripts/legacy-export/ workshop-ui/public/modules/)" ]; then
             echo "ERROR: Stale or untracked generated files in scripts/legacy-export/ or workshop-ui/public/modules/."
@@ -49,7 +67,6 @@ jobs:
       - name: Typecheck, build Workshop UI & verify dist/ sync
         run: |
           cd workshop-ui
-          npm ci
           npx tsc -b --noEmit
           npm run build
           cd ..

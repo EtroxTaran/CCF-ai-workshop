@@ -23,13 +23,44 @@ export interface BeamerSyncState {
   darkBeamer: boolean;
   blankScreen: boolean;
   helpBannerVisible: boolean;
+  audioMuted: boolean;
+  solutionOpen: boolean;
+  outroView: "debrief" | "battle";
+  qrMode: "online" | "local";
+  qrModeExplicit?: boolean;
+  selectedLanUrl?: string;
+  customLanUrl?: string;
+  warmupRoundIdx: number;
+  warmupRevealed: Record<number, boolean>;
   demoTab: "stages" | "methods" | "layers" | "graph" | "mcp" | "live";
   demoQuestionKey: "q1" | "q2" | "q3" | "q4";
   demoRevealStep: number;
   q4Mutated: boolean;
+  spotlightMethodIdx: number;
+  methodSpotlightRevealed: boolean;
+  layerRevealCount: number;
+  mcpMode: "search" | "verify";
+  mcpTriggerPulse: number;
+  graphWalkIdx: number | null;
   overlay: BeamerOverlayState;
   updatedAt: number;
 }
+
+export type WarmupSyncAction =
+  | { type: "SET_ROUND"; roundIdx: number }
+  | { type: "TOGGLE_STATEMENT"; idx: number }
+  | { type: "REVEAL_ALL"; count: number }
+  | { type: "RESET" };
+
+export type DemoSyncAction =
+  | { type: "ADVANCE" }
+  | { type: "RETREAT" }
+  | { type: "SET_METHOD"; idx: number }
+  | { type: "TOGGLE_METHOD_REVEAL" }
+  | { type: "SET_LAYER_COUNT"; count: number }
+  | { type: "MCP_TRIGGER" }
+  | { type: "SET_MCP_MODE"; mode: "search" | "verify" }
+  | { type: "GRAPH_STEP"; idx: number | null };
 
 export type BeamerSyncAction =
   | "TOGGLE_RUN"
@@ -41,6 +72,17 @@ export type BeamerSyncAction =
   | "TOGGLE_THEME"
   | "TOGGLE_BLANK"
   | "TOGGLE_HELP_BANNER"
+  | "TOGGLE_MUTE"
+  | "TOGGLE_SOLUTION"
+  | "SET_OUTRO_VIEW"
+  | "SET_QR_MODE"
+  | "SET_LAN_URL"
+  | "SET_DURATION_PRESET"
+  | "RESET_SESSION"
+  | "WARMUP_ACTION"
+  | "DEMO_ACTION"
+  | "PATCH_STATE"
+  | "SWITCH_MODULE"
   | "TEST_GONG"
   | "REQUEST_SYNC";
 
@@ -48,9 +90,25 @@ export type BeamerSyncCommand =
   | { type: "STATE_SNAPSHOT"; state: BeamerSyncState }
   | {
       type: "COMMAND";
-      action: BeamerSyncAction;
+      action: Exclude<BeamerSyncAction, "REQUEST_SYNC">;
       payload?: Partial<BeamerSyncState>;
-    };
+      warmupAction?: WarmupSyncAction;
+      demoAction?: DemoSyncAction;
+    }
+  | { type: "COMMAND"; action: "REQUEST_SYNC" };
+
+interface SharedRoomPrefs {
+  roomHint?: string;
+  organizerNote?: string;
+  durationPresetMin?: number | null;
+  audioMuted?: boolean;
+  qrMode?: "online" | "local";
+  qrModeExplicit?: boolean;
+  selectedLanUrl?: string;
+  customLanUrl?: string;
+}
+
+let lastWrittenSharedJson: string | null = null;
 
 function getSafeStorage(): Storage | null {
   try {
@@ -61,28 +119,30 @@ function getSafeStorage(): Storage | null {
   }
 }
 
-function readSharedOverlay(storage: Storage): Partial<BeamerOverlayState> | null {
+function readSharedRoomPrefs(storage: Storage): SharedRoomPrefs | null {
   try {
     const raw = storage.getItem(STORAGE_OVERLAY_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as unknown;
     if (!parsed || typeof parsed !== "object") return null;
-    return parsed as Partial<BeamerOverlayState>;
+    return parsed as SharedRoomPrefs;
   } catch {
     return null;
   }
 }
 
 /**
- * Reads persisted Beamer state for `moduleId` and merges shared organizer overlay fields
- * so switching modules never wipes unit/room/timeSlot/banner customizations.
+ * Reads persisted Beamer state for `moduleId` and merges strictly room-wide shared prefs
+ * (`roomHint`, `organizerNote`, `durationPresetMin`, `audioMuted`, `qrMode`, `qrModeExplicit`,
+ * `selectedLanUrl`, `customLanUrl`). Per-module fields (`unitLabel`, `timeSlot`, `outroBanner`)
+ * are strictly scoped to `${STORAGE_STATE_PREFIX}${safeId}` so L1 defaults never leak into L2.
  */
 export function readPersistedBeamerState(moduleId: string): Partial<BeamerSyncState> | null {
   const storage = getSafeStorage();
   if (!storage) return null;
 
   const safeId = (moduleId || "prompt-werkstatt-tierwelt").trim();
-  const sharedOverlay = readSharedOverlay(storage);
+  const sharedPrefs = readSharedRoomPrefs(storage);
 
   let moduleState: Partial<BeamerSyncState> | null = null;
   try {
@@ -97,72 +157,150 @@ export function readPersistedBeamerState(moduleId: string): Partial<BeamerSyncSt
     moduleState = null;
   }
 
-  if (!moduleState && !sharedOverlay) return null;
+  if (!moduleState && !sharedPrefs) return null;
 
   if (!moduleState) {
-    return sharedOverlay
+    return sharedPrefs
       ? {
           moduleId: safeId,
+          ...(typeof sharedPrefs.audioMuted === "boolean"
+            ? { audioMuted: sharedPrefs.audioMuted }
+            : {}),
+          ...(sharedPrefs.qrMode ? { qrMode: sharedPrefs.qrMode } : {}),
+          ...(typeof sharedPrefs.qrModeExplicit === "boolean"
+            ? { qrModeExplicit: sharedPrefs.qrModeExplicit }
+            : {}),
+          ...(sharedPrefs.selectedLanUrl !== undefined
+            ? { selectedLanUrl: sharedPrefs.selectedLanUrl }
+            : {}),
+          ...(sharedPrefs.customLanUrl !== undefined
+            ? { customLanUrl: sharedPrefs.customLanUrl }
+            : {}),
           overlay: {
-            unitLabel: sharedOverlay.unitLabel ?? "",
-            timeSlot: sharedOverlay.timeSlot ?? "",
-            outroBanner: sharedOverlay.outroBanner ?? "",
-            organizerNote: sharedOverlay.organizerNote ?? "",
-            roomHint: sharedOverlay.roomHint ?? "",
-            durationPresetMin: sharedOverlay.durationPresetMin ?? null,
+            unitLabel: "",
+            timeSlot: "",
+            outroBanner: "",
+            organizerNote: sharedPrefs.organizerNote ?? "",
+            roomHint: sharedPrefs.roomHint ?? "",
+            durationPresetMin: sharedPrefs.durationPresetMin ?? null,
           },
         }
       : null;
   }
 
-  if (!sharedOverlay) {
+  if (!sharedPrefs) {
     return moduleState;
   }
 
   return {
     ...moduleState,
+    audioMuted:
+      typeof sharedPrefs.audioMuted === "boolean"
+        ? sharedPrefs.audioMuted
+        : moduleState.audioMuted,
+    qrMode: sharedPrefs.qrMode ?? moduleState.qrMode,
+    qrModeExplicit:
+      typeof sharedPrefs.qrModeExplicit === "boolean"
+        ? sharedPrefs.qrModeExplicit
+        : moduleState.qrModeExplicit,
+    selectedLanUrl:
+      sharedPrefs.selectedLanUrl !== undefined
+        ? sharedPrefs.selectedLanUrl
+        : moduleState.selectedLanUrl,
+    customLanUrl:
+      sharedPrefs.customLanUrl !== undefined
+        ? sharedPrefs.customLanUrl
+        : moduleState.customLanUrl,
     overlay: {
-      unitLabel: sharedOverlay.unitLabel ?? moduleState.overlay?.unitLabel ?? "",
-      timeSlot: sharedOverlay.timeSlot ?? moduleState.overlay?.timeSlot ?? "",
-      outroBanner: sharedOverlay.outroBanner ?? moduleState.overlay?.outroBanner ?? "",
-      organizerNote: sharedOverlay.organizerNote ?? moduleState.overlay?.organizerNote ?? "",
-      roomHint: sharedOverlay.roomHint ?? moduleState.overlay?.roomHint ?? "",
+      unitLabel: moduleState.overlay?.unitLabel ?? "",
+      timeSlot: moduleState.overlay?.timeSlot ?? "",
+      outroBanner: moduleState.overlay?.outroBanner ?? "",
+      organizerNote:
+        sharedPrefs.organizerNote !== undefined
+          ? sharedPrefs.organizerNote
+          : (moduleState.overlay?.organizerNote ?? ""),
+      roomHint:
+        sharedPrefs.roomHint !== undefined
+          ? sharedPrefs.roomHint
+          : (moduleState.overlay?.roomHint ?? ""),
       durationPresetMin:
-        sharedOverlay.durationPresetMin !== undefined
-          ? sharedOverlay.durationPresetMin
+        sharedPrefs.durationPresetMin !== undefined
+          ? sharedPrefs.durationPresetMin
           : (moduleState.overlay?.durationPresetMin ?? null),
     },
   };
 }
 
 /**
- * Persists module-specific Beamer state and updates the shared organizer overlay store independently
- * so switching modules preserves shared room/unit/banner metadata.
+ * Persists module-specific Beamer state under `${STORAGE_STATE_PREFIX}${safeId}` and updates
+ * room-wide shared prefs in `STORAGE_OVERLAY_KEY` only when those shared fields actually change.
  */
-export function writePersistedBeamerState(moduleId: string, state: BeamerSyncState): void {
+export function writePersistedBeamerState(
+  moduleId: string,
+  state: BeamerSyncState,
+  options?: { skipShared?: boolean }
+): void {
   const storage = getSafeStorage();
   if (!storage) return;
 
   const safeId = (moduleId || state.moduleId || "prompt-werkstatt-tierwelt").trim();
   try {
     storage.setItem(`${STORAGE_STATE_PREFIX}${safeId}`, JSON.stringify(state));
-    if (state.overlay) {
-      const existing = readSharedOverlay(storage) || {};
-      const mergedOverlay: BeamerOverlayState = {
-        unitLabel: state.overlay.unitLabel ?? existing.unitLabel ?? "",
-        timeSlot: state.overlay.timeSlot ?? existing.timeSlot ?? "",
-        outroBanner: state.overlay.outroBanner ?? existing.outroBanner ?? "",
-        organizerNote: state.overlay.organizerNote ?? existing.organizerNote ?? "",
-        roomHint: state.overlay.roomHint ?? existing.roomHint ?? "",
-        durationPresetMin:
-          state.overlay.durationPresetMin !== undefined
-            ? state.overlay.durationPresetMin
-            : (existing.durationPresetMin ?? null),
+    if (!options?.skipShared) {
+      const nextShared: SharedRoomPrefs = {
+        roomHint: state.overlay?.roomHint ?? "",
+        organizerNote: state.overlay?.organizerNote ?? "",
+        durationPresetMin: state.overlay?.durationPresetMin ?? null,
+        audioMuted: state.audioMuted,
+        qrMode: state.qrMode,
+        qrModeExplicit: Boolean(state.qrModeExplicit),
+        selectedLanUrl: state.selectedLanUrl ?? "",
+        customLanUrl: state.customLanUrl ?? "",
       };
-      storage.setItem(STORAGE_OVERLAY_KEY, JSON.stringify(mergedOverlay));
+      const serialized = JSON.stringify(nextShared);
+      if (serialized !== lastWrittenSharedJson) {
+        const currentRaw = storage.getItem(STORAGE_OVERLAY_KEY);
+        if (currentRaw !== serialized) {
+          storage.setItem(STORAGE_OVERLAY_KEY, serialized);
+        }
+        lastWrittenSharedJson = serialized;
+      }
     }
   } catch {
     // ignore storage quota / privacy mode errors
+  }
+}
+
+/**
+ * Clears persisted Beamer state for `moduleId` (and optionally all modules + shared room prefs
+ * when resetting the whole session).
+ */
+export function clearPersistedBeamerState(
+  moduleId: string,
+  resetSharedRoomPrefs = false
+): void {
+  const storage = getSafeStorage();
+  if (!storage) return;
+
+  const safeId = (moduleId || "prompt-werkstatt-tierwelt").trim();
+  try {
+    storage.removeItem(`${STORAGE_STATE_PREFIX}${safeId}`);
+    if (resetSharedRoomPrefs) {
+      storage.removeItem(STORAGE_OVERLAY_KEY);
+      lastWrittenSharedJson = null;
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (key && key.startsWith(STORAGE_STATE_PREFIX)) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const key of keysToRemove) {
+        storage.removeItem(key);
+      }
+    }
+  } catch {
+    // ignore storage errors
   }
 }
 
@@ -173,20 +311,42 @@ export interface BeamerChannelHandle {
 
 /**
  * Creates a cross-tab Beamer <-> Presenter Console channel backed by `BroadcastChannel`
- * with automatic fallback to `window.storage` events when `BroadcastChannel` is unavailable.
+ * with unconditional `window.storage` relay fallback and message deduplication.
  */
 export function createBeamerChannel(
   onMessage: (msg: BeamerSyncCommand) => void
 ): BeamerChannelHandle {
   let closed = false;
   let bc: BroadcastChannel | null = null;
+  let msgSeq = 0;
   const senderNonce = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const seenMsgIds = new Set<string>();
 
-  const safeDeliver = (msg: unknown) => {
-    if (closed || !msg || typeof msg !== "object") return;
-    const candidate = msg as { type?: string };
+  const markSeen = (id: string): boolean => {
+    if (seenMsgIds.has(id)) return true;
+    seenMsgIds.add(id);
+    if (seenMsgIds.size > 200) {
+      const first = seenMsgIds.values().next().value;
+      if (first) seenMsgIds.delete(first);
+    }
+    return false;
+  };
+
+  const safeDeliver = (raw: unknown) => {
+    if (closed || !raw || typeof raw !== "object") return;
+    const candidate = raw as {
+      type?: string;
+      msgId?: string;
+      sender?: string;
+      msg?: BeamerSyncCommand;
+    };
+    if (candidate.msg && candidate.msgId) {
+      if (candidate.sender === senderNonce || markSeen(candidate.msgId)) return;
+      safeDeliver(candidate.msg);
+      return;
+    }
     if (candidate.type === "STATE_SNAPSHOT" || candidate.type === "COMMAND") {
-      onMessage(msg as BeamerSyncCommand);
+      onMessage(raw as BeamerSyncCommand);
     }
   };
 
@@ -206,22 +366,25 @@ export function createBeamerChannel(
     try {
       const parsed = JSON.parse(event.newValue) as {
         sender?: string;
+        msgId?: string;
         msg?: BeamerSyncCommand;
       };
       if (parsed.sender === senderNonce) return;
+      if (parsed.msgId && markSeen(parsed.msgId)) return;
       safeDeliver(parsed.msg);
     } catch {
       // ignore malformed relay payload
     }
   };
 
-  if (!bc && typeof window !== "undefined") {
+  if (typeof window !== "undefined") {
     window.addEventListener("storage", handleStorage);
   }
 
   return {
     post(msg: BeamerSyncCommand) {
       if (closed) return;
+      const msgId = `${senderNonce}-${++msgSeq}`;
       if (bc) {
         try {
           bc.postMessage(msg);
@@ -235,7 +398,7 @@ export function createBeamerChannel(
         try {
           storage.setItem(
             STORAGE_RELAY_KEY,
-            JSON.stringify({ sender: senderNonce, ts: Date.now(), msg })
+            JSON.stringify({ sender: senderNonce, msgId, ts: Date.now(), msg })
           );
         } catch {
           // ignore storage errors

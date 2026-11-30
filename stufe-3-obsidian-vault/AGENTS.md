@@ -17,8 +17,8 @@
 - `wissen-synthese`: Saubere, quellenbelegte Zusammenführung über mehrere `wiki/`-Notizen.
 
 ## Optionaler MCP-Server (`workshop-wildlife`)
-Dieser Ordner bindet den lokalen MCP-Server automatisch über `.mcp.json`, `.cursor/mcp.json`, `opencode.json`, `.gemini/settings.json`, `.codex/config.toml` und `.vscode/mcp.json` ein. User-weite Konfigurationen (z. B. für **Google Antigravity** `~/.gemini/config/mcp_config.json`, **Claude Desktop** oder **Windsurf** `~/.codeium/windsurf/mcp_config.json`) lassen sich über `node ../mcp-server/setup-client.mjs --client all --scope user` erzeugen.
-- **4 kanonische MCP-Tools:** `search_vault`, `verify_claim`, `read_article`, `list_modules`
+Dieser Ordner bindet den lokalen MCP-Server automatisch über `.mcp.json`, `.cursor/mcp.json`, `opencode.json`, `.gemini/settings.json`, `.codex/config.toml`, `.vscode/mcp.json` und `.agents/mcp_config.json` ein. User-weite Konfigurationen (z. B. für **Google Antigravity** `~/.gemini/config/mcp_config.json`, **Claude Desktop** oder **Windsurf** `~/.codeium/windsurf/mcp_config.json`) lassen sich über `node ../mcp-server/setup-client.mjs --client all --scope user` erzeugen.
+- **5 kanonische MCP-Tools:** `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`
 - **3 L1-Kompatibilitäts-Aliase:** `search_wildlife_vault`, `verify_claim_against_corpus`, `read_vault_article`
 - **Resources:** `vault://_index.md` und `vault://wiki/<kategorie>/<slug>.md`
 
@@ -26,4 +26,4 @@ Dieser Ordner bindet den lokalen MCP-Server automatisch über `.mcp.json`, `.cur
 - Antworte ausschließlich auf Basis von `wiki/` und `raw/`.
 - Zitiere immer die exakten Artikel-Links (`[[Artikelname]]`) bzw. Dateipfade.
 - Wenn eine Information fehlt, antworte exakt mit `[Nicht in Quelle]` – erfinde nichts.
-- Markiere mögliche Widersprüche zwischen Dateien explizit (bei Nutzung von `verify_claim` bzw. `verify_claim_against_corpus` wird ein erkannter Zahlen- oder Negationskonflikt direkt als `widerspruch` gemeldet).
+- Markiere mögliche Widersprüche zwischen Dateien explizit (bei Nutzung von `verify_claim` bzw. `verify_claim_against_corpus` wird ein erkannter Zahlen- oder Negationskonflikt direkt als `widerspruch` gemeldet; `lint_vault` prüft zusätzlich die gesamte Wissensbasis auf Konflikte, Orphans und defekte `[[Wikilinks]]`).

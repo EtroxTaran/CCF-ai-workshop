@@ -28,6 +28,15 @@ export interface OutcomeGateStatus {
   detail: string;
 }
 
+export interface ValidatedOutputSummary {
+  input: string;
+  score: number;
+  maxScore: number;
+  passed: boolean;
+  summary?: string;
+  isDemoResult?: boolean;
+}
+
 export interface WorkshopSummaryExportProps {
   moduleId: string;
   moduleTitle: string;
@@ -40,6 +49,8 @@ export interface WorkshopSummaryExportProps {
   generatedTrapQuestion?: string;
   generatedRuleFormat?: RulebookFormat;
   mondayPlan?: MondayPlanSnapshot | null;
+  validatedOutput?: ValidatedOutputSummary | null;
+  peerRubricAnswers?: Record<string, "yes" | "no" | undefined>;
   onResetToStart: () => void;
 }
 
@@ -55,12 +66,19 @@ export function WorkshopSummaryExport({
   generatedTrapQuestion,
   generatedRuleFormat = "agents-md",
   mondayPlan = null,
+  validatedOutput = null,
+  peerRubricAnswers,
   onResetToStart,
 }: WorkshopSummaryExportProps) {
   const headingId = useId();
   const passedCount = gates.filter((g) => g.passed).length;
   const pct = Math.round((passedCount / Math.max(gates.length, 1)) * 100);
-  const allCorePassed = passedCount >= Math.max(4, gates.length - 1);
+  const gate4 = gates.find((g) => g.id === "gate-validator");
+  const gate6 = gates.find((g) => g.id === "gate-rulebook");
+  const allCorePassed =
+    passedCount >= Math.max(4, gates.length - 1) &&
+    (gate4 ? gate4.passed : true) &&
+    (gate6 ? gate6.passed : true);
   const ruleFormatLabel = RULEBOOK_FORMAT_LABELS[generatedRuleFormat] || "AGENTS.md / CLI";
 
   function buildMarkdownKit() {
@@ -80,6 +98,35 @@ export function WorkshopSummaryExport({
       ),
       "",
     ];
+    if (validatedOutput && validatedOutput.input.trim()) {
+      lines.push(
+        "## Validiertes KI-Ergebnis",
+        "",
+        `- **Bewertung:** ${validatedOutput.score}/${validatedOutput.maxScore} (${
+          validatedOutput.isDemoResult
+            ? "Demo-Vorschau"
+            : validatedOutput.passed
+              ? "Bestanden"
+              : "Nachbesserung empfohlen"
+        })${validatedOutput.summary ? ` — ${validatedOutput.summary}` : ""}`,
+        "",
+        "```markdown",
+        validatedOutput.input.trim(),
+        "```",
+        ""
+      );
+    }
+    const peerEntries = Object.entries(peerRubricAnswers || {}).filter(
+      ([, v]) => v === "yes" || v === "no"
+    );
+    if (peerEntries.length > 0) {
+      lines.push(
+        "## Nachbar-Review (Peer-Rubric)",
+        "",
+        ...peerEntries.map(([id, val]) => `- **${id}:** ${val === "yes" ? "Ja" : "Nein"}`),
+        ""
+      );
+    }
     if (generatedAgentsMd) {
       lines.push(`## Meine geprüfte Hausregel (${ruleFormatLabel})`, "", "```markdown", generatedAgentsMd.trim(), "```", "");
     }
@@ -109,7 +156,7 @@ export function WorkshopSummaryExport({
 
   function downloadJsonEvidence() {
     const payload = {
-      schemaVersion: "1.1",
+      schemaVersion: "1.2",
       exportedAt: new Date().toISOString(),
       moduleId,
       moduleTitle,
@@ -119,24 +166,21 @@ export function WorkshopSummaryExport({
       passedCount,
       totalGates: gates.length,
       completionPct: pct,
+      allCorePassed,
       gates,
+      validatedOutput: validatedOutput || null,
+      peerRubricAnswers: peerRubricAnswers || {},
       rulebookFormat: generatedRuleFormat,
       rulebookFormatLabel: ruleFormatLabel,
       rulebookPreview: generatedAgentsMd || "",
       trapTestQuestion: generatedTrapQuestion || "",
       mondayPlan: mondayPlan || null,
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: "application/json;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `workshop-nachweis-${moduleId}-${goalId}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadMarkdownFile(
+      `workshop-nachweis-${moduleId}-${goalId}.json`,
+      JSON.stringify(payload, null, 2),
+      "Nachweis (.json) heruntergeladen!"
+    );
   }
 
   return (

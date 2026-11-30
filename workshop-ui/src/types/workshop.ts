@@ -18,6 +18,7 @@ export interface GoalTrackStepSpec {
   commonPitfalls: string[];
   isActionStep?: boolean;
   actionTargetId?: string;
+  includeCorpusBundle?: boolean;
 }
 
 export type GoalStepSpec = GoalTrackStepSpec;
@@ -275,6 +276,7 @@ export interface TestQuestion {
   solutionSummary: string;
   focusStages: string[];
   isTrap?: boolean;
+  subtleTrapPrompt?: string;
   webChatPrompt?: string;
   webChatPromptGuarded?: string;
   webChatWatch?: string;
@@ -421,6 +423,28 @@ export interface TwoTruthsSet {
   }>;
 }
 
+export interface FastFinisherQuestObject {
+  title?: string;
+  tasks?: string[];
+  instruction?: string;
+  attackPrompt?: string;
+  expectedDefense?: string;
+}
+
+export interface LethalTrifectaScenarioSpec {
+  title: string;
+  privateData?: string;
+  untrustedInput?: string;
+  externalAction?: string;
+  safeMitigation?: string;
+  sourceFile?: string;
+  legs?: string[];
+  defense?: string;
+  pillars?: string[];
+  whyItMatters?: string;
+  safeCountermeasure?: string;
+}
+
 export interface LiveFacilitatorConfig {
   bcgStudyStat?: {
     headline: string;
@@ -428,26 +452,49 @@ export interface LiveFacilitatorConfig {
     outsideFrontier: string;
     source: string;
   };
+  bcgStat?: {
+    headline: string;
+    stat: string;
+    note: string;
+    source?: string;
+  };
   twoTruthsItems?: TwoTruthsSet[];
+  twoTruthsAndALie?: {
+    title?: string;
+    prompt?: string;
+    statements?: Array<{
+      text: string;
+      isTruth?: boolean;
+      isLie?: boolean;
+      source?: string;
+      sourceSlug?: string;
+      explanation?: string;
+    }>;
+  };
   hallucinationBountySnippet?: {
     prompt: string;
     sampleOutput: string;
     plantedLies: number;
     lieHighlights: string[];
   };
+  hallucinationBounty?: {
+    title?: string;
+    challenge?: string;
+    prompt?: string;
+    reward?: string;
+  };
   fastFinisherRedTeamQuest?: string;
+  fastFinisherQuest?: string | FastFinisherQuestObject;
   anonymizationSample?: {
-    rawSnippet: string;
-    maskedSnippet: string;
-    multiplierLabel: string;
+    rawSnippet?: string;
+    maskedSnippet?: string;
+    multiplierLabel?: string;
+    title?: string;
+    before?: string;
+    after?: string;
+    rule?: string;
   };
-  lethalTrifectaScenario?: {
-    title: string;
-    privateData: string;
-    untrustedInput: string;
-    externalAction: string;
-    safeMitigation: string;
-  };
+  lethalTrifectaScenario?: LethalTrifectaScenarioSpec;
 }
 
 export interface WorkshopDataset {

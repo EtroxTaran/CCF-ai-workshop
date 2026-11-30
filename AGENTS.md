@@ -4,6 +4,8 @@
 
 Du bist der interaktive Begleiter für das öffentliche Hands-on-Workshop-Repository (`CCF-ai-workshop`) zum **Clustertag des Customer Cluster Finance (CCF)**.
 
+> **Schnelles Projekt-Onboarding:** Eine vollständige Gesamtübersicht (Didaktik, Module, Architektur, UI, MCP, Moderation, CI und Glossar) liegt im 9-teiligen Projekt-Wiki unter [docs/wiki/00-uebersicht.md](docs/wiki/00-uebersicht.md).
+
 ## Deine wichtigste Aufgabe beim Start
 Wenn der Nutzer dich fragt, wie es losgeht oder die Workshop-App starten möchte:
 1. Nenne zuerst die primären Online-URLs auf GitHub Pages:

@@ -4,7 +4,7 @@
     "workshop-wildlife": {
       "type": "local",
       "command": ["node", "./mcp-server/server.mjs"],
-      "enabled": true
+      "enabled": false
     }
   }
 }

@@ -12,7 +12,15 @@ import {
 } from "@/lib/outputValidator";
 import type { CorpusSearchIndex, GoalId, VaultArticle } from "@/types/workshop";
 
+export interface ValidatorDraftSnapshot {
+  input: string;
+  result: OutputValidationResult | null;
+  isDemoResult: boolean;
+  lastDemoSample?: string | null;
+}
+
 export interface OutputValidatorWidgetProps {
+  moduleId?: string;
   goalId: GoalId;
   goalTitle: string;
   ctx: ModuleValidationContext;
@@ -21,9 +29,36 @@ export interface OutputValidatorWidgetProps {
   savedPassed?: boolean;
   savedScore?: number;
   onValidated: (result: OutputValidationResult & { isDemo?: boolean }) => void;
+  onDraftChange?: (draft: ValidatorDraftSnapshot) => void;
+}
+
+export function validatorStorageKey(moduleId: string, goalId: GoalId): string {
+  return `v7-validator-output-v1:${moduleId || "default"}:${goalId}`;
+}
+
+export function readStoredValidatorDraft(
+  moduleId: string,
+  goalId: GoalId
+): ValidatorDraftSnapshot | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(validatorStorageKey(moduleId, goalId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ValidatorDraftSnapshot>;
+    if (typeof parsed.input !== "string") return null;
+    return {
+      input: parsed.input,
+      result: parsed.result ?? null,
+      isDemoResult: Boolean(parsed.isDemoResult),
+      lastDemoSample: typeof parsed.lastDemoSample === "string" ? parsed.lastDemoSample : null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export function OutputValidatorWidget({
+  moduleId,
   goalId,
   goalTitle,
   ctx,
@@ -32,10 +67,23 @@ export function OutputValidatorWidget({
   savedPassed = false,
   savedScore,
   onValidated,
+  onDraftChange,
 }: OutputValidatorWidgetProps) {
-  const [input, setInput] = useState("");
-  const [result, setResult] = useState<OutputValidationResult | null>(null);
-  const [isDemoResult, setIsDemoResult] = useState<boolean>(false);
+  const effectiveModuleId = moduleId || ctx.moduleId || "default";
+  const [initialDraft] = useState<ValidatorDraftSnapshot | null>(() =>
+    readStoredValidatorDraft(effectiveModuleId, goalId)
+  );
+  const [input, setInput] = useState(() => initialDraft?.input ?? "");
+  const [result, setResult] = useState<OutputValidationResult | null>(
+    () => initialDraft?.result ?? null
+  );
+  const [isDemoResult, setIsDemoResult] = useState<boolean>(
+    () => initialDraft?.isDemoResult ?? false
+  );
+  const [lastDemoSample, setLastDemoSample] = useState<string | null>(
+    () => initialDraft?.lastDemoSample ?? null
+  );
+  const [demoBlockedWarning, setDemoBlockedWarning] = useState(false);
 
   const mergedCtx: ModuleValidationContext = {
     ...ctx,
@@ -44,11 +92,43 @@ export function OutputValidatorWidget({
     searchIndex: corpusSearchIndex ?? ctx.searchIndex,
   };
 
-  function runCheck(textToCheck = input, isDemo = false) {
+  function persistDraft(next: ValidatorDraftSnapshot) {
+    try {
+      localStorage.setItem(validatorStorageKey(effectiveModuleId, goalId), JSON.stringify(next));
+    } catch {
+      // ignore localStorage errors
+    }
+    onDraftChange?.(next);
+  }
+
+  function isUnmodifiedDemoSample(text: string): boolean {
+    const trimmed = text.trim();
+    if (!trimmed) return false;
+    if (lastDemoSample && trimmed === lastDemoSample) return true;
+    const passSample = getValidatorSample(goalId, "pass", mergedCtx).trim();
+    const failSample = getValidatorSample(goalId, "fail", mergedCtx).trim();
+    return trimmed === passSample || trimmed === failSample;
+  }
+
+  function runCheck(textToCheck = input, explicitDemo = false, explicitSampleText?: string) {
+    const matchesDemo =
+      explicitDemo ||
+      (explicitSampleText !== undefined
+        ? textToCheck.trim() === explicitSampleText.trim()
+        : isUnmodifiedDemoSample(textToCheck));
     const res = validateParticipantOutput(goalId, textToCheck, mergedCtx);
     setResult(res);
-    setIsDemoResult(isDemo);
-    onValidated({ ...res, isDemo });
+    setIsDemoResult(matchesDemo);
+    setDemoBlockedWarning(!explicitDemo && matchesDemo);
+    const nextDemoSample =
+      explicitSampleText !== undefined ? explicitSampleText.trim() : lastDemoSample;
+    persistDraft({
+      input: textToCheck,
+      result: res,
+      isDemoResult: matchesDemo,
+      lastDemoSample: nextDemoSample,
+    });
+    onValidated({ ...res, isDemo: matchesDemo });
   }
 
   const contradictionFindings = result
@@ -105,7 +185,17 @@ export function OutputValidatorWidget({
 
       <Textarea
         value={input}
-        onChange={(e) => setInput(e.target.value)}
+        onChange={(e) => {
+          const val = e.target.value;
+          setInput(val);
+          setDemoBlockedWarning(false);
+          persistDraft({
+            input: val,
+            result,
+            isDemoResult,
+            lastDemoSample,
+          });
+        }}
         rows={6}
         placeholder="Füge hier deine generierte KI-Antwort, Mini-Spezifikation, Folien-Gliederung oder dein Aktionsprotokoll ein…"
         aria-label="KI-Ergebnis zum Prüfen einfügen"
@@ -132,7 +222,8 @@ export function OutputValidatorWidget({
             onClick={() => {
               const sample = getValidatorSample(goalId, "fail", mergedCtx);
               setInput(sample);
-              runCheck(sample, true);
+              setLastDemoSample(sample.trim());
+              runCheck(sample, true, sample);
             }}
           >
             Schwaches Beispiel testen
@@ -145,7 +236,8 @@ export function OutputValidatorWidget({
             onClick={() => {
               const sample = getValidatorSample(goalId, "pass", mergedCtx);
               setInput(sample);
-              runCheck(sample, true);
+              setLastDemoSample(sample.trim());
+              runCheck(sample, true, sample);
             }}
           >
             Starkes Beispiel testen
@@ -178,6 +270,12 @@ export function OutputValidatorWidget({
               </Badge>
             )}
           </div>
+          {demoBlockedWarning && (
+            <div className="rounded-lg border border-amber-500/45 bg-amber-500/15 px-3 py-2 text-[11px] font-medium text-amber-900 dark:text-amber-200">
+              Unverändertes Demo-Beispiel erkannt — füge bitte dein eigenes KI-Ergebnis ein (oder
+              passe den Text sichtbar an), um Nachweis 4 freizuschalten.
+            </div>
+          )}
 
           {contradictionFindings.length > 0 && (
             <div className="rounded-lg border border-rose-500/50 bg-rose-500/15 p-3 text-xs text-rose-900 dark:text-rose-200">

@@ -47,9 +47,24 @@ jobs:
           npx tsc -b --noEmit
           npm run build
 
-      - name: Run verification, unit/integration tests, and Playwright E2E gate
+      - name: Run verification, PPTX freshness check, unit/integration tests, and Playwright E2E gate
         run: |
           python scripts/verify_workshop.py
+          python scripts/build_presentation.py --out "${{ runner.temp }}/expected.pptx"
+          python - "${{ runner.temp }}/expected.pptx" presentation/CCF_HandsOn_Prompt_Werkstatt.pptx << 'PY'
+          import sys, zipfile
+          expected_path, committed_path = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(expected_path, "r") as ze, zipfile.ZipFile(committed_path, "r") as zc:
+              en, cn = ze.namelist(), zc.namelist()
+              if en != cn:
+                  print(f"ERROR: PPTX zip entry list differs: expected={en} committed={cn}", file=sys.stderr)
+                  sys.exit(1)
+              diffs = [n for n in en if ze.read(n) != zc.read(n)]
+              if diffs:
+                  print(f"ERROR: Committed presentation/CCF_HandsOn_Prompt_Werkstatt.pptx is stale in entries: {diffs}", file=sys.stderr)
+                  sys.exit(1)
+          print("PPTX ZIP-entry byte parity OK")
+          PY
           node --test tests/unit/*.test.mjs tests/integration/*.test.mjs
           cd workshop-ui && npx playwright install --with-deps chromium && npm run test:e2e
 
@@ -67,11 +82,12 @@ jobs:
       - name: Package Offline Workshop Hub & Desktop Exercise ZIPs
         run: |
           mkdir -p release-artifacts
-          mkdir -p offline-staging/workshop-ui offline-staging/presentation
+          mkdir -p offline-staging/workshop-ui offline-staging/presentation offline-staging/docs
           cp -r workshop-ui/dist offline-staging/workshop-ui/dist
           cp workshop-ui/server.mjs offline-staging/workshop-ui/server.mjs
           cp start-workshop.bat start-workshop.sh start-beamer.bat start-beamer.sh offline-staging/
           cp README.md aufgaben.md LOESUNGEN_TRAINER.md PRESENTER_RUNBOOK.md offline-staging/
+          cp docs/ISOLATION_GUIDE.md offline-staging/docs/ISOLATION_GUIDE.md
           cp presentation/CCF_HandsOn_Prompt_Werkstatt.pptx offline-staging/presentation/
           (cd offline-staging && zip -rq ../release-artifacts/workshop-offline-bundle.zip .)
 
@@ -94,12 +110,14 @@ jobs:
           SMOKE_DIR=$(mktemp -d)
           unzip -q release-artifacts/workshop-offline-bundle.zip -d "$SMOKE_DIR"
           test -f "$SMOKE_DIR/PRESENTER_RUNBOOK.md"
+          test -f "$SMOKE_DIR/docs/ISOLATION_GUIDE.md"
           test -f "$SMOKE_DIR/presentation/CCF_HandsOn_Prompt_Werkstatt.pptx"
           PORT=4188 node "$SMOKE_DIR/workshop-ui/server.mjs" &
           SRV_PID=$!
           trap "kill $SRV_PID 2>/dev/null || true" EXIT
           sleep 2
           curl -fsS http://127.0.0.1:4188/ | grep -q "Prompt-Werkstatt"
+          curl -fsSI http://127.0.0.1:4188/beamer/ | grep -qi "location: /#/beamer"
           curl -fsS http://127.0.0.1:4188/modules/catalog.json | grep -q "prompt-werkstatt-tierwelt"
           unzip -l release-artifacts/tierwelt-stufe-ordner.zip | grep -q "stufe-3-obsidian-vault/AGENTS.md"
           unzip -l release-artifacts/tierwelt-stufe-ordner.zip | grep -q "mcp-server/server.mjs"

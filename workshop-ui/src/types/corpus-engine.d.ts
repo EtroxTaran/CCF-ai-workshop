@@ -52,7 +52,8 @@ declare module "@shared/corpus-engine.mjs" {
   };
   export function lintVault(
     articles: Record<string, unknown>[],
-    searchIndex?: Record<string, string>
+    searchIndex?: Record<string, string>,
+    extraMeta?: { indexMarkdown?: string; linkedSlugs?: string[] }
   ): {
     totalArticles: number;
     orphanCount: number;

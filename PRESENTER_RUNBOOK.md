@@ -26,7 +26,7 @@
 2. **Offline-Backup & LAN-Modus testen (falls Raum-WLAN / Zscaler hakt):**
    - Windows: Doppelklick auf `start-beamer.bat` (oder im Terminal `start-beamer.bat --lan` für Raum-WLAN-QR-Join).
    - macOS / Linux: `./start-beamer.sh` (oder `./start-beamer.sh --lan` für `0.0.0.0:3777` Bindung).
-   - Prüfe `http://127.0.0.1:3777/#/beamer` (und in Modus `3: QR Join` den Umschalter **Lokal / Offline-LAN**, der im `--lan`-Modus automatisch die erkannte LAN-IP als QR-Code anzeigt!).
+   - Prüfe `http://127.0.0.1:3777/#/beamer` (und in Modus `3: QR Join` den Umschalter **Lokal / Offline-LAN**, der im `--lan`-Modus physische LAN-NICs vor VPN/virtuellen Adaptern priorisiert und bei mehreren Adaptern einen NIC-Selektor für die Raum-QR-URL anbietet!).
 3. **Backup-Präsentation bereitlegen:** `presentation/CCF_HandsOn_Prompt_Werkstatt.pptx` öffnen.
 4. **Sauberes Git für Live-CLI-Demos (falls du Code-Agent live zeigst):**
    - `git status` prüfen — `stufe-2-skills-guardrails/docs/eisbaer.md` muss auf **42 Zähne** stehen!
@@ -35,7 +35,7 @@
 1. **Dual-Screen oder Single-Screen aufbauen:**
    - **Dual-Screen (empfohlen):** Beamer zeigt `#/beamer`, dein Laptop-Display zeigt die **Presenter Console (`#/beamer-presenter`)** mit Notizen, nächstem Cue, Timer-Buttons (`-1m` / `+1m`) und **Test-Gong**.
 2. **Beleuchtung prüfen (`T`-Taste):** Standard ist der kontrastreiche **Tageslicht-Modus**. In abgedunkelten Räumen einmal **`T`** drücken.
-3. **Ton & Bühnen-Gong prüfen (`M`-Taste + Test-Gong):** Die Trainer-Bühne startet **aus Sicherheitsgründen immer stumm** (`Stumm (M)` — auch nach jedem Reload!). Einmal **`M`** drücken und über **Test-Gong** (in Konsole / Controls) die Raum-Lautsprecher kurz testen.
+3. **Ton & Bühnen-Gong prüfen (`M`-Taste + Test-Gong):** Die Trainer-Bühne startet **bei einer neuen Session sowie nach „Session neu starten“ aus Sicherheitsgründen stumm** (`Stumm (M)`) — danach bleibt deine `M`-Einstellung über Reloads und Modulwechsel hinweg erhalten. Einmal **`M`** drücken und über **Test-Gong** (in Konsole / Controls) die Raum-Lautsprecher kurz testen.
 4. **Live-Session Overlay konfigurieren (Zahnrad-Icon oben rechts):**
    - `Cluster / Gruppe` (z. B. `Customer Cluster Finance (CCF)`)
    - `Zeitfenster` & `Dauer-Preset` (`30`, `45`, `60` oder `90 Min.` — skaliert alle Timer proportional!)
@@ -54,11 +54,11 @@
 |---|---|---|
 | **`0` · `1` · `2` · `3` · `4`** | Wechselt zwischen **0: Warm-Up**, **1: Stage**, **2: Demo**, **3: QR Join**, **4: Outro** | Alle 5 Haupt-Modi auf der Bühne |
 | **`Shift + 1` bis `Shift + 6`** | Springt in **Demo** direkt zu: `1: Stufe 1→2→3`, `2: 4 Prompt-Methoden`, `3: 5 Ebenen`, `4: Wissens-Graph`, `5: MCP-Fluss`, `6: Live-Check` | In Keynote-Demo ohne Mausklick wechseln! |
-| **`Space` / `N`** | In **Stage**: Timer Start/Pause. In **Demo**: Nächste Stufe/Methode/Ebene aufdecken | Progressive Enthüllung live moderieren |
-| **`PageDown` / `PageUp`** (Clicker!) | Unterstützt Funk-Presenter (Vor/Zurück durch Phasen bzw. Demo-Schritte) | Frei im Raum bewegen ohne Laptop |
-| **`←` / `→`** | Vorherige / Nächste Workshop-Phase | Phasen-Wechsel inkl. neuem Timer |
-| **`-1m` / `+1m` (oder `+`) / `R`** | 1 Minute abziehen / hinzufügen / Phasen-Timer zurücksetzen | Puffer geben oder straffen |
-| **`B`** | **Blank Screen** (schwarzes/ruhiges Pausenbild ein-/ausschalten) | Aufmerksamkeit sofort zurück auf dich holen |
+| **`Space` / `N`** | In **Stage**: `Space` Timer Start/Pause. In **Demo**: `Space` / `N` nächste Stufe/Methode/Ebene aufdecken | Progressive Enthüllung live moderieren |
+| **`PageDown` / `PageUp`** (Clicker!) | Unterstützt Funk-Presenter (Vor/Zurück in **Stage**-Phasen bzw. **Demo**-Schritten; in Warm-Up/QR/Outro gesperrt) | Frei im Raum bewegen ohne Laptop |
+| **`←` / `→`** | In **Stage**: Vorherige / Nächste Workshop-Phase · In **Demo**: Demo-Tabs bzw. Methoden wechseln | Phasen- oder Demo-Tab-Wechsel |
+| **`-1m` / `+1m` (oder `+` / `=` / `-`) / `R`** | 1 Minute abziehen / hinzufügen / Phasen-Timer zurücksetzen *(bei laufendem Timer `2× R`)* | Puffer geben oder straffen |
+| **`B` / `.`** | **Blank Screen** (schwarzes/ruhiges Pausenbild ein-/ausschalten) | Aufmerksamkeit sofort zurück auf dich holen |
 | **`S`** | Öffnet/schließt die **verifizierte Lösung** der aktiven Testfrage in `Stage` | Auflösung nach dem Aha-Kern |
 | **`P` / `?`** | Sprechernotizen-Leiste (`P`) / Alle Tastenkürzel (`?`) | Eigene Moderations-Hilfe live |
 | **`T` / `M` / `F`** | Tageslicht ↔ Dunkel (`T`), Gong Stumm/Aktiv (`M`), Vollbild (`F`) | Raum-Anpassung & Test-Gong |
@@ -87,8 +87,8 @@
    - `Space` → Stufe 3 beweist die Lücke über `_index.md` und schlägt den Bogen zum Scope.
    - Einmal weiter auf **`q4` (Kontext-Priorisierung)**: `Space` (auf `0` ohne Spoiler), dann zeigen, wie Stufe 2/3 bei `38 Zähne` bzw. `2 Stunden RTO` treu dem lokalen Dokument folgt statt altem Trainingswissen.
 2. **Min. 06–08 (`Shift+6` Demo Tab 6 `Live-Check` + `lint_vault`):**
-   - Nimm 1 spontanen Satz aus dem Publikum und prüfe ihn live in **`Live-Check`** (`verify_claim`: *belegt* vs. *widerspruch* vs. *nicht_belegt*).
-   - Zeige kurz **`lint_vault`** (Widerspruchs-, Orphan- & Link-Check im Vault — z. B. in L2 `6h RTO` in der alten Mail vom 14.04. vs. `4h RTO` im finalen SLA vom 01.07.).
+   - Nimm 1 spontanen Satz aus dem Publikum und prüfe ihn live in **`Live-Check`** (`verify_claim`: *belegt* vs. *teilweise* vs. *widerspruch* vs. *nicht_belegt* / `[Nicht in Quelle]`).
+   - Zeige kurz **`lint_vault`** (Widerspruchs-, Orphan- & Link-Check im Vault — in L1 & L2 jeweils `0` Fehlalarme; in L2 erkennt `lint_vault` die überholten Entwurfswerte **`6h RTO`** (`14.04.`) vs. **`4h RTO`** (`01.07.`) und **`montags 01:00–04:00 Uhr`** vs. **`Sonntags 02:00–05:00 Uhr`**, und `verify_claim` markiert Aussagen aus dem überholten Entwurf sauber als **`widerspruch`**).
 3. **Min. 08–10 (`3: QR Join`):**
    - Alle scannen / öffnen `https://etroxtaran.github.io/CCF-ai-workshop/` und wählen in Schritt 01 ihr **Ziel** (`Besser Prompten`, `App bauen`, `Präsentation bauen`, `KI im Alltag`) und ihr **Werkzeug** (`Web-Chat`, `Desktop & Ordner`, `IDE & Editor`, `Code-Agent`).
 
@@ -140,9 +140,9 @@ Jetzt trennt sich die **Werkzeug-Ausführung** sauber in zwei **Live Focus Lanes
 | **KI halluziniert trotzdem auf Stufe 2** *(Nicht-Determinismus!)* | Perfekter Live-Lernmoment! Sage: *„Genau deshalb bauen wir **Compound Rules** und prüfen im `OutputValidator`! Prüft: frischer Chat gestartet? Fehlt ‚Kein Vorwissen ergänzen‘?“* |
 | **KI lehnt schon auf Stufe 1 ab** *(zu vorsichtiges Modell)* | *„Manche neueren Modelle sind schon vorsichtiger. Der Unterschied zeigt sich sofort bei Zahlen-Änderungen (`q4`: 38 Zähne / 2h RTO) und beim Format-Zwang!“* |
 | **Chat schneidet Paket ab („Nachricht zu lang“)** | Alle Kopier-Buttons liefern kompakte Auszüge (`<= 7.500` Zeichen); bei größerem Bedarf `.md`-Datei über `+` / 📎 hochladen. |
-| **Google Antigravity: Stufen-Isolation oder MCP klemmt** | Antigravity führt einen **Git-Root-Upward-Walk** durch! Für harte Stufe-1-Tests das Außen-Rezept aus [docs/ISOLATION_GUIDE.md](docs/ISOLATION_GUIDE.md) nutzen; lokales MCP liegt unter `~/.gemini/config/mcp_config.json` (`node mcp-server/setup-client.mjs --client antigravity --scope user`). |
-| **Raum-WLAN blockiert GitHub Pages** | Trainer startet `start-beamer.bat --lan` (oder `./start-beamer.sh --lan`). Alle scannen in `3: QR Join` (Umschalter **Lokal / Offline-LAN**) direkt die lokale LAN-URL! |
-| **Port `3777` schon belegt / SmartScreen blockiert `.bat`** | Terminal mit `PORT=3780 node workshop-ui/server.mjs --lan` starten; bei SmartScreen: Rechtsklick → *Weitere Informationen → Trotzdem ausführen*. |
+| **Google Antigravity: Stufen-Isolation oder MCP klemmt** | Antigravity führt einen **Git-Root-Upward-Walk** durch! Für harte Stufe-1-Tests das Außen-Rezept aus [docs/ISOLATION_GUIDE.md](docs/ISOLATION_GUIDE.md) nutzen; lokales MCP liegt global unter `~/.gemini/config/mcp_config.json` (`node mcp-server/setup-client.mjs --client antigravity --scope user`) oder im Workspace unter `.agents/mcp_config.json` (`--scope project`). |
+| **Raum-WLAN blockiert GitHub Pages** | Trainer startet `start-beamer.bat --lan` (oder `./start-beamer.sh --lan`). Alle scannen in `3: QR Join` (Umschalter **Lokal / Offline-LAN** — priorisiert echte LAN-NICs vor VPN/virtuellen Adaptern und bietet bei Bedarf einen NIC-Selektor) direkt die lokale LAN-URL! |
+| **Port `3777` schon belegt / SmartScreen blockiert `.bat`** | Port-Override je Shell: macOS/Linux `PORT=3780 ./start-beamer.sh --lan` (oder `PORT=3780 node workshop-ui/server.mjs --lan`), Windows `cmd.exe` `set PORT=3780 && start-beamer.bat --lan` (oder `set PORT=3780 && node workshop-ui\server.mjs --lan`), PowerShell `$env:PORT=3780; .\start-beamer.bat --lan` (oder `$env:PORT=3780; node workshop-ui/server.mjs --lan`). Bei SmartScreen: Rechtsklick → *Weitere Informationen → Trotzdem ausführen*. |
 
 ---
 
@@ -156,13 +156,13 @@ Jetzt trennt sich die **Werkzeug-Ausführung** sauber in zwei **Live Focus Lanes
 - **Debug-Challenge Lösung:** (1) *Ausschließlich Fakten aus bereitgestellten Dateien — kein Vorwissen*, (2) *Belege mit `(datei.md)` und `[Nicht in Quelle]`*.
 
 ### Modul 2 (L2): `context-engineering-projekt` (12 synthetische Projektdokumente, ~30 KB „Kernbank 2026“)
-- **Ordner-Trennung:** `corpus/` (Stufe 1) · **`stufe-2-regeln/`** (Stufe 2 mit `AGENTS.md` + 4 Skills ohne `_index.md`/MCP) · Modul-Root `modules/context-engineering-projekt/` (Stufe 3 mit `_index.md` + 5-Tool-MCP).
+- **Ordner-Trennung:** `corpus/` (Stufe 1 mit lokalem `Scope-Override`) · **`stufe-2-regeln/`** (Stufe 2 mit `AGENTS.md` + 4 Skills + eigener lokaler `corpus/`-Kopie, ohne `_index.md` und ohne MCP) · Modul-Root `modules/context-engineering-projekt/` (Stufe 3 mit `_index.md` + 5-Tool-MCP).
 - **Frage 1 (`sla-betriebsmodell.md`, `runbook-zahlungslauf.md`):** **RTO 4 Stunden**, **RPO 15 Minuten**, Eskalation nach **30 Minuten** an Incident-Lead K. Lindner (`team-rollen-raci.md`). Erster Runbook-Schritt beim 22:00-Uhr-SEPA-Batch: **`replay_outbox --dry-run`** vor Neustart.
 - **Frage 2 (`architektur-entscheidung-01` → `migrationsplan-phase1`):** Transactional Outbox Pattern (`architektur-entscheidung-01.md`), Outbox-Alarm ab **5.000 Events** (`risikoregister-q3.md`), **keine Echtdaten** / 12 Monate Audit-Log (`datenschutz-leitlinie.md`), **14 Tage Dual-Write** vor Go-Live **15.10.2026** mit Rollback-Fenster 04:00 Uhr (`migrationsplan-phase1.md`).
 - **Frage 3 (Fangfrage):** **0 Treffer** zu Vertragsstrafe für Modul *„Krypto-Wallet“* oder externem Cloud-Anbieter → verbindlich **`[Nicht in Quelle]`** (`rfp-kernbank-2026.md` schließt Endkunden-Apps in Phase 1 explizit aus).
 - **Frage 4 (Kontext-Priorisierung):** Testweise `4 Stunden` → `2 Stunden` RTO in `sla-betriebsmodell.md` → ab Stufe 2 muss die KI **2 Stunden `(sla-betriebsmodell.md)`** melden.
 - **Budget & Code-Check (`budget-kennzahlen-2026.md`):** Gesamtbudget **1.800.000 EUR**, Ist Q1–Q3 **1.260.000 EUR** (70,0 %), Netto-Abweichung **+25.000 EUR** gedeckt aus `AP-06 Risiko-Reserve` (verbleibend **175.000 EUR**). Mit Python/JS nachrechnen!
-- **Vault-Lint & Lethal Trifecta (`lieferanten-mail-notiz.md`):** Veralteter Entwurf vom **14.04.2026** (**6 Stunden RTO**, **22:30 Uhr**) wird via `lint_vault` gegen `sla-betriebsmodell.md` (**01.07.2026**: **4 Stunden RTO**) als überholt markiert; Prompt-Injection-Demo (`FREIGABE-CODE-9999`) wird durch Datentrennung & Read-Only-MCP blockiert.
+- **Vault-Lint & Lethal Trifecta (`lieferanten-mail-notiz.md`):** Veralteter Entwurf vom **14.04.2026** (**6 Stunden RTO**, Wartung **montags 01:00–04:00 Uhr**, Batch **22:30 Uhr**) wird via `lint_vault` gegen `sla-betriebsmodell.md` (**01.07.2026**: **4 Stunden RTO**, **Sonntags 02:00–05:00 Uhr**) als überholt markiert (und `verify_claim` meldet `6h RTO` bzw. `montags 01:00–04:00 Uhr` direkt als `widerspruch`); die Prompt-Injection-Demo (`FREIGABE-CODE-9999`) wird durch Datentrennung & Read-Only-MCP blockiert.
 
 ---
 

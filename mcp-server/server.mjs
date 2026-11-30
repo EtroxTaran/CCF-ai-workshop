@@ -35,8 +35,14 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const MODULES_DIR = path.join(REPO_ROOT, "modules");
 const DEFAULT_MODULE_ID = "prompt-werkstatt-tierwelt";
 const SAFE_SLUG_RE = /^[a-z0-9-]+$/;
-const SUPPORTED_PROTOCOL_VERSIONS = ["2025-03-26", "2024-11-05"];
-const IGNORED_INSTRUCTION_FILES = new Set(["agents.md", "claude.md", "gemini.md"]);
+const SUPPORTED_PROTOCOL_VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
+const IGNORED_INSTRUCTION_FILES = new Set([
+  "agents.md",
+  "claude.md",
+  "gemini.md",
+  "copilot-instructions.md",
+  "_index.md",
+]);
 
 function isIgnoredInstructionFile(filename) {
   return IGNORED_INSTRUCTION_FILES.has(String(filename || "").toLowerCase());
@@ -137,22 +143,26 @@ function collectActiveFiles(ctx = ACTIVE_CTX) {
   if (!ctx.isDefault) {
     if (fs.existsSync(ctx.corpusRoot)) {
       for (const entry of fs.readdirSync(ctx.corpusRoot, { withFileTypes: true })) {
-        if (entry.isFile() && entry.name.endsWith(".md") && !isIgnoredInstructionFile(entry.name)) {
+        if (
+          entry.isFile() &&
+          entry.name.toLowerCase().endsWith(".md") &&
+          !isIgnoredInstructionFile(entry.name)
+        ) {
           found.push({
             fullPath: path.join(ctx.corpusRoot, entry.name),
             relPath: `corpus/${entry.name}`,
             defaultCategory: ctx.spec?.taxonomy?.categories?.[0]?.id || "dokument",
-            slug: entry.name.replace(/\.md$/, ""),
+            slug: entry.name.replace(/\.md$/i, ""),
           });
-        } else if (entry.isDirectory()) {
+        } else if (entry.isDirectory() && !entry.name.startsWith(".")) {
           const subDir = path.join(ctx.corpusRoot, entry.name);
           for (const subFile of fs.readdirSync(subDir)) {
-            if (!subFile.endsWith(".md") || isIgnoredInstructionFile(subFile)) continue;
+            if (!subFile.toLowerCase().endsWith(".md") || isIgnoredInstructionFile(subFile)) continue;
             found.push({
               fullPath: path.join(subDir, subFile),
               relPath: `corpus/${entry.name}/${subFile}`,
               defaultCategory: ctx.spec?.taxonomy?.categories?.[0]?.id || entry.name,
-              slug: subFile.replace(/\.md$/, ""),
+              slug: subFile.replace(/\.md$/i, ""),
             });
           }
         }
@@ -831,7 +841,17 @@ async function handleSingleRequest(req) {
           data = listModules();
         } else if (toolName === "lint_vault") {
           const ctx = getModuleContext(args.module);
-          const lintResult = lintVault(loadVaultArticles(ctx));
+          const articles = loadVaultArticles(ctx);
+          const indexMarkdown = loadVaultIndex(ctx) || "";
+          const strippedIndex = indexMarkdown.replace(/```[\s\S]*?```/g, "").replace(/`[^`]+`/g, "");
+          const linkedSlugs = [
+            ...new Set(
+              (strippedIndex.match(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g) || [])
+                .map((w) => w.slice(2, -2).split("|")[0].split("#")[0].trim())
+                .filter(Boolean)
+            ),
+          ];
+          const lintResult = lintVault(articles, undefined, { indexMarkdown, linkedSlugs });
           data =
             lintResult && typeof lintResult === "object" && !Array.isArray(lintResult)
               ? { module: ctx.id, ...lintResult }

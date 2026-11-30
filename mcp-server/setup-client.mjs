@@ -4,7 +4,7 @@
  * Generates or safely merges absolute-path MCP server entries for local stdio usage.
  *
  * Usage:
- *   node mcp-server/setup-client.mjs --client <claude|claude-desktop|opencode|gemini|antigravity|codex|vscode|cursor|windsurf|all> [--scope user|project] [--dir <path>] [--module <slug>] [--node-bin <path>] [--force] [--dry-run] [--print] [--help]
+ *   node mcp-server/setup-client.mjs --client <claude|claude-desktop|opencode|gemini|antigravity|codex|vscode|cursor|windsurf|all> [--scope user|project] [--dir <path>] [--module <slug>] [--node-bin <path>] [--remove|--uninstall] [--force] [--dry-run] [--print] [--help]
  */
 
 import fs from "node:fs";
@@ -31,7 +31,7 @@ export const VALID_CLIENTS = [
   "cursor",
   "windsurf",
 ];
-export const USER_ONLY_CLIENTS = new Set(["antigravity", "claude-desktop", "windsurf"]);
+export const USER_ONLY_CLIENTS = new Set(["claude-desktop", "windsurf"]);
 export const VALID_SCOPES = ["user", "project"];
 export const TRACKED_PROJECT_FILES = new Set([
   path.join(REPO_ROOT, ".mcp.json"),
@@ -46,12 +46,14 @@ export const TRACKED_PROJECT_FILES = new Set([
   path.join(REPO_ROOT, "stufe-3-obsidian-vault", ".codex", "config.toml"),
   path.join(REPO_ROOT, "stufe-3-obsidian-vault", ".vscode", "mcp.json"),
   path.join(REPO_ROOT, "stufe-3-obsidian-vault", ".cursor", "mcp.json"),
+  path.join(REPO_ROOT, "stufe-3-obsidian-vault", ".agents", "mcp_config.json"),
   path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".mcp.json"),
   path.join(REPO_ROOT, "modules", "context-engineering-projekt", "opencode.json"),
   path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".gemini", "settings.json"),
   path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".codex", "config.toml"),
   path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".vscode", "mcp.json"),
   path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".cursor", "mcp.json"),
+  path.join(REPO_ROOT, "modules", "context-engineering-projekt", ".agents", "mcp_config.json"),
 ]);
 
 function normalizeTrackedPath(filePath) {
@@ -96,17 +98,20 @@ Verwendung:
 Optionen:
   --client <name>    Ziel-Client: ${VALID_CLIENTS.join(", ")} oder all
   --scope <scope>    Konfigurations-Ebene: user (Standard – gilt global ohne Git-Änderung) oder project
-                     Hinweis: antigravity, claude-desktop und windsurf unterstützen nur --scope user
+                     Hinweis: claude-desktop und windsurf unterstützen nur --scope user
   --dir <path>       Optional: Zielverzeichnis für --scope project (Standard: aktuelles Verzeichnis im Repo, sonst Repo-Root)
   --module <slug>    Optional: Themen-Modul (z. B. context-engineering-projekt)
-  --node-bin <path>  Optional: Node.js-Binary (Standard: node; ohne Wert oder 'execPath' nutzt aktuelles Node-Binary)
+  --node-bin <path>  Optional: Node.js-Binary (Standard: node; ohne Wert oder 'execPath' nutzt aktuelles Node-Binary; empfohlen für macOS GUI-Apps)
+  --remove           Entfernt den Workshop-MCP-Eintrag (oder alle workshop-*-Einträge ohne --module); Alias: --uninstall
+  --uninstall        Alias für --remove
   --force            Erlaubt das Überschreiben bereits eingecheckter Projekt-Konfigurationen
-  --dry-run          Zeigt Zielpfad und erzeugte Konfiguration ohne Schreiben
+  --dry-run          Zeigt Zielpfad und erzeugte/entfernte Konfiguration ohne Schreiben
   --print            Gibt nur die Konfigurationen aus (kein Dateizugriff)
   --help, -h         Zeigt diese Hilfe
 
 Client-Hinweise:
-  - Google Antigravity: ~/.gemini/config/mcp_config.json (UI: Additional Options (...) > MCP Servers)
+  - Google Antigravity: --scope user -> ~/.gemini/config/mcp_config.json | --scope project -> .agents/mcp_config.json (UI: Additional Options (...) > MCP Servers)
+  - Claude Desktop (Windows): erkennt automatisch MSIX/Store-Pfad (%LOCALAPPDATA%\\Packages\\Claude_*\\LocalCache\\Roaming\\Claude\\claude_desktop_config.json) und Standard-Installer (%APPDATA%\\Claude\\claude_desktop_config.json)
   - Cloud-SaaS (Langdock, ChatGPT Web, Claude.ai Web, M365 Copilot): kein lokales stdio-MCP; nutze Knowledge Folder / Remote MCP
 
 Absoluter Server-Pfad:
@@ -121,6 +126,7 @@ export function parseArgs(argv) {
     dir: "",
     module: "",
     nodeBin: "node",
+    remove: false,
     force: false,
     dryRun: false,
     printOnly: false,
@@ -130,6 +136,8 @@ export function parseArgs(argv) {
     const arg = argv[i];
     if (arg === "--help" || arg === "-h") {
       opts.help = true;
+    } else if (arg === "--remove" || arg === "--uninstall") {
+      opts.remove = true;
     } else if (arg === "--force") {
       opts.force = true;
     } else if (arg === "--dry-run") {
@@ -193,9 +201,73 @@ export function getUserVscodeConfigPath(options = {}) {
 
 export function getUserClaudeDesktopConfigPath(options = {}) {
   const { platform, home, env, p } = resolvePathEnv(options);
+  const fsImpl = options.fs || fs;
   if (platform === "win32") {
     const appData = env.APPDATA || p.join(home, "AppData", "Roaming");
-    return p.join(appData, "Claude", "claude_desktop_config.json");
+    const standardPath = p.join(appData, "Claude", "claude_desktop_config.json");
+    const localAppData = env.LOCALAPPDATA || p.join(home, "AppData", "Local");
+    const joinFs = localAppData.startsWith("/") ? path.posix : p;
+    const packagesDir = joinFs.join(localAppData, "Packages");
+    const msixPairs = [];
+    try {
+      if (fsImpl.existsSync(packagesDir)) {
+        const entries = fsImpl
+          .readdirSync(packagesDir, { withFileTypes: true })
+          .filter((entry) => {
+            const name = typeof entry === "string" ? entry : entry.name;
+            const isDir = typeof entry === "string" ? true : entry.isDirectory();
+            return isDir && /^Claude_/i.test(name);
+          })
+          .map((entry) => (typeof entry === "string" ? entry : entry.name))
+          .sort();
+        for (const pkgName of entries) {
+          msixPairs.push({
+            returnPath: p.join(
+              localAppData,
+              "Packages",
+              pkgName,
+              "LocalCache",
+              "Roaming",
+              "Claude",
+              "claude_desktop_config.json"
+            ),
+            probePath: joinFs.join(
+              packagesDir,
+              pkgName,
+              "LocalCache",
+              "Roaming",
+              "Claude",
+              "claude_desktop_config.json"
+            ),
+          });
+        }
+      }
+    } catch {
+      // Ignore unreadable Packages directory and fall back cleanly
+    }
+    for (const pair of msixPairs) {
+      try {
+        if (fsImpl.existsSync(pair.probePath)) {
+          return pair.returnPath;
+        }
+      } catch {
+        // ignore
+      }
+    }
+    const standardProbe = appData.startsWith("/")
+      ? path.posix.join(appData, "Claude", "claude_desktop_config.json")
+      : standardPath;
+    try {
+      if (fsImpl.existsSync(standardProbe)) {
+        return standardPath;
+      }
+    } catch {
+      // ignore
+    }
+    if (msixPairs.length > 0) {
+      return msixPairs[0].returnPath;
+    }
+    return standardPath;
   }
   if (platform === "darwin") {
     return p.join(home, "Library", "Application Support", "Claude", "claude_desktop_config.json");
@@ -247,7 +319,9 @@ export function getTargetPath(client, scope = "user", options = {}) {
       : p.join(repoRoot, ".gemini", "settings.json");
   }
   if (client === "antigravity") {
-    return getUserAntigravityConfigPath(options);
+    return scope === "user"
+      ? getUserAntigravityConfigPath(options)
+      : p.join(repoRoot, ".agents", "mcp_config.json");
   }
   if (client === "codex") {
     return scope === "user"
@@ -580,6 +654,107 @@ export function buildConfigForClient(client, existingText = "", moduleSlug = "",
   });
 }
 
+export function removeFromJsonConfig(existingText, rootKey, moduleSlug = "") {
+  const cleaned = stripJsonc(existingText);
+  if (!cleaned.trim()) {
+    return { changed: false, removedKeys: [], text: existingText };
+  }
+  const obj = JSON.parse(cleaned);
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    throw new Error("Bestehende JSON-Konfiguration ist kein JSON-Objekt.");
+  }
+  const section = obj[rootKey];
+  if (!section || typeof section !== "object" || Array.isArray(section)) {
+    return { changed: false, removedKeys: [], text: existingText };
+  }
+  const targetKey = moduleSlug ? serverKeyForModule(moduleSlug) : "";
+  const shouldRemove = moduleSlug
+    ? (k) => k === targetKey
+    : (k) => k.startsWith("workshop-");
+  const removedKeys = Object.keys(section).filter(shouldRemove);
+  if (removedKeys.length === 0) {
+    return { changed: false, removedKeys: [], text: existingText };
+  }
+  const nextSection = { ...section };
+  for (const key of removedKeys) {
+    delete nextSection[key];
+  }
+  obj[rootKey] = nextSection;
+  return {
+    changed: true,
+    removedKeys,
+    text: JSON.stringify(obj, null, 2) + "\n",
+  };
+}
+
+export function removeFromCodexToml(existingText, moduleSlug = "") {
+  if (!existingText || !existingText.trim()) {
+    return { changed: false, removedKeys: [], text: existingText };
+  }
+  const targetKey = moduleSlug ? serverKeyForModule(moduleSlug) : "";
+  const shouldRemove = moduleSlug
+    ? (k) => k === targetKey
+    : (k) => k.startsWith("workshop-");
+
+  const lines = existingText.split(/\r?\n/);
+  const kept = [];
+  const removedKeys = new Set();
+  let skipping = false;
+  let multilineDelim = null;
+
+  for (const line of lines) {
+    const startedInMultiline = multilineDelim !== null;
+    if (!startedInMultiline) {
+      const trimmed = line.trim();
+      const headerMatch = trimmed.match(/^(\[{1,2})\s*([^\[\]]+?)\s*(\]{1,2})\s*(?:#.*)?$/);
+      if (headerMatch && headerMatch[1].length === headerMatch[3].length) {
+        const isArrayTable = headerMatch[1] === "[[";
+        const secName = headerMatch[2].trim();
+        const segs = parseTomlTablePath(secName);
+        if (
+          !isArrayTable &&
+          segs.length >= 2 &&
+          segs[0] === "mcp_servers" &&
+          shouldRemove(segs[1])
+        ) {
+          skipping = true;
+          removedKeys.add(segs[1]);
+          multilineDelim = advanceTomlMultilineState(line, multilineDelim);
+          continue;
+        }
+        skipping = false;
+      }
+    }
+    if (!skipping) {
+      kept.push(line);
+    }
+    multilineDelim = advanceTomlMultilineState(line, multilineDelim);
+  }
+
+  if (removedKeys.size === 0) {
+    return { changed: false, removedKeys: [], text: existingText };
+  }
+  const nextRaw = kept.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  return {
+    changed: true,
+    removedKeys: [...removedKeys],
+    text: nextRaw ? nextRaw + "\n" : "",
+  };
+}
+
+export function removeConfigForClient(client, existingText = "", moduleSlug = "") {
+  if (client === "opencode") {
+    return removeFromJsonConfig(existingText, "mcp", moduleSlug);
+  }
+  if (client === "vscode") {
+    return removeFromJsonConfig(existingText, "servers", moduleSlug);
+  }
+  if (client === "codex") {
+    return removeFromCodexToml(existingText, moduleSlug);
+  }
+  return removeFromJsonConfig(existingText, "mcpServers", moduleSlug);
+}
+
 export function main() {
   let opts;
   try {
@@ -652,6 +827,38 @@ export function main() {
     }
 
     try {
+      if (opts.remove) {
+        if (!fs.existsSync(targetPath)) {
+          console.log("Status: Übersprungen — Konfigurationsdatei existiert nicht.\n");
+          continue;
+        }
+        const existingText = fs.readFileSync(targetPath, "utf8");
+        const removal = removeConfigForClient(client, existingText, opts.module);
+        if (!removal.changed) {
+          console.log("Status: Übersprungen — Kein passender Workshop-Eintrag gefunden.\n");
+          continue;
+        }
+        if (opts.dryRun || opts.printOnly) {
+          console.log(`(Würde entfernen: ${removal.removedKeys.join(", ")})`);
+          console.log(removal.text ? removal.text.trimEnd() : "(Datei wäre leer)");
+          console.log("");
+          continue;
+        }
+        if (
+          opts.scope === "project" &&
+          isTrackedProjectFile(targetPath) &&
+          !opts.force
+        ) {
+          console.log(
+            "Status: Übersprungen — Projekt-Konfiguration ist bereits im Repo getrackt. Nutze --force zum Entfernen.\n"
+          );
+          continue;
+        }
+        fs.writeFileSync(targetPath, removal.text, "utf8");
+        console.log(`Status: Entfernt (${removal.removedKeys.join(", ")}).\n`);
+        continue;
+      }
+
       const existingText =
         !opts.printOnly && fs.existsSync(targetPath)
           ? fs.readFileSync(targetPath, "utf8")
@@ -684,6 +891,18 @@ export function main() {
       hadError = true;
       console.error(`Fehler bei '${client}' (${targetPath}): ${err.message}\n`);
     }
+  }
+
+  const guiClients = new Set(["claude-desktop", "antigravity", "windsurf", "cursor", "vscode"]);
+  if (
+    !opts.remove &&
+    !opts.printOnly &&
+    opts.nodeBin === "node" &&
+    clients.some((c) => guiClients.has(c))
+  ) {
+    console.log(
+      "Hinweis (macOS / GUI-Clients): Falls eine Desktop-/IDE-App 'node' nicht im System-PATH findet, erneut mit '--node-bin execPath' ausführen."
+    );
   }
 
   if (hadError) {

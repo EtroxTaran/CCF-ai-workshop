@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, FileText, Pause, Play, Volume2 } from "lucide-react";
-import type { AudioGuideScriptSpec } from "@/types/workshop";
+import type { AudioGuideScriptSpec, ToolMode } from "@/types/workshop";
 
 const AVAILABLE_AUDIO = new Set(
   typeof __AUDIO_GUIDE_FILES__ !== "undefined" ? __AUDIO_GUIDE_FILES__ : []
@@ -34,10 +34,45 @@ const AUDIO_SCRIPTS: Record<AudioGuideId, AudioGuideScriptSpec> = {
       "Schalte nacheinander durch Stufe 1, 2 und 3 und starte pro Stufe immer einen frischen Chat. Stelle zuerst die Fangfrage: Ohne Regeln (Stufe 1) rät die KI oft Zahlen dazu. Ab Stufe 2 greifen feste Hausregeln — sie lehnt ehrlich ab.",
   },
   "step-04": {
-    title: "Praxis-Pfade & Transfer in 20 Sekunden",
-    durationLabel: "0:20",
+    title: "Ziel-Labor, Output-Validator & Playbook in 25 Sekunden",
+    durationLabel: "0:25",
     transcript:
-      "Wähle genau einen Praxis-Pfad nach Lust und Rolle: Fakten prüfen, eine schicke Übersichtsseite bauen oder eine kleine interaktive Web-App erzeugen. Jeder Web-Chat-Prompt kopiert hier automatisch alle passenden Quelltexte mit — und ganz unten findest du Vorlagen für deinen Arbeitsalltag.",
+      "Wähle dein Ziel im Ziel-Labor (Prompting, App bauen, Präsentation oder KI im Alltag). Prüfe deine KI-Antwort anschließend im Output-Validator (Tab 1), nutze bei Bedarf Faktenprüfer (Tab 2) und Security-Drills (Tab 3) und baue dir in Tab 4 deine eigene Hausregel samt Takeaway-Kit.",
+  },
+};
+
+const MODE_TRANSCRIPT_HINTS: Partial<Record<AudioGuideId, Record<ToolMode, string>>> = {
+  "step-01": {
+    web: "Web-Chat-Modus: Lasse diese Seite in Tab 1 offen und starte Langdock, M365 Copilot, ChatGPT, Claude oder Gemini in Tab 2.",
+    desktop:
+      "Desktop & Ordner: Lade das reine Wissens-Paket oder öffne den entpackten Ordner lokal in Claude Cowork / Projects / Gems.",
+    ide: "IDE & Editor: Öffne direkt den jeweiligen Stufen-Ordner als Workspace, damit AGENTS.md und @-Dateireferenzen sauber greifen.",
+    agent:
+      "CLI Code-Agent: Wechsle im Terminal direkt in den Stufen-Ordner — Stufe 3 bindet zusätzlich den lokalen MCP-Server ein.",
+  },
+  "step-02": {
+    web: "Web-Chat-Tipp: Aktiviere bei M365 Copilot den Schalter „M365-Safe (≤ 3.800 Z.)“ direkt über den Methoden-Tabs.",
+    desktop:
+      "Desktop-Tipp: Füge die Hausregeln in die Project-/Assistant-Instructions ein und hänge die Fokus-Texte als .md an.",
+    ide: "IDE-Tipp: Referenziere @AGENTS.md vor deinem Prompt, damit Stil und Quellenpflicht dauerhaft im Fokus bleiben.",
+    agent:
+      "CLI-Tipp: Starte mit „Nur Prompt“ in der CLI — Stufe-2-Regeln liegen bereits als AGENTS.md im Arbeitsordner.",
+  },
+  "step-03": {
+    web: "Web-Chat-Tipp: Öffne für jede Stufe unbedingt „+ Neuer Chat“, damit keine alten Antworten aus Stufe 1 nachwirken.",
+    desktop:
+      "Desktop-Tipp: Stufe 1 ohne Regeln testen, danach in Stufe 2 Regeln/Skills aktivieren und in Stufe 3 _index.md ergänzen.",
+    ide: "IDE-Tipp: Öffne Stufe 2 und Stufe 3 jeweils als eigenes Workspace-Fenster, um saubere Isolation zu erleben.",
+    agent:
+      "CLI-Tipp: Beende den Agenten zwischen den Stufen (/exit) und wechsle das Verzeichnis von Stufe 1 → 2 → 3.",
+  },
+  "step-04": {
+    web: "Web-Chat-Tipp: In Schritt 1 & 3 (Präsentation) hängen die Kompakt-Pakete automatisch am Prompt — bei Schritt 2 (Prompting) fügst du deinen eigenen Entwurf ein.",
+    desktop:
+      "Desktop-Tipp: Nutze deine lokalen Skills (z. B. rfp-risiko-pruefer, runbook-check) oder Assistant Instructions und prüfe das Ergebnis hier im Output-Validator.",
+    ide: "IDE-Tipp: Schreibe Specs, HTML-Apps oder Marp-Decks nach sandbox/ und validiere das finale Ergebnis im Output-Validator.",
+    agent:
+      "CLI-Tipp: Verifiziere Zahlen über verify_claim / lint_vault im MCP-Server und prüfe den finalen Export im Output-Validator.",
   },
 };
 
@@ -45,11 +80,13 @@ export function AudioGuideChip({
   clipId,
   moduleId = "prompt-werkstatt-tierwelt",
   audioGuides,
+  toolMode,
   className = "",
 }: {
   clipId: AudioGuideId;
   moduleId?: string;
   audioGuides?: Record<string, AudioGuideScriptSpec>;
+  toolMode?: ToolMode;
   className?: string;
 }) {
   const namespacedFile = `${moduleId}/${clipId}.mp3`;
@@ -165,7 +202,14 @@ export function AudioGuideChip({
       )}
 
       {openTranscript && (
-        <p className="mt-2 border-t pt-2 leading-relaxed text-muted-foreground">{spec.transcript}</p>
+        <div className="mt-2 space-y-1.5 border-t pt-2 leading-relaxed text-muted-foreground">
+          <p>{spec.transcript}</p>
+          {toolMode && MODE_TRANSCRIPT_HINTS[clipId]?.[toolMode] && (
+            <p className="rounded-lg bg-card/80 px-2.5 py-1.5 text-[11px] text-foreground">
+              {MODE_TRANSCRIPT_HINTS[clipId]![toolMode]}
+            </p>
+          )}
+        </div>
       )}
     </div>
   );

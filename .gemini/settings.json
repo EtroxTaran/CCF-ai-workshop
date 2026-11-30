@@ -1,4 +1,7 @@
 {
+  "mcp": {
+    "excluded": ["workshop-wildlife"]
+  },
   "mcpServers": {
     "workshop-wildlife": {
       "command": "node",

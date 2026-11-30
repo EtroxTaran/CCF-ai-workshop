@@ -44,23 +44,27 @@ Alle Tools tragen Read-Only-MCP-`annotations` (`readOnlyHint: true`, `destructiv
 
 ## Einbindung in KI-Tools (Alle 9 lokalen Clients)
 
-### 1. Vorkonfigurierte Projekt-Dateien (6 Clients)
-Im Repository-Root, im fertigen Vault (`stufe-3-obsidian-vault/`) sowie in modularen Projekt-Ordnern (`modules/context-engineering-projekt/`) sind die Projekt-Konfigurationen vorkonfiguriert *(Hinweis: `stufe-2-skills-guardrails/` bleibt bewusst frei von MCP-Konfigs)*:
+### 1. Vorkonfigurierte Projekt-Dateien (7 Clients inkl. Antigravity-Workspace)
+Im Repository-Root, im fertigen Vault (`stufe-3-obsidian-vault/`) sowie in modularen Projekt-Ordnern (`modules/context-engineering-projekt/`) sind die Projekt-Konfigurationen vorkonfiguriert *(Hinweis: `stufe-2-skills-guardrails/` und `modules/context-engineering-projekt/stufe-2-regeln/` bleiben bewusst frei von MCP-Konfigs; im Repo-Root sind `.codex/config.toml`, `opencode.json` und `.gemini/settings.json` zur Stufen-Isolation standardmäßig deaktiviert bzw. ausgeschlossen und erst in Stufe 3 aktiv)*:
 - **Claude Code:** `.mcp.json`
 - **OpenCode:** `opencode.json`
 - **Gemini CLI:** `.gemini/settings.json`
 - **Codex CLI:** `.codex/config.toml` *(greift in als vertrauenswürdig markierten Ordnern; andernfalls `--scope user` nutzen)*
 - **VS Code Copilot:** `.vscode/mcp.json`
 - **Cursor:** `.cursor/mcp.json`
+- **Google Antigravity (Workspace / `--scope project`):** `.agents/mcp_config.json` (in Stufe-3-Ordnern vorkonfiguriert; global via `--scope user` unter `~/.gemini/config/mcp_config.json`)
 
-### 2. User-Only-Clients (`--scope user`, 3 Clients)
+### 2. User-Only-Clients (`--scope user`, 2 Clients) & macOS GUI-Hinweis
 Diese Desktop-/IDE-Tools laden MCP-Konfigurationen global aus dem Benutzerprofil (und werden bei `setup-client.mjs --scope project --client all` sauber übersprungen bzw. beim Einzelaufruf mit Exit-Code `1` abgewiesen):
-- **Google Antigravity:** `~/.gemini/config/mcp_config.json` (UI: `Additional Options (...) > MCP Servers`, Beispiel: [antigravity.mcp_config.json](mcp-config-examples/antigravity.mcp_config.json))
-- **Claude Desktop:** `%APPDATA%\Claude\claude_desktop_config.json` (Windows Standard-Installer; bei der **Windows-MSIX-/Microsoft-Store-Version** stattdessen `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude\claude_desktop_config.json`), `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), `$XDG_CONFIG_HOME/Claude/claude_desktop_config.json` bzw. `~/.config/Claude/claude_desktop_config.json` (Linux) (Beispiel: [claude-desktop.claude_desktop_config.json](mcp-config-examples/claude-desktop.claude_desktop_config.json))
+- **Claude Desktop:** `%APPDATA%\Claude\claude_desktop_config.json` (Windows Standard-Installer) bzw. `%LOCALAPPDATA%\Packages\Claude_pzs8sxrjxfjjc\LocalCache\Roaming\Claude\claude_desktop_config.json` (**Windows-MSIX-/Microsoft-Store-Version** — wird von `setup-client.mjs` automatisch erkannt), `~/Library/Application Support/Claude/claude_desktop_config.json` (macOS), `$XDG_CONFIG_HOME/Claude/claude_desktop_config.json` bzw. `~/.config/Claude/claude_desktop_config.json` (Linux) (Beispiel: [claude-desktop.claude_desktop_config.json](mcp-config-examples/claude-desktop.claude_desktop_config.json))
 - **Windsurf:** `~/.codeium/windsurf/mcp_config.json` (Beispiel: [windsurf.mcp_config.json](mcp-config-examples/windsurf.mcp_config.json))
 
+*(Hinweis für **Google Antigravity**: unterstützt sowohl `--scope user` unter `~/.gemini/config/mcp_config.json` — UI: `Additional Options (...) > MCP Servers`, Beispiel: [antigravity.mcp_config.json](mcp-config-examples/antigravity.mcp_config.json) — als auch `--scope project` unter `.agents/mcp_config.json`.)*
+
 ### 3. Setup-Helfer (`setup-client.mjs`)
-Für benutzerweite Konfigurationen mit absoluten Pfaden (ohne Git-Änderungen im Repo) richtet der Setup-Helfer alle 9 Clients ein (`claude`, `claude-desktop`, `opencode`, `gemini`, `antigravity`, `codex`, `vscode`, `cursor`, `windsurf`):
+Für benutzerweite Konfigurationen mit absoluten Pfaden (ohne Git-Änderungen im Repo) richtet der Setup-Helfer alle 9 Clients ein (`claude`, `claude-desktop`, `opencode`, `gemini`, `antigravity`, `codex`, `vscode`, `cursor`, `windsurf`) — und entfernt Einträge bei Bedarf sauber wieder per `--remove` / `--uninstall`:
+
+> **Wichtig für macOS GUI-Apps (`Claude Desktop`, `Antigravity`, `Windsurf`, `Cursor`):** Über Finder/Dock gestartete Desktop-Apps erben oft nicht den Shell-`PATH` (z. B. Homebrew `/opt/homebrew/bin` oder `nvm`/`fnm`). Nutze in diesem Fall **`--node-bin execPath`**, damit der absolute Pfad zu deinem `node`-Binary eingetragen wird.
 
 ```bash
 # Dry-Run für alle 9 Clients (L1 Standard: workshop-wildlife)
@@ -69,14 +73,21 @@ node mcp-server/setup-client.mjs --client all --scope user --dry-run
 # Dry-Run für L2 (workshop-context-engineering-projekt)
 node mcp-server/setup-client.mjs --client all --module context-engineering-projekt --scope user --dry-run
 
-# Einzelnen Client global konfigurieren (inkl. optionalem --node-bin für GUI-Apps ohne node im PATH)
+# Einzelnen GUI-Client global konfigurieren (macOS-Empfehlung: --node-bin execPath)
 node mcp-server/setup-client.mjs --client antigravity --scope user --node-bin execPath
-node mcp-server/setup-client.mjs --client claude-desktop --scope user
-node mcp-server/setup-client.mjs --client windsurf --scope user
-node mcp-server/setup-client.mjs --client cursor --scope user
+node mcp-server/setup-client.mjs --client claude-desktop --scope user --node-bin execPath
+node mcp-server/setup-client.mjs --client windsurf --scope user --node-bin execPath
+node mcp-server/setup-client.mjs --client cursor --scope user --node-bin execPath
+
+# Google Antigravity im Projekt-Ordner (.agents/mcp_config.json) einrichten
+node mcp-server/setup-client.mjs --client antigravity --scope project --dir ./mein-projekt
+
+# Workshop-Einträge sauber wieder entfernen (--remove oder --uninstall)
+node mcp-server/setup-client.mjs --client all --scope user --remove --dry-run
+node mcp-server/setup-client.mjs --client all --module context-engineering-projekt --scope user --uninstall
 ```
 
-*(Hinweis: `setup-client.mjs` schützt getrackte Projektdateien im Repo inklusive `.cursor/mcp.json` unter `--scope project`, solange kein `--force` übergeben wird.)*
+*(Hinweis: `setup-client.mjs` schützt getrackte Projektdateien im Repo inklusive `.cursor/mcp.json` und `.agents/mcp_config.json` unter `--scope project`, solange kein `--force` übergeben wird.)*
 
 ## Cloud-SaaS vs. lokales `stdio`-MCP
 Cloud-Hubs und reine Web-Chats (**Langdock**, **ChatGPT Web**, **Claude.ai Web**, **M365 Copilot**) laufen in einer Cloud-Sandbox und können **keinen** lokalen Prozess wie `node mcp-server/server.mjs` über `stdio` starten.

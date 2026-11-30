@@ -35,7 +35,7 @@ function buildModeGuides(
     web: {
       webpFilename: "web-chat.webp",
       title: "Web-Chat · Klick-Anleitung in 3 Schritten",
-      subtitle: "ChatGPT, Claude.ai, Gemini oder M365 Copilot direkt im Browser — keine Installation.",
+      subtitle: "Langdock, M365 Copilot, ChatGPT, Claude.ai oder Gemini direkt im Browser — keine Installation.",
       hotspots: [
         {
           id: 1,

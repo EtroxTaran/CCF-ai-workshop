@@ -26,6 +26,7 @@ interface BeamerLiveFactCheckTabProps {
   vaultArticles: VaultArticle[];
   starterArticles?: StarterArticle[];
   labPresets?: LabPresetsSpec;
+  indexMarkdown?: string;
 }
 
 export function BeamerLiveFactCheckTab({
@@ -33,6 +34,7 @@ export function BeamerLiveFactCheckTab({
   vaultArticles,
   starterArticles = [],
   labPresets,
+  indexMarkdown = "",
 }: BeamerLiveFactCheckTabProps) {
   const [searchIndex, setSearchIndex] = useState<CorpusSearchIndex | null>(null);
   const [indexLoading, setIndexLoading] = useState(true);
@@ -48,6 +50,7 @@ export function BeamerLiveFactCheckTab({
 
   useEffect(() => {
     let active = true;
+    setSearchIndex(null);
     setIndexLoading(true);
     fetchModuleSearchIndex(moduleId)
       .then((idx) => {
@@ -102,6 +105,18 @@ export function BeamerLiveFactCheckTab({
     });
   }, [searchIndex, starterArticles, vaultArticles]);
 
+  const linkedSlugs = useMemo(() => {
+    if (!indexMarkdown) return [];
+    const stripped = indexMarkdown.replace(/```[\s\S]*?```/g, "").replace(/`[^`]+`/g, "");
+    return [
+      ...new Set(
+        (stripped.match(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g) || [])
+          .map((w) => w.slice(2, -2).split("|")[0].split("#")[0].trim())
+          .filter(Boolean)
+      ),
+    ];
+  }, [indexMarkdown]);
+
   const verifyResult = useMemo(() => {
     const q = submittedClaim.trim();
     if (!q) return null;
@@ -109,9 +124,12 @@ export function BeamerLiveFactCheckTab({
   }, [mergedArticles, submittedClaim]);
 
   const lintResult = useMemo(() => {
-    if (activeSubMode !== "lint") return null;
-    return lintVault(mergedArticles, searchIndex || {});
-  }, [activeSubMode, mergedArticles, searchIndex]);
+    if (activeSubMode !== "lint" || indexLoading || searchIndex === null) return null;
+    return lintVault(mergedArticles, searchIndex || {}, {
+      indexMarkdown: indexMarkdown || "",
+      linkedSlugs,
+    });
+  }, [activeSubMode, indexLoading, indexMarkdown, linkedSlugs, mergedArticles, searchIndex]);
 
   const presetChips = useMemo(() => {
     const list: { label: string; claim: string }[] = [];
@@ -170,7 +188,10 @@ export function BeamerLiveFactCheckTab({
         <div className="inline-flex rounded-xl border bg-muted p-1">
           <button
             type="button"
-            onClick={() => setActiveSubMode("verify")}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              setActiveSubMode("verify");
+            }}
             className={`rounded-lg px-3.5 py-1.5 font-mono text-sm font-bold transition-colors ${
               activeSubMode === "verify"
                 ? "bg-brand-lime text-brand-obsidian shadow-sm"
@@ -181,7 +202,10 @@ export function BeamerLiveFactCheckTab({
           </button>
           <button
             type="button"
-            onClick={() => setActiveSubMode("lint")}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              setActiveSubMode("lint");
+            }}
             className={`rounded-lg px-3.5 py-1.5 font-mono text-sm font-bold transition-colors ${
               activeSubMode === "lint"
                 ? "bg-brand-lime text-brand-obsidian shadow-sm"
@@ -211,7 +235,12 @@ export function BeamerLiveFactCheckTab({
                 aria-label="Behauptung live prüfen"
                 className="h-12 flex-1 text-base font-medium sm:text-lg"
               />
-              <Button type="submit" variant="accent" className="h-12 shrink-0 gap-2 px-5 text-base font-bold">
+              <Button
+                type="submit"
+                variant="accent"
+                onClick={(e) => e.currentTarget.blur()}
+                className="h-12 shrink-0 gap-2 px-5 text-base font-bold"
+              >
                 <Search className="h-5 w-5" />
                 <span>Live prüfen</span>
               </Button>
@@ -225,7 +254,8 @@ export function BeamerLiveFactCheckTab({
                 <button
                   key={chip.label}
                   type="button"
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.currentTarget.blur();
                     setClaimInput(chip.claim);
                     setSubmittedClaim(chip.claim);
                   }}
@@ -306,7 +336,12 @@ export function BeamerLiveFactCheckTab({
       ) : (
         /* lint_vault Auditor View */
         <div className="flex flex-1 flex-col gap-4">
-          {lintResult && (
+          {indexLoading && (
+            <div className="flex flex-1 items-center justify-center rounded-2xl border bg-card p-8 text-base font-medium text-muted-foreground">
+              Lade Volltext-Korpus für lint_vault…
+            </div>
+          )}
+          {!indexLoading && lintResult && (
             <>
               <div className="grid gap-4 md:grid-cols-3">
                 <div className="card-elevated rounded-2xl border border-t-4 border-t-rose-500 bg-card p-5">
@@ -365,8 +400,8 @@ export function BeamerLiveFactCheckTab({
                       Keine Zahlenkonflikte über den Korpus erkannt.
                     </p>
                   ) : (
-                    <ul className="mt-3 space-y-2.5">
-                      {lintResult.conflicts.slice(0, 4).map((c, idx) => (
+                    <ul className="mt-3 max-h-64 space-y-2.5 overflow-y-auto pr-1">
+                      {lintResult.conflicts.map((c, idx) => (
                         <li
                           key={idx}
                           className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-base font-medium leading-snug text-foreground"

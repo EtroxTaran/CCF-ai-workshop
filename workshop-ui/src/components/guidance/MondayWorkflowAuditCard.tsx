@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { CalendarCheck2, Clock, ShieldCheck } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
@@ -73,7 +73,7 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
   const uid = useId();
   const storageKey = `v7-monday-audit-v1:${moduleId}`;
 
-  const [plan, setPlan] = useState<MondayPlanSnapshot>(() => {
+  const [initialLoaded] = useState<{ plan: MondayPlanSnapshot; fromStorage: boolean }>(() => {
     if (typeof window !== "undefined") {
       try {
         const raw = localStorage.getItem(storageKey);
@@ -81,10 +81,13 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
           const parsed = JSON.parse(raw) as Partial<MondayPlanSnapshot>;
           if (parsed && parsed.quadrant) {
             return {
-              quadrant: parsed.quadrant,
-              trigger: String(parsed.trigger || ""),
-              microHabit: String(parsed.microHabit || ""),
-              guardrail: String(parsed.guardrail || ""),
+              fromStorage: true,
+              plan: {
+                quadrant: parsed.quadrant,
+                trigger: String(parsed.trigger || ""),
+                microHabit: String(parsed.microHabit || ""),
+                guardrail: String(parsed.guardrail || ""),
+              },
             };
           }
         }
@@ -94,21 +97,26 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
     }
     const first = QUADRANTS[0];
     return {
-      quadrant: first.id,
-      ...first.defaults,
+      fromStorage: false,
+      plan: {
+        quadrant: first.id,
+        ...first.defaults,
+      },
     };
   });
 
-  const [editedFields, setEditedFields] = useState(false);
+  const [plan, setPlan] = useState<MondayPlanSnapshot>(initialLoaded.plan);
+  const [editedFields, setEditedFields] = useState(initialLoaded.fromStorage);
 
-  useEffect(() => {
+  function commitPlan(nextPlan: MondayPlanSnapshot) {
+    setPlan(nextPlan);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(plan));
+      localStorage.setItem(storageKey, JSON.stringify(nextPlan));
     } catch {
-      // ignore
+      // ignore storage errors
     }
-    onChange?.(plan);
-  }, [plan, storageKey, onChange]);
+    onChange?.(nextPlan);
+  }
 
   const activeQuadrantMeta = QUADRANTS.find((q) => q.id === plan.quadrant) || QUADRANTS[0];
 
@@ -161,11 +169,10 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
                 type="button"
                 aria-pressed={active}
                 onClick={() => {
-                  setPlan((prev) =>
-                    editedFields
-                      ? { ...prev, quadrant: q.id }
-                      : { quadrant: q.id, ...q.defaults }
-                  );
+                  const nextPlan: MondayPlanSnapshot = editedFields
+                    ? { ...plan, quadrant: q.id }
+                    : { quadrant: q.id, ...q.defaults };
+                  commitPlan(nextPlan);
                 }}
                 className={`flex flex-col justify-between gap-1.5 rounded-xl border p-3.5 text-left text-xs transition-colors ${
                   active
@@ -197,7 +204,7 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
             value={plan.trigger}
             onChange={(e) => {
               setEditedFields(true);
-              setPlan((prev) => ({ ...prev, trigger: e.target.value }));
+              commitPlan({ ...plan, trigger: e.target.value });
             }}
             className="h-9 text-xs"
             placeholder="z. B. Montag 08:30 vor Wochen-Sync"
@@ -213,7 +220,7 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
             value={plan.microHabit}
             onChange={(e) => {
               setEditedFields(true);
-              setPlan((prev) => ({ ...prev, microHabit: e.target.value }));
+              commitPlan({ ...plan, microHabit: e.target.value });
             }}
             className="h-9 text-xs"
             placeholder="z. B. Daten maskieren + CO-STAR"
@@ -229,7 +236,7 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
             value={plan.guardrail}
             onChange={(e) => {
               setEditedFields(true);
-              setPlan((prev) => ({ ...prev, guardrail: e.target.value }));
+              commitPlan({ ...plan, guardrail: e.target.value });
             }}
             className="h-9 text-xs"
             placeholder="z. B. [Nicht in Quelle] + 1 Fangfrage"

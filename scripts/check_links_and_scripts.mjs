@@ -27,6 +27,7 @@ const DOC_FILES = [
   "docs/ISOLATION_GUIDE.md",
   ".github/copilot-instructions.md",
   "stufe-1-chaos/AGENTS.md",
+  "stufe-1-chaos/.github/copilot-instructions.md",
   "stufe-2-skills-guardrails/AGENTS.md",
   "stufe-2-skills-guardrails/.github/copilot-instructions.md",
   "stufe-3-obsidian-vault/AGENTS.md",

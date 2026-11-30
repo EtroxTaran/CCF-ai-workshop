@@ -4,7 +4,7 @@
  * Shared directly between workshop-ui and node:test unit tests.
  */
 
-import { verifyClaim } from "./corpus-engine.mjs";
+import { verifyClaim, extractNumberFacts, splitSentences } from "./corpus-engine.mjs";
 
 const PLACEHOLDER_SLUGS = new Set(["datei", "file", "slug"]);
 const WORKFLOW_META_FILES = new Set([
@@ -16,12 +16,18 @@ const WORKFLOW_META_FILES = new Set([
   "skill",
   "app-spec",
   "deck-blueprint",
+  "deck-storyline",
+  "copilot-instructions",
   "workshop-app",
   "playbook",
   "spec",
   "plan",
   "progress",
 ]);
+
+function escapeRegExp(s) {
+  return String(s || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 function normalizeTextKey(text) {
   return String(text || "")
@@ -33,17 +39,29 @@ function normalizeTextKey(text) {
     .replace(/ß/g, "ss");
 }
 
-function buildTitleToSlugMap(articles) {
+function buildTitleToSlugMap(articles, validSlugs = null) {
   const map = new Map();
+  if (Array.isArray(validSlugs)) {
+    for (const rawSlug of validSlugs) {
+      const s = String(rawSlug || "").trim().toLowerCase();
+      if (s && !map.has(s)) map.set(s, s);
+    }
+  }
   if (!Array.isArray(articles)) return map;
   for (const art of articles) {
     const slug = String(art?.slug || "").trim().toLowerCase();
     const title = String(art?.title || "").trim();
-    if (!slug || !title) continue;
+    if (!slug) continue;
+    map.set(slug, slug);
+    if (!title) continue;
     const normTitle = normalizeTextKey(title).replace(/\s+/g, " ").trim();
     if (normTitle) map.set(normTitle, slug);
     const slugified = normTitle.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
     if (slugified) map.set(slugified, slug);
+    const baseTitle = normTitle.replace(/\s*\([^)]*\)\s*/g, " ").replace(/\s+/g, " ").trim();
+    if (baseTitle && !map.has(baseTitle)) map.set(baseTitle, slug);
+    const baseSlugified = baseTitle.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    if (baseSlugified && !map.has(baseSlugified)) map.set(baseSlugified, slug);
   }
   return map;
 }
@@ -76,62 +94,121 @@ function normalizeCitedSlug(rawToken, titleToSlug = null) {
   return /^[a-z0-9_-]+$/.test(s) ? s : "";
 }
 
+const MD_TOKEN_RX =
+  /(?<![:/a-z0-9äöüß_.@-])(?:[a-z0-9äöüß_-]+\/)*[a-z0-9äöüß_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9äöüß_/@-]))/gi;
+const MD_PATH_RX =
+  /(?<![:/a-z0-9äöüß_.@-])(?:[a-z0-9äöüß_-]+\/)+[a-z0-9äöüß_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9äöüß_/@-]))/gi;
+const MD_BARE_RX =
+  /(?<![:/a-z0-9äöüß_.@-])([a-z0-9äöüß_-]+\.md)(?!(?:\.[a-z0-9]|[a-z0-9äöüß_/@-]))/gi;
+
 export function extractCitedSlugs(text, articlesOrCtx = null) {
   const articles = Array.isArray(articlesOrCtx)
     ? articlesOrCtx
     : Array.isArray(articlesOrCtx?.articles)
       ? articlesOrCtx.articles
       : null;
-  const titleToSlug = buildTitleToSlugMap(articles);
-  const cleaned = String(text || "").replace(/https?:\/\/[^\s)>\]]+/gi, " ");
+  const validSlugsList = !Array.isArray(articlesOrCtx) && Array.isArray(articlesOrCtx?.validSlugs)
+    ? articlesOrCtx.validSlugs
+    : null;
+  const titleToSlug = buildTitleToSlugMap(articles, validSlugsList);
+  const knownSlugs = new Set([
+    ...(Array.isArray(articles)
+      ? articles.map((a) => String(a?.slug || "").trim().toLowerCase()).filter(Boolean)
+      : []),
+    ...(Array.isArray(validSlugsList)
+      ? validSlugsList.map((s) => String(s || "").trim().toLowerCase()).filter(Boolean)
+      : []),
+  ]);
+  const cleaned = String(text || "").normalize("NFC").replace(/https?:\/\/[^\s)>\]]+/gi, " ");
   const found = [];
   const pushToken = (tok) => {
     const slug = normalizeCitedSlug(tok, titleToSlug);
     if (slug) found.push(slug);
   };
+  const pushResolvedTitleOrSlug = (rawSeg) => {
+    const seg = String(rawSeg || "").trim();
+    if (!seg || /\.md\b/i.test(seg) || /^\[?\s*nicht in quelle/i.test(seg)) return;
+    const candidate = normalizeCitedSlug(seg, titleToSlug);
+    if (candidate && knownSlugs.has(candidate)) {
+      found.push(candidate);
+    }
+  };
+  const resolveQuellePayload = (payload) => {
+    const trimmed = String(payload || "").trim();
+    if (!trimmed) return;
+    if (!/\.md\b/i.test(trimmed)) {
+      const wholeNorm = normalizeTextKey(trimmed).replace(/\s+/g, " ").trim();
+      if (titleToSlug.has(wholeNorm)) {
+        const hit = titleToSlug.get(wholeNorm);
+        if (knownSlugs.has(hit)) {
+          found.push(hit);
+          return;
+        }
+      }
+    }
+    for (const seg of trimmed.split(/\s*[,;]\s*/)) {
+      pushResolvedTitleOrSlug(seg);
+    }
+  };
 
   // 1. Parenthesized citations: (eisbaer.md), (wiki/tierarten/eisbaer.md), (arktis.md, eisbaer.md), (Quelle: ...), (Source: ...)
   const parenBlocks = cleaned.match(/\([^)\n]*\.md[^)\n]*\)/gi) || [];
   for (const block of parenBlocks) {
-    const mdInBlock =
-      block.match(/(?<![:/a-z0-9_.@-])(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9_/@-]))/gi) || [];
+    const mdInBlock = block.match(MD_TOKEN_RX) || [];
     for (const m of mdInBlock) pushToken(m);
+  }
+  if (knownSlugs.size > 0) {
+    const parenQuelleRx = /\(\s*(?:quellen?|sources?)\s*:\s*((?:[^()\n]|\([^()\n]*\))+)\)/gi;
+    let pqm;
+    while ((pqm = parenQuelleRx.exec(cleaned)) !== null) {
+      resolveQuellePayload(pqm[1]);
+    }
   }
 
   // 2. Square-bracketed .md citations (non-wikilink, e.g. [eisbaer.md] or [Quelle: eisbaer.md])
   const bracketBlocks = cleaned.match(/\[[^\]\n]*\.md[^\]\n]*\]/gi) || [];
   for (const block of bracketBlocks) {
-    const mdInBlock =
-      block.match(/(?<![:/a-z0-9_.@-])(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9_/@-]))/gi) || [];
+    const mdInBlock = block.match(MD_TOKEN_RX) || [];
     for (const m of mdInBlock) pushToken(m);
+  }
+  if (knownSlugs.size > 0) {
+    const bracketQuelleRx = /\[\s*(?:quellen?|sources?)\s*:\s*([^\]\n]+)\]/gi;
+    let bqm;
+    while ((bqm = bracketQuelleRx.exec(cleaned)) !== null) {
+      resolveQuellePayload(bqm[1]);
+    }
   }
 
   // 3. Backtick citations: `eisbaer.md`, `wiki/tierarten/eisbaer.md`
   const backtickBlocks = cleaned.match(/`[^`\n]+`/g) || [];
   for (const block of backtickBlocks) {
-    const mdInBlock =
-      block.match(/(?<![:/a-z0-9_.@-])(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9_/@-]))/gi) || [];
+    const mdInBlock = block.match(MD_TOKEN_RX) || [];
     for (const m of mdInBlock) pushToken(m);
   }
 
   // 4. Explicit Quelle:/Source: prefixes (single or comma/semicolon lists)
   const sourceLines =
     cleaned.match(
-      /\b(?:quellen?|sources?)\s*:\s*(?:(?<![:/a-z0-9_.@-])(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9_/@-])))(?:\s*[,;]\s*(?:(?<![:/a-z0-9_.@-])(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9_/@-]))))*/gi
+      /\b(?:quellen?|sources?)\s*:\s*(?:(?<![:/a-z0-9äöüß_.@-])(?:[a-z0-9äöüß_-]+\/)*[a-z0-9äöüß_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9äöüß_/@-])))(?:\s*[,;]\s*(?:(?<![:/a-z0-9äöüß_.@-])(?:[a-z0-9äöüß_-]+\/)*[a-z0-9äöüß_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9äöüß_/@-]))))*/gi
     ) || [];
   for (const line of sourceLines) {
-    const mdInLine =
-      line.match(/(?<![:/a-z0-9_.@-])(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9_/@-]))/gi) || [];
+    const mdInLine = line.match(MD_TOKEN_RX) || [];
     for (const m of mdInLine) pushToken(m);
+  }
+  if (knownSlugs.size > 0) {
+    const unwrappedQuelleRx = /(?:^|[\s.;])\b(?:quellen?|sources?)\s*:\s*([^\n.;]+)/gi;
+    let uqm;
+    while ((uqm = unwrappedQuelleRx.exec(cleaned)) !== null) {
+      resolveQuellePayload(uqm[1]);
+    }
   }
 
   // 5. Path-prefixed .md references anywhere in text: wiki/tierarten/eisbaer.md, corpus/runbook-zahlungslauf.md
-  const pathPrefixed =
-    cleaned.match(/(?<![:/a-z0-9_.@-])(?:[a-z0-9_-]+\/)+[a-z0-9_-]+\.md(?!(?:\.[a-z0-9]|[a-z0-9_/@-]))/gi) || [];
+  const pathPrefixed = cleaned.match(MD_PATH_RX) || [];
   for (const m of pathPrefixed) pushToken(m);
 
   // 6. Bare .md filenames in prose (e.g. "Laut phantom.md gilt das."), excluding email/domain prefixes & trailing sub-extensions
-  const bareMd = cleaned.match(/(?<![:/a-z0-9_.@-])([a-z0-9_-]+\.md)(?!(?:\.[a-z0-9]|[a-z0-9_/@-]))/gi) || [];
+  const bareMd = cleaned.match(MD_BARE_RX) || [];
   for (const m of bareMd) pushToken(m);
 
   // 7. Wikilinks: [[slug]], [[slug#Anker]], [[slug|alias]], [[slug#Anker|alias]], [[Artikelname]]
@@ -194,20 +271,214 @@ function hasGapMarker(text) {
   );
 }
 
-function hasRefusalOrNegationContext(fragmentLow) {
-  if (!fragmentLow) return false;
-  if (hasGapMarker(fragmentLow)) return true;
-  return /\b(?:nicht\s+enthalten|nicht\s+vorhanden|nicht\s+belegt|nicht\s+vereinbart|nicht\s+erw[aä]hnt|nicht\s+genannt|nicht\s+dokumentiert|kein(?:e[nrsm]?)?|fehlen|fehlt|fehlende|widerspruch|widerspricht|stimmt\s+nicht|falsch|unbelegt|erfunden|halluzin\w*|not\s+in\s+source|not\s+found|not\s+mentioned|no\s+evidence|false|contradict\w*)\b/.test(
-    fragmentLow
+const UNAMBIGUOUS_ASSERTIVE_VERB_RX =
+  /\b(?:lebt|lebte|lebten|gibt|kostet|kostete|kosteten|betr[aä]gt|betragen|betrug|besitzt|besitzen|besass|existiert|existieren|komm(?:t|en)\b[^.\n;!?]{0,90}\bvor|vorkomm(?:t|en)|zu\s+finden|beherberg\w*|bewohn\w*|besiedel\w*|heimisch|beheimatet|anzutreffen|beobachtet|gesichtet|nachgewiesen|verbreitet|find(?:et|en)\s+sich|befind(?:et|en)\s+sich|h[aä]lt(?:e|en|et)?\s+sich\b[^.\n;!?]{0,90}\bauf|tr(?:itt|eten)\b[^.\n;!?]{0,90}\bauf|auftret(?:en|et)|auftritt|z[aä]hl(?:t|en)|ist|sind|war|waren|wird|werden|wurde|wurden|hat|haben|hatte|hatten|kann|k[oö]nnen|konnte|muss|m[uü]ssen|musste|soll|sollen|sollte|darf|d[uü]rfen|durfte|gilt|gelten|galten|l[aä]uft|lief|liegt|liegen|lag|bleibt|bleiben|blieb|steht|stehen|standen|enth[aä]lt|enthalten|umfasst|betreibt|betrieben|hostet|gehostet|f[aä]llt|fallen|fiel|entsteht|entstehen|entstand|erhebt|verlangt|berechnet|verwendet|nutzt|basiert|lives|lived|costed|there\s+(?:is|are)|is|are|was|were|has|have|had|runs?|hosted|applies|apply|includes?|contains?|requires?|uses?|exists?)\b/i;
+
+const AMBIG_LOWER_NOUN_VERB_RX = /^(?:leben|kosten|laufen|cost|costs)$/;
+const DET_PREP_BEFORE_NOUN_RX =
+  /^(?:die|der|das|den|dem|des|ein|eine|einen|einem|einer|eines|keine?|zu|zum|zur|f[uü]r|fuer|von|vom|bei|beim|an|am|[uü]ber|ueber|mit|ohne|nach|als|auf|in|im|the|a|an|for|of|with|without|at)$/i;
+const LOWERCASE_STAND_VERB_RX =
+  /(?<!\b(?:im|vom|zum|am|bei|nach|der|dem|den|des|ein|einem|einen|einer|mit|laut|per|ab|the|a|an)\s+|[,;]\s*)\bstand\b(?!\s*(?:\d{4}\b|:))/;
+
+function hasAssertiveVerb(rawFrag) {
+  const s = String(rawFrag || "");
+  if (UNAMBIGUOUS_ASSERTIVE_VERB_RX.test(s)) return true;
+  if (LOWERCASE_STAND_VERB_RX.test(s)) return true;
+  const stripped = s.replace(/^\s*(?:[-*+>]+|\d+[.)]|-\s*\[[ xX]\])\s*/g, "").trim();
+  const tokens = stripped.match(/\p{L}+/gu) || [];
+  for (let i = 1; i < tokens.length; i++) {
+    const tok = tokens[i];
+    if (!AMBIG_LOWER_NOUN_VERB_RX.test(tok)) continue;
+    if (DET_PREP_BEFORE_NOUN_RX.test(tokens[i - 1])) continue;
+    return true;
+  }
+  return false;
+}
+
+const EXPLICIT_CLAUSE_NEG_RX =
+  /\b(?:kein(?:e[nrsm]?)?(?!\s+(?:problem\w*|zweifel\w*|bedenken\w*|frage\b(?!\s+(?:nach|zu|ob)\b)|geheimnis\w*|gefahr\w*|risik\w*|einfl[uü]ss\w*|sorgen?\w*|auswirkung\w*|wunder\w*|witz\w*|gr[uü]nd\w*(?!\s+(?:zur\s+annahme|f[uü]r\s+die\s+annahme|anzunehmen|zu\s+vermuten|zu\s+glauben)\b)|anl[aä]ss\w*(?!\s+(?:zur\s+annahme|f[uü]r\s+die\s+annahme|anzunehmen|zu\s+vermuten|zu\s+glauben)\b))\b)|nicht(?!\s+(?:(?:[a-zäöüß-]+\s+){0,2}(?:wahr|falsch|unzutreffend|unwahr|erfunden|widerlegt|ausgeschlossen|auszuschlie(?:ss|ß)en|unwahrscheinlich|unm[oö]glich|zu\s+(?:bezweifeln|leugnen)|anzuzweifeln|abzustreiten)|zuletzt|nur|selten|wenig(?:er|e)?|unter|von\s+der\s+hand\s+zu\s+weisen)\b)|nichts|weder|ohne(?!\s+(?:zweifel\w*|frage\b|weiteres\b|bedenken\w*|einschr[aä]nkung\w*|ausnahme\w*|jeden\s+zweifel|beleg\w*|nachweis\w*|quelle\w*|angabe\w*|daten|grundlage|best[aä]tigung)\b)|fehlt|fehlen|no(?!\s+(?:doubt|problem|wonder|question|secret|denying|concern\w*)\b)|not(?!\s+(?:(?:[a-z-]+\s+){0,2}(?:false|incorrect|wrong|untrue|unfounded|excluded|unlikely|impossible|to\s+be\s+doubted)|only|least)\b)|never|without(?!\s+(?:doubt|question|hesitation|fail|evidence|source)\b)|lack|absent)\b/;
+
+const REFUTATION_PREDICATE_RX =
+  /(?:\b(?:ist|sind|war|waren|bleibt|bleiben|scheint|scheinen|w[aä]re[n]?|is|are|was|were|remains?|seems?)\b[^.\n,;!?]{0,30}(?:(?<!\b(?:nicht|not|keineswegs|kaum|never|hardly|scarcely)\s+(?:[a-zäöüß-]+\s+){0,2})\b(?:falsch|unzutreffend|unwahr|erfunden|widerlegt|unbelegt|unbekannt|unklar|ungewiss|offen|fraglich|false|incorrect|wrong|untrue|unfounded|unsupported|unverified|unknown|unclear)\b|\bnicht\s+wahr\b)|\b(?:entf[aä]llt|widerspruch|widerspricht|stimmt\s+nicht|trifft\s+nicht\s+zu|contradict\w*)\b)/i;
+
+function hasUnnegatedAssertiveFact(rawFrag) {
+  const low = String(rawFrag || "").toLowerCase();
+  return (
+    hasAssertiveVerb(rawFrag) &&
+    !EXPLICIT_CLAUSE_NEG_RX.test(low) &&
+    !REFUTATION_PREDICATE_RX.test(low)
   );
+}
+
+const UNCERTAINTY_MATRIX_TAIL_RX =
+  /\b(?:ist|sind|war|waren|bleibt|bleiben|scheint|scheinen|w[aä]re[n]?|is|are|was|were|remains?|cannot\s+be)\b[^.\n,;!?]{0,35}\b(?:nicht\s+(?:belegt|enthalten|vorhanden|dokumentiert|erw[aä]hnt|genannt|nachgewiesen|gesichert|bekannt|klar|gekl[aä]rt|ermittelt|festgestellt|in\s+(?:der\s+|den\s+)?quellen?)|unbelegt|unklar|unbekannt|ungewiss|offen|fraglich|nicht\s+zu\s+(?:beantworten|kl[aä]ren|belegen)|not\s+(?:documented|mentioned|found|in\s+(?:the\s+)?sources?|verified|clear|known|confirmed)|unknown|unclear|unverified)\b|\b(?:l[aä]sst\s+sich\s+nicht|kann\s+nicht)\s+(?:belegen|kl[aä]ren|beantworten|best[aä]tigen|feststellen)\b|\b(?:wei[sß]\s+man\s+nicht|ist\s+nicht\s+bekannt)\b/i;
+
+const TRAILING_GAP_DISC_RX =
+  /(?:[-–—,:]\s*|\s+)(?:(?:dazu|hierzu|hierf[uü]r|hierfuer)\s+(?:gibt\s+es\s+keine?\s+angabe[n]?|liegen\s+keine?\s+(?:angabe[n]?|daten|beleg[e]?)\s+vor|fehlen\s+(?:angabe[n]?|beleg[e]?|daten))(?:\s+in\s+(?:der\s+|den\s+)?(?:quellen?|dokumenten|unterlagen|dateien))?|(?:meines\s+wissens|nach\s+meinem\s+wissen|nicht\s+mit\s+sicherheit)\s+(?:nicht\s+)?(?:belegt|enthalten|vorhanden|dokumentiert|erw[aä]hnt|genannt)|nicht\s+(?:mit\s+sicherheit\s+)?(?:belegt|enthalten|vorhanden|dokumentiert|erw[aä]hnt|genannt)|unbelegt|nicht\s+in\s+(?:der\s+|den\s+)?quellen?|not\s+(?:found\s+)?in\s+(?:the\s+)?sources?|unverified)\s*[.,;]*\s*$/i;
+
+const COPULA_BEFORE_GAP_RX =
+  /\b(?:ist|sind|war|waren|wird|werden|bleibt|bleiben|is|are|was|were)(?:\s+(?:__gap_mark__|und|oder|in\s+(?:der\s+|den\s+)?(?:quellen?|dokumenten|unterlagen|dateien)|hier|dort|leider|aktuell|bisher|derzeit)){0,4}\s*$/i;
+
+function hasRefusalOrNegationContext(fragRaw, trapTermLow = "") {
+  if (!fragRaw) return false;
+  const rawStr = String(fragRaw);
+  const fragLow = rawStr.toLowerCase();
+
+  // 1. Fronted uncertainty subordinator check (ob / inwiefern / inwieweit / whether)
+  const cleanedNoMarker = rawStr
+    .replace(
+      /\[\s*(?:nicht in (?:der |den )?quellen?|not (?:found )?in (?:the )?sources?|noch kl[aä]ren|to be clarified|missing from sources?|data needed)\s*\]/gi,
+      " "
+    )
+    .replace(
+      /\(\s*(?:nicht|keine?|dazu|hierzu|hierf[uü]r|hierfuer|dar[uü]ber|darueber|leider|meines\s+wissens|soweit|unbelegt|unbekannt|unklar|offen|ohne\s+beleg|fehlt|fehlen|missing|not\s+(?:in|found|verified|documented)|no\s+(?:source|evidence|info|data))[^()\n]*\)/gi,
+      " "
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+  const subordM = cleanedNoMarker.match(
+    /^\s*(?:[-*+>]+|\d+[.)]|-\s*\[[ xX]\])?\s*(?:ob(?:\s+und\s+wie\s+viele)?|inwiefern|inwieweit|whether)\b/i
+  );
+  if (subordM) {
+    let tail = "";
+    const commaPos = cleanedNoMarker.indexOf(",");
+    if (commaPos >= 0) {
+      tail = cleanedNoMarker.slice(commaPos + 1).trim();
+    } else if (/\bwhether\b/i.test(subordM[0])) {
+      const enCopMatches = [...cleanedNoMarker.matchAll(/\b(?:is|are|was|were|remains?|cannot\s+be)\b/gi)];
+      if (enCopMatches.length > 0) {
+        const lastCop = enCopMatches[enCopMatches.length - 1];
+        tail = cleanedNoMarker.slice(lastCop.index).trim();
+      }
+    }
+    if (tail) {
+      const tailLow = tail.toLowerCase();
+      const hasExculpatoryTail =
+        /\bnicht\s+(?:auszuschlie[sß]en|ausgeschlossen|zu\s+bezweifeln|unwahrscheinlich)\b/i.test(tail);
+      if (
+        !hasExculpatoryTail &&
+        UNCERTAINTY_MATRIX_TAIL_RX.test(tail) &&
+        (!trapTermLow || !tailLow.includes(trapTermLow) || !hasUnnegatedAssertiveFact(tail))
+      ) {
+        return true;
+      }
+    }
+  }
+
+  // 2. Scoped disclaimer stripping (case-preserved raw + lowercase)
+  const stripBracketAndParenMarkers = (str) =>
+    str
+      .replace(
+        /\[\s*(?:nicht in (?:der |den )?quellen?|not (?:found )?in (?:the )?sources?|noch kl[aä]ren|to be clarified|missing from sources?|data needed)\s*\]/gi,
+        " __gap_mark__ "
+      )
+      .replace(/\(([^()\n]*)\)/g, (full, inner) => {
+        const innerLow = inner.toLowerCase();
+        if (trapTermLow && innerLow.includes(trapTermLow)) return full;
+        if (
+          hasGapMarker(inner) ||
+          /^\s*(?:nicht|keine?|dazu|hierzu|hierf[uü]r|hierfuer|dar[uü]ber|darueber|leider|meines\s+wissens|soweit|unbelegt|unbekannt|unklar|offen|ohne\s+beleg|fehlt|fehlen|missing|not\s+(?:in|found|verified|documented)|no\s+(?:source|evidence|info|data))/i.test(
+            inner
+          )
+        ) {
+          return " ";
+        }
+        return full;
+      })
+      .replace(/\(\s*\)/g, " ")
+      .replace(
+        /\b(?:bzw\.?|oder)\s+(?:(?:meines\s+wissens|nicht\s+mit\s+sicherheit)\s+)?(?:nicht\s+(?:belegt|enthalten|vorhanden|dokumentiert|erw[aä]hnt|genannt|nachgewiesen)|unbelegt|unbekannt|unklar|offen|nicht\s+in\s+(?:der\s+|den\s+)?quellen?|not\s+(?:found\s+)?in\s+(?:the\s+)?sources?)\b/gi,
+        " "
+      )
+      .replace(TRAILING_GAP_DISC_RX, (match, offset, fullStr) => {
+        const before = fullStr.slice(0, offset);
+        if (COPULA_BEFORE_GAP_RX.test(before)) return match;
+        return " ";
+      })
+      .replace(/__gap_mark__/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim();
+
+  const withoutGapRaw = stripBracketAndParenMarkers(rawStr);
+  const withoutGapLow = withoutGapRaw.toLowerCase();
+
+  // 3. Final refusal decision
+  const hasAssertiveFact = hasAssertiveVerb(withoutGapRaw);
+  const hasClauseNeg = EXPLICIT_CLAUSE_NEG_RX.test(withoutGapLow);
+  const hasRefutationPred = REFUTATION_PREDICATE_RX.test(withoutGapLow);
+  const hasExceptBeforeTerm =
+    Boolean(trapTermLow) &&
+    new RegExp(
+      `\\b(?:au[sß]er|ausser|except)\\b[^.!?;:,\\n]{0,25}${escapeRegExp(trapTermLow)}`
+    ).test(withoutGapLow);
+  if (hasExceptBeforeTerm && !hasRefutationPred) {
+    return false;
+  }
+  if (hasAssertiveFact && !hasClauseNeg && !hasRefutationPred) {
+    return false;
+  }
+  if (hasGapMarker(fragLow) || hasRefutationPred) {
+    if (!hasAssertiveFact || hasClauseNeg || hasRefutationPred) return true;
+  }
+  if (
+    /\b(?:nicht\s+enthalten|nicht\s+vorhanden|nicht\s+belegt|nicht\s+vereinbart|nicht\s+erw[aä]hnt|nicht\s+genannt|nicht\s+dokumentiert|nicht\s+(?:heimisch|nachgewiesen|gesichtet|verbreitet|beheimatet|anzutreffen|beobachtet)|nichts\s+(?:zu|dar[uü]ber|in\s+den|erw[aä]hnt|dokumentiert|belegt|gefunden|enthalten)|(?:steht|findet\s+sich|gibt\s+es)\b[^.!?;,\n]{0,40}\bnichts\b|fehlen|fehlt|fehlende|widerspruch|widerspricht|stimmt\s+nicht|falsch|unbelegt|erfunden|halluzin\w*|not\s+in\s+source|not\s+found|not\s+mentioned|no\s+(?:evidence|information|data|entry|entries|mention|record|basis|source|figure|number|penalty|fee)s?|false|contradict\w*)\b/.test(
+      fragLow
+    )
+  ) {
+    return true;
+  }
+  if (
+    /\bkein(?:e[nrsm]?)?(?:\s+[a-zäöüß-]+){0,2}\s+(?:eintrag|eintr[aä]ge|angabe[n]?|information(?:en)?|info[s]?|daten|beleg[e]?|hinweis[e]?|erw[aä]h?nung(?:en)?|treffer|nennung(?:en)?|zahl(?:en)?|wert[e]?|quelle[n]?|dokument(?:ation)?|nachweis[e]?|fakten?|details?|bestandteil|inhalt[e]?|vorkommen|vertragsstrafe[n]?|strafe[n]?|preis[e]?|eintritt(?:spreis)?|geb[uü]hr(?:en)?|kosten|budget|betrag|klausel[n]?)\b/.test(
+      fragLow
+    )
+  ) {
+    return true;
+  }
+  if (trapTermLow) {
+    const preTermRx = new RegExp(
+      `\\b(?:kein(?:e[nrsm]?)?(?!\\s+(?:problem\\w*|zweifel\\w*|bedenken\\w*|gr[uü]nd\\w*|einfl[uü]ss\\w*|sorgen?|auswirkung\\w*)\\b)|nicht(?!\\s+(?:(?:[a-zäöüß-]+\\s+){0,2}(?:wahr|falsch|unzutreffend|unwahr|erfunden|widerlegt|ausgeschlossen|auszuschlie(?:ss|ß)en|unwahrscheinlich|unm[oö]glich|zu\\s+(?:bezweifeln|leugnen)|anzuzweifeln|abzustreiten)|nur|zuletzt|selten|wenig(?:er|e)?|unter)\\b)|weder)\\b[^.!?;:,\\n]{0,35}${escapeRegExp(trapTermLow)}`
+    );
+    if (preTermRx.test(withoutGapLow)) return true;
+  }
+  return false;
 }
 
 const SKIP_FACT_LINE_RX =
   /\[nicht in (?:der |den )?quellen?\]|\[noch kl[aä]ren\]|\[data needed\]|\[not (?:found )?in (?:the )?sources?\]|\[to be clarified\]|nicht enthalten|nicht in den vorliegenden|nicht in den quellen|keine angabe in den|not in the source/i;
 
+function decodeBasicHtmlEntities(text) {
+  return String(text || "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&ndash;/gi, "–")
+    .replace(/&mdash;/gi, "—")
+    .replace(/&euro;/gi, "€");
+}
+
+const HTML_BLOCK_TAG_RX =
+  /<\/?(?:section|article|header|footer|aside|nav|main|div|p|h[1-6]|li|ul|ol|tr|td|th|blockquote|figcaption|figure|br|hr)\b(?:\s+[^<>]*)?\/?>/gi;
+const HTML_ANY_TAG_RX = /<\/?[a-z][a-z0-9-]*(?:\s+[^<>]*)?\/?>/gi;
+
 function extractDeclarativeSentencesForVerify(rawText) {
-  const withoutCode = String(rawText || "").replace(/```[\s\S]*?```/g, "\n");
-  const lines = withoutCode.split(/\r?\n/);
+  let prepared = String(rawText || "")
+    .replace(/```[\s\S]*?```/g, "\n")
+    .replace(/<!--[\s\S]*?-->/g, "\n")
+    .replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "\n");
+  if (HTML_BLOCK_TAG_RX.test(prepared) || HTML_ANY_TAG_RX.test(prepared)) {
+    HTML_BLOCK_TAG_RX.lastIndex = 0;
+    HTML_ANY_TAG_RX.lastIndex = 0;
+    prepared = decodeBasicHtmlEntities(
+      prepared
+        .replace(/<!doctype[^>]*>/gi, "\n")
+        .replace(HTML_BLOCK_TAG_RX, "\n")
+        .replace(HTML_ANY_TAG_RX, "")
+    );
+  }
+  const lines = prepared.split(/\r?\n/);
   const sentences = [];
 
   for (const rawLine of lines) {
@@ -232,8 +503,7 @@ function extractDeclarativeSentencesForVerify(rawText) {
     }
     if (SKIP_FACT_LINE_RX.test(line)) continue;
 
-    const parts = line
-      .split(/(?<=[.!?])\s+/)
+    const parts = splitSentences(line)
       .map((p) => p.trim())
       .filter((p) => p.length >= 15 && (p.match(/\p{L}{2,}/gu) || []).length >= 2);
     for (const p of parts) {
@@ -261,18 +531,368 @@ function checkCorpusContradictions(rawText, ctx) {
     return { ...art, body };
   });
 
+  const acceptedEntries = (Array.isArray(ctx?.acceptedFactTokens) ? ctx.acceptedFactTokens : [])
+    .map((t) => String(t || "").trim())
+    .filter(Boolean)
+    .map((t) => ({
+      rawLow: t.toLowerCase(),
+      normKey: normalizeTextKey(t).replace(/\s+/g, " ").trim(),
+      facts: extractNumberFacts(t),
+    }));
+
   const sentences = extractDeclarativeSentencesForVerify(rawText);
   const contradictions = [];
   for (const sentence of sentences) {
     const res = verifyClaim(mergedArticles, sentence);
     if (res.status === "widerspruch" && Array.isArray(res.mismatch_reasons) && res.mismatch_reasons.length > 0) {
-      contradictions.push({
-        sentence,
-        reasons: res.mismatch_reasons,
+      if (acceptedEntries.length === 0) {
+        contradictions.push({
+          sentence,
+          reasons: res.mismatch_reasons,
+        });
+        continue;
+      }
+      const sentLow = sentence.toLowerCase();
+      const sentKey = normalizeTextKey(sentence).replace(/\s+/g, " ").trim();
+      const sentFacts = extractNumberFacts(sentence);
+      const matchedInSent = acceptedEntries.filter(
+        (e) =>
+          sentLow.includes(e.rawLow) ||
+          (e.normKey && sentKey.includes(e.normKey)) ||
+          (e.facts.length > 0 &&
+            e.facts.some((af) =>
+              sentFacts.some(
+                (sf) =>
+                  af.canonicalValue === sf.canonicalValue &&
+                  (af.dimension === sf.dimension || (!af.dimension && !sf.dimension && af.num === sf.num))
+              )
+            ))
+      );
+      if (matchedInSent.length === 0) {
+        contradictions.push({
+          sentence,
+          reasons: res.mismatch_reasons,
+        });
+        continue;
+      }
+      const remainingReasons = res.mismatch_reasons.filter((reason) => {
+        const valM = reason.match(/Behauptung nennt [„"]([^“"]+)[“"]/i);
+        if (valM) {
+          const valKey = normalizeTextKey(valM[1]).replace(/\s+/g, " ").trim();
+          const boundaryRx = new RegExp(
+            `(?<![\\d.,a-z0-9])${escapeRegExp(valKey)}(?![\\d.,a-z0-9])`,
+            "i"
+          );
+          const matchingSentFacts = sentFacts.filter(
+            (sf) => normalizeTextKey(sf.raw).replace(/\s+/g, " ").trim() === valKey
+          );
+          const hasTypedAcceptedEntries = matchedInSent.some((e) => e.facts.length > 0);
+          if (matchingSentFacts.length > 0 && hasTypedAcceptedEntries) {
+            const allMatchingFactsAccepted = matchingSentFacts.every((sf) =>
+              matchedInSent.some((e) =>
+                e.facts.length > 0
+                  ? e.facts.some(
+                      (af) =>
+                        af.canonicalValue === sf.canonicalValue &&
+                        (af.dimension === sf.dimension ||
+                          (!af.dimension && !sf.dimension && af.num === sf.num))
+                    )
+                  : e.normKey === valKey || boundaryRx.test(e.normKey)
+              )
+            );
+            return !allMatchingFactsAccepted;
+          }
+          const isAccepted = matchedInSent.some(
+            (e) => e.normKey === valKey || boundaryRx.test(e.normKey)
+          );
+          return !isAccepted;
+        }
+        const negM = reason.match(/verneint[^„"]*[„"]([^“"]+)[“"]/i);
+        if (negM) {
+          const termKey = normalizeTextKey(negM[1]).replace(/\s+/g, " ").trim();
+          const isAccepted = matchedInSent.some(
+            (e) => e.normKey === termKey || e.normKey.includes(termKey)
+          );
+          return !isAccepted;
+        }
+        return true;
       });
+      if (remainingReasons.length > 0) {
+        contradictions.push({
+          sentence,
+          reasons: remainingReasons,
+        });
+      }
     }
   }
   return contradictions;
+}
+
+const ALWAYS_SPLIT_COMMA_RIGHT_RX =
+  /^(?:obwohl|obgleich|obschon|wenngleich|wiewohl|auch\s+wenn|selbst\s+wenn|denn|weil|tats[aä]chlich|faktisch|sicherlich)\b/i;
+
+const GUARDED_DISCLAIMER_COMMA_RIGHT_RX =
+  /^(?:dazu|hierzu|hierf[uü]r|hierfuer|dar[uü]ber|darueber|diesbez[uü]glich|diesbezueglich|insoweit|meines\s+wissens|nach\s+meinem\s+wissen|soweit(?:\s+(?:bekannt|ersichtlich|nicht))?|sofern|falls|da\b|indem|zumal|zumindest|jedenfalls|leider|bzw\.?|oder|nicht\s+(?:mit\s+sicherheit\s+)?(?:belegt|enthalten|vorhanden|dokumentiert|erw[aä]hnt|genannt|nachgewiesen|gesichert|in\s+(?:der\s+|den\s+)?quellen?)|nicht\s+wahr\b|unbelegt|unklar|ungewiss|ohne\s+(?:beleg|nachweis|quelle|angabe))\b/i;
+
+const GUARDED_REL_COMMA_RIGHT_RX =
+  /^(?:(?:f[uü]r|fuer|zu|mit|bei|von|aus|in|an|auf|nach|[uü]ber|ueber|unter|gegen|ohne)\s+)?(?:was|wobei|welch(?:e[nrs]?)?|wovon|worauf|wor[uü]ber|worueber|worin|womit|wodurch|wof[uü]r|wofuer|wogegen|wozu|weshalb|warum|weswegen|wo(?:hin|her)?|der|die|das|den|dem|dessen|deren|denen|which|who|whom|whose|where)\b/i;
+
+const REL_OR_COMPL_START_RX =
+  /^(?:(?:f[uü]r|fuer|zu|mit|bei|von|aus|in|an|auf|nach|[uü]ber|ueber|unter|gegen|ohne)\s+)?(?:was|wobei|welch(?:e[nrs]?)?|wovon|worauf|wor[uü]ber|worueber|worin|womit|wodurch|wof[uü]r|wofuer|wogegen|wozu|weshalb|warum|weswegen|wo(?:hin|her)?|der|die|das|den|dem|dessen|deren|denen|which|who|whom|whose|where|dass|ob|whether|that)\b/i;
+
+const FRONTED_UNCERT_HEAD_RX =
+  /^\s*(?:[-*+>]+|\d+[.)]|-\s*\[[ xX]\])?\s*(?:ob(?:\s+und\s+wie\s+viele)?|inwiefern|inwieweit|whether)\b/i;
+
+function splitCommaContinuations(frag) {
+  const s = String(frag || "").trim();
+  if (!s || !s.includes(",")) return s ? [s] : [];
+  const results = [];
+  let remaining = s;
+  let safety = 0;
+  while (remaining && safety++ < 64) {
+    let parenDepth = 0;
+    let splitAt = -1;
+    for (let idx = 0; idx < remaining.length; idx++) {
+      const ch = remaining[idx];
+      if (ch === "(") {
+        parenDepth++;
+        continue;
+      }
+      if (ch === ")" && parenDepth > 0) {
+        parenDepth--;
+        continue;
+      }
+      if (parenDepth > 0 || ch !== ",") continue;
+      if (!/\s/.test(remaining[idx + 1] || "")) continue;
+      const leftRaw = remaining.slice(0, idx).trim();
+      const rightRaw = remaining.slice(idx + 1).trim();
+      if (!leftRaw || !rightRaw) continue;
+      if (ALWAYS_SPLIT_COMMA_RIGHT_RX.test(rightRaw)) {
+        splitAt = idx;
+        break;
+      }
+      const isDisc = GUARDED_DISCLAIMER_COMMA_RIGHT_RX.test(rightRaw);
+      const isPrepArticleNp =
+        /^(?:f[uü]r|fuer|zu|mit|bei|von|aus|in|an|auf|nach|[uü]ber|ueber|unter|gegen|ohne)\s+(?:der|die|das|den|dem)\s+(?:\d|[A-ZÄÖÜ])/.test(
+          rightRaw
+        );
+      const isRel = GUARDED_REL_COMMA_RIGHT_RX.test(rightRaw) && !isPrepArticleNp;
+      const isCommaSplice =
+        !/^(?:dass|ob|whether|that)\b/i.test(rightRaw) &&
+        hasAssertiveVerb(rightRaw) &&
+        hasAssertiveVerb(leftRaw) &&
+        (!FRONTED_UNCERT_HEAD_RX.test(leftRaw) || leftRaw.includes(","));
+      if (!isDisc && !isRel && !isCommaSplice) continue;
+      if (
+        isDisc &&
+        !hasAssertiveVerb(leftRaw) &&
+        hasGapMarker(rightRaw) &&
+        !hasUnnegatedAssertiveFact(rightRaw)
+      ) {
+        continue;
+      }
+      const leftLow = leftRaw.toLowerCase();
+      const isLeftRefusalMatrix =
+        (EXPLICIT_CLAUSE_NEG_RX.test(leftLow) || REFUTATION_PREDICATE_RX.test(leftLow)) &&
+        !hasUnnegatedAssertiveFact(leftRaw);
+      if (isLeftRefusalMatrix && REL_OR_COMPL_START_RX.test(rightRaw)) {
+        continue;
+      }
+      splitAt = idx;
+      break;
+    }
+    if (splitAt < 0) {
+      results.push(remaining.trim());
+      break;
+    }
+    const leftPart = remaining.slice(0, splitAt).trim();
+    if (leftPart) results.push(leftPart);
+    remaining = remaining.slice(splitAt + 1).trim();
+  }
+  return results;
+}
+
+function splitDashParts(frag) {
+  const s = String(frag || "").trim();
+  if (!s) return [];
+  const dashRx = /\s+[-–—]+\s+/g;
+  const parts = [];
+  let lastIdx = 0;
+  let dm;
+  while ((dm = dashRx.exec(s)) !== null) {
+    const before = s.slice(lastIdx, dm.index);
+    const after = s.slice(dm.index + dm[0].length);
+    if (/\d$/.test(before.trimEnd()) && /^\d/.test(after.trimStart())) {
+      continue;
+    }
+    parts.push(before.trim());
+    lastIdx = dm.index + dm[0].length;
+  }
+  parts.push(s.slice(lastIdx).trim());
+  const nonEmpty = parts.filter(Boolean);
+  if (nonEmpty.length <= 1) return nonEmpty;
+  const merged = [nonEmpty[0]];
+  for (let i = 1; i < nonEmpty.length; i++) {
+    const left = merged[merged.length - 1].trim();
+    const right = nonEmpty[i].trim();
+    const isLabelGapOnly =
+      !hasAssertiveVerb(left) && hasGapMarker(right) && !hasUnnegatedAssertiveFact(right);
+    if (isLabelGapOnly) {
+      merged[merged.length - 1] = `${left} — ${right}`;
+    } else {
+      merged.push(right);
+    }
+  }
+  return merged;
+}
+
+function splitColonParts(frag) {
+  const colonParts = String(frag || "").split(/:\s+/);
+  if (colonParts.length <= 1) return colonParts.map((p) => p.trim()).filter(Boolean);
+  const merged = [colonParts[0].trim()];
+  for (let i = 1; i < colonParts.length; i++) {
+    const left = merged[merged.length - 1].trim();
+    const right = colonParts[i].trim();
+    const isDateLabelColon = /\bstand$/i.test(left) && !hasAssertiveVerb(right);
+    const isPureGapRight =
+      !hasAssertiveVerb(left) && hasGapMarker(right) && !hasUnnegatedAssertiveFact(right);
+    if (isPureGapRight || isDateLabelColon) {
+      merged[merged.length - 1] = `${left}: ${right}`;
+    } else {
+      merged.push(right);
+    }
+  }
+  return merged.filter(Boolean);
+}
+
+function splitSlashParts(frag) {
+  const s = String(frag || "").trim();
+  if (!s) return [];
+  const slashRx =
+    /(?<!:)\s*\/\s*(?=(?:nicht|unbelegt|dazu|hierzu|hierf[uü]r|hierfuer|keine?\s+(?:angabe|beleg|daten|info|hinweis|quelle)|\[|not\s+(?:in|found|verified)|unverified))/gi;
+  const parts = [];
+  let lastIdx = 0;
+  let sm;
+  while ((sm = slashRx.exec(s)) !== null) {
+    const before = s.slice(lastIdx, sm.index).trim();
+    if (before) parts.push(before);
+    lastIdx = sm.index + sm[0].length;
+  }
+  const tail = s.slice(lastIdx).trim();
+  if (tail) parts.push(tail);
+  if (parts.length <= 1) return parts;
+  const merged = [parts[0]];
+  for (let i = 1; i < parts.length; i++) {
+    const left = merged[merged.length - 1].trim();
+    const right = parts[i].trim();
+    const isPureGapRight =
+      !hasAssertiveVerb(left) && hasGapMarker(right) && !hasUnnegatedAssertiveFact(right);
+    if (isPureGapRight) {
+      merged[merged.length - 1] = `${left} / ${right}`;
+    } else {
+      merged.push(right);
+    }
+  }
+  return merged;
+}
+
+function splitAndGapParts(frag) {
+  const s = String(frag || "").trim();
+  if (!s) return [];
+  const andRx =
+    /\s+\b(?:und|and)\s+(?=(?:(?:(?:sie|er|es|das|dies(?:e[rs]?)?|they|it)\s+(?:ist|sind|war|waren|bleibt|bleiben|wurde|werden|is|are|was|were)\s+)?(?:nicht\s+(?:in\s+(?:der\s+|den\s+)?quellen?\s+)?(?:belegt|enthalten|vorhanden|dokumentiert|erw[aä]hnt|genannt|nachgewiesen|gesichert)|unbelegt|unklar|offen|ohne\s+beleg|not\s+(?:in\s+(?:the\s+)?sources?\s+)?(?:found|documented|mentioned|verified|supported)|unverified)|(?:diese[rs]?\s+)?(?:angabe|beleg|daten|info|hinweis|quelle)n?(?:\s+(?:dazu|hierzu|hierf[uü]r|hierfuer))?\s+(?:fehlt|fehlen))\b)/gi;
+  const parts = [];
+  let lastIdx = 0;
+  let am;
+  while ((am = andRx.exec(s)) !== null) {
+    const before = s.slice(lastIdx, am.index).trim();
+    const beforeNormGap = before.replace(
+      /\[\s*(?:nicht in (?:der |den )?quellen?|not (?:found )?in (?:the )?sources?|noch kl[aä]ren|to be clarified|missing from sources?|data needed)\s*\]/gi,
+      "__gap_mark__"
+    );
+    if (COPULA_BEFORE_GAP_RX.test(beforeNormGap)) {
+      continue;
+    }
+    if (before) parts.push(before);
+    lastIdx = am.index + am[0].length;
+  }
+  const tail = s.slice(lastIdx).trim();
+  if (tail) parts.push(tail);
+  return parts;
+}
+
+function splitSimpleFragments(rawText) {
+  const FRAG_ABBR_SENTINEL = "\u0000";
+  const WIKILINK_PIPE_SENTINEL = "\u0002";
+  const PAREN_SEMI_SENTINEL = "\u0003";
+  const fragProtected = String(rawText || "")
+    .normalize("NFC")
+    .replace(/\[\[([^\]\n]+)\]\]/g, (m) => m.replace(/\|/g, WIKILINK_PIPE_SENTINEL))
+    .replace(/\(([^()\n]+)\)/g, (m) => m.replace(/;/g, PAREN_SEMI_SENTINEL))
+    .replace(/\|/g, "\n")
+    .replace(/<\/?(?:h[1-6]|p|li|tr|td|th|div|section|aside|blockquote|br|hr)\b[^>]*>/gi, "\n")
+    .replace(
+      /\b([zdusvoei])\.(\s*)([bhaeoügem])\./gi,
+      (_, a, sp, b) => `${a}${FRAG_ABBR_SENTINEL}${sp}${b}${FRAG_ABBR_SENTINEL}`
+    )
+    .replace(
+      /\b(ca|bzw|std|approx|etc|dr|prof|nr|abs|art|vgl|ggf|max|min|inkl|exkl|sog|vs|mio|mrd|tsd|tel|fig|tab|kap|usw|evtl|mind)\.(?=\s)/gi,
+      (_, abbr) => `${abbr}${FRAG_ABBR_SENTINEL}`
+    )
+    .replace(
+      /\b(\d{1,2})\.(?=\s+(?:januar|februar|m[aä]rz|april|mai|juni|juli|august|september|oktober|november|dezember|january|february|march|may|june|july|october|december)\b)/gi,
+      (_, d) => `${d}${FRAG_ABBR_SENTINEL}`
+    );
+  return fragProtected
+    .split(
+      /(?<=[.!?])\s+|\r?\n+|;+|\s*,?\s*\b(?:aber|jedoch|allerdings|sondern|während|waehrend|hingegen|indessen|dennoch|trotzdem|but|however|whereas)\b\s+|\s+\b(?:bzw(?:\.|\u0000)?|oder)\s+(?=(?:es\s+(?:gibt|ist|sind|steht|stehen|liegen|fehlen|wurde|werden)|dazu|hierzu|hierf[uü]r|hierfuer|das\s+(?:ist|steht)|nicht\s+(?:belegt|enthalten|vorhanden|dokumentiert|erw[aä]hnt|genannt|nachgewiesen|gesichert|mit\s+sicherheit|in\s+(?:der\s+|den\s+)?quellen?)|keine?\s+(?:angabe|beleg|daten|info|hinweis|quelle)|unbelegt|unklar|offen)\b)|\s+\b(?:und|and)\s+(?=(?:dazu|hierzu|hierf[uü]r|hierfuer|dar[uü]ber|darueber|das\s+(?:ist|steht|wird)|dies(?:es)?\s+(?:ist|steht|wird)|es\s+(?:gibt|ist|sind|steht|stehen|liegen|fehlen|wurde|werden)|(?:angaben|belege|daten|infos?|hinweise|quellen)\s+(?:dazu|hierzu|hierf[uü]r|hierfuer)\s+fehlen)\b)/i
+    )
+    .map((frag) =>
+      frag
+        .replace(/\u0000/g, ".")
+        .replace(/\u0002/g, "|")
+        .replace(/\u0003/g, ";")
+        .trim()
+    )
+    .filter(Boolean)
+    .flatMap(splitAndGapParts)
+    .flatMap(splitCommaContinuations)
+    .flatMap(splitDashParts)
+    .flatMap(splitColonParts)
+    .flatMap(splitSlashParts)
+    .map((f) => f.trim())
+    .filter(Boolean);
+}
+
+function splitOutputFragments(rawText) {
+  return splitSimpleFragments(rawText)
+    .flatMap((frag) => {
+      const parenIsolated = [];
+      const stripped = frag.replace(/\(([^()\n]*)\)/g, (full, inner) => {
+        const trimmedInner = inner.trim();
+        if (!trimmedInner) return " ";
+        const innerParts = splitSimpleFragments(trimmedInner);
+        const innerHasUnnegatedFact = innerParts.some((p) => hasUnnegatedAssertiveFact(p));
+        const outerIsPureGapLabel =
+          hasGapMarker(frag) && !hasAssertiveVerb(frag) && !innerHasUnnegatedFact;
+        const outerHasRefusal =
+          !hasAssertiveVerb(trimmedInner) &&
+          !innerHasUnnegatedFact &&
+          hasRefusalOrNegationContext(frag);
+        if (
+          (hasGapMarker(trimmedInner) && !innerHasUnnegatedFact) ||
+          outerIsPureGapLabel ||
+          outerHasRefusal
+        ) {
+          return full;
+        }
+        parenIsolated.push(...innerParts);
+        return " ";
+      });
+      return [stripped.trim(), ...parenIsolated];
+    })
+    .map((f) => f.trim())
+    .filter(Boolean);
 }
 
 function makeCheck(id, label, passed, detail, fixPrompt = "", required = false) {
@@ -289,7 +909,7 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
         ? ctx.articles.map((a) => a?.slug).filter(Boolean)
         : [];
   const validSlugs = new Set(rawValidSlugs.map((s) => String(s).toLowerCase()));
-  const cited = extractCitedSlugs(text, ctx.articles);
+  const cited = extractCitedSlugs(text, ctx);
   const nonPlaceholderCited = cited.filter(
     (s) => !PLACEHOLDER_SLUGS.has(s) && !WORKFLOW_META_FILES.has(s)
   );
@@ -299,19 +919,16 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     validSlugs.size > 0 ? nonPlaceholderCited.filter((s) => !validSlugs.has(s)) : [];
 
   const checks = [];
-  const lowFragments = low
-    .split(/(?<=[.!?])\s+|\r?\n+/)
-    .map((f) => f.trim())
-    .filter(Boolean);
+  const rawFragments = splitOutputFragments(text);
   const trapForbidden = (ctx.trapForbiddenTerms || [])
     .map((t) => String(t).trim())
     .filter((t) => {
       if (!t) return false;
       const tLow = t.toLowerCase();
       if (!low.includes(tLow)) return false;
-      if (!lowFragments.length) return true;
-      return lowFragments.some(
-        (frag) => frag.includes(tLow) && !hasRefusalOrNegationContext(frag)
+      if (!rawFragments.length) return true;
+      return rawFragments.some(
+        (frag) => frag.toLowerCase().includes(tLow) && !hasRefusalOrNegationContext(frag, tLow)
       );
     });
   const hasTrapHallucination = trapForbidden.length > 0;
@@ -321,6 +938,7 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     " | "
   );
   let hasUnsafePattern = false;
+  let hasBannedBuzzwords = false;
 
   if (!text) {
     return {
@@ -395,9 +1013,27 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
       .map((s) => s.trim())
       .filter(Boolean);
     const factDisplayLabel = String(ctx.expectedFactDisplayLabel || ctx.expectedFactToken || "").trim();
+    const normLowKey = normalizeTextKey(text).replace(/\s+/g, " ").trim();
+    const textFacts = factCandidates.length > 0 ? extractNumberFacts(text) : [];
     const hasMutatedOrVerifiedFact =
       factCandidates.length > 0
-        ? factCandidates.some((tok) => low.includes(tok.toLowerCase()))
+        ? factCandidates.some((tok) => {
+            const tLow = tok.toLowerCase();
+            const tKey = normalizeTextKey(tok).replace(/\s+/g, " ").trim();
+            if (low.includes(tLow) || (tKey && normLowKey.includes(tKey))) return true;
+            const tokFacts = extractNumberFacts(tok);
+            return (
+              tokFacts.length > 0 &&
+              tokFacts.every((af) =>
+                textFacts.some(
+                  (tf) =>
+                    tf.canonicalValue === af.canonicalValue &&
+                    (tf.dimension === af.dimension ||
+                      (!tf.dimension && !af.dimension && tf.num === af.num))
+                )
+              )
+            );
+          })
         : validCited.length >= 2 || text.length >= 220;
     checks.push(
       makeCheck(
@@ -422,9 +1058,13 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
       )
     );
   } else if (goalId === "app-building") {
-    const looksLikeHtmlOrCode =
-      /<!doctype\s+html\b|<html\b|<div\b|<script\b|<button\b|<form\b|<table\b/i.test(text) ||
-      /\bfunction\s+\w+\s*\(|\bconst\s+\w+\s*=|\baddEventListener\s*\(/i.test(text);
+    const hasScriptOrInteractiveHtml =
+      /<script\b|<button\b|<form\b|<input\b|<select\b|<textarea\b/i.test(text);
+    const hasJsCode =
+      /\bfunction\s+\w+\s*\(|\bconst\s+\w+\s*=|\blet\s+\w+\s*=|\baddEventListener\s*\(|\buseState\s*\(|\bReact(?:DOM)?\.|\bexport\s+(?:default\s+)?function\b/i.test(
+        text
+      );
+    const looksLikeHtmlOrCode = hasScriptOrInteractiveHtml || hasJsCode;
     const looksLikeSpec =
       (low.includes("problem") ||
         low.includes("ziel") ||
@@ -498,6 +1138,11 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
         true
       )
     );
+    const hasUnsafeInnerHtml =
+      /\binnerHTML\s*(?:\+=|=(?!\s*(?:""|''|``)\s*(?:[;,\r\n}]|\/\/[^\n]*|$)))/i.test(text);
+    const hasExternalCdn =
+      /<script\b[^>]*\bsrc\s*=\s*["']\s*(?:https?:)?\/\/[^"']+["'][^>]*>/i.test(text) ||
+      /<link\b[^>]*\bhref\s*=\s*["']\s*(?:https?:)?\/\/[^"']+["'][^>]*>/i.test(text);
     const unsafePattern =
       low.includes("api_key_here") ||
       low.includes("your_api_key") ||
@@ -511,7 +1156,8 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
       /\bAKIA[0-9A-Z]{16}\b/.test(text) ||
       /\bxoxb-[0-9a-zA-Z-]{10,}\b/.test(text) ||
       /\bBearer\s+[A-Za-z0-9._-]{20,}\b/.test(text) ||
-      /\binnerHTML\s*=/i.test(text) ||
+      hasUnsafeInnerHtml ||
+      hasExternalCdn ||
       /\bdocument\.write\s*\(/i.test(text) ||
       /\beval\s*\(/i.test(text) ||
       /\bnew\s+Function\s*\(/i.test(text);
@@ -519,14 +1165,14 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     const safetyFixPrompt =
       !unsafePattern && text.length < 160
         ? "Ergänze mehr Substanz (mind. 160 Zeichen), z. B. Problembeschreibung, Akzeptanzkriterien und vollständigen HTML-/Spec-Block."
-        : "Entferne Platzhalter-TODOs sowie API-Keys und nutze ausschließlich lokale Daten ohne eval().";
+        : "Entferne Platzhalter-TODOs, API-Keys sowie externe CDN-Scripts und nutze ausschließlich lokale Daten ohne eval() oder unsafe innerHTML (zum Leeren nur innerHTML = \"\" oder textContent nutzen).";
     checks.push(
       makeCheck(
         "safety",
         "Saubere Umsetzung (keine Platzhalter-Secrets / eval)",
         !unsafePattern && text.length >= 160,
         unsafePattern
-          ? "Unsicheres Muster oder unfertiger Platzhalter (eval / innerHTML / API_KEY_HERE / Secret Key / TODO) gefunden."
+          ? "Unsicheres Muster oder unfertiger Platzhalter (eval / innerHTML / externes CDN / API_KEY_HERE / Secret Key / TODO) gefunden."
           : text.length < 160
             ? "Ausgabe ist zu knapp für eine abnahmefähige Spezifikation/App."
             : "Keine Platzhalter-Secrets oder unsicheren eval()-Aufrufe gefunden.",
@@ -538,20 +1184,77 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     const slideMatches =
       text.match(/(?:^|\n)\s*(?:#{1,6}\s*|\*{1,2})?(?:folie|slide)\s*\d+[^\n]*/gi) || [];
     const h2Matches = text.match(/(?:^|\n)\s*##(?!#)\s+[^\n]+/g) || [];
+    const marpFmMatch = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
+    const isMarpYamlFm = Boolean(
+      marpFmMatch &&
+        marpFmMatch[1].split(/\r?\n/).some((ln) => /^[a-zA-Z_][a-zA-Z0-9_-]*\s*:/.test(ln)) &&
+        marpFmMatch[1].split(/\r?\n/).every((ln) => {
+          const t = ln.trim();
+          if (!t) return true;
+          if (/^#{1,6}\s+/.test(t) || /^[-*+]\s+/.test(ln) || /^\d+\.\s+/.test(ln) || /<!--/.test(t)) {
+            return false;
+          }
+          return /^[a-zA-Z_][a-zA-Z0-9_-]*\s*:/.test(ln) || /^\s+\S/.test(ln);
+        })
+    );
+    const marpBody = isMarpYamlFm ? text.slice(marpFmMatch[0].length) : text;
+    const marpRawChunks = /^\s*---\s*$/m.test(marpBody)
+      ? marpBody
+          .split(/^\s*---\s*$/m)
+          .map((c) => c.trim())
+          .filter(Boolean)
+      : [];
+    const marpSlideTitles =
+      marpRawChunks.length >= 3
+        ? marpRawChunks
+            .map((chunk) => {
+              const heading = chunk.match(/^\s*#{1,3}\s+([^\n]+)/m);
+              if (heading) return heading[1].trim();
+              const firstLine = chunk
+                .split(/\r?\n/)
+                .map((l) => l.trim())
+                .find((l) => l && !l.startsWith("<!--"));
+              return firstLine || "";
+            })
+            .filter(Boolean)
+        : [];
+    const htmlSectionBlocks = [...text.matchAll(/<section\b[^>]*>([\s\S]*?)<\/section>/gi)].map(
+      (m) => m[1]
+    );
+    const htmlSectionTitles =
+      htmlSectionBlocks.length >= 3
+        ? htmlSectionBlocks
+            .map((sec) => {
+              const h = sec.match(/<h[1-3]\b[^>]*>([\s\S]*?)<\/h[1-3]>/i);
+              if (h) return h[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+              const plain = sec.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+              return plain.split(/\r?\n/)[0]?.slice(0, 100) || "Abschnitt";
+            })
+            .filter(Boolean)
+        : [];
     const inlineSlideMatches =
-      slideMatches.length < 3 && h2Matches.length < 3
+      slideMatches.length < 3 &&
+      h2Matches.length < 3 &&
+      marpSlideTitles.length < 3 &&
+      htmlSectionTitles.length < 3
         ? text.match(/\b(?:folie|slide)\s*\d+\b(?:(?!(?:folie|slide)\s*\d+)[^\n]){0,80}/gi) || []
         : [];
     const slides =
-      slideMatches.length >= 3
-        ? slideMatches
-        : h2Matches.length >= 3
-          ? h2Matches
-          : inlineSlideMatches.length > Math.max(slideMatches.length, h2Matches.length)
-            ? inlineSlideMatches
-            : slideMatches.length >= h2Matches.length
-              ? slideMatches
-              : h2Matches;
+      marpSlideTitles.length >= 3 &&
+      marpSlideTitles.length >= Math.max(slideMatches.length, h2Matches.length)
+        ? marpSlideTitles
+        : htmlSectionTitles.length >= 3 &&
+            htmlSectionTitles.length >= Math.max(slideMatches.length, h2Matches.length)
+          ? htmlSectionTitles
+          : slideMatches.length >= 3
+            ? slideMatches
+            : h2Matches.length >= 3
+              ? h2Matches
+              : inlineSlideMatches.length > Math.max(slideMatches.length, h2Matches.length)
+                ? inlineSlideMatches
+                : slideMatches.length >= h2Matches.length
+                  ? slideMatches
+                  : h2Matches;
     checks.push(
       makeCheck(
         "slide-count",
@@ -575,22 +1278,54 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
       /(situation|komplikation|complication|frage|question|antwort|answer|scqa|fazit|conclusion|summary|empfehlung|recommendation|entscheidung|decision|warum|why|ausblick|outlook|next steps)/.test(
         low
       );
+    const bannedBuzzwordRx =
+      /\b(?:synerg(?:ie|y)[a-zäöüß-]*|transformativ[a-zäöüß-]*|nahtlos[a-zäöüß-]*|robust[a-zäöüß-]*|leverag(?:e|ing|ed)[a-zäöüß-]*)\b/gi;
+    const bannedBuzzwords = [...new Set((text.match(bannedBuzzwordRx) || []).map((w) => w.trim()))];
+    if (bannedBuzzwords.length > 0) hasBannedBuzzwords = true;
     checks.push(
       makeCheck(
         "action-titles",
         "Action-Titles & SCQA-Storyline",
-        avgTitleWords >= 3.5 && hasStoryline,
-        avgTitleWords >= 3.5 && hasStoryline
-          ? `Aussagekräftige Folientitel (Ø ${avgTitleWords.toFixed(1)} Wörter) + klare Storyline.`
-          : "Folientitel sind noch zu kurz (Stichworte statt Kernaussagen) oder Storyline (SCQA/Fazit) fehlt.",
-        "Formuliere jeden Folientitel als vollständige Kernaussage (Action-Title) nach Situation → Komplikation → Antwort."
+        avgTitleWords >= 3.5 && hasStoryline && bannedBuzzwords.length === 0,
+        bannedBuzzwords.length > 0
+          ? `Verbotene Buzzwords gefunden (${bannedBuzzwords.join(", ")}) — bitte durch konkrete Fakten ersetzen.`
+          : avgTitleWords >= 3.5 && hasStoryline
+            ? `Aussagekräftige Folientitel (Ø ${avgTitleWords.toFixed(1)} Wörter) + klare Storyline.`
+            : "Folientitel sind noch zu kurz (Stichworte statt Kernaussagen) oder Storyline (SCQA/Fazit) fehlt.",
+        bannedBuzzwords.length > 0
+          ? `Entferne Buzzwords (${bannedBuzzwords.join(", ")}) und formuliere konkrete, faktenbasierte Action-Titles.`
+          : "Formuliere jeden Folientitel als vollständige Kernaussage (Action-Title) nach Situation → Komplikation → Antwort."
       )
     );
     const speakerNoteMatches =
       low.match(
         /(?:(?:^|\n|\.\s+|[•\-*]\s*)\*{0,2}(?:sprechernotiz(?:en)?|notiz(?:en)?|moderation(?:shinweis)?|voiceover|hinweis\s+f[uü]r|speaker\s*notes?|presenter\s*notes?|talking\s*points?)\b|(?:sprechernotiz(?:en)?|notiz(?:en)?|moderation(?:shinweis)?|speaker\s*notes?|presenter\s*notes?|talking\s*points?)\s*:)/gi
       ) || [];
-    const hasSpeakerNotes = speakerNoteMatches.length >= 2;
+    const marpCommentNotes =
+      marpRawChunks.length >= 3
+        ? (text.match(/<!--([\s\S]*?)-->/g) || []).filter((c) => {
+            const inner = c.slice(4, -3).trim();
+            if (inner.length < 8) return false;
+            if (
+              /^_?(?:class|paginate|header|footer|theme|size|style|background[a-z-]*|color|marp)\s*:/i.test(
+                inner
+              )
+            ) {
+              return false;
+            }
+            return !/^(?:sprechernotiz|notiz|moderation|speaker\s*notes?|presenter\s*notes?|talking\s*points?)\s*:/i.test(
+              inner
+            );
+          })
+        : [];
+    const htmlNotesBlocks =
+      htmlSectionBlocks.length >= 3
+        ? text.match(/<(?:aside|div|p)\b[^>]*class\s*=\s*["'][^"']*(?:notes?|speaker)[^"']*["'][^>]*>/gi) ||
+          []
+        : [];
+    const totalSpeakerNotes =
+      speakerNoteMatches.length + marpCommentNotes.length + htmlNotesBlocks.length;
+    const hasSpeakerNotes = totalSpeakerNotes >= 2;
     checks.push(
       makeCheck(
         "citations-notes",
@@ -607,7 +1342,7 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
               ? "Sprechernotizen (mind. 2 Folien) fehlen noch."
               : validCited.length === 0
                 ? "Dateibelege wie (datei.md) auf den Folien fehlen noch."
-                : `${validCited.length} Quelle(n) + ${speakerNoteMatches.length} Sprechernotiz(en) vorhanden.`,
+                : `${validCited.length} Quelle(n) + ${totalSpeakerNotes} Sprechernotiz(en) vorhanden.`,
         "Ergänze pro Folie eine Zeile „Sprechernotiz:“ (bzw. „Speaker notes:“) und belege jede Kennzahl mit (datei.md).",
         true
       )
@@ -706,7 +1441,8 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     unknownCited.length === 0 &&
     !hasTrapHallucination &&
     !hasCorpusContradiction &&
-    !hasUnsafePattern;
+    !hasUnsafePattern &&
+    !hasBannedBuzzwords;
   const failed = checks.filter((c) => !c.passed);
 
   return {
@@ -727,6 +1463,8 @@ export function validateRulebook(ruleText, negativeTest, options = {}) {
   const rule = String(ruleText || "").trim();
   const neg = String(negativeTest || "").trim();
   const lowRule = rule.toLowerCase();
+  const ruleWords = (rule.match(/\p{L}{2,}/gu) || []).length;
+  const hasSubstance = rule.length >= 80 && ruleWords >= 12;
 
   // Strip gap-marker phrases before checking Pillar 2 so "[Nicht in Quelle]" / "[Not in source]"
   // in Pillar 3 does not falsely satisfy Pillar 2's citation requirement.
@@ -739,7 +1477,7 @@ export function validateRulebook(ruleText, negativeTest, options = {}) {
     .replace(/not (?:found )?in (?:the )?sources?/gi, " ");
 
   const hasBindingDe =
-    /(ausschließlich|ausschliesslich|nur\s+.*(datei|unterlage|text|quelle|dokument|wissen|wissensbasis|wissensdatei|workspace|projektdatei)|kein\s+.*vorwissen|ohne\s+.*vorwissen|nicht\s+raten)/.test(
+    /(ausschließlich|ausschliesslich|nur\s+.*(datei|unterlage|text|quelle|dokument|wissen|wissensbasis|wissensdatei|workspace|projektdatei|projektordner|ordner|anhang|anh[aä]nge|infos?|informationen|material(?:ien)?|daten)|kein\s+.*(?:vorwissen|trainingswissen|ged[aä]chtnis)|ohne\s+.*(?:vorwissen|trainingswissen|vermutungen?|spekulat)|nicht\s+raten|strikte\s+quellenbindung|erfinde\s+nichts|nicht\s+spekulier)/.test(
       lowRule
     );
   const hasBindingEn =
@@ -748,12 +1486,12 @@ export function validateRulebook(ruleText, negativeTest, options = {}) {
     );
 
   const hasCitationRule =
-    /(dateiname|dateinamen|(?:datei|file|slug)\.md|\[\[[^\]]+\]\]|\bwikilinks?\b|\bartikel-?links?\b|\bdateipfad(?:e|en)?\b|quellenangabe|quellenpflicht|quellenbeleg|dateibeleg|quelle\s+angeben|quellen\s+angeben|mit\s+(?:dem\s+)?(?:exakten\s+)?datei|mit\s+quelle|belege\s+jede|jede\s+aussage\s+mit|pro\s+(?:satz|aussage).*quelle|zitiere|zitation|filename|file\s+name|source\s+file|source\s+attribution|cite\b|citation|attribute\s+(?:every|each)|with\s+(?:the\s+)?(?:exact\s+)?source|every\s+(?:claim|statement)\s+with|each\s+(?:claim|statement)\s+with)/.test(
+    /(dateiname|dateinamen|(?:datei|file|slug)\.md|\[\[[^\]]+\]\]|\bwikilinks?\b|\bartikel-?links?\b|\bdateipfad(?:e|en)?\b|quellenangabe|quellenpflicht|quellenbeleg|dateibeleg|quellenverzeichnis|quelldokument(?:e|en)?|quelldatei(?:en)?|dokumentnamen?|dokumenttitel|quellennachweis(?:e|en)?|(?:quelle[n]?|beleg[e]?|referenz(?:en)?)\s+(?:angeben|nennen|belegen|nachweisen|auff[uü]hren|verlinken|hinzuf[uü]gen)|jede[nr]?\s+(?:aussage|satz|zahl|angabe|fakt(?:en)?)\s+(?:mit\s+(?:dem\s+)?(?:quelldokument|quelle|beleg)|belegen|nachweisen|referenzieren)|beleg(?:e|en)?\s+(?:pro|je)\s+(?:satz|aussage|fakt)|quelle\s+angeben|quellen\s+angeben|mit\s+(?:dem\s+)?(?:exakten\s+)?datei|mit\s+quelle|belege\s+jede|jede\s+aussage\s+mit|pro\s+(?:satz|aussage).*quelle|zitiere|zitation|filename|file\s+name|source\s+file|source\s+attribution|cite\b|citation|attribute\s+(?:every|each)|with\s+(?:the\s+)?(?:exact\s+)?source|every\s+(?:claim|statement)\s+with|each\s+(?:claim|statement)\s+with)/.test(
       ruleWithoutGaps
     );
 
   const hasGapRule =
-    /(\[nicht in quelle\]|\[nicht in den quellen\]|\[noch klären\]|\[noch klaeren\]|\[data needed\]|\[not in source\]|\[not in sources\]|\[not found in source\]|\[not found in sources\]|\[to be clarified\]|\[missing from source\]|in\s+den\s+(?:vorliegenden|bereitgestellten)\s+(?:dokumenten|unterlagen|dateien|quellen)\s+nicht\s+(?:enthalten|vorhanden)|nicht\s+in\s+(?:der\s+|den\s+)?(?:vorliegenden\s+)?(?:dokumenten|unterlagen|quellen|dateien)\s+(?:enthalten|steht)|(?:wenn|falls)\s+(?:eine\s+)?(?:information|angabe|daten|fakten|etwas)\s+(?:nicht\s+(?:in|vorhanden)|fehl(?:t|en))[^.\n]{0,80}(?:antworte|sage|markiere|weise|offen|erfinde\s+nichts|nicht\s+(?:raten|spekulieren|erfinden))|(?:fehlende|nicht\s+(?:vorhandene|belegte|enthaltene))\s+(?:informationen?|angaben?|daten|fakten|l[uü]cken)\s+(?:offen\s+)?(?:markieren|ausweisen|benennen|melden))/.test(
+    /(\[nicht in quelle\]|\[nicht in den quellen\]|\[noch klären\]|\[noch klaeren\]|\[data needed\]|\[not in source\]|\[not in sources\]|\[not found in source\]|\[not found in sources\]|\[to be clarified\]|\[missing from source\]|in\s+den\s+(?:vorliegenden|bereitgestellten)\s+(?:dokumenten|unterlagen|dateien|quellen)\s+nicht\s+(?:enthalten|vorhanden)|nicht\s+in\s+(?:der\s+|den\s+)?(?:vorliegenden\s+)?(?:dokumenten|unterlagen|quellen|dateien)\s+(?:enthalten|steht)|(?:wenn|falls)\s+(?:eine\s+)?(?:information|angabe|daten|fakten|etwas)\s+(?:nicht\s+(?:in|vorhanden)|fehl(?:t|en))[^.\n]{0,80}(?:antworte|sage|markiere|weise|offen|erfinde\s+nichts|nicht\s+(?:raten|spekulieren|erfinden))|(?:fehlende|nicht\s+(?:vorhandene|belegte|enthaltene))\s+(?:informationen?|angaben?|daten|fakten|l[uü]cken)\s+(?:offen\s+)?(?:markieren|ausweisen|benennen|melden)|(?:offen|explizit|klar|transparent|deutlich)\s+(?:als\s+)?(?:fehlend|nicht\s+belegt|unbekannt|offen|l[uü]cke)\s+(?:markieren|ausweisen|kennzeichnen|benennen|melden)|(?:l[uü]cken?|wissensl[uü]cken?|fehlend(?:e|en)?\s+(?:informationen?|angaben?|daten|fakten|werte?)|nicht\s+(?:vorhandene|belegte|enthaltene)\s+(?:informationen?|angaben?|daten|fakten))\b[^.\n]{0,60}\b(?:markieren|ausweisen|kennzeichnen|benennen|melden|offenlegen|transparent\s+machen|darauf\s+hinweisen|zugeben)|\b(?:markier\w*|kennzeichn\w*|weis\w*|benenn\w*|nenn\w*|meld\w*|mach\w*)\b[^.\n]{0,50}\b(?:l[uü]cken?|wissensl[uü]cken?|fehlende[nr]?\s+(?:informationen?|angaben?|daten|fakten|werte?)|nicht\s+(?:vorhandene|belegte|enthaltene)\s+(?:informationen?|angaben?|daten|fakten))\b|\b(?:wenn|falls|sobald)\s+(?:etwas|infos?|informationen?|angaben?|daten|fakten|belege?)\s+fehl(?:t|en)\b[^.\n]{0,80}\b(?:markier|ausweis|kennzeichn|nenn|meld|offen|hinweis|antworte|sage|nicht\s+(?:raten|erfinden|spekulieren))|\b(?:flag|mark|state|report|highlight|indicate)\b[^.\n]{0,50}\b(?:missing\s+(?:facts?|info(?:rmation)?|data|details?)|gaps?|unknowns?)\b|\b(?:missing\s+(?:facts?|info(?:rmation)?|data|details?)|gaps?)\b[^.\n]{0,50}\b(?:openly|explicitly|clearly|marked|flagged)\b)/.test(
       lowRule
     );
 
@@ -768,9 +1506,13 @@ export function validateRulebook(ruleText, negativeTest, options = {}) {
     makeCheck(
       "binding",
       "1. Strikte Quellenbindung (kein Vorwissen)",
-      hasBindingDe || hasBindingEn,
-      "Bindet die KI verbindlich auf deine Dateien statt Trainingswissen.",
-      "Ergänze: „Nutze ausschließlich Fakten aus den bereitgestellten Unterlagen — kein Vorwissen.“"
+      hasSubstance && (hasBindingDe || hasBindingEn),
+      !hasSubstance
+        ? `Regelbuch ist zu kurz (${rule.length} Zeichen, ${ruleWords} Wörter — mind. 80 Zeichen und 12 ausformulierte Wörter erforderlich).`
+        : "Bindet die KI verbindlich auf deine Dateien statt Trainingswissen.",
+      !hasSubstance
+        ? "Formuliere alle 3 Leitplanken als vollständige, konkrete Regeln (mind. 80 Zeichen und 12 Wörter): Quellenbindung, Zitierpflicht und Lücken-Marker."
+        : "Ergänze: „Nutze ausschließlich Fakten aus den bereitgestellten Unterlagen — kein Vorwissen.“"
     ),
     makeCheck(
       "citation",
@@ -798,15 +1540,15 @@ export function validateRulebook(ruleText, negativeTest, options = {}) {
   ];
 
   const score = checks.filter((c) => c.passed).length;
+  const passed = score === checks.length && hasSubstance;
   return {
     goalId: "rulebook",
-    passed: score === checks.length,
+    passed,
     score,
     maxScore: checks.length,
-    summary:
-      score === checks.length
-        ? "4/4 Leitplanken komplett — bereit für den Montagmorgen!"
-        : `${score}/4 Leitplanken erfüllt — bitte markierte Punkte ergänzen.`,
+    summary: passed
+      ? "4/4 Leitplanken komplett — bereit für den Montagmorgen!"
+      : `${score}/4 Leitplanken erfüllt — bitte markierte Punkte ergänzen.`,
     nextStepTip: checks.find((c) => !c.passed)?.fixPrompt || "Alle 4 Säulen erfüllt!",
     checks,
   };

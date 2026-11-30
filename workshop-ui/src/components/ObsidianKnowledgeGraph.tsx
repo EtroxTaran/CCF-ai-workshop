@@ -172,7 +172,12 @@ export function ObsidianKnowledgeGraph({
   const [ragWalkIdx, setRagWalkIdx] = useState<number | null>(null);
   const [ragWalkPlaying, setRagWalkPlaying] = useState<boolean>(false);
   const [dragPositions, setDragPositions] = useState<Record<string, { x: number; y: number }>>({});
-  const draggingSlugRef = useRef<string | null>(null);
+  const dragStartRef = useRef<{
+    slug: string;
+    startClientX: number;
+    startClientY: number;
+    exceeded: boolean;
+  } | null>(null);
   const panningRef = useRef<{
     startClientX: number;
     startClientY: number;
@@ -180,6 +185,17 @@ export function ObsidianKnowledgeGraph({
     startPanY: number;
   } | null>(null);
   const movedDuringDragRef = useRef<boolean>(false);
+  const rafIdRef = useRef<number | null>(null);
+  const pendingDragRef = useRef<{ slug: string; pt: { x: number; y: number } } | null>(null);
+  const pendingPanRef = useRef<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+      }
+    };
+  }, []);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
   const nodeRefs = useRef<Map<string, SVGGElement | null>>(new Map());
@@ -267,6 +283,13 @@ export function ObsidianKnowledgeGraph({
 
   // Compute deterministic settled force layout once per module corpus
   const { layoutNodes, layoutLinks, neighborsMap } = useMemo(() => {
+    if (articles.length === 0) {
+      return {
+        layoutNodes: [] as GraphNode[],
+        layoutLinks: [] as GraphLink[],
+        neighborsMap: new Map<string, Set<string>>(),
+      };
+    }
     const anchors = computeAnchors(articles, taxonomy?.graphAnchors);
     const slugSet = new Set(articles.map((a) => a.slug));
     const edgeSeen = new Set<string>();
@@ -572,6 +595,23 @@ export function ObsidianKnowledgeGraph({
         labelHalo: "#FAFAF8",
       };
 
+  if (!articles.length || !selected) {
+    return (
+      <div
+        className={`flex min-h-[220px] flex-col items-center justify-center gap-2 rounded-2xl border p-6 text-center ${theme.root}`}
+      >
+        <Network className={`h-6 w-6 ${theme.linkAccent}`} />
+        <div className={`font-display text-sm font-bold ${theme.titleText}`}>
+          0 {unitLabel} im Wissens-Graph geladen
+        </div>
+        <p className={`max-w-sm text-xs ${theme.mutedText}`}>
+          Keine verknüpften Dokumente vorhanden. Lade ein Modul mit Wissensartikeln, um den
+          interaktiven Wissens-Graph anzuzeigen.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className={`overflow-hidden rounded-2xl border ${theme.root}`}>
       {/* Top Graph Toolbar */}
@@ -864,12 +904,38 @@ export function ObsidianKnowledgeGraph({
                 setIsPanning(true);
               }}
               onPointerMove={(e) => {
-                const slug = draggingSlugRef.current;
-                if (slug) {
+                const dragStart = dragStartRef.current;
+                if (dragStart) {
+                  if (!dragStart.exceeded) {
+                    if (
+                      Math.hypot(
+                        e.clientX - dragStart.startClientX,
+                        e.clientY - dragStart.startClientY
+                      ) < 5
+                    ) {
+                      return;
+                    }
+                    dragStart.exceeded = true;
+                    movedDuringDragRef.current = true;
+                  }
                   const pt = clientToSvg(e.clientX, e.clientY);
                   if (!pt) return;
-                  movedDuringDragRef.current = true;
-                  setDragPositions((prev) => ({ ...prev, [slug]: pt }));
+                  pendingDragRef.current = { slug: dragStart.slug, pt };
+                  if (rafIdRef.current === null) {
+                    rafIdRef.current = window.requestAnimationFrame(() => {
+                      rafIdRef.current = null;
+                      const dragUpdate = pendingDragRef.current;
+                      pendingDragRef.current = null;
+                      if (dragUpdate) {
+                        setDragPositions((prev) => ({ ...prev, [dragUpdate.slug]: dragUpdate.pt }));
+                      }
+                      const panUpdate = pendingPanRef.current;
+                      pendingPanRef.current = null;
+                      if (panUpdate) {
+                        setPan(panUpdate);
+                      }
+                    });
+                  }
                   return;
                 }
                 const panState = panningRef.current;
@@ -878,17 +944,70 @@ export function ObsidianKnowledgeGraph({
                   if (rect.width > 0 && rect.height > 0) {
                     const dxSvg = ((e.clientX - panState.startClientX) / rect.width) * viewW;
                     const dySvg = ((e.clientY - panState.startClientY) / rect.height) * viewH;
-                    setPan(clampPan(panState.startPanX - dxSvg, panState.startPanY - dySvg));
+                    pendingPanRef.current = clampPan(
+                      panState.startPanX - dxSvg,
+                      panState.startPanY - dySvg
+                    );
+                    if (rafIdRef.current === null) {
+                      rafIdRef.current = window.requestAnimationFrame(() => {
+                        rafIdRef.current = null;
+                        const dragUpdate = pendingDragRef.current;
+                        pendingDragRef.current = null;
+                        if (dragUpdate) {
+                          setDragPositions((prev) => ({
+                            ...prev,
+                            [dragUpdate.slug]: dragUpdate.pt,
+                          }));
+                        }
+                        const panUpdate = pendingPanRef.current;
+                        pendingPanRef.current = null;
+                        if (panUpdate) {
+                          setPan(panUpdate);
+                        }
+                      });
+                    }
                   }
                 }
               }}
               onPointerUp={() => {
-                draggingSlugRef.current = null;
+                if (rafIdRef.current !== null) {
+                  window.cancelAnimationFrame(rafIdRef.current);
+                  rafIdRef.current = null;
+                }
+                const dragUpdate = pendingDragRef.current;
+                pendingDragRef.current = null;
+                if (dragUpdate) {
+                  setDragPositions((prev) => ({ ...prev, [dragUpdate.slug]: dragUpdate.pt }));
+                }
+                const panUpdate = pendingPanRef.current;
+                pendingPanRef.current = null;
+                if (panUpdate) {
+                  setPan(panUpdate);
+                }
+                dragStartRef.current = null;
                 panningRef.current = null;
                 setIsPanning(false);
               }}
+              onPointerCancel={() => {
+                if (rafIdRef.current !== null) {
+                  window.cancelAnimationFrame(rafIdRef.current);
+                  rafIdRef.current = null;
+                }
+                pendingDragRef.current = null;
+                pendingPanRef.current = null;
+                dragStartRef.current = null;
+                panningRef.current = null;
+                movedDuringDragRef.current = false;
+                setIsPanning(false);
+              }}
               onPointerLeave={() => {
-                draggingSlugRef.current = null;
+                if (rafIdRef.current !== null) {
+                  window.cancelAnimationFrame(rafIdRef.current);
+                  rafIdRef.current = null;
+                }
+                pendingDragRef.current = null;
+                pendingPanRef.current = null;
+                dragStartRef.current = null;
                 panningRef.current = null;
                 setIsPanning(false);
               }}
@@ -1004,11 +1123,19 @@ export function ObsidianKnowledgeGraph({
                       }}
                       onPointerDown={(e) => {
                         e.stopPropagation();
-                        draggingSlugRef.current = node.slug;
+                        dragStartRef.current = {
+                          slug: node.slug,
+                          startClientX: e.clientX,
+                          startClientY: e.clientY,
+                          exceeded: false,
+                        };
                         movedDuringDragRef.current = false;
                       }}
                       onClick={() => {
-                        if (movedDuringDragRef.current) return;
+                        if (movedDuringDragRef.current) {
+                          movedDuringDragRef.current = false;
+                          return;
+                        }
                         setRagWalkPlaying(false);
                         setRagWalkIdx(null);
                         selectNode(node.slug);

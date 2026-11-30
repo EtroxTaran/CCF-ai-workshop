@@ -4,6 +4,19 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { AnimaticSpecs, TestQuestion } from "@/types/workshop";
 
+function renderInlineCode(text: string) {
+  const parts = String(text || "").split(/(`[^`]+`)/g);
+  return parts.map((part, idx) =>
+    part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
+      <code key={idx} className="rounded bg-muted/80 px-1.5 py-0.5 font-mono text-[0.9em]">
+        {part.slice(1, -1)}
+      </code>
+    ) : (
+      part
+    )
+  );
+}
+
 export type DemoQuestionKey = "q1" | "q2" | "q3" | "q4";
 
 export interface BeamerDemoSimulatorProps {
@@ -338,9 +351,9 @@ export function BeamerDemoSimulator({
   })();
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-4">
+    <div className="flex flex-1 flex-col justify-between gap-2.5 2xl:gap-4">
       {/* Question Spotlight & Question Selector */}
-      <div className="flex flex-col gap-3 rounded-2xl border bg-card px-5 py-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-2.5 rounded-2xl border bg-card px-4 py-3 shadow-sm lg:flex-row lg:items-center lg:justify-between 2xl:gap-3 2xl:px-5 2xl:py-4">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
@@ -350,8 +363,8 @@ export function BeamerDemoSimulator({
               Reveal: {Math.min(3, Math.max(0, revealStep))}/3
             </Badge>
           </div>
-          <p className="font-display text-[clamp(1.2rem,1.75vw,1.7rem)] font-bold leading-snug text-foreground">
-            „{scenario.question}“
+          <p className="font-display text-[clamp(1.15rem,1.65vw,1.65rem)] font-bold leading-snug text-foreground">
+            „{renderInlineCode(scenario.question)}“
           </p>
         </div>
 
@@ -459,7 +472,7 @@ export function BeamerDemoSimulator({
                   e.currentTarget.blur();
                   onRevealStepChange(idx + 1);
                 }}
-                className={`group flex min-h-[260px] min-w-0 flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed p-6 text-center transition-all ${
+                className={`group flex min-h-[140px] min-w-0 flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed p-3.5 text-center transition-all 2xl:min-h-[260px] 2xl:gap-4 2xl:p-6 ${
                   isNext
                     ? "border-brand-lime bg-secondary/35 hover:bg-secondary/55"
                     : "border-border bg-card/60 opacity-80 hover:border-brand-lime/50 hover:opacity-100"
@@ -492,7 +505,7 @@ export function BeamerDemoSimulator({
           return (
             <div
               key={col.num}
-              className={`card-elevated flex min-w-0 flex-col justify-between rounded-2xl border border-t-4 ${col.stripe} bg-card p-5`}
+              className={`card-elevated flex min-w-0 flex-col justify-between rounded-2xl border border-t-4 ${col.stripe} bg-card p-4 2xl:p-5`}
             >
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
@@ -524,7 +537,7 @@ export function BeamerDemoSimulator({
                       : "border-rose-600/35 bg-rose-500/10 text-foreground"
                   }`}
                 >
-                  {col.output}
+                  {renderInlineCode(col.output)}
                 </div>
               </div>
 
@@ -536,7 +549,7 @@ export function BeamerDemoSimulator({
                 ) : (
                   <Network className="mt-0.5 h-5 w-5 shrink-0 text-brand-ink" />
                 )}
-                <span>{col.highlightNote}</span>
+                <span>{renderInlineCode(col.highlightNote)}</span>
               </div>
             </div>
           );

@@ -4,10 +4,19 @@ import { buildGoalTracksForModule, GOAL_LABELS } from "@/data/goalTracks";
 import {
   buildCompactIndex,
   compactToCharLimit,
+  compactToM365Limit,
+  MAX_M365_COPILOT_CHARS,
   MAX_SAFE_CLIPBOARD_CHARS,
   sliceExpressBySlugs,
+  buildUltraCompactPack,
 } from "@/lib/compactPacks";
-import { DEFAULT_MODULE_ID, moduleStorageKeys } from "@/lib/moduleLoader";
+import {
+  DEFAULT_MODULE_ID,
+  GLOBAL_WORKSHOP_PREFS_KEY,
+  moduleStorageKeys,
+  readGlobalWorkshopPrefs,
+  writeGlobalWorkshopPrefs,
+} from "@/lib/moduleLoader";
 import type { ModuleValidationContext, OutputValidationResult, RulebookFormat } from "@/lib/outputValidator";
 import { scaleDurationsExact, scalePhasesExact } from "@/lib/scalePhases";
 import { ONBOARDING_STORAGE_KEY } from "@/components/guidance/OnboardingTour";
@@ -46,10 +55,63 @@ interface PersistedUiState {
   outputValidations: Partial<Record<GoalId, { passed: boolean; score: number }>>;
   rubricChecked: Record<string, boolean>;
   rulebookPassed: boolean;
+  rulebookSnapshot: { agentsMd: string; trapQuestion: string; format: RulebookFormat };
   reflections: Record<string, boolean>;
   showAllQuestions: boolean;
   activeStageIdx: number;
   mondayPlan: MondayPlanSnapshot | null;
+}
+
+export const M365_COMPACT_STORAGE_KEY = "v7-ccf-m365-compact-v1";
+const M365_COMPACT_EVENT = "v7-m365-compact-change";
+
+function readM365CompactPref(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return localStorage.getItem(M365_COMPACT_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function useM365CompactMode(): [boolean, (next: boolean) => void] {
+  const [m365Compact, setState] = useState<boolean>(readM365CompactPref);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onCustom = (e: Event) => {
+      const detail = (e as CustomEvent<boolean>).detail;
+      if (typeof detail === "boolean") {
+        setState(detail);
+      } else {
+        setState(readM365CompactPref());
+      }
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === M365_COMPACT_STORAGE_KEY || e.key === null) {
+        setState(readM365CompactPref());
+      }
+    };
+    window.addEventListener(M365_COMPACT_EVENT, onCustom);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(M365_COMPACT_EVENT, onCustom);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  const setM365Compact = useCallback((next: boolean) => {
+    setState(next);
+    if (typeof window === "undefined") return;
+    try {
+      localStorage.setItem(M365_COMPACT_STORAGE_KEY, next ? "1" : "0");
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent<boolean>(M365_COMPACT_EVENT, { detail: next }));
+  }, []);
+
+  return [m365Compact, setM365Compact];
 }
 
 export function parseHashGoal(): GoalId | null {
@@ -99,6 +161,7 @@ function readInitialUiState(
     outputValidations: {},
     rubricChecked: {},
     rulebookPassed: false,
+    rulebookSnapshot: { agentsMd: "", trapQuestion: "", format: "agents-md" },
     reflections: {},
     showAllQuestions: false,
     activeStageIdx: 0,
@@ -124,6 +187,23 @@ function readInitialUiState(
         defaults.rubricChecked = parsed.rubricChecked;
       }
       if (typeof parsed.rulebookPassed === "boolean") defaults.rulebookPassed = parsed.rulebookPassed;
+      if (parsed.rulebookSnapshot && typeof parsed.rulebookSnapshot === "object") {
+        const snap = parsed.rulebookSnapshot as Partial<{
+          agentsMd: string;
+          trapQuestion: string;
+          format: RulebookFormat;
+        }>;
+        defaults.rulebookSnapshot = {
+          agentsMd: typeof snap.agentsMd === "string" ? snap.agentsMd : "",
+          trapQuestion: typeof snap.trapQuestion === "string" ? snap.trapQuestion : "",
+          format:
+            snap.format === "agents-md" ||
+            snap.format === "custom-instructions" ||
+            snap.format === "ide-rules"
+              ? snap.format
+              : "agents-md",
+        };
+      }
       if (parsed.reflections && typeof parsed.reflections === "object") {
         defaults.reflections = parsed.reflections;
       }
@@ -134,6 +214,24 @@ function readInitialUiState(
         defaults.mondayPlan = parsed.mondayPlan as MondayPlanSnapshot;
       }
     }
+  } catch {
+    // ignore localStorage errors
+  }
+  try {
+    const globalPrefs = readGlobalWorkshopPrefs();
+    if (globalPrefs.toolMode && VALID_MODES.has(globalPrefs.toolMode)) {
+      defaults.toolMode = globalPrefs.toolMode;
+    }
+    if (
+      globalPrefs.durationPreset === "self" ||
+      typeof globalPrefs.durationPreset === "number"
+    ) {
+      defaults.durationPreset = globalPrefs.durationPreset;
+    }
+  } catch {
+    // ignore global prefs errors
+  }
+  try {
     const sessionSaved = sessionStorage.getItem(sessionKey);
     if (sessionSaved) {
       const parsedSession = JSON.parse(sessionSaved);
@@ -152,7 +250,7 @@ function readInitialUiState(
       }
     }
   } catch {
-    // ignore storage errors
+    // ignore sessionStorage errors
   }
   const hashStep = parseHashStep(moduleId);
   if (hashStep) {
@@ -206,9 +304,12 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
   );
 
   const [step, setStep] = useState<WorkshopStepId>(initialState.step);
-  const [toolMode, setToolMode] = useState<ToolMode>(initialState.toolMode);
+  const [toolMode, setToolModeState] = useState<ToolMode>(initialState.toolMode);
   const [goalId, setGoalId] = useState<GoalId>(initialState.goalId);
-  const [durationPreset, setDurationPreset] = useState<"self" | number>(initialState.durationPreset);
+  const [durationPreset, setDurationPresetState] = useState<"self" | number>(
+    initialState.durationPreset
+  );
+  const [m365Compact, setM365Compact] = useM365CompactMode();
   const [setupConfirmed, setSetupConfirmed] = useState<boolean>(initialState.setupConfirmed);
   const [methodsExplored, setMethodsExplored] = useState<boolean>(initialState.methodsExplored);
   const [debugSolved, setDebugSolved] = useState<boolean>(initialState.debugSolved);
@@ -223,7 +324,17 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     agentsMd: string;
     trapQuestion: string;
     format: RulebookFormat;
-  }>({ agentsMd: "", trapQuestion: "", format: "agents-md" });
+  }>(initialState.rulebookSnapshot);
+
+  const setToolMode = useCallback((next: ToolMode) => {
+    setToolModeState(next);
+    writeGlobalWorkshopPrefs({ toolMode: next });
+  }, []);
+
+  const setDurationPreset = useCallback((next: "self" | number) => {
+    setDurationPresetState(next);
+    writeGlobalWorkshopPrefs({ durationPreset: next });
+  }, []);
   const [reflections, setReflections] = useState<Record<string, boolean>>(initialState.reflections);
   const [showAllQuestions, setShowAllQuestions] = useState<boolean>(
     initialState.showAllQuestions
@@ -261,6 +372,11 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     const reqRubric = activeGoalTrack.rubric.filter((r) => r.required);
     const reqRubricDone =
       reqRubric.length > 0 && reqRubric.every((r) => Boolean(rubricChecked[r.id]));
+    const passedRubricTrack = goalTracks.find((track) => {
+      const req = track.rubric.filter((r) => r.required);
+      return req.length > 0 && req.every((r) => Boolean(rubricChecked[r.id]));
+    });
+    const anyGoalRubricPassed = Boolean(passedRubricTrack);
     const activeValRes = outputValidations[goalId];
     const anyValPassed = Object.values(outputValidations).some((v) => Boolean(v?.passed));
     const validatedGoalEntry = Object.entries(outputValidations).find(([, v]) =>
@@ -277,7 +393,9 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
         id: "gate-methods",
         label: "2. Methoden & Ebenen geprüft",
         passed: methodsExplored,
-        detail: "Zero-Shot vs. CO-STAR / Few-Shot / RISEN verglichen",
+        detail: methodsExplored
+          ? "Methoden & Steuerungs-Ebenen in Schritt 02 geprüft"
+          : "In Schritt 02 Methode wechseln, Prompt/Regel kopieren oder Vergleich bestätigen",
       },
       {
         id: "gate-debug",
@@ -300,10 +418,12 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
       {
         id: "gate-rubric",
         label: "5. Ziel-Rubrik (DoD) erfüllt",
-        passed: reqRubricDone,
+        passed: anyGoalRubricPassed,
         detail: reqRubricDone
-          ? "Alle Pflicht-Abnahmekriterien abgehakt"
-          : "Pflichtkriterien in Schritt 04 prüfen & abhaken",
+          ? `Alle Pflicht-Abnahmekriterien für ${activeGoalTrack.shortLabel} abgehakt`
+          : anyGoalRubricPassed && passedRubricTrack
+            ? `Bestanden für ${passedRubricTrack.shortLabel} (Vorschau: ${activeGoalTrack.shortLabel} noch offen)`
+            : "Pflichtkriterien in Schritt 04 prüfen & abhaken",
       },
       {
         id: "gate-rulebook",
@@ -316,9 +436,11 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     ];
   }, [
     activeGoalTrack.rubric,
+    activeGoalTrack.shortLabel,
     data.toolModes,
     debugSolved,
     goalId,
+    goalTracks,
     methodsExplored,
     outputValidations,
     rubricChecked,
@@ -332,7 +454,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     [outcomeGates]
   );
 
-  // Persist state cleanly (without legacy dead keys)
+  // Persist state cleanly with separate localStorage vs sessionStorage error isolation
   useEffect(() => {
     try {
       localStorage.setItem(
@@ -347,15 +469,20 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
           outputValidations,
           rubricChecked,
           rulebookPassed,
+          rulebookSnapshot,
           gates: gatesMap,
           reflections,
           showAllQuestions,
           mondayPlan,
         })
       );
+    } catch {
+      // ignore localStorage errors
+    }
+    try {
       sessionStorage.setItem(sessionKey, JSON.stringify({ step, activeStageIdx }));
     } catch {
-      // ignore storage errors
+      // ignore sessionStorage errors
     }
   }, [
     storageKey,
@@ -369,6 +496,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     outputValidations,
     rubricChecked,
     rulebookPassed,
+    rulebookSnapshot,
     gatesMap,
     reflections,
     showAllQuestions,
@@ -380,6 +508,21 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
   const selectGoal = useCallback((nextGoal: GoalId, confirmSetup = true) => {
     setGoalId(nextGoal);
     if (confirmSetup) setSetupConfirmed(true);
+    if (typeof window !== "undefined" && /[?&]goal=/.test(window.location.hash)) {
+      const rawHash = window.location.hash;
+      const qIdx = rawHash.indexOf("?");
+      const hashPath = qIdx >= 0 ? rawHash.slice(0, qIdx) : rawHash;
+      const params = new URLSearchParams(qIdx >= 0 ? rawHash.slice(qIdx + 1) : "");
+      params.set("goal", nextGoal);
+      const nextHash = `${hashPath}?${params.toString()}`;
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(
+          null,
+          "",
+          `${window.location.pathname}${window.location.search}${nextHash}`
+        );
+      }
+    }
   }, []);
 
   // Hash synchronization
@@ -440,44 +583,57 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
   }, [data.stagePackSpecs?.packs, data.starterArticles]);
 
   const compactStagePacks = useMemo(() => {
+    const packCeiling = m365Compact ? MAX_M365_COPILOT_CHARS : 6000;
+    const clipCeiling = m365Compact ? MAX_M365_COPILOT_CHARS : MAX_SAFE_CLIPBOARD_CHARS;
     const pack0Slugs =
       data.stagePackSpecs?.packs?.[0]?.slugs ||
       data.starterArticles.slice(0, 4).map((a) => a.slug);
     const pack1Slugs =
       data.stagePackSpecs?.packs?.[1]?.slugs ||
       data.starterArticles.slice(4, 10).map((a) => a.slug);
-    const compactFirst =
-      stagePacks.arctic.length <= 6000
+    const compactFirst = m365Compact
+      ? buildUltraCompactPack(stagesExpressPack.content, pack0Slugs, MAX_M365_COPILOT_CHARS) ||
+        compactToM365Limit(stagePacks.arctic)
+      : stagePacks.arctic.length <= packCeiling
         ? stagePacks.arctic
-        : sliceExpressBySlugs(stagesExpressPack.content, pack0Slugs, 6000) ||
-          compactToCharLimit(stagePacks.arctic, 6000);
-    const compactSecond =
-      stagePacks.reef.length <= 6000
+        : sliceExpressBySlugs(stagesExpressPack.content, pack0Slugs, packCeiling) ||
+          compactToCharLimit(stagePacks.arctic, packCeiling);
+    const compactSecond = m365Compact
+      ? buildUltraCompactPack(stagesExpressPack.content, pack1Slugs, MAX_M365_COPILOT_CHARS) ||
+        compactToM365Limit(stagePacks.reef)
+      : stagePacks.reef.length <= packCeiling
         ? stagePacks.reef
-        : sliceExpressBySlugs(stagesExpressPack.content, pack1Slugs, 6000) ||
-          compactToCharLimit(stagePacks.reef, 6000);
+        : sliceExpressBySlugs(stagesExpressPack.content, pack1Slugs, packCeiling) ||
+          compactToCharLimit(stagePacks.reef, packCeiling);
     const isDefaultReefPack =
       !data.stagePackSpecs?.packs?.[1]?.id || data.stagePackSpecs.packs[1].id === "reef";
     const q2Pack = isDefaultReefPack
       ? compactSecond
-      : stagesExpressPack.content.length <= 6000
-        ? stagesExpressPack.content
-        : compactToCharLimit(
-            sliceExpressBySlugs(
-              stagesExpressPack.content,
-              Array.from(new Set([...pack0Slugs, ...pack1Slugs])),
-              6000
-            ) || compactSecond,
-            MAX_SAFE_CLIPBOARD_CHARS
-          );
+      : m365Compact
+        ? buildUltraCompactPack(
+            stagesExpressPack.content,
+            Array.from(new Set([...pack0Slugs, ...pack1Slugs])),
+            MAX_M365_COPILOT_CHARS
+          ) || compactToM365Limit(stagesExpressPack.content)
+        : stagesExpressPack.content.length <= packCeiling
+          ? stagesExpressPack.content
+          : compactToCharLimit(
+              sliceExpressBySlugs(
+                stagesExpressPack.content,
+                Array.from(new Set([...pack0Slugs, ...pack1Slugs])),
+                packCeiling
+              ) || compactSecond,
+              clipCeiling
+            );
     return {
-      arctic: compactToCharLimit(compactFirst, MAX_SAFE_CLIPBOARD_CHARS),
-      reef: compactToCharLimit(compactSecond, MAX_SAFE_CLIPBOARD_CHARS),
-      q2: compactToCharLimit(q2Pack, MAX_SAFE_CLIPBOARD_CHARS),
+      arctic: compactToCharLimit(compactFirst, clipCeiling),
+      reef: compactToCharLimit(compactSecond, clipCeiling),
+      q2: compactToCharLimit(q2Pack, clipCeiling),
     };
   }, [
     data.stagePackSpecs?.packs,
     data.starterArticles,
+    m365Compact,
     stagePacks.arctic,
     stagePacks.reef,
     stagesExpressPack.content,
@@ -549,15 +705,35 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
   const resetProgress = useCallback(() => {
     try {
       localStorage.removeItem(storageKey);
+      localStorage.removeItem(GLOBAL_WORKSHOP_PREFS_KEY);
+      localStorage.removeItem(M365_COMPACT_STORAGE_KEY);
       localStorage.removeItem(`v7-monday-audit-v1:${moduleId}`);
-      sessionStorage.removeItem(sessionKey);
+      localStorage.removeItem(`v7-byou-builder-v1:${moduleId}`);
+      const allGoals: Array<GoalId | "all"> = [
+        "prompting",
+        "app-building",
+        "presentations",
+        "everyday-ai",
+        "all",
+      ];
+      for (const g of allGoals) {
+        localStorage.removeItem(`v7-validator-output-v1:${moduleId}:${g}`);
+        localStorage.removeItem(`v7-peer-rubric-v1:${moduleId}:${g}`);
+      }
     } catch {
-      // ignore
+      // ignore localStorage errors
     }
+    try {
+      sessionStorage.removeItem(sessionKey);
+      sessionStorage.removeItem("v7-pending-step4-tab");
+    } catch {
+      // ignore sessionStorage errors
+    }
+    setM365Compact(false);
     setConfirmReset(false);
-    setToolMode("web");
+    setToolModeState("web");
     setGoalId("prompting");
-    setDurationPreset(defaultDuration);
+    setDurationPresetState(defaultDuration);
     setSetupConfirmed(false);
     setMethodsExplored(false);
     setDebugSolved(false);
@@ -582,7 +758,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
       window.location.hash = moduleId === DEFAULT_MODULE_ID ? "#/" : `#/m/${moduleId}`;
     }
     window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
-  }, [defaultDuration, moduleId, prefersReduced, sessionKey, storageKey]);
+  }, [defaultDuration, moduleId, prefersReduced, sessionKey, setM365Compact, storageKey]);
 
   const currentStage = data.stages[activeStageIdx] || data.stages[0];
   const currentModeNote = currentStage.modeNotes[toolMode] || currentStage.modeNotes.agent;
@@ -666,8 +842,8 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     const raw = data.stages[2]?.indexMd || "";
     if (!raw) return "";
     const focusSlugs = data.starterArticles.map((a) => a.slug.toLowerCase());
-    return buildCompactIndex(raw, focusSlugs, 900);
-  }, [data.stages, data.starterArticles]);
+    return buildCompactIndex(raw, focusSlugs, m365Compact ? 450 : 900);
+  }, [data.stages, data.starterArticles, m365Compact]);
 
   const stageWebCopyPayload = useMemo(() => {
     const raw =
@@ -676,7 +852,9 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
         : currentStage.id === "stufe-2"
           ? `REGELN & TEXTE EINLESEN:\nMerke dir zuerst diese verbindlichen Hausregeln und lies danach die ${unitPlural} still ein. Antworte vorerst NUR mit: „Regeln aktiv & Texte bereit — stelle deine erste Frage.“\n\n${data.chatRulesTemplate}\n\n---\n\n${stagesExpressPack.content}`
           : `WISSENSNETZ-REGELN, KOMPAKT-INDEX & TEXTE:\nMerke dir die Regeln und die Verknüpfungen im Kompakt-Index und lies die ${unitPlural} still ein. Antworte vorerst NUR mit: „Wissensnetz aktiv — stelle deine erste Frage.“\n\n${data.chatRulesTemplate}\n\n---\n\n${compactStage3Index}\n\n---\n\n${stagesExpressPack.content}`;
-    return compactToCharLimit(raw, MAX_SAFE_CLIPBOARD_CHARS);
+    return m365Compact
+      ? compactToM365Limit(raw)
+      : compactToCharLimit(raw, MAX_SAFE_CLIPBOARD_CHARS);
   }, [
     currentStage,
     data.chatRulesTemplate,
@@ -684,6 +862,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     unitPlural,
     stagesExpressPack,
     compactStage3Index,
+    m365Compact,
   ]);
 
   const ahaSteps = data.steps.filter((s) => s.phaseGroup === "aha-kern");
@@ -702,6 +881,8 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     selectGoal,
     durationPreset,
     setDurationPreset,
+    m365Compact,
+    setM365Compact,
     setupConfirmed,
     setSetupConfirmed,
     methodsExplored,

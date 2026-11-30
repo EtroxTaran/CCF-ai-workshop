@@ -90,12 +90,14 @@ export function scaleDurationsExact(
 }
 
 const WALL_CLOCK_RE = /^\d{1,2}:\d{2}[–-]\d{1,2}:\d{2}$/;
+const TRAILING_MIN_RANGE_RE = /^\d{1,3}\s*[–-]\s*\d{1,3}\s*Min\.?$/i;
 const INLINE_MIN_SUFFIX_RE = /\s*·\s*\d+\s*Min\.?/g;
 
 /**
  * Scales `phases` durations cleanly to `targetTotal` and keeps `timeRange` consistent:
  * - Wall-clock ranges (`11:00–11:10`) stay unchanged when `targetTotal === baseTotal`,
  *   otherwise become cumulative `Min. ${start}–${end}`.
+ * - Trailing minute ranges (`00–10 Min.`) stay formatted as zero-padded `${start}–${end} Min.`.
  * - Label ranges with inline `· X Min.` (e.g. `"Start · 5 Min."`) strip the stale duration suffix.
  */
 export function scalePhasesExact(phases: WorkshopPhase[], targetTotal: number): WorkshopPhase[] {
@@ -122,10 +124,14 @@ export function scalePhasesExact(phases: WorkshopPhase[], targetTotal: number): 
     elapsed = end;
 
     let timeRange = phase.timeRange;
-    if (WALL_CLOCK_RE.test(phase.timeRange.trim())) {
+    const trimmedRange = phase.timeRange.trim();
+    if (WALL_CLOCK_RE.test(trimmedRange)) {
       timeRange = safeTarget === Math.round(baseTotal) ? phase.timeRange : `Min. ${start}–${end}`;
-    } else if (/^Min\.\s*\d+[–-]\d+$/i.test(phase.timeRange.trim())) {
+    } else if (/^Min\.\s*\d+[–-]\d+$/i.test(trimmedRange)) {
       timeRange = `Min. ${start}–${end}`;
+    } else if (TRAILING_MIN_RANGE_RE.test(trimmedRange)) {
+      const pad = (n: number) => String(n).padStart(2, "0");
+      timeRange = `${pad(start)}–${pad(end)} Min.`;
     } else if (/·\s*\d+\s*Min\.?/.test(phase.timeRange)) {
       timeRange = phase.timeRange.replace(INLINE_MIN_SUFFIX_RE, "").trim();
     }

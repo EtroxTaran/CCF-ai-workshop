@@ -42,6 +42,6 @@ AP-06_Risiko_Reserve,200000,0,175000,175000,-25000
 - **Verbindliches Muster für Summen & Varianzen:** Sobald Beträge, Spaltensummen oder prozentuale Abweichungen geprüft werden, rechnet das Team mit einem deterministischen Skript (z. B. Python oder JavaScript):
   - `ist_q1_q3_eur` summiert auf exakt **1.260.000 EUR** (**70,0 %** Ausschöpfung per Q3).
   - Der Netto-Mehraufwand aus `AP-02` (`+15.000 EUR`) und `AP-03` (`+15.000 EUR`) abzüglich Einsparung `AP-04` (`-5.000 EUR`) beträgt **+25.000 EUR** und wird vollständig aus `AP-06 Risiko-Reserve` gedeckt (**175.000 EUR** verbleibende Reserve bis Go-Live **15.10.2026**).
-- **Datenschutz bei Weitergabe:** Vor dem Hochladen in externe Chats gelten Token-Ersatz und Faktor-Skalierung (z. B. `× 0,73`) gemäß [[datenschutz-leitlinie]].
+- **Datenschutz bei Weitergabe:** Vor dem Hochladen in externe Chats gelten Token-Ersatz und lokale Faktor-Skalierung (Faktor strikt lokal halten, niemals in den Prompt einfügen) gemäß [[datenschutz-leitlinie]].
 
 Verknüpft mit: [[rfp-kernbank-2026]], [[team-rollen-raci]], [[risikoregister-q3]], [[migrationsplan-phase1]], [[datenschutz-leitlinie]].
