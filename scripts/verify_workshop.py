@@ -216,6 +216,12 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
             "workshop-wildlife",
         ),
         (
+            root / "stufe-3-obsidian-vault" / ".agents" / "mcp_config.json",
+            "mcpServers",
+            root / "stufe-3-obsidian-vault",
+            "workshop-wildlife",
+        ),
+        (
             root / "modules" / "context-engineering-projekt" / ".mcp.json",
             "mcpServers",
             root / "modules" / "context-engineering-projekt",
@@ -236,6 +242,12 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
         (
             root / "modules" / "context-engineering-projekt" / ".vscode" / "mcp.json",
             "servers",
+            root / "modules" / "context-engineering-projekt",
+            "workshop-context-engineering-projekt",
+        ),
+        (
+            root / "modules" / "context-engineering-projekt" / ".agents" / "mcp_config.json",
+            "mcpServers",
             root / "modules" / "context-engineering-projekt",
             "workshop-context-engineering-projekt",
         ),
@@ -277,6 +289,7 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
         for forbidden_s2_rel in (
             "_index.md",
             ".mcp.json",
+            ".agents/mcp_config.json",
             ".cursor/mcp.json",
             ".vscode/mcp.json",
             ".gemini/settings.json",
@@ -311,10 +324,10 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
             errors.append(f"{rel}: OpenCode server path resolves outside {expected_server}")
 
     # Codex configs (root, Stage 3, & L2)
-    for cx_path, expected_server_key in (
-        (root / ".codex" / "config.toml", "workshop-wildlife"),
-        (root / "stufe-3-obsidian-vault" / ".codex" / "config.toml", "workshop-wildlife"),
-        (root / "modules" / "context-engineering-projekt" / ".codex" / "config.toml", "workshop-context-engineering-projekt"),
+    for cx_path, expected_server_key, expected_enabled in (
+        (root / ".codex" / "config.toml", "workshop-wildlife", False),
+        (root / "stufe-3-obsidian-vault" / ".codex" / "config.toml", "workshop-wildlife", True),
+        (root / "modules" / "context-engineering-projekt" / ".codex" / "config.toml", "workshop-context-engineering-projekt", True),
     ):
         rel = cx_path.relative_to(root)
         if not cx_path.is_file():
@@ -323,6 +336,25 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
         txt = cx_path.read_text(encoding="utf-8")
         if f"[mcp_servers.{expected_server_key}]" not in txt or "server.mjs" not in txt:
             errors.append(f"{rel}: missing [mcp_servers.{expected_server_key}] or server.mjs reference")
+        expected_flag = "enabled = true" if expected_enabled else "enabled = false"
+        if expected_flag not in txt:
+            errors.append(f"{rel}: expected {expected_flag!r}")
+
+    # Gemini isolation defaults (root excluded vs Stage-3 enabled)
+    for gm_path, expect_excluded in (
+        (root / ".gemini" / "settings.json", ["workshop-wildlife"]),
+        (root / "stufe-3-obsidian-vault" / ".gemini" / "settings.json", []),
+        (root / "modules" / "context-engineering-projekt" / ".gemini" / "settings.json", []),
+    ):
+        rel = gm_path.relative_to(root)
+        if gm_path.is_file():
+            try:
+                gm_cfg = json.loads(gm_path.read_text(encoding="utf-8"))
+                excluded = (gm_cfg.get("mcp") or {}).get("excluded")
+                if excluded != expect_excluded:
+                    errors.append(f"{rel}: expected mcp.excluded == {expect_excluded!r}, got {excluded!r}")
+            except Exception as exc:
+                errors.append(f"Invalid JSON in {rel}: {exc}")
 
     # Line-ending guard & sandbox gitignore
     if not (root / ".gitattributes").is_file():
@@ -372,6 +404,7 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
 
         if folder_rel in (
             ".",
+            "stufe-1-chaos",
             "stufe-2-skills-guardrails",
             "stufe-3-obsidian-vault",
             "modules/context-engineering-projekt",
@@ -449,6 +482,15 @@ def check_multi_cli_and_mirrors(root: Path, errors: list[str], summary: list[str
                 if normalize_text(a_raw) != normalize_text(c_raw):
                     errors.append(
                         f"Skill mirror mismatch between .agents/skills and .claude/skills for {stage_rel}/{skill_name}"
+                    )
+
+            if stage_rel.startswith("modules/"):
+                w_skill = stage_dir / ".windsurf" / "skills" / skill_name / "SKILL.md"
+                if not w_skill.is_file():
+                    errors.append(f"Missing {stage_rel}/.windsurf/skills/{skill_name}/SKILL.md")
+                elif normalize_text(a_raw) != normalize_text(w_skill.read_text(encoding="utf-8")):
+                    errors.append(
+                        f"Skill mirror mismatch between .agents/skills and .windsurf/skills for {stage_rel}/{skill_name}"
                     )
 
     summary.append("Multi-CLI configs (.mcp.json, .vscode/mcp.json, CLAUDE.md, GEMINI.md, .claude/skills mirrors) checked")
@@ -647,13 +689,17 @@ def check_corpus_and_vault(
 
     summary.append("68-article corpus parity, YAML frontmatter, 0 broken [[Wikilinks]], _index.md, and Q1-Q4 checks verified")
 
-    # Verify L2 12-document corpus & _index.md
+    # Verify L2 12-document corpus, self-contained stufe-2-regeln/corpus/, & _index.md
     l2_dir = root / "modules" / "context-engineering-projekt"
     l2_corpus = l2_dir / "corpus"
+    ignored_l2_instr = {"agents.md", "claude.md", "gemini.md", "copilot-instructions.md", "_index.md"}
     if not l2_corpus.is_dir():
         errors.append("Missing modules/context-engineering-projekt/corpus")
     else:
-        l2_docs = sorted(l2_corpus.glob("*.md"))
+        l2_docs = sorted(
+            p for p in l2_corpus.glob("*.md")
+            if p.is_file() and p.name.lower() not in ignored_l2_instr
+        )
         if len(l2_docs) != 12:
             errors.append(f"Expected 12 L2 corpus docs, got {len(l2_docs)}")
         l2_slugs = {p.stem for p in l2_docs}
@@ -665,6 +711,22 @@ def check_corpus_and_vault(
             missing_l2_idx = l2_slugs - l2_idx_links
             if missing_l2_idx:
                 errors.append(f"L2 _index.md missing links to: {sorted(missing_l2_idx)}")
+
+        l2_s2_corpus = l2_dir / "stufe-2-regeln" / "corpus"
+        if not l2_s2_corpus.is_dir():
+            errors.append("Missing self-contained modules/context-engineering-projekt/stufe-2-regeln/corpus")
+        else:
+            s2_docs = sorted(
+                p for p in l2_s2_corpus.glob("*.md")
+                if p.is_file() and p.name.lower() not in ignored_l2_instr
+            )
+            if {p.name for p in s2_docs} != {p.name for p in l2_docs}:
+                errors.append("L2 stufe-2-regeln/corpus/ file set does not match corpus/")
+            else:
+                s2_map = {p.name: p for p in s2_docs}
+                for src_p in l2_docs:
+                    if normalize_text(src_p.read_text(encoding="utf-8")) != normalize_text(s2_map[src_p.name].read_text(encoding="utf-8")):
+                        errors.append(f"L2 stufe-2-regeln/corpus/{src_p.name} out of sync with corpus/{src_p.name}")
 
     return slugs, by_slug
 
@@ -1330,6 +1392,25 @@ def check_corpus_engine_and_ui_data(
     meta = data.get("meta", {})
     if meta.get("articleCount") != 68:
         errors.append(f"L1 module data.json meta.articleCount must be 68, got {meta.get('articleCount')!r}")
+
+    val_ctx = data.get("validationContext")
+    if not isinstance(val_ctx, dict) or not val_ctx.get("trapForbiddenTerms") or not val_ctx.get("acceptedFactTokens"):
+        errors.append("L1 module data.json missing non-empty validationContext (trapForbiddenTerms / acceptedFactTokens)")
+
+    fac_cfg = data.get("liveFacilitatorConfig")
+    if (
+        not isinstance(fac_cfg, dict)
+        or not isinstance(fac_cfg.get("bcgStudyStat"), dict)
+        or not isinstance(fac_cfg.get("twoTruthsItems"), list)
+        or not fac_cfg.get("twoTruthsItems")
+        or not isinstance(fac_cfg.get("fastFinisherRedTeamQuest"), str)
+        or not isinstance(fac_cfg.get("lethalTrifectaScenario"), dict)
+    ):
+        errors.append("L1 module data.json missing canonical non-empty liveFacilitatorConfig")
+
+    l1_durations = [p.get("durationMin") for p in data.get("phases", []) if isinstance(p, dict)]
+    if l1_durations != [10, 15, 25, 10]:
+        errors.append(f"L1 module data.json phases durationMin must be [10, 15, 25, 10], got {l1_durations!r}")
 
     search_index_path = mod_pub_dir / "searchIndex.json"
     search_index: dict[str, str] = {}

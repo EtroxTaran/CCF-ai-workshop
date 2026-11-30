@@ -19,6 +19,9 @@ import {
   isTrackedProjectFile,
   mergeCodexToml,
   mergeJsonConfig,
+  removeConfigForClient,
+  removeFromCodexToml,
+  removeFromJsonConfig,
   resolveProjectRoot,
   stripJsonc,
 } from "../../mcp-server/setup-client.mjs";
@@ -255,7 +258,7 @@ test("setup-client performs idempotent JSON and TOML merging in isolated temp di
 });
 
 test("setup-client USER_ONLY_CLIENTS skip cleanly under --client all --scope project and fail singly under --scope project", () => {
-  assert.deepEqual([...USER_ONLY_CLIENTS].sort(), ["antigravity", "claude-desktop", "windsurf"]);
+  assert.deepEqual([...USER_ONLY_CLIENTS].sort(), ["claude-desktop", "windsurf"]);
 
   // --client all --scope project --dry-run skips user-only clients cleanly with exit 0
   const allProject = spawnSync(
@@ -449,5 +452,203 @@ test("setup-client --scope project honors cwd/--dir and protects L2 module track
     assert.ok(parsed.mcpServers["workshop-wildlife"]);
   } finally {
     fs.rmSync(tmpProj, { recursive: true, force: true });
+  }
+});
+
+test("setup-client detects Windows MSIX/Store Claude Desktop paths with proper precedence", () => {
+  const tmpWin = fs.mkdtempSync(path.join(os.tmpdir(), "ccf-msix-win-"));
+  try {
+    const appData = path.join(tmpWin, "AppData", "Roaming");
+    const localAppData = path.join(tmpWin, "AppData", "Local");
+    const pkgDir = path.join(localAppData, "Packages", "Claude_pzs8sxrjxfjjc");
+    const msixCfg = path.join(pkgDir, "LocalCache", "Roaming", "Claude", "claude_desktop_config.json");
+    const stdCfg = path.join(appData, "Claude", "claude_desktop_config.json");
+
+    const winOpts = {
+      platform: "win32",
+      homeDir: tmpWin,
+      env: { APPDATA: appData, LOCALAPPDATA: localAppData },
+      repoRoot: "C:\\repo",
+    };
+
+    // 1. Neither exists and no Packages/Claude_* dir -> standard path
+    assert.equal(getUserClaudeDesktopConfigPath(winOpts), path.win32.normalize(stdCfg));
+
+    // 2. MSIX package dir exists (fresh Store install, no config file yet) -> MSIX path
+    fs.mkdirSync(pkgDir, { recursive: true });
+    assert.equal(getUserClaudeDesktopConfigPath(winOpts), path.win32.normalize(msixCfg));
+
+    // 3. Standard config exists on disk while MSIX config does not -> standard config preferred
+    fs.mkdirSync(path.dirname(stdCfg), { recursive: true });
+    fs.writeFileSync(stdCfg, "{}", "utf8");
+    assert.equal(getUserClaudeDesktopConfigPath(winOpts), path.win32.normalize(stdCfg));
+
+    // 4. Both exist -> existing MSIX config preferred
+    fs.mkdirSync(path.dirname(msixCfg), { recursive: true });
+    fs.writeFileSync(msixCfg, "{}", "utf8");
+    assert.equal(getUserClaudeDesktopConfigPath(winOpts), path.win32.normalize(msixCfg));
+  } finally {
+    fs.rmSync(tmpWin, { recursive: true, force: true });
+  }
+});
+
+test("setup-client supports Antigravity --scope project (.agents/mcp_config.json) and protects Stage-3 config", () => {
+  const s3Antigravity = path.join(ROOT, "stufe-3-obsidian-vault", ".agents", "mcp_config.json");
+  const l2Antigravity = path.join(
+    ROOT,
+    "modules",
+    "context-engineering-projekt",
+    ".agents",
+    "mcp_config.json"
+  );
+  assert.ok(TRACKED_PROJECT_FILES.has(s3Antigravity));
+  assert.ok(TRACKED_PROJECT_FILES.has(l2Antigravity));
+  assert.ok(isTrackedProjectFile(s3Antigravity));
+
+  const tmpProj = fs.mkdtempSync(path.join(os.tmpdir(), "ccf-antigravity-proj-"));
+  try {
+    assert.equal(
+      getTargetPath("antigravity", "project", { repoRoot: tmpProj }),
+      path.join(tmpProj, ".agents", "mcp_config.json")
+    );
+    const res = spawnSync(
+      process.execPath,
+      [SETUP_SCRIPT, "--client", "antigravity", "--scope", "project", "--dir", tmpProj],
+      { cwd: ROOT, encoding: "utf8" }
+    );
+    assert.equal(res.status, 0);
+    const cfgPath = path.join(tmpProj, ".agents", "mcp_config.json");
+    assert.ok(fs.existsSync(cfgPath));
+    const parsed = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+    assert.ok(parsed.mcpServers["workshop-wildlife"]);
+  } finally {
+    fs.rmSync(tmpProj, { recursive: true, force: true });
+  }
+});
+
+test("setup-client --remove and --uninstall cleanly strip workshop entries from JSON and TOML", () => {
+  // Unit-level JSON removal (preserves unrelated servers and supports targeted --module)
+  const jsonInput = JSON.stringify(
+    {
+      mcpServers: {
+        "existing-tool": { command: "uvx", args: ["other"] },
+        "workshop-wildlife": { command: "node", args: ["server.mjs"] },
+        "workshop-context-engineering-projekt": {
+          command: "node",
+          args: ["server.mjs", "--module", "context-engineering-projekt"],
+        },
+      },
+    },
+    null,
+    2
+  );
+  const onlyL2 = removeFromJsonConfig(jsonInput, "mcpServers", "context-engineering-projekt");
+  assert.equal(onlyL2.changed, true);
+  assert.deepEqual(onlyL2.removedKeys, ["workshop-context-engineering-projekt"]);
+  const parsedOnlyL2 = JSON.parse(onlyL2.text);
+  assert.ok(parsedOnlyL2.mcpServers["existing-tool"]);
+  assert.ok(parsedOnlyL2.mcpServers["workshop-wildlife"]);
+  assert.equal(parsedOnlyL2.mcpServers["workshop-context-engineering-projekt"], undefined);
+
+  const allJson = removeFromJsonConfig(jsonInput, "mcpServers");
+  assert.equal(allJson.changed, true);
+  assert.deepEqual(allJson.removedKeys, [
+    "workshop-wildlife",
+    "workshop-context-engineering-projekt",
+  ]);
+  const parsedAllJson = JSON.parse(allJson.text);
+  assert.deepEqual(parsedAllJson.mcpServers, {
+    "existing-tool": { command: "uvx", args: ["other"] },
+  });
+
+  // Unit-level TOML removal (strips quoted headers & subtables, preserves unrelated tables)
+  const tomlInput = [
+    'model = "gpt-5"',
+    "",
+    '[mcp_servers."workshop-wildlife"]',
+    'command = "node"',
+    'args = ["server.mjs"]',
+    "",
+    "[mcp_servers.workshop-wildlife.env]",
+    'FOO = "bar"',
+    "",
+    "[mcp_servers.other_tool]",
+    'command = "uvx"',
+    "",
+  ].join("\n");
+  const removedToml = removeFromCodexToml(tomlInput);
+  assert.equal(removedToml.changed, true);
+  assert.deepEqual(removedToml.removedKeys, ["workshop-wildlife"]);
+  assert.doesNotMatch(removedToml.text, /workshop-wildlife/);
+  assert.doesNotMatch(removedToml.text, /FOO = "bar"/);
+  assert.match(removedToml.text, /\[mcp_servers\.other_tool\]/);
+  assert.match(removedToml.text, /model = "gpt-5"/);
+
+  // OpenCode & VS Code schema removal
+  const ocRemoved = removeConfigForClient(
+    "opencode",
+    JSON.stringify({ mcp: { "workshop-wildlife": { type: "local" }, keep: { type: "local" } } })
+  );
+  assert.equal(ocRemoved.changed, true);
+  assert.deepEqual(JSON.parse(ocRemoved.text).mcp, { keep: { type: "local" } });
+
+  const vsRemoved = removeConfigForClient(
+    "vscode",
+    JSON.stringify({ servers: { "workshop-wildlife": { type: "stdio" }, keep: { type: "stdio" } } })
+  );
+  assert.equal(vsRemoved.changed, true);
+  assert.deepEqual(JSON.parse(vsRemoved.text).servers, { keep: { type: "stdio" } });
+
+  // End-to-end CLI --remove / --uninstall / --dry-run / missing file
+  const tmpHome = fs.mkdtempSync(path.join(os.tmpdir(), "ccf-setup-remove-"));
+  try {
+    const appDataDir = path.join(tmpHome, "AppData", "Roaming");
+    const env = {
+      ...process.env,
+      HOME: tmpHome,
+      USERPROFILE: tmpHome,
+      APPDATA: appDataDir,
+      LOCALAPPDATA: path.join(tmpHome, "AppData", "Local"),
+      XDG_CONFIG_HOME: path.join(tmpHome, ".config"),
+    };
+
+    // Missing file skips gracefully with exit 0
+    const missingRes = spawnSync(
+      process.execPath,
+      [SETUP_SCRIPT, "--client", "antigravity", "--scope", "user", "--remove"],
+      { cwd: ROOT, env, encoding: "utf8" }
+    );
+    assert.equal(missingRes.status, 0);
+    assert.match(missingRes.stdout, /existiert nicht/);
+
+    // Write config with unrelated server + workshop-wildlife
+    const antiPath = path.join(tmpHome, ".gemini", "config", "mcp_config.json");
+    fs.mkdirSync(path.dirname(antiPath), { recursive: true });
+    fs.writeFileSync(antiPath, jsonInput, "utf8");
+
+    // --dry-run --remove must NOT modify the file
+    const dryRes = spawnSync(
+      process.execPath,
+      [SETUP_SCRIPT, "--client", "antigravity", "--scope", "user", "--remove", "--dry-run"],
+      { cwd: ROOT, env, encoding: "utf8" }
+    );
+    assert.equal(dryRes.status, 0);
+    assert.match(dryRes.stdout, /Würde entfernen/);
+    assert.equal(fs.readFileSync(antiPath, "utf8"), jsonInput);
+
+    // --uninstall actually removes all workshop-* entries while preserving existing-tool
+    const uninstRes = spawnSync(
+      process.execPath,
+      [SETUP_SCRIPT, "--client", "antigravity", "--scope", "user", "--uninstall"],
+      { cwd: ROOT, env, encoding: "utf8" }
+    );
+    assert.equal(uninstRes.status, 0);
+    assert.match(uninstRes.stdout, /Entfernt/);
+    const afterJson = JSON.parse(fs.readFileSync(antiPath, "utf8"));
+    assert.deepEqual(afterJson.mcpServers, {
+      "existing-tool": { command: "uvx", args: ["other"] },
+    });
+  } finally {
+    fs.rmSync(tmpHome, { recursive: true, force: true });
   }
 });

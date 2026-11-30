@@ -13,11 +13,19 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   buildCompactIndex,
+  buildUltraCompactPack,
   compactToCharLimit,
+  compactToM365Limit,
+  MAX_M365_COPILOT_CHARS,
   MAX_SAFE_CLIPBOARD_CHARS,
   sliceExpressBySlugs,
 } from "@/lib/compactPacks";
-import { buildAllArticlesMarkdown, downloadMarkdownFile } from "@/lib/exportCorpusMd";
+import {
+  buildAllArticlesMarkdown,
+  downloadCorpusBundle,
+  downloadMarkdownFile,
+} from "@/lib/exportCorpusMd";
+import { useM365CompactMode } from "@/hooks/useWorkshopState";
 import type {
   CorpusSearchIndex,
   ExpressPackage,
@@ -57,6 +65,9 @@ export function StageArtifactsSheet({
   toolMode,
 }: StageArtifactsSheetProps) {
   const isWeb = toolMode === "web";
+  const [m365Compact, setM365Compact] = useM365CompactMode();
+  const copyLimit = m365Compact ? MAX_M365_COPILOT_CHARS : MAX_SAFE_CLIPBOARD_CHARS;
+  const packLimit = m365Compact ? MAX_M365_COPILOT_CHARS : 7000;
   const [tab, setTab] = useState<string>(isWeb ? "packs" : "agents");
   useEffect(() => {
     setTab(isWeb ? "packs" : "agents");
@@ -144,7 +155,7 @@ export function StageArtifactsSheet({
 
           <TabsContent value="agents" className="space-y-3">
             {(() => {
-              const agentsCopyText = compactToCharLimit(stage.agentsMd, MAX_SAFE_CLIPBOARD_CHARS);
+              const agentsCopyText = compactToCharLimit(stage.agentsMd, copyLimit);
               return (
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -167,7 +178,7 @@ export function StageArtifactsSheet({
           </TabsContent>
 
           {stage.skills.map((sk) => {
-            const skillCopyText = compactToCharLimit(sk.content, MAX_SAFE_CLIPBOARD_CHARS);
+            const skillCopyText = compactToCharLimit(sk.content, copyLimit);
             return (
               <TabsContent key={sk.name} value={sk.name} className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -193,9 +204,9 @@ export function StageArtifactsSheet({
           })}
 
           {stage.indexMd && (() => {
-            const isLargeIndex = stage.indexMd.length > 7000;
+            const isLargeIndex = stage.indexMd.length > packLimit;
             const indexCopyText = isLargeIndex
-              ? buildCompactIndex(stage.indexMd, expressArcticReef.sources, 7000)
+              ? buildCompactIndex(stage.indexMd, expressArcticReef.sources, packLimit)
               : stage.indexMd;
             const exactIndexChars = indexCopyText.length.toLocaleString("de-DE");
             return (
@@ -247,16 +258,36 @@ export function StageArtifactsSheet({
           })()}
 
           <TabsContent value="packs" className="space-y-4">
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Für Web-Chats und schnelle Tests: Alle Pakete sind mit <code>(datei.md)</code>-Tags
-              versehen oder lassen sich direkt als <code>.md</code>-Datei herunterladen.
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Für Web-Chats und schnelle Tests: Alle Pakete sind mit <code>(datei.md)</code>-Tags
+                versehen oder lassen sich direkt als <code>.md</code>-Datei herunterladen.
+              </p>
+              {isWeb && (
+                <button
+                  type="button"
+                  data-testid="sheet-m365-compact-toggle"
+                  aria-pressed={m365Compact}
+                  onClick={() => setM365Compact(!m365Compact)}
+                  className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                    m365Compact
+                      ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                      : "bg-card text-foreground hover:bg-muted"
+                  }`}
+                >
+                  {m365Compact ? "✓ M365-Safe (≤ 3.800 Z.)" : "M365-Safe (≤ 3.800 Z.)"}
+                </button>
+              )}
+            </div>
             <div className="space-y-2.5">
               {(() => {
-                const expressCopyText = compactToCharLimit(
-                  expressArcticReef.content,
-                  MAX_SAFE_CLIPBOARD_CHARS
-                );
+                const expressCopyText = m365Compact
+                  ? buildUltraCompactPack(
+                      expressArcticReef.content,
+                      undefined,
+                      MAX_M365_COPILOT_CHARS
+                    ) || compactToM365Limit(expressArcticReef.content)
+                  : compactToCharLimit(expressArcticReef.content, MAX_SAFE_CLIPBOARD_CHARS);
                 const exactExpressChars = expressCopyText.length.toLocaleString("de-DE");
                 return (
                   <div className="flex items-center justify-between gap-3 rounded-xl border border-[#A9C23F]/50 bg-secondary/35 p-3.5">
@@ -277,11 +308,11 @@ export function StageArtifactsSheet({
               })()}
 
               {packList.map(({ item, content }) => {
-                const isLargePack = content.length > 7000;
+                const isLargePack = content.length > packLimit;
                 const copyContent = isLargePack
-                  ? item.slugs.length > 0
-                    ? sliceExpressBySlugs(expressArcticReef.content, item.slugs, 7000)
-                    : compactToCharLimit(content, 7000)
+                  ? (item.slugs.length > 0
+                      ? sliceExpressBySlugs(expressArcticReef.content, item.slugs, packLimit)
+                      : "") || compactToCharLimit(content, packLimit)
                   : content;
                 const exactCopyChars = copyContent.length.toLocaleString("de-DE");
                 return (
@@ -352,32 +383,54 @@ export function StageArtifactsSheet({
               </div>
 
               {vaultArticles && vaultArticles.length > 0 && (
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-lime/40 bg-secondary/25 p-3.5">
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold">
-                      Gesamte Wissensbasis ({vaultArticles.length} Dokumente · .md)
+                <div className="space-y-2 rounded-xl border border-brand-lime/40 bg-secondary/25 p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold">
+                        Gesamte Wissensbasis ({vaultArticles.length} Dokumente · .md)
+                      </div>
+                      <div className="text-xs text-muted-foreground">
+                        Komplettdatei zum Hochladen in Claude Projects, ChatGPT oder Langdock
+                      </div>
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      Komplettdatei zum Hochladen in Claude Projects, ChatGPT oder NotebookLM
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="secondary"
+                        onClick={async () => {
+                          const idx =
+                            corpusIndex || (onLoadCorpusIndex ? await onLoadCorpusIndex() : {});
+                          downloadMarkdownFile(
+                            `alle-${vaultArticles.length}-dokumente-wissensbasis.md`,
+                            buildAllArticlesMarkdown(vaultArticles, idx, moduleTitle),
+                            `Alle ${vaultArticles.length} Dokumente (.md) heruntergeladen`
+                          );
+                        }}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Alle {vaultArticles.length} (.md)</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={async () => {
+                          const idx =
+                            corpusIndex || (onLoadCorpusIndex ? await onLoadCorpusIndex() : {});
+                          downloadCorpusBundle({
+                            vaultArticles,
+                            corpusIndex: idx,
+                            moduleTitle,
+                            indexMd: stage.indexMd,
+                          });
+                        }}
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        <span>Reines Wissens-Paket (ohne Skripte)</span>
+                      </Button>
                     </div>
                   </div>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="secondary"
-                    onClick={async () => {
-                      const idx =
-                        corpusIndex || (onLoadCorpusIndex ? await onLoadCorpusIndex() : {});
-                      downloadMarkdownFile(
-                        `alle-${vaultArticles.length}-dokumente-wissensbasis.md`,
-                        buildAllArticlesMarkdown(vaultArticles, idx, moduleTitle),
-                        `Alle ${vaultArticles.length} Dokumente (.md) heruntergeladen`
-                      );
-                    }}
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Alle {vaultArticles.length} (.md)</span>
-                  </Button>
                 </div>
               )}
             </div>

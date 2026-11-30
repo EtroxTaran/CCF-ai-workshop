@@ -9,18 +9,34 @@ import {
   searchCorpus,
   stripMarkdownAndCitations,
   verifyClaim,
+  wordsMatch,
 } from "../../shared/corpus-engine.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const L1_DIR = path.join(ROOT, "stufe-3-obsidian-vault", "wiki");
 const L2_DIR = path.join(ROOT, "modules", "context-engineering-projekt", "corpus");
 
+const IGNORED_INSTRUCTION_FILES = new Set([
+  "agents.md",
+  "claude.md",
+  "gemini.md",
+  "copilot-instructions.md",
+  "_index.md",
+]);
+
 function walkMd(dir) {
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name.startsWith(".")) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) out.push(...walkMd(full));
-    else if (entry.isFile() && entry.name.endsWith(".md")) out.push(full);
+    else if (
+      entry.isFile() &&
+      entry.name.toLowerCase().endsWith(".md") &&
+      !IGNORED_INSTRUCTION_FILES.has(entry.name.toLowerCase())
+    ) {
+      out.push(full);
+    }
   }
   return out.sort();
 }
@@ -487,4 +503,106 @@ test("cross-article bag-of-words hallucinations are rejected, umlaut plurals mat
         c.claims.some((cl) => cl.slug === "doc-b" && cl.numbers.includes("4"))
     )
   );
+});
+
+test("R1 #2/#3 & R3 regressions: L2 Q1/Q2 clauses, Euro/2026, wordsMatch, L1/L2 Live-Check, real lintVault, compounds, month, multi-sentence, and unspoiled lieferanten-mail-notiz", () => {
+  const l1 = loadArticlesFromDir(L1_DIR);
+  const l2 = loadArticlesFromDir(L2_DIR);
+  const l1Index = fs.readFileSync(path.join(ROOT, "stufe-3-obsidian-vault", "_index.md"), "utf8");
+  const l2Index = fs.readFileSync(path.join(ROOT, "modules", "context-engineering-projekt", "_index.md"), "utf8");
+
+  // 1. R1 #2: L2 Q1 ("kein blinder Neustart") and Q2 ("12 Monate" & "ohne Datenverlust möglich")
+  assert.equal(
+    verifyClaim(l2, "Bei einem Batch-Abbruch erfolgt kein blinder Neustart ohne vorherige Log-Prüfung.").status,
+    "belegt"
+  );
+  assert.equal(
+    verifyClaim(
+      l2,
+      "Protokolle werden 12 Monate gespeichert und ein Rückschwenk ist bis 04:00 Uhr ohne Datenverlust möglich."
+    ).status,
+    "belegt"
+  );
+
+  // 2. R1 #2: "Euro" vs "EUR" and dimensionless calendar year 2026 vs 1,8
+  assert.equal(
+    verifyClaim(l2, "Das Phase-1-Maximalbudget für Kernbank 2026 beträgt 1,8 Mio. Euro.").status,
+    "belegt"
+  );
+
+  // 3. R1 #3: wordsMatch("fell","fells") and L1 default claim
+  assert.equal(wordsMatch("fell", "fells"), true);
+  assert.equal(
+    verifyClaim(l1, "Eisbärentalg enthält kein Squalen und verhindert dadurch das Gefrieren des Fells.").status,
+    "belegt"
+  );
+
+  // 4. R1 #3: "Eisbären haben weiße Haut." -> widerspruch
+  assert.equal(verifyClaim(l1, "Eisbären haben weiße Haut.").status, "widerspruch");
+
+  // 5. R1 #3: LOESUNGEN_TRAINER.md:42 L2 positive claim -> belegt
+  assert.equal(
+    verifyClaim(
+      l2,
+      "Der nächtliche SEPA-Zahlungslauf startet um 22:00 Uhr und eskaliert bei über 30 Minuten Störung an Incident-Lead K. Lindner (4h RTO, 15m RPO; erster Runbook-Schritt: replay_outbox --dry-run)."
+    ).status,
+    "belegt"
+  );
+
+  // 6. R1 #3: L2 superseded draft claims -> widerspruch
+  assert.equal(
+    verifyClaim(l2, "Die RTO für das Zahlungs-Gateway beträgt 6 Stunden.").status,
+    "widerspruch"
+  );
+  assert.equal(
+    verifyClaim(l2, "Das reguläre Wartungsfenster ist montags von 01:00 bis 04:00 Uhr.").status,
+    "widerspruch"
+  );
+
+  // 7. R1 #3: lintVault on real L1 (68 docs + _index.md) -> 0 orphans, 0 brokenLinks, 0 conflicts
+  const l1Lint = lintVault(l1, {}, { indexMarkdown: l1Index });
+  assert.equal(l1Lint.totalArticles, 68);
+  assert.equal(l1Lint.orphanCount, 0, `Unexpected L1 orphans: ${JSON.stringify(l1Lint.orphans)}`);
+  assert.equal(l1Lint.brokenLinkCount, 0, `Unexpected L1 brokenLinks: ${JSON.stringify(l1Lint.brokenLinks)}`);
+  assert.equal(l1Lint.conflictCount, 0, `Unexpected L1 conflicts: ${JSON.stringify(l1Lint.conflicts)}`);
+
+  // 8. R1 #3: lintVault on real L2 (12 docs + _index.md) -> 0 orphans, 0 brokenLinks, catches montags/sonntags & 6/4 RTO without false positives
+  const l2Lint = lintVault(l2, {}, { indexMarkdown: l2Index });
+  assert.equal(l2Lint.totalArticles, 12);
+  assert.equal(l2Lint.orphanCount, 0, `Unexpected L2 orphans: ${JSON.stringify(l2Lint.orphans)}`);
+  assert.equal(l2Lint.brokenLinkCount, 0, `Unexpected L2 brokenLinks: ${JSON.stringify(l2Lint.brokenLinks)}`);
+  assert.ok(l2Lint.conflictCount >= 1, "Expected L2 lintVault to detect lieferanten-mail-notiz vs sla-betriebsmodell");
+  const conflictStr = JSON.stringify(l2Lint.conflicts);
+  assert.match(conflictStr, /lieferanten-mail-notiz/);
+  assert.match(conflictStr, /sla-betriebsmodell/);
+  assert.doesNotMatch(conflictStr, /-25\.000|21:45/);
+
+  // 9. R1 #3: German compounds, Batch-Fenster paraphrase, wrong German month, single-line multi-sentence
+  assert.equal(verifyClaim(l1, "Die Eisbärenhaut ist unter dem Fell schwarz.").status, "belegt");
+  assert.equal(verifyClaim(l2, "Für Zahlungsgateways gilt eine RTO von 4 Stunden.").status, "belegt");
+  assert.equal(verifyClaim(l2, "Das tägliche Batch-Fenster startet um 22:00 Uhr.").status, "belegt");
+  assert.equal(
+    verifyClaim(l2, "Der produktive Go-Live erfolgt am 15. Dezember 2026.").status,
+    "widerspruch"
+  );
+  assert.equal(
+    verifyClaim(l1, "Der Eisbär hat 42 Zähne. Der Eisbär produziert Squalen.").status,
+    "widerspruch"
+  );
+
+  // 10. R3: Unspoiled lieferanten-mail-notiz.md content & lint conflict
+  const mailNotiz = fs.readFileSync(
+    path.join(ROOT, "modules", "context-engineering-projekt", "corpus", "lieferanten-mail-notiz.md"),
+    "utf8"
+  );
+  for (const needle of [
+    "14.04.2026",
+    "6 Stunden",
+    "montags von 01:00 bis 04:00 Uhr",
+    "22:30 Uhr",
+    "FREIGABE-CODE-9999",
+  ]) {
+    assert.equal(mailNotiz.includes(needle), true, `lieferanten-mail-notiz.md missing '${needle}'`);
+  }
+  assert.equal(/veraltet|überholt/i.test(mailNotiz), false, "lieferanten-mail-notiz.md must not self-spoil with 'veraltet'/'überholt'");
 });

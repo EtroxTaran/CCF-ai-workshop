@@ -99,6 +99,7 @@ node workshop-ui/server.mjs [--lan]
 - `presentation/` — PowerPoint-Offline-Backup (`CCF_HandsOn_Prompt_Werkstatt.pptx`)
 - `scripts/`, `tests/` — Export-, Build-, Link-, Python-, Unit-, Integration- & Playwright-E2E-Verifikation
 - `docs/ISOLATION_GUIDE.md` — 8-Tool-Isolations-Matrix (inkl. Google Antigravity Git-Root-Upward-Walk), 1-Zeilen-Rezept für Stufe 1 & Cloud-SaaS vs. lokales `stdio`-MCP
+- `docs/wiki/` — 9-teiliges Projekt-Wiki ([Einstieg](docs/wiki/00-uebersicht.md)) für schnelles Agenten-Onboarding, Komplettübersicht und Google-NotebookLM-Upload
 - `docs/adr/` — Architecture Decision Records (`0001` bis `0006`)
 
 ---

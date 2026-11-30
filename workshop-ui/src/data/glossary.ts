@@ -100,7 +100,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: "Wissensbasis (Korpus)",
     aliases: ["Korpus", "Wissensbasis"],
     category: "Basis",
-    short: "Die kuratierte Sammlung an Beispieldokumenten im jeweiligen Modul (z. B. 68 öffentliche Tierwelt-Artikel oder 10 synthetische Projektdokumente).",
+    short: "Die kuratierte Sammlung an Beispieldokumenten im jeweiligen Modul (z. B. 68 öffentliche Tierwelt-Artikel oder 12 synthetische Projektdokumente).",
     everydayExample: "Absolut sicheres Übungsmaterial mit 0 Kundendaten — kompakte Pakete bündeln die wichtigsten Fokus-Texte.",
   },
   {
@@ -228,7 +228,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: "PII & Anonymisierung",
     aliases: ["Personenbezogene Daten", "Scrubbing the Data Room", "Maskierung"],
     category: "Schutz & Wissen",
-    short: "Personenbezogene oder vertrauliche Daten (Namen, Kontonummern, Kunden, reale Beträge) vor dem Chat durch Platzhalter ([BANK_A]) und Faktor-Skalierung (× 0,73) ersetzen.",
+    short: "Personenbezogene oder vertrauliche Daten (Namen, Kontonummern, Kunden, reale Beträge) vor dem Chat durch Platzhalter ([BANK_A]) und lokale Faktor-Skalierung (persönlicher geheimer Faktor, z. B. lokal × 0,73 — niemals in den Prompt schreiben) ersetzen.",
     everydayExample: "Aus „Kunde Müller GmbH, 1,2 Mio. EUR“ wird „[KUNDE_A], 876 Tsd. EUR (skaliert)“.",
   },
   {

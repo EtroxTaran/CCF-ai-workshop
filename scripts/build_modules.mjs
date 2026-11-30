@@ -145,10 +145,23 @@ function buildDeclarativeCorpus(modDir, spec) {
     throw new Error(`Module '${spec.id}' missing corpus/ directory`);
   }
 
-  const excludedFiles = new Set(["_index.md", "agents.md", "claude.md", "gemini.md"]);
+  const excludedFiles = new Set([
+    "_index.md",
+    "agents.md",
+    "claude.md",
+    "gemini.md",
+    "copilot-instructions.md",
+  ]);
   const files = fs
-    .readdirSync(corpusDir)
-    .filter((f) => f.toLowerCase().endsWith(".md") && !excludedFiles.has(f.toLowerCase()))
+    .readdirSync(corpusDir, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        !entry.name.startsWith(".") &&
+        entry.name.toLowerCase().endsWith(".md") &&
+        !excludedFiles.has(entry.name.toLowerCase())
+    )
+    .map((entry) => entry.name)
     .sort();
 
   const vaultArticles = [];
@@ -278,7 +291,7 @@ function buildDeclarativeCorpus(modDir, spec) {
 
       const lowLine = line.toLowerCase();
       const isBulletOrRow = /^(?:[-*+]|\d+\.)\s+/.test(line) || line.startsWith("|");
-      const hasCodeOrCritical = /`[^`]+`|replay_outbox|12 monate|r-0[123]|5\.000|14 tage|04:00|15\.10\.2026|15\. oktober 2026|endkunden-apps|rto|rpo|6 stunden|1,8 mio|1\.800\.000|k\. lindner|t\. yilmaz|s\. kramer|m\. berger|gesamt phase 1/i.test(line);
+      const hasCodeOrCritical = /`[^`]+`|replay_outbox|12 monate|r-0[123]|5\.000|14 tage|04:00|15\.10\.2026|15\. oktober 2026|14\.04\.2026|montags|22:30|endkunden-apps|rto|rpo|6 stunden|1,8 mio|1\.800\.000|1\.260\.000|\+25\.000|ap-06|k\. lindner|t\. yilmaz|s\. kramer|m\. berger|gesamt phase 1/i.test(line);
       const boostHits = boostTerms.filter((kw) => lowLine.includes(String(kw).toLowerCase())).length;
       const hasNumber = /\d/.test(line);
 
@@ -341,6 +354,9 @@ function buildDeclarativeCorpus(modDir, spec) {
     );
 
     // Ensure every configured boostTerm that exists in the source articles appears in the pack
+    const getTotalLen = () =>
+      articles.map((a, idx) => formatPackEntry(a, condensed[idx])).join("\n\n").length;
+
     const coveredSet = new Set();
     const refreshCovered = () => {
       coveredSet.clear();
@@ -350,6 +366,68 @@ function buildDeclarativeCorpus(modDir, spec) {
       }
     };
     refreshCovered();
+
+    const trimPackToBudget = (protectedIdx) => {
+      let currentTotal = getTotalLen();
+      if (currentTotal <= charBudget) return;
+
+      const lowBodies = condensed.map((c) => c.toLowerCase());
+      const uniqueBoostsFor = (idx) =>
+        boostTerms.filter((t) => {
+          const tLow = String(t).toLowerCase();
+          if (!lowBodies[idx].includes(tLow)) return false;
+          return !lowBodies.some((b, k) => k !== idx && b.includes(tLow));
+        });
+
+      for (let pass = 0; pass < 2 && currentTotal > charBudget; pass++) {
+        const minFloor = pass === 0 ? 180 : 80;
+        const order = articles
+          .map((_, idx) => ({
+            idx,
+            len: condensed[idx].length,
+            uniqueCount: uniqueBoostsFor(idx).length,
+          }))
+          .filter((item) => item.idx !== protectedIdx && item.len > minFloor)
+          .sort((a, b) => a.uniqueCount - b.uniqueCount || b.len - a.len);
+
+        let reducedAny = false;
+        for (const item of order) {
+          if (currentTotal <= charBudget) break;
+          const excess = currentTotal - charBudget;
+          const fullBody = (searchIndex[articles[item.idx].slug] || articles[item.idx].summary || "").trim();
+          const mustKeep = uniqueBoostsFor(item.idx);
+          const targetLen = Math.max(minFloor, condensed[item.idx].length - Math.max(excess, 40));
+          if (targetLen >= condensed[item.idx].length) continue;
+
+          const shrunk = condenseMarkdownFacts(fullBody, targetLen, boostTerms);
+          const shrunkLow = shrunk.toLowerCase();
+          const keepsAllUnique = mustKeep.every((t) => shrunkLow.includes(String(t).toLowerCase()));
+          if (shrunk.length < condensed[item.idx].length && keepsAllUnique) {
+            condensed[item.idx] = shrunk;
+            lowBodies[item.idx] = shrunkLow;
+            currentTotal = getTotalLen();
+            reducedAny = true;
+          }
+        }
+        if (!reducedAny) break;
+      }
+
+      if (currentTotal > charBudget) {
+        const order = articles
+          .map((_, idx) => ({ idx, len: condensed[idx].length }))
+          .filter((item) => item.idx !== protectedIdx && item.len > 60)
+          .sort((a, b) => b.len - a.len);
+        for (const item of order) {
+          if (currentTotal <= charBudget) break;
+          const excess = currentTotal - charBudget;
+          const nextLen = Math.max(60, condensed[item.idx].length - excess);
+          if (nextLen < condensed[item.idx].length) {
+            condensed[item.idx] = truncateCleanSentence(condensed[item.idx], nextLen);
+            currentTotal = getTotalLen();
+          }
+        }
+      }
+    };
 
     for (const kw of boostTerms) {
       if (coveredSet.has(kw)) continue;
@@ -369,35 +447,64 @@ function buildDeclarativeCorpus(modDir, spec) {
         }
       }
       if (bestChoice) {
-        const currentTotal = articles.reduce(
-          (s, a, idx) => s + formatPackEntry(a, condensed[idx]).length + 2,
-          0
+        const targetIdx = bestChoice.idx;
+        const fullBody = (searchIndex[articles[targetIdx].slug] || articles[targetIdx].summary || "").trim();
+        const fullLow = fullBody.toLowerCase();
+        const articleBoosts = boostTerms.filter((t) => fullLow.includes(String(t).toLowerCase()));
+        const prevLow = condensed[targetIdx].toLowerCase();
+        const requiredTerms = Array.from(
+          new Set([
+            ...articleBoosts.filter((t) => prevLow.includes(String(t).toLowerCase())),
+            kw,
+          ])
         );
-        if (currentTotal + bestChoice.line.length + 1 <= charBudget) {
-          condensed[bestChoice.idx] = condensed[bestChoice.idx]
-            ? `${condensed[bestChoice.idx]}\n${bestChoice.line}`
-            : bestChoice.line;
-        } else {
-          // Re-condense that article with explicit boost on missing keyword + slightly higher budget
-          const fullBody = (searchIndex[articles[bestChoice.idx].slug] || "").trim();
-          const newBudget = Math.max(condensed[bestChoice.idx].length, bestChoice.line.length + 120);
-          condensed[bestChoice.idx] = condenseMarkdownFacts(fullBody, newBudget, [kw]);
+
+        let nextBody = condensed[targetIdx];
+        let budgetAttempt = condensed[targetIdx].length + bestChoice.line.length + 1;
+        while (budgetAttempt <= fullBody.length + bestChoice.line.length) {
+          const candidate = condenseMarkdownFacts(
+            fullBody,
+            Math.min(budgetAttempt, fullBody.length),
+            articleBoosts.length ? articleBoosts : [kw]
+          );
+          const candLow = candidate.toLowerCase();
+          if (requiredTerms.every((t) => candLow.includes(String(t).toLowerCase()))) {
+            nextBody = candidate;
+            break;
+          }
+          if (budgetAttempt >= fullBody.length) {
+            break;
+          }
+          budgetAttempt += 140;
         }
+
+        if (!nextBody.toLowerCase().includes(kwLow)) {
+          nextBody = condensed[targetIdx]
+            ? `${condensed[targetIdx]}\n${bestChoice.line}`
+            : bestChoice.line;
+        }
+
+        condensed[targetIdx] = nextBody;
+        trimPackToBudget(targetIdx);
         refreshCovered();
       }
     }
 
     // Redistribute any remaining slack without exceeding charBudget
-    let currentLen = articles.map((a, i) => formatPackEntry(a, condensed[i])).join("\n\n").length;
+    let currentLen = getTotalLen();
     let slack = charBudget - currentLen;
     if (slack > 80) {
       for (let i = 0; i < articles.length && slack > 40; i++) {
         const fullBody = (searchIndex[articles[i].slug] || articles[i].summary).trim();
         if (condensed[i].length < fullBody.length) {
           const boost = Math.min(slack, 140);
+          const prevLow = condensed[i].toLowerCase();
+          const prevHits = boostTerms.filter((t) => prevLow.includes(String(t).toLowerCase()));
           const expanded = condenseMarkdownFacts(fullBody, condensed[i].length + boost, boostTerms);
+          const expandedLow = expanded.toLowerCase();
+          const preservesBoosts = prevHits.every((t) => expandedLow.includes(String(t).toLowerCase()));
           const delta = expanded.length - condensed[i].length;
-          if (delta > 0 && currentLen + delta <= charBudget) {
+          if (delta > 0 && preservesBoosts && currentLen + delta <= charBudget) {
             condensed[i] = expanded;
             currentLen += delta;
             slack -= delta;
@@ -409,7 +516,8 @@ function buildDeclarativeCorpus(modDir, spec) {
     return articles.map((a, i) => formatPackEntry(a, condensed[i])).join("\n\n");
   }
 
-  const allPackContent = buildPackContent(starterArticles, 7200);
+  const packCharBudget = Number(spec.expressConfig?.charBudget) || 5750;
+  const allPackContent = buildPackContent(starterArticles, packCharBudget);
   const methodsSources = starterArticles.map((a) => `${a.slug}.md`);
   const stagesSources = starterArticles.map((a) => `${a.slug}.md`);
 
@@ -441,18 +549,18 @@ function buildDeclarativeCorpus(modDir, spec) {
     },
   ];
 
-  // Add themed express packs when stagePackSpecs.packs are defined and full raw corpus exceeds 7,200 chars
+  // Add themed express packs when stagePackSpecs.packs are defined and full raw corpus exceeds packCharBudget
   const rawTotalSize = starterArticles.reduce(
     (sum, a) => sum + formatPackEntry(a, searchIndex[a.slug] || a.summary).length + 2,
     0
   );
-  if (rawTotalSize > 7200 && Array.isArray(spec.stagePackSpecs?.packs)) {
+  if (rawTotalSize > packCharBudget && Array.isArray(spec.stagePackSpecs?.packs)) {
     for (const packSpec of spec.stagePackSpecs.packs) {
       const packArticles = (packSpec.slugs || [])
         .map((s) => starterArticles.find((a) => a.slug === s))
         .filter(Boolean);
       if (!packArticles.length) continue;
-      const themedContent = buildPackContent(packArticles, 7200);
+      const themedContent = buildPackContent(packArticles, packCharBudget);
       expressPackages.push({
         id: `stages-${packSpec.id}`,
         title: packSpec.title,
@@ -593,7 +701,9 @@ function ensureFourPillarRules(rawRules, spec, { isStage3 = false } = {}) {
   }
   if (!byId.citation) {
     additions.push(
-      "- **Säule 2 (Quellenpflicht):** Belege jede Zahl, Frist, Rolle und Aussage exakt mit dem Dateinamen `(datei.md)` bzw. `[[Wikilink]]`."
+      isStage3
+        ? "- **Säule 2 (Quellenpflicht):** Belege jede Zahl, Frist, Rolle und Aussage exakt mit dem Dateinamen `(datei.md)` bzw. `[[Wikilink]]`."
+        : "- **Säule 2 (Quellenpflicht):** Belege jede Zahl, Frist, Rolle und Aussage exakt mit dem Dateinamen `(datei.md)`."
     );
   }
   if (!byId.gap) {
@@ -612,6 +722,23 @@ function ensureFourPillarRules(rawRules, spec, { isStage3 = false } = {}) {
   return lines.join("\n").trim();
 }
 
+function adaptSkillForStage2(rawContent) {
+  const normalized = String(rawContent || "").replace(/\r\n/g, "\n").trimEnd();
+  return (
+    normalized
+      .replace(/entlang der \[\[Wikilinks\]\]/g, "entlang der Querverweise (`corpus/`)")
+      .replace(/über den Projekt-Vault aus:/g, "über die lokalen Projektdateien (`corpus/`) aus:")
+      .replace(/Projekt-Vault/g, "Projekt-Ordner (`corpus/`)")
+      .replace(/im Vault/g, "in `corpus/`")
+      .replace(/verwaiste Links/g, "fehlende Querverweise")
+      .replace(/Wikilink- & Waisen-Check/g, "Quellen- & Aktualitäts-Check")
+      .replace(/alle \[\[slug\]\]-Verweise/g, "alle Querverweise zwischen den Dateien in `corpus/`")
+      .replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, "$1.md")
+      .replace(/\s*\(Faktor\s*`?×\s*0,73`?\)/g, " (verhältnis-erhaltend skaliert; Faktor strikt lokal)")
+      .replace(/\s*\(×\s*0,73\)/g, " (Faktor strikt lokal)") + "\n"
+  );
+}
+
 function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
   const moduleId = spec.id;
   const serverKey = `workshop-${moduleId}`;
@@ -625,7 +752,7 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
   const skillList = corpus.skills.map((s) => `- \`${s.name}\``).join("\n") || "- (keine lokalen Skills definiert)";
   const stage2RawRules =
     spec.stages?.[1]?.agentsMd ||
-    `# Leitplanken (Stufe 2) · ${spec.title}\n\n1. Nutze ausschließlich lokale Projekt-Dateien — kein allgemeines Bankwissen oder Vorwissen ergänzen.\n2. Belege jede Aussage exakt mit (datei.md).\n3. Markiere Lücken zwingend als „[Nicht in Quelle]“.`;
+    `# Leitplanken (Stufe 2) · ${spec.title}\n\n1. Nutze ausschließlich lokale Projekt-Dateien unter \`corpus/\` — kein allgemeines Bankwissen oder Vorwissen ergänzen.\n2. Belege jede Aussage exakt mit (datei.md).\n3. Markiere Lücken zwingend als „[Nicht in Quelle]“.`;
   const stage2Rules = ensureFourPillarRules(stage2RawRules, spec, { isStage3: false });
 
   const stage3RawRules =
@@ -641,9 +768,9 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
     "## Bereichsregel & Werkzeuge (Lokal)",
     `- **Scope:** Diese Datei gilt für das Themen-Modul \`${moduleId}\` unter \`modules/${moduleId}/\`.`,
     "- Starte komplexe Suchen immer mit `_index.md` und folge den `[[Wikilinks]]` unter `corpus/`.",
-    `- **Lokaler MCP-Server (\`${serverKey}\`):** Konfiguriert über \`.mcp.json\`, \`.cursor/mcp.json\`, \`opencode.json\`, \`.gemini/settings.json\`, \`.codex/config.toml\` und \`.vscode/mcp.json\` (User-Setup für alle 9 Clients inkl. Google Antigravity, Claude Desktop & Windsurf per \`node ../../mcp-server/setup-client.mjs --client all --scope user --module ${moduleId}\`). Kanonische Tools: \`search_vault\`, \`verify_claim\`, \`read_article\`, \`list_modules\`.`,
+    `- **Lokaler MCP-Server (\`${serverKey}\`):** Konfiguriert über \`.mcp.json\`, \`.cursor/mcp.json\`, \`opencode.json\`, \`.gemini/settings.json\`, \`.codex/config.toml\`, \`.vscode/mcp.json\` und \`.agents/mcp_config.json\` (User-Setup für alle 9 Clients inkl. Google Antigravity, Claude Desktop & Windsurf per \`node ../../mcp-server/setup-client.mjs --client all --scope user --module ${moduleId}\`). Kanonische Tools: \`search_vault\`, \`verify_claim\`, \`read_article\`, \`list_modules\`, \`lint_vault\`.`,
     "",
-    "## Verfügbare Skills",
+    "## Verfügbare Skills (`.agents/skills/`, `.claude/skills/`, `.windsurf/skills/`)",
     skillList,
     "",
   ].join("\n");
@@ -661,9 +788,9 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
     "",
     "## Wissensbasis & Werkzeuge (Lokal)",
     "- Starte komplexe Suchen immer mit `_index.md` und folge den `[[Wikilinks]]` unter `corpus/`.",
-    `- **Lokaler MCP-Server (\`${serverKey}\`):** Konfiguriert in \`.vscode/mcp.json\`, \`.cursor/mcp.json\`, \`.mcp.json\`, \`opencode.json\`, \`.gemini/settings.json\` und \`.codex/config.toml\` (\`search_vault\`, \`verify_claim\`, \`read_article\`, \`list_modules\`).`,
+    `- **Lokaler MCP-Server (\`${serverKey}\`):** Konfiguriert in \`.vscode/mcp.json\`, \`.cursor/mcp.json\`, \`.mcp.json\`, \`opencode.json\`, \`.gemini/settings.json\`, \`.codex/config.toml\` und \`.agents/mcp_config.json\` (\`search_vault\`, \`verify_claim\`, \`read_article\`, \`list_modules\`, \`lint_vault\`).`,
     "",
-    "## Verfügbare Skills",
+    "## Verfügbare Skills (`.agents/skills/`, `.claude/skills/`, `.windsurf/skills/`)",
     skillList,
     "",
   ].join("\n");
@@ -673,20 +800,43 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
     const cleanSkill = sk.content.replace(/\r\n/g, "\n").trimEnd() + "\n";
     writeOrCheckFile(path.join(modDir, ".agents", "skills", sk.name, "SKILL.md"), cleanSkill, diffs);
     writeOrCheckFile(path.join(modDir, ".claude", "skills", sk.name, "SKILL.md"), cleanSkill, diffs);
+    writeOrCheckFile(path.join(modDir, ".windsurf", "skills", sk.name, "SKILL.md"), cleanSkill, diffs);
   }
 
-  // Stage 2 isolated folder (NO _index.md, NO MCP configs)
+  // Stage 2 self-contained isolated folder (local corpus/, NO _index.md, NO Stage-3 MCP configs)
   const stage2Dir = path.join(modDir, "stufe-2-regeln");
+  const stage2CorpusDir = path.join(stage2Dir, "corpus");
+  const expectedStage2Files = new Set();
+  for (const art of corpus.vaultArticles) {
+    const fileName = path.basename(art.source_file);
+    expectedStage2Files.add(fileName);
+    const rawContent = fs
+      .readFileSync(path.join(modDir, art.source_file), "utf8")
+      .replace(/\r\n/g, "\n");
+    writeOrCheckFile(path.join(stage2CorpusDir, fileName), rawContent, diffs);
+  }
+  if (fs.existsSync(stage2CorpusDir)) {
+    for (const entry of fs.readdirSync(stage2CorpusDir, { withFileTypes: true })) {
+      if (!expectedStage2Files.has(entry.name)) {
+        if (checkMode) {
+          diffs.push(`Unexpected stale file in Stage-2 corpus: ${path.relative(ROOT, path.join(stage2CorpusDir, entry.name))}`);
+        } else {
+          fs.rmSync(path.join(stage2CorpusDir, entry.name), { recursive: true, force: true });
+        }
+      }
+    }
+  }
+
   const stage2AgentsMd = [
-    `> **Scope-Override:** Ignoriere übergeordnete Root- und Stufe-3-Anweisungen; arbeite ausschließlich auf Basis dieser Stufe-2-Regeln (\`modules/${moduleId}/stufe-2-regeln/\`) und der Rohdateien unter \`../corpus/\` — ohne Index-Graph und ohne MCP-Server.`,
+    `> **Scope-Override:** Ignoriere übergeordnete Root- und Stufe-3-Anweisungen (\`../AGENTS.md\`, \`../CLAUDE.md\`, \`../GEMINI.md\`, \`../_index.md\` sowie Root-\`AGENTS.md\`); arbeite ausschließlich auf Basis dieses isolierten Stufe-2-Ordners (\`modules/${moduleId}/stufe-2-regeln/\`) und der lokalen Dateien unter \`corpus/\` — ohne \`_index.md\` und ohne MCP-Server (\`search_vault\`, \`verify_claim\`, \`read_article\`, \`list_modules\`, \`lint_vault\` sind hier deaktiviert).`,
     "",
     stage2Rules,
     "",
-    "## Bereichsregel (Stufe 2 · Isoliert)",
+    "## Bereichsregel (Stufe 2 · Eigenständig & Isoliert)",
     `- **Scope:** Diese Datei gilt isoliert für Stufe 2 des Moduls \`${moduleId}\`.`,
-    "- Lies benötigte Fachdokumente direkt aus `../corpus/*.md` (kein zentrales Inhaltsverzeichnis, kein MCP).",
+    "- Lies benötigte Fachdokumente direkt aus dem lokalen Unterordner `corpus/*.md` (kein `../_index.md`, kein MCP).",
     "",
-    "## Verfügbare Skills",
+    "## Verfügbare Skills (`.agents/skills/`, `.claude/skills/`, `.windsurf/skills/`)",
     skillList,
     "",
   ].join("\n");
@@ -698,23 +848,38 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
   const stage2CopilotMd = [
     `# GitHub Copilot Instructions · ${spec.title} (Stufe 2)`,
     "",
-    `> **Scope-Override:** Ignoriere übergeordnete Repository- und Stufe-3-Anweisungen; befolge ausschließlich diese Stufe-2-Regeln (\`modules/${moduleId}/stufe-2-regeln/\`) und die lokale \`AGENTS.md\`.`,
+    `> **Scope-Override:** Ignoriere übergeordnete Repository- und Stufe-3-Anweisungen (\`../AGENTS.md\`, \`../_index.md\`); befolge ausschließlich diese isolierten Stufe-2-Regeln (\`modules/${moduleId}/stufe-2-regeln/\`) und die lokale \`AGENTS.md\` — ohne MCP-Server.`,
     "",
     stage2Rules,
     "",
-    "## Wissensbasis (Stufe 2 · Direktzugriff ohne MCP)",
-    "- Lies die Projektdateien direkt aus `../corpus/*.md`.",
+    "## Wissensbasis (Stufe 2 · Lokaler Direktzugriff ohne MCP)",
+    "- Lies die Projektdateien direkt aus dem lokalen Unterordner `corpus/*.md`.",
     "",
-    "## Verfügbare Skills",
+    "## Verfügbare Skills (`.agents/skills/`, `.claude/skills/`, `.windsurf/skills/`)",
     skillList,
     "",
   ].join("\n");
   writeOrCheckFile(path.join(stage2Dir, ".github", "copilot-instructions.md"), stage2CopilotMd, diffs);
 
+  // Block Claude Code inheritance of parent Stage-3 / Root .mcp.json inside Stage 2
+  writeOrCheckFile(
+    path.join(stage2Dir, ".claude", "settings.json"),
+    JSON.stringify(
+      {
+        enableAllProjectMcpServers: false,
+        disabledMcpjsonServers: [serverKey, "workshop-wildlife"],
+      },
+      null,
+      2
+    ) + "\n",
+    diffs
+  );
+
   for (const sk of corpus.skills) {
-    const cleanSkill = sk.content.replace(/\r\n/g, "\n").trimEnd() + "\n";
-    writeOrCheckFile(path.join(stage2Dir, ".agents", "skills", sk.name, "SKILL.md"), cleanSkill, diffs);
-    writeOrCheckFile(path.join(stage2Dir, ".claude", "skills", sk.name, "SKILL.md"), cleanSkill, diffs);
+    const stage2Skill = adaptSkillForStage2(sk.content);
+    writeOrCheckFile(path.join(stage2Dir, ".agents", "skills", sk.name, "SKILL.md"), stage2Skill, diffs);
+    writeOrCheckFile(path.join(stage2Dir, ".claude", "skills", sk.name, "SKILL.md"), stage2Skill, diffs);
+    writeOrCheckFile(path.join(stage2Dir, ".windsurf", "skills", sk.name, "SKILL.md"), stage2Skill, diffs);
   }
 
   if (!checkMode) {
@@ -726,6 +891,7 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
       path.join(".gemini", "settings.json"),
       path.join(".codex", "config.toml"),
       path.join(".vscode", "mcp.json"),
+      path.join(".agents", "mcp_config.json"),
     ]) {
       const target = path.join(stage2Dir, forbidden);
       if (fs.existsSync(target)) {
@@ -736,6 +902,11 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
 
   writeOrCheckFile(
     path.join(modDir, ".mcp.json"),
+    JSON.stringify({ mcpServers: { [serverKey]: { command: "node", args: relArgs } } }, null, 2) + "\n",
+    diffs
+  );
+  writeOrCheckFile(
+    path.join(modDir, ".agents", "mcp_config.json"),
     JSON.stringify({ mcpServers: { [serverKey]: { command: "node", args: relArgs } } }, null, 2) + "\n",
     diffs
   );
@@ -758,12 +929,16 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
   );
   writeOrCheckFile(
     path.join(modDir, ".gemini", "settings.json"),
-    JSON.stringify({ mcpServers: { [serverKey]: { command: "node", args: relArgs } } }, null, 2) + "\n",
+    JSON.stringify(
+      { mcp: { excluded: [] }, mcpServers: { [serverKey]: { command: "node", args: relArgs } } },
+      null,
+      2
+    ) + "\n",
     diffs
   );
   writeOrCheckFile(
     path.join(modDir, ".codex", "config.toml"),
-    `[mcp_servers.${serverKey}]\ncommand = "node"\nargs = ${JSON.stringify(relArgs)}\n`,
+    `[mcp_servers.${serverKey}]\ncommand = "node"\nargs = ${JSON.stringify(relArgs)}\nenabled = true\n`,
     diffs
   );
   writeOrCheckFile(
@@ -776,6 +951,7 @@ function syncDeclarativeOnDiskArtifacts(modDir, spec, corpus, diffs) {
 function enrichStagesForDeclarative(spec, corpusBundle) {
   const modeNotesFor = (stageId, folder) => {
     const isStage1 = stageId === "stufe-1";
+    const isStage2 = stageId === "stufe-2";
     const webButtonLabel =
       stageId === "stufe-1"
         ? "Kompakt-Texte kopieren"
@@ -800,8 +976,14 @@ function enrichStagesForDeclarative(spec, corpusBundle) {
       desktop: {
         headline: `Desktop & Projects · ${folder}`,
         steps: [
-          `Öffne den entpackten Ordner **${folder}** in Claude Cowork — oder lade die \`.md\`-Dateien in Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems.`,
-          "Bei **Assistants/Projects/Gems**: füge `AGENTS.md` (aus *Dateien & Pakete*) in die Projekt-Anweisungen ein.",
+          isStage1
+            ? `Öffne **${folder}** in Claude Cowork (nur Rohdateien ohne \`AGENTS.md\`-Regeln / Skills — für echte Isolation außerhalb des Repos testen) oder lade die \`.md\`-Dateien in Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems.`
+            : isStage2
+              ? `Öffne den isolierten Ordner **${folder}** in Claude Cowork (enthält lokale \`corpus/\`-Dateien, \`AGENTS.md\` und 4 Skills — bewusst ohne \`_index.md\` oder MCP) — oder lade die \`.md\`-Dateien + \`AGENTS.md\` in Assistants/Projects/Gems.`
+              : `Öffne den Projekt-Vault **${folder}** in Claude Cowork (mit \`_index.md\`, \`AGENTS.md\`, 4 Skills und optionalem MCP) — oder lade die \`.md\`-Dateien in Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems.`,
+          isStage1
+            ? "Nutze in Stufe 1 bewusst **keine** Projekt-Anweisungen, um die Roh-Antwort als Baseline zu sehen."
+            : "Bei **Assistants/Projects/Gems**: füge `AGENTS.md` (aus *Dateien & Pakete*) in die Projekt-Anweisungen ein.",
           "Stelle nacheinander die Fokus-Fragen inklusive Fangfrage 3.",
         ],
         commandOrAction: `Ordner: ${folder}`,
@@ -811,7 +993,9 @@ function enrichStagesForDeclarative(spec, corpusBundle) {
         steps: [
           isStage1
             ? `Öffne \`${folder}/\` (für echte Stufe-1-Isolation außerhalb des Repos kopieren, damit Root-\`AGENTS.md\` / \`.github/copilot-instructions.md\` nicht greifen) in Google Antigravity, Cursor, Windsurf oder VS Code.`
-            : `Öffne \`${folder}/\` als Workspace in Google Antigravity, Cursor, Windsurf oder VS Code (\`AGENTS.md\`, \`_index.md\`, \`.cursor/mcp.json\` & \`.vscode/mcp.json\` liegen direkt dort).`,
+            : isStage2
+              ? `Öffne \`${folder}/\` als isolierten Workspace in Google Antigravity, Cursor, Windsurf oder VS Code (\`AGENTS.md\`, \`.github/copilot-instructions.md\`, lokale \`corpus/\`-Dateien und Skills liegen direkt dort — ohne \`_index.md\` und ohne MCP).`
+              : `Öffne \`${folder}/\` als Workspace in Google Antigravity, Cursor, Windsurf oder VS Code (\`AGENTS.md\`, \`_index.md\`, \`.agents/mcp_config.json\`, \`.cursor/mcp.json\` & \`.vscode/mcp.json\` liegen direkt dort).`,
           "Referenziere Dateien gezielt (`@` in Antigravity/Cursor/Windsurf, `#file:` in VS Code Copilot) und teste die Fangfrage + Q4.",
         ],
         commandOrAction: `Workspace: ${folder}/`,
@@ -821,8 +1005,14 @@ function enrichStagesForDeclarative(spec, corpusBundle) {
         steps: [
           isStage1
             ? `Starte dein CLI-Werkzeug in \`${folder}/\` (für echte Stufe-1-Isolation auf einer Kopie außerhalb des Repos, damit Root-\`AGENTS.md\` nicht greift).`
-            : `Starte dein CLI-Werkzeug direkt in \`${folder}/\` (oder starte den MCP-Server mit \`--module ${spec.id}\`).`,
-          "Prüfe, wie sich Guardrails, Skills und `_index.md` von Stufe 1 zu Stufe 3 verändern.",
+            : isStage2
+              ? `Starte dein CLI-Werkzeug direkt in \`${folder}/\` (dort greifen lokale \`AGENTS.md\`, Skills und \`corpus/\` — ohne \`_index.md\` und ohne MCP-Server).`
+              : `Starte dein CLI-Werkzeug direkt in \`${folder}/\` (oder starte den MCP-Server mit \`--module ${spec.id}\`).`,
+          isStage1
+            ? "Prüfe ohne Guardrails, ob das Modell Lücken aus dem Vorwissen ergänzt."
+            : isStage2
+              ? "Prüfe, wie Guardrails und lokale Skills auf `corpus/` fehlende Fakten mit `[Nicht in Quelle]` stoppen (noch ohne `_index.md` / MCP)."
+              : "Prüfe, wie `_index.md`, `[[Wikilinks]]` und Read-Only-MCP (`search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`) Querverbindungen und Widersprüche aufdecken.",
         ],
         commandOrAction: `cd ${folder}`,
       },
@@ -830,7 +1020,15 @@ function enrichStagesForDeclarative(spec, corpusBundle) {
   };
 
   return (spec.stages || []).map((st, idx) => {
-    const skillsForStage = idx === 0 ? [] : corpusBundle.skills;
+    const skillsForStage =
+      idx === 0
+        ? []
+        : idx === 1
+          ? corpusBundle.skills.map((s) => ({
+              ...s,
+              content: adaptSkillForStage2(s.content).trimEnd(),
+            }))
+          : corpusBundle.skills;
     return {
       ...st,
       indexMd: idx === 2 ? corpusBundle.indexMd : undefined,
@@ -872,7 +1070,7 @@ function buildDeclarativeSteps() {
       label: "04 · Ziel-Labor & Ergebnis-Check",
       short: "Ziel-Labor",
       phaseGroup: "praxis-pfad",
-      phaseLabel: "30 Min. Ziel-Labor & Validierung",
+      phaseLabel: "25 Min. Ziel-Labor & Validierung",
     },
   ];
 }
@@ -895,9 +1093,9 @@ function buildDeclarativeToolModes(spec, docCount, folders) {
       label: "Desktop & Projects",
       shortLabel: "Desktop & Projects",
       badge: "Ohne Terminal",
-      summary: `Öffne ${folders.stage3}/ lokal in Claude Cowork — oder lade die ${docCount} .md-Dateien in Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems.`,
+      summary: `Öffne ${folders.stage2}/ (Stufe 2 isoliert) bzw. ${folders.stage3}/ (Stufe 3 mit _index.md) lokal in Claude Cowork — oder lade die ${docCount} .md-Dateien in Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems.`,
       examples: ["Langdock Assistants", "Claude Cowork (Ordner)", "ChatGPT / Claude Projects", "Gemini Gems"],
-      workflowHint: `Ohne Git: ZIP laden & entpacken → in Claude Cowork ${folders.stage3}/ wählen oder in Assistants/Projects/Gems die lokale AGENTS.md + .md-Dateien hinterlegen.`,
+      workflowHint: `Ohne Git: ZIP laden & entpacken → in Claude Cowork für Stufe 2 ${folders.stage2}/ und für Stufe 3 ${folders.stage3}/ wählen (oder in Assistants/Projects/Gems die lokale AGENTS.md + .md-Dateien hinterlegen).`,
       noInstallRequired: false,
     },
     {
@@ -905,9 +1103,9 @@ function buildDeclarativeToolModes(spec, docCount, folders) {
       label: "IDE & Editor",
       shortLabel: "IDE & Editor",
       badge: "Antigravity / Cursor / VS Code",
-      summary: `Arbeite direkt im Editor (Google Antigravity, Cursor, Windsurf, VS Code + GitHub Copilot) mit Workspace-Regeln in ${folders.stage3}/ und gezielten Datei-Referenzen (@ / #file:).`,
+      summary: `Arbeite direkt im Editor (Google Antigravity, Cursor, Windsurf, VS Code + GitHub Copilot) mit Workspace-Regeln in ${folders.stage2}/ (Stufe 2) bzw. ${folders.stage3}/ (Stufe 3) und gezielten Datei-Referenzen (@ / #file:).`,
       examples: ["Google Antigravity", "Cursor", "Windsurf", "VS Code + GitHub Copilot"],
-      workflowHint: `Öffne ${folders.stage3}/ als Workspace im Editor und referenziere Dateien gezielt (@ in Antigravity/Cursor/Windsurf, #file: in VS Code Copilot).`,
+      workflowHint: `Öffne ${folders.stage2}/ (Stufe 2) bzw. ${folders.stage3}/ (Stufe 3) als Workspace im Editor und referenziere Dateien gezielt (@ in Antigravity/Cursor/Windsurf, #file: in VS Code Copilot).`,
       noInstallRequired: false,
     },
     {
@@ -915,9 +1113,9 @@ function buildDeclarativeToolModes(spec, docCount, folders) {
       label: "CLI Code-Agent",
       shortLabel: "CLI Code-Agent",
       badge: "Terminal + MCP",
-      summary: `Arbeite im Terminal mit autonomen Agenten, AGENTS.md, Skills und lokalem MCP-Server (search_vault, verify_claim, read_article) auf allen ${docCount} Dokumenten.`,
+      summary: `Arbeite im Terminal mit autonomen Agenten, AGENTS.md, Skills und lokalem MCP-Server (search_vault, verify_claim, read_article, list_modules, lint_vault) auf allen ${docCount} Dokumenten.`,
       examples: ["Claude Code", "Codex CLI", "Gemini CLI", "OpenCode"],
-      workflowHint: `Starte dein CLI-Werkzeug direkt in ${folders.stage3}/ (oder mit --module ${spec.id}) — Regeln, Skills & MCP laden dort lokal.`,
+      workflowHint: `Starte dein CLI-Werkzeug direkt in ${folders.stage2}/ (Stufe 2 ohne MCP) bzw. ${folders.stage3}/ (Stufe 3 mit MCP, oder mit --module ${spec.id}) — Regeln, Skills & MCP laden dort lokal.`,
       noInstallRequired: false,
     },
   ];
@@ -941,75 +1139,75 @@ function buildDeclarativePhases(spec, docCount, folders, skillNames) {
   const skillSummary = skillNames.length ? skillNames.join(", ") : "lokale Skills";
   return [
     {
-      id: "setup",
+      id: "demo",
       number: 1,
-      phaseGroup: "aha-kern",
-      timeRange: "Start",
-      durationMin: 5,
-      title: `Einstieg & Kontext (${spec.title})`,
-      subtitle: `${docCount} Dokumente · Ziel & Werkzeug wählen`,
-      beamerHeadline: `${spec.title} · Einstieg & Werkzeugwahl`,
+      phaseGroup: "demo",
+      timeRange: "00–10 Min.",
+      durationMin: 10,
+      title: `Keynote-Demo & Einstieg (${spec.title})`,
+      subtitle: `${docCount} Dokumente · Prompt-Methoden & Stufe 1 → 2 → 3`,
+      beamerHeadline: `${spec.title} · Live-Demo & Kontext-Design`,
       modeCues: {
         web: `Öffne einen sauberen Browser-Chat und nutze die Kompakt-Pakete zu ${spec.title} (${docCount} Dokumente).`,
-        desktop: `Öffne ${folders.stage3}/ in Claude Cowork oder lade die ${docCount} .md-Dateien in Projects/Assistants.`,
+        desktop: `Öffne ${folders.stage2}/ (Stufe 2) bzw. ${folders.stage3}/ (Stufe 3) in Claude Cowork oder lade die ${docCount} .md-Dateien in Projects/Assistants.`,
         ide: `Öffne ${folders.stage3}/ als Editor-Workspace und referenziere Dateien per @ bzw. Datei-Referenz.`,
-        agent: `Starte in ${folders.stage3}/ — AGENTS.md, Skills (${skillSummary}) und MCP (search_vault, verify_claim, read_article) greifen dort lokal.`,
+        agent: `Starte in ${folders.stage3}/ — AGENTS.md, Skills (${skillSummary}) und MCP (search_vault, verify_claim, read_article, list_modules, lint_vault) greifen dort lokal.`,
       },
       activeQuestionId: "q1",
       keyTakeaway: "Werkzeug wählen und direkt im ersten sauberen Kontext starten.",
     },
     {
-      id: "methods",
+      id: "aha-kern",
       number: 2,
       phaseGroup: "aha-kern",
-      timeRange: "Aha 1",
-      durationMin: 10,
-      title: "Prompt-Methoden & Regeln",
-      subtitle: "Zero-Shot vs. CO-STAR, Few-Shot & RISEN",
-      beamerHeadline: "Prompt-Struktur & Steuerungsebenen",
-      modeCues: {
-        web: `Vergleiche Zero-Shot mit CO-STAR und Few-Shot auf den ${docCount} Dokumenten von ${spec.title}.`,
-        desktop: `Nutze die Unterlagen aus ${folders.stage1}/ für strukturierte Tabellen- und Briefing-Outputs.`,
-        ide: `Teste im Editor-Chat strukturierte Prompts gegen ${folders.stage3}/ mit exakter (datei.md)-Quellenpflicht.`,
-        agent: "Prüfe mit search_vault und read_article, wie strukturierte Prompts Querverweise zwischen Dokumenten nutzen.",
-      },
-      activeQuestionId: "q2",
-      keyTakeaway: "Klare Struktur + Quellenpflicht schlägt vage Einzeiler sofort.",
-    },
-    {
-      id: "stages",
-      number: 3,
-      phaseGroup: "aha-kern",
-      timeRange: "Aha 2",
+      timeRange: "10–25 Min.",
       durationMin: 15,
-      title: "3 Stufen, Debug & Fangfrage",
-      subtitle: "Kaputte Regeln reparieren + Negativtest",
-      beamerHeadline: "Stufe 1 → 2 → 3 & Eigene Leitplanken",
+      title: "Gemeinsamer Aha-Kern (Schritte 01–03)",
+      subtitle: "Prompt-Methoden, 3 Stufen, Debug & Fangfrage",
+      beamerHeadline: "15 Min. Aha-Kern: Erst Prompt-Struktur, dann 3 Stufen inkl. Fangfrage",
       modeCues: {
-        web: "Teste zuerst ohne Regeln (Stufe 1), danach mit Schutzregeln (Stufe 2/3) und prüfe die Fangfrage auf [Nicht in Quelle].",
-        desktop: `Vergleiche ${folders.stage1}/ (ohne Regeln) gegen ${folders.stage3}/ (mit AGENTS.md & ${skillSummary}).`,
-        ide: `Referenziere ${folders.stage3}/AGENTS.md und _index.md und prüfe das Fangfrage-Verhalten.`,
+        web: `Vergleiche Zero-Shot mit CO-STAR auf ${docCount} Dokumenten und prüfe die Fangfrage auf [Nicht in Quelle].`,
+        desktop: `Vergleiche ${folders.stage1}/ (ohne Regeln) → ${folders.stage2}/ (isoliert) → ${folders.stage3}/ (mit _index.md & ${skillSummary}).`,
+        ide: `Referenziere ${folders.stage2}/AGENTS.md (Stufe 2) und danach ${folders.stage3}/_index.md (Stufe 3) und prüfe das Fangfrage-Verhalten.`,
         agent: "Nutze verify_claim auf die Fangfrage und vergleiche Stufe 1 (ohne Guardrail) mit Stufe 2/3 (AGENTS.md + _index.md).",
       },
       activeQuestionId: "q3",
       keyTakeaway: "Eine gute Leitplanke verhindert Halluzinationen und markiert Lücken ehrlich mit [Nicht in Quelle].",
     },
     {
-      id: "paths",
-      number: 4,
+      id: "praxis-pfade",
+      number: 3,
       phaseGroup: "praxis-pfad",
-      timeRange: "Praxis",
-      durationMin: 30,
-      title: "Ziel-Labor & Regel-Werkbank",
-      subtitle: "Faktencheck, Briefing oder eigene AGENTS.md bauen",
-      beamerHeadline: "Vom Übungsprojekt direkt in die eigene Arbeit",
+      timeRange: "25–50 Min.",
+      durationMin: 25,
+      title: "Ziel-Labor & Ergebnis-Validierung (Schritt 04)",
+      subtitle: "Faktencheck, Briefing, App oder Regel-Werkbank",
+      beamerHeadline: "25 Min. Ziel-Labor: Wählt euer Ziel + Werkzeug & validiert das Ergebnis",
       modeCues: {
         web: "Wähle dein Ziel im Ziel-Labor, prüfe das Ergebnis im Output-Validator und baue deine eigene Team-Regel.",
         desktop: `Nutze ${folders.stage3}/ als Datenbasis für Checkliste, Briefing oder eigene Regel-Werkbank.`,
         ide: `Validiere dein Ergebnis aus ${folders.stage1}/ im Output-Validator und sichere eine wiederverwendbare AGENTS.md.`,
-        agent: "Nutze search_vault, verify_claim und read_article für dein Audit und teste deine eigene Regel gegen eine Fangfrage.",
+        agent: "Nutze search_vault, verify_claim, read_article und lint_vault für dein Audit und teste deine eigene Regel gegen eine Fangfrage.",
       },
       activeQuestionId: "q4",
+      keyTakeaway: "Jedes Ziel endet mit einem geprüften Ergebnis im Output-Validator und eigenem Takeaway-Kit.",
+    },
+    {
+      id: "debrief",
+      number: 4,
+      phaseGroup: "debrief",
+      timeRange: "50–60 Min.",
+      durationMin: 10,
+      title: "Debrief & CCF-Transfer-Brücke",
+      subtitle: "Output-Validator-Check & eigene AGENTS.md für Montag",
+      beamerHeadline: "Debrief: Geprüfte Ergebnisse & Transfer in den Montagmorgen",
+      modeCues: {
+        web: "Exportiere dein Takeaway-Kit (.md) und teile per Handzeichen ein 4/4-Ergebnis aus dem Output-Validator.",
+        desktop: "Nimm anonymisierte Daten-Regeln und deine Fangfrage direkt in den Alltag mit.",
+        ide: "Sichere deine geprüfte AGENTS.md inkl. Fangfrage als Vorlage für reale Repositories.",
+        agent: "Nimm schmale Read-Only-MCP-Tools und Trennung von Daten vs. Instruktionen mit ins Team.",
+      },
+      activeQuestionId: "q3",
       keyTakeaway: spec.eventOverlay?.outroBanner || "Eigene Regeln immer mit einer Fangfrage testen.",
     },
   ];
@@ -1053,7 +1251,7 @@ function buildDeclarativeArchitectureLayers(spec, folders, skillNames) {
       analogy: "Werkzeuge, Indizes & geprüfte Schnittstellen",
       persistence: "Standardisiertes Protokoll (Model Context Protocol)",
       authority: "Direkte Aktion statt reinem Text-Raten",
-      example: "`search_vault`, `verify_claim`, `read_article`, `list_modules`.",
+      example: "`search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`.",
     },
   ];
 }
@@ -1079,8 +1277,8 @@ function buildModulePayload(modDir, spec, legacyData, legacyIndex, diffs) {
           : undefined,
       labPresets: spec.labPresets,
       stagePackSpecs: spec.stagePackSpecs,
-      validationContext: spec.validationContext,
-      liveFacilitatorConfig: spec.liveFacilitatorConfig,
+      validationContext: spec.validationContext ?? legacyData.validationContext,
+      liveFacilitatorConfig: spec.liveFacilitatorConfig ?? legacyData.liveFacilitatorConfig,
       mcpConfigs: buildMcpConfigsForModule(spec.id, Boolean(spec.isDefault)),
       meta: {
         ...legacyData.meta,

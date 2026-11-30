@@ -1,4 +1,7 @@
 {
+  "mcp": {
+    "excluded": []
+  },
   "mcpServers": {
     "workshop-context-engineering-projekt": {
       "command": "node",

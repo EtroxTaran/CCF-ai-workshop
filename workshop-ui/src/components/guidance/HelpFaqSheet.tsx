@@ -26,6 +26,7 @@ import { GLOSSARY_ENTRIES } from "@/data/glossary";
 import {
   buildAllArticlesMarkdown,
   buildStarterBundleMarkdown,
+  downloadCorpusBundle,
   downloadMarkdownFile,
 } from "@/lib/exportCorpusMd";
 import type { CorpusSearchIndex, StarterArticle, ToolMode, VaultArticle } from "@/types/workshop";
@@ -34,11 +35,11 @@ export const REPO_ZIP_URL =
   "https://github.com/EtroxTaran/CCF-ai-workshop/archive/refs/heads/main.zip";
 
 export const WEB_CHAT_LINKS = [
+  { name: "Langdock öffnen", url: "https://app.langdock.com/", note: "Enterprise-Hub · Chat & Assistants" },
+  { name: "M365 Copilot öffnen", url: "https://copilot.microsoft.com/", note: "Enterprise Web-Chat (~4.000 Z. Paste-Limit)" },
   { name: "ChatGPT öffnen", url: "https://chatgpt.com/", note: "Free-Tier & Canvas" },
   { name: "Claude.ai öffnen", url: "https://claude.ai/", note: "Free-Tier & Artifacts" },
-  { name: "Langdock öffnen", url: "https://app.langdock.com/", note: "Enterprise-Hub · Chat & Assistants" },
   { name: "Gemini öffnen", url: "https://gemini.google.com/", note: "Google-Chat & Canvas" },
-  { name: "Copilot öffnen", url: "https://copilot.microsoft.com/", note: "Microsoft Web-Chat" },
 ];
 
 function buildFaqItems(articleCount: number, stage2Folder: string) {
@@ -56,8 +57,8 @@ function buildFaqItems(articleCount: number, stage2Folder: string) {
       a: "„.md“ steht für Markdown: eine ganz normale Textdatei (wie .txt) mit einfachen #-Überschriften. Wenn Windows fragt „Womit öffnen?“, einfach ignorieren! Du lädst sie über „+“ oder die Büroklammer (📎) direkt in deinen KI-Chat hoch.",
     },
     {
-      q: "ChatGPT, Langdock oder Copilot sagt „Nachricht zu lang“ oder schneidet Text ab!",
-      a: "Kein Problem: Alle unsere Kopier-Buttons bleiben ab sofort strikt bei <= 7.500 Zeichen (mit deinem Prompt ganz oben), damit nichts abgeschnitten wird. Für vollständige Originaltexte kannst du die .md-Dateien herunterladen und direkt hochladen.",
+      q: "ChatGPT, Langdock oder M365 Copilot sagt „Nachricht zu lang“ oder zitiert nur die Sammeldatei!",
+      a: "Unsere Standard-Kopierpakete bleiben strikt bei <= 7.500 Zeichen (mit Prompt ganz oben). Für M365 Copilot (ca. 4.000-Zeichen-Paste-Limit bzw. ~30.000-Zeichen-Kontext je Datei-Upload) aktiviere in Schritt 02–04 den Schalter „M365-Safe (≤ 3.800 Z.)“. Bei einer großen Sammel-Upload-Datei zitiert ChatGPT teils nur den einen Dateinamen statt der inneren (datei.md)-Blöcke — lade dann Fokus-Pakete hoch oder weise explizit auf die === slug.md ===-Kopfzeilen hin.",
     },
     {
       q: "Wie zeige ich eine Web-App oder Präsentations-Vorschau in meinem Chat?",
@@ -299,7 +300,32 @@ export function HelpFaqSheet({
                     <Download className="h-3.5 w-3.5" />
                     <span>Alle {vaultArticles.length} Dokumente (.md)</span>
                   </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    data-testid="faq-clean-corpus-btn"
+                    onClick={async () => {
+                      const idx = corpusIndex || (onLoadCorpusIndex ? await onLoadCorpusIndex() : {});
+                      downloadCorpusBundle({
+                        vaultArticles,
+                        corpusIndex: idx,
+                        moduleTitle,
+                      });
+                    }}
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Reines Wissens-Paket (.md, ohne Skripte)</span>
+                  </Button>
                 </div>
+                <p className="text-[11px] text-muted-foreground">
+                  <strong>M365 Copilot &amp; ChatGPT Tipp:</strong> M365 Copilot kappt direkte
+                  Chat-Eingaben ab ca. <strong>4.000 Zeichen</strong> (nutze unseren{" "}
+                  <strong>M365-Safe ≤ 3.800 Z.</strong>-Modus) und Datei-Uploads bei ca.{" "}
+                  <strong>30.000 Zeichen</strong>. Bei einer einzelnen großen Sammeldatei zitiert
+                  ChatGPT oft nur den Sammel-Dateinamen — nutze dann die{" "}
+                  <code>=== slug.md ===</code>-Köpfe oder das kleinere Fokus-Paket.
+                </p>
               </div>
 
               <div className="space-y-2 rounded-xl border bg-card p-4">
@@ -357,6 +383,12 @@ export function HelpFaqSheet({
                   <Download className="h-3.5 w-3.5" />
                   <span>Alle Workshop-Ordner als ZIP laden</span>
                 </a>
+                <p className="text-[11px] text-muted-foreground">
+                  <strong>Hinweis für Firmennetze / Proxys:</strong> Das GitHub-ZIP enthält{" "}
+                  <code>.bat</code>/<code>.sh</code>-Startskripte. Falls dein Proxy ZIPs oder
+                  Skripte blockiert, nutze oben das 100 % script-freie{" "}
+                  <strong>Reine Wissens-Paket (.md, ohne Skripte)</strong>.
+                </p>
               </div>
 
               <div className="space-y-2 rounded-xl border bg-card p-4">

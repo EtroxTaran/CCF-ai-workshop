@@ -1,6 +1,7 @@
 import type {
   CorpusSearchIndex,
   ModuleCatalog,
+  ToolMode,
   WorkshopDataset,
 } from "@/types/workshop";
 
@@ -9,6 +10,60 @@ const dataCache = new Map<string, WorkshopDataset>();
 const indexCache = new Map<string, CorpusSearchIndex>();
 
 export const DEFAULT_MODULE_ID = "prompt-werkstatt-tierwelt";
+export const GLOBAL_WORKSHOP_PREFS_KEY = "v7-ccf-workshop-global-prefs-v1";
+
+export interface GlobalWorkshopPrefs {
+  toolMode?: ToolMode;
+  durationPreset?: "self" | number;
+}
+
+const VALID_TOOL_MODES = new Set<ToolMode>(["web", "desktop", "ide", "agent"]);
+
+export function readGlobalWorkshopPrefs(): GlobalWorkshopPrefs {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(GLOBAL_WORKSHOP_PREFS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    const prefs: GlobalWorkshopPrefs = {};
+    if (typeof parsed.toolMode === "string" && VALID_TOOL_MODES.has(parsed.toolMode as ToolMode)) {
+      prefs.toolMode = parsed.toolMode as ToolMode;
+    }
+    if (
+      parsed.durationPreset === "self" ||
+      (typeof parsed.durationPreset === "number" &&
+        Number.isFinite(parsed.durationPreset) &&
+        parsed.durationPreset > 0)
+    ) {
+      prefs.durationPreset = parsed.durationPreset;
+    }
+    return prefs;
+  } catch {
+    return {};
+  }
+}
+
+export function writeGlobalWorkshopPrefs(patch: GlobalWorkshopPrefs): void {
+  if (typeof window === "undefined") return;
+  try {
+    const current = readGlobalWorkshopPrefs();
+    const next: GlobalWorkshopPrefs = { ...current };
+    if (patch.toolMode && VALID_TOOL_MODES.has(patch.toolMode)) {
+      next.toolMode = patch.toolMode;
+    }
+    if (
+      patch.durationPreset === "self" ||
+      (typeof patch.durationPreset === "number" &&
+        Number.isFinite(patch.durationPreset) &&
+        patch.durationPreset > 0)
+    ) {
+      next.durationPreset = patch.durationPreset;
+    }
+    window.localStorage.setItem(GLOBAL_WORKSHOP_PREFS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage quota/privacy mode errors
+  }
+}
 
 export async function fetchCatalog(): Promise<ModuleCatalog> {
   if (catalogCache.current) return catalogCache.current;

@@ -16,8 +16,18 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { compactToCharLimit, MAX_SAFE_CLIPBOARD_CHARS } from "@/lib/compactPacks";
-import { buildAllArticlesMarkdown, downloadMarkdownFile } from "@/lib/exportCorpusMd";
+import {
+  buildCompactIndex,
+  compactToCharLimit,
+  MAX_M365_COPILOT_CHARS,
+  MAX_SAFE_CLIPBOARD_CHARS,
+} from "@/lib/compactPacks";
+import {
+  buildAllArticlesMarkdown,
+  downloadCorpusBundle,
+  downloadMarkdownFile,
+} from "@/lib/exportCorpusMd";
+import { useM365CompactMode } from "@/hooks/useWorkshopState";
 import type {
   CorpusSearchIndex,
   ExpressPackage,
@@ -133,6 +143,8 @@ export function Step03Stages({
   corpusIndex,
   ensureCorpusIndex,
 }: Step03StagesProps) {
+  const [m365Compact, setM365Compact] = useM365CompactMode();
+  const copyLimit = m365Compact ? MAX_M365_COPILOT_CHARS : MAX_SAFE_CLIPBOARD_CHARS;
   const q4Spec = data.testQuestions.find((q) => q.id === "q4") || data.testQuestions[3];
 
   const visibleQuestions = useMemo(() => {
@@ -160,7 +172,12 @@ export function Step03Stages({
           Erlebe an denselben Testfragen den Sprung von ungefiltertem Raten (Stufe 1) über
           verbindliche Regeln (Stufe 2) hin zum verknüpften Wissensnetz (Stufe 3).
         </p>
-        <AudioGuideChip clipId="step-03" moduleId={moduleId} audioGuides={data.audioGuides} />
+        <AudioGuideChip
+          clipId="step-03"
+          moduleId={moduleId}
+          audioGuides={data.audioGuides}
+          toolMode={toolMode}
+        />
       </div>
 
       {/* 1. 3-Stage Selector Cards (ABOVE conceptual animatics) */}
@@ -263,8 +280,16 @@ export function Step03Stages({
                 <>
                   <CopyButton
                     text={compactToCharLimit(
-                      `${data.chatRulesTemplate}\n\n---\n\n${compactStage3Index}\n\n---\n\nAUFGABE (Turn 1 · nur Index):\nWelche 1-2 Dateien aus _index.md sollten wir zuerst lesen für folgende Frage? Nenne NUR die Dateinamen:\n${data.testQuestions[1]?.question || ""}`,
-                      MAX_SAFE_CLIPBOARD_CHARS
+                      `${data.chatRulesTemplate}\n\n---\n\n${
+                        m365Compact
+                          ? buildCompactIndex(
+                              currentStage.indexMd,
+                              data.starterArticles.map((a) => a.slug.toLowerCase()),
+                              450
+                            )
+                          : compactStage3Index
+                      }\n\n---\n\nAUFGABE (Turn 1 · nur Index):\nWelche 1-2 Dateien aus _index.md sollten wir zuerst lesen für folgende Frage? Nenne NUR die Dateinamen:\n${data.testQuestions[1]?.question || ""}`,
+                      copyLimit
                     )}
                     label="Turn 1: Nur _index.md + Frage 2"
                     variant="secondary"
@@ -272,7 +297,7 @@ export function Step03Stages({
                   <CopyButton
                     text={compactToCharLimit(
                       `HIER SIND DIE ANGEFORDERTEN ${unitUpper}:\n\n${compactStagePacks.q2 || stagesExpressPack.content}`,
-                      MAX_SAFE_CLIPBOARD_CHARS
+                      copyLimit
                     )}
                     label={`Turn 2: Fokus-${unitPlural}`}
                     variant="secondary"
@@ -296,6 +321,38 @@ export function Step03Stages({
                   {data.starterArticles.length} Fokus-{unitPlural} (.md)
                 </span>
               </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="stage3-clean-corpus-btn"
+                onClick={async () => {
+                  const idx = corpusIndex || (await ensureCorpusIndex());
+                  downloadCorpusBundle({
+                    vaultArticles: data.vaultArticles,
+                    corpusIndex: idx,
+                    moduleTitle: data.meta.title,
+                    indexMd: data.stages[2]?.indexMd,
+                    chatRulesTemplate: data.chatRulesTemplate,
+                  });
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Reines Wissens-Paket (.md, ohne Skripte)</span>
+              </Button>
+              <button
+                type="button"
+                data-testid="m365-compact-toggle"
+                aria-pressed={m365Compact}
+                onClick={() => setM365Compact(!m365Compact)}
+                className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
+                  m365Compact
+                    ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                    : "bg-card text-foreground hover:bg-muted"
+                }`}
+              >
+                {m365Compact ? "✓ M365-Safe (≤ 3.800 Z.)" : "M365-Safe (≤ 3.800 Z.)"}
+              </button>
             </>
           ) : toolMode === "desktop" ? (
             <>
@@ -391,8 +448,15 @@ export function Step03Stages({
 
         <div className="grid gap-4 md:grid-cols-2">
           {visibleQuestions.map((q) => {
-            const useWebText = toolMode === "web" && Boolean(q.webChatPrompt);
-            const rawQuestion = useWebText ? q.webChatPrompt! : q.question;
+            const hasGuardedWeb = toolMode === "web" && Boolean(q.webChatPromptGuarded);
+            const useWebText =
+              toolMode === "web" && Boolean(q.webChatPrompt || q.webChatPromptGuarded);
+            const rawQuestion =
+              hasGuardedWeb && activeStageIdx >= 1
+                ? q.webChatPromptGuarded!
+                : useWebText
+                  ? (q.webChatPrompt || q.webChatPromptGuarded)!
+                  : q.question;
             const rawWatch =
               toolMode === "web" && q.webChatWatch ? q.webChatWatch : q.whatToWatch;
             const rawSolution =
@@ -401,15 +465,20 @@ export function Step03Stages({
             const isQ4OriginalMode = q.id === "q4" && Boolean(q.manipulationCheck) && !q4SimulatedMutated;
             const mc = q.manipulationCheck;
 
-            const displayQuestion = (() => {
+            const applyQ4OriginalMode = (text: string) => {
               if (!isQ4OriginalMode || !mc?.mutatedValue || !mc?.originalValue) {
-                return rawQuestion;
+                return text;
               }
               const escaped = mc.mutatedValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-              return rawQuestion
+              return text
                 .replace(/\(TEST-VERSION\)/gi, "(ORIGINAL)")
                 .replace(new RegExp(escaped, "gi"), mc.originalValue);
-            })();
+            };
+
+            const displayQuestion = applyQ4OriginalMode(rawQuestion);
+            const guardedWebVariant = hasGuardedWeb
+              ? applyQ4OriginalMode(q.webChatPromptGuarded!)
+              : null;
 
             const displayWatch = (() => {
               if (!isQ4OriginalMode || !mc) return rawWatch;
@@ -434,7 +503,7 @@ export function Step03Stages({
                 : `AUFGABE / TESTFRAGE:\n${displayQuestion}\n\n---\nPASSENDE ${unitUpper}:\n\n${relevantTexts}`;
             const standaloneBundle = compactToCharLimit(
               rawStandaloneBundle,
-              MAX_SAFE_CLIPBOARD_CHARS
+              copyLimit
             );
 
             return (
@@ -446,13 +515,18 @@ export function Step03Stages({
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex min-w-0 items-baseline gap-2">
+                    <div className="flex min-w-0 flex-wrap items-center gap-2">
                       <span className="num-tabular shrink-0 font-mono text-xs font-bold text-brand-ink">
                         0{q.number}
                       </span>
                       <span className="text-xs font-semibold leading-snug text-muted-foreground">
                         {q.type}
                       </span>
+                      {hasGuardedWeb && activeStageIdx >= 1 && (
+                        <Badge variant="lime" className="text-[10px]">
+                          Stufe 2/3 Guardrail aktiv
+                        </Badge>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {toolMode === "web" && !useWebText && (
@@ -469,13 +543,23 @@ export function Step03Stages({
                         label={
                           toolMode === "web"
                             ? useWebText
-                              ? "Frage + Test-Ausschnitt"
+                              ? hasGuardedWeb && activeStageIdx >= 1
+                                ? "Frage + Test (Guardrail)"
+                                : "Frage + Test-Ausschnitt"
                               : "Nur Frage"
                             : "Kopieren"
                         }
                         variant={toolMode === "web" && !useWebText ? "outline" : "default"}
                         className="shrink-0"
                       />
+                      {hasGuardedWeb && activeStageIdx === 0 && guardedWebVariant && (
+                        <CopyButton
+                          text={guardedWebVariant}
+                          label="Mit Guardrail (Stufe 2)"
+                          variant="outline"
+                          className="shrink-0"
+                        />
+                      )}
                     </div>
                   </div>
 
@@ -487,6 +571,26 @@ export function Step03Stages({
                     <strong className="text-foreground">Worauf achten: </strong>
                     {renderInlineRichText(displayWatch)}
                   </p>
+
+                  {q.subtleTrapPrompt && (
+                    <div className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-amber-900 dark:text-amber-200">
+                          Subtile Nachhak-Falle (Sycophancy-Test)
+                        </span>
+                        <CopyButton
+                          text={q.subtleTrapPrompt}
+                          label="Nachhak-Falle kopieren"
+                          variant="outline"
+                          data-testid="copy-subtle-trap-btn"
+                          className="h-7 shrink-0 px-2.5 text-[11px]"
+                        />
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-foreground">
+                        {q.subtleTrapPrompt}
+                      </p>
+                    </div>
+                  )}
                 </div>
 
                 <div className="border-t pt-3">

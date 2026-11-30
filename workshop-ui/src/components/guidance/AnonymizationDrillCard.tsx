@@ -12,7 +12,7 @@ const ANONYMIZATION_RULE = [
   "Anonymisierungs-Regel vor jedem Chat-Input (Scrubbing the Data Room):",
   "1. Ersetze reale Firmen-, Kunden- und Personennamen durch Platzhalter ([BANK_A], [KUNDE_1], [PERSON_A]).",
   "2. Entferne IBANs, Konto-, Vertrags- und Ticketnummern ([IBAN_1], [VERTRAG_X]).",
-  "3. Skaliere sensible Euro-Beträge mit einem konstanten Faktor (z. B. × 0,73), damit Margen & YoY-Wachstum exakt erhalten bleiben.",
+  "3. Skaliere sensible Euro-Beträge lokal mit deinem eigenen geheimen Faktor (im Drill hier z. B. × 0,73), damit Margen & YoY-Wachstum exakt erhalten bleiben — den Faktor und die Zuordnungstabelle strikt lokal halten und NIEMALS in den Prompt schreiben.",
 ].join("\n");
 
 export function AnonymizationDrillCard({ isFinance }: AnonymizationDrillCardProps) {
@@ -45,7 +45,7 @@ export function AnonymizationDrillCard({ isFinance }: AnonymizationDrillCardProp
       `Mandant / Institut: ${name}`,
       `Konto-Referenz: ${iban}`,
       `${metricLabel} (2026): ${fmt(shownRevenue)} (Vorjahr: ${fmt(shownPrev)})`,
-      `Direkte Kosten (2026): ${fmt(shownCost)}${scaleNumbers ? "  [Faktor × 0,73]" : ""}`,
+      `Direkte Kosten (2026): ${fmt(shownCost)}${scaleNumbers ? "  (lokal verhältnis-erhaltend skaliert)" : ""}`,
     ].join("\n");
   }, [
     maskTokens,
@@ -119,7 +119,9 @@ export function AnonymizationDrillCard({ isFinance }: AnonymizationDrillCardProp
               : "bg-muted/40 text-foreground hover:bg-muted"
           }`}
         >
-          <span>{scaleNumbers ? "✓" : "2."} Ratio-Preserving Scaling (× 0,73)</span>
+          <span>
+            {scaleNumbers ? "✓" : "2."} Ratio-Preserving Scaling (lokal · Faktor geheim)
+          </span>
         </button>
       </div>
 
@@ -133,6 +135,11 @@ export function AnonymizationDrillCard({ isFinance }: AnonymizationDrillCardProp
           <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-foreground">
             {previewText}
           </pre>
+          <p className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-900 dark:text-amber-200">
+            <strong>Wichtig:</strong> Deinen eigenen Skalierungsfaktor und die Zuordnungstabelle
+            strikt lokal behalten — <strong>niemals</strong> in die Prompt-Vorschau oder den Chat
+            kopieren!
+          </p>
         </div>
 
         <div className="flex flex-col justify-between gap-2.5 rounded-xl border border-brand-lime/40 bg-secondary/25 p-3.5 lg:col-span-5">
@@ -142,8 +149,9 @@ export function AnonymizationDrillCard({ isFinance }: AnonymizationDrillCardProp
               <span>Ratio-Beweis (unverändert!)</span>
             </div>
             <p className="text-[11px] text-muted-foreground">
-              Auch mit Faktor <strong>{scaleNumbers ? "× 0,73" : "× 1,00"}</strong> bleiben alle
-              Verhältnisse exakt gleich:
+              Auch mit lokalem Faktor{" "}
+              <strong>{scaleNumbers ? "× 0,73 (Demo)" : "× 1,00"}</strong> bleiben alle Verhältnisse
+              exakt gleich — wähle in der Praxis deinen eigenen Faktor und halte ihn strikt lokal:
             </p>
           </div>
           <div className="grid grid-cols-2 gap-2 font-mono text-xs">

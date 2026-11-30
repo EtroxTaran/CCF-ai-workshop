@@ -22,7 +22,7 @@ Gilt verbindlich für das gesamte Projektteam, alle Test- und Dual-Write-Umgebun
 ## 2. Standard-Verfahren für KI- & Data-Room-Anonymisierung
 Müssen Dokumentauszüge oder Kennzahlentabellen für KI-gestützte Analysen außerhalb abgeschotteter Produktivsysteme aufbereitet werden, gilt das zweistufige **Data-Room-Scrubbing**:
 - **Token-Ersetzung:** Realnamen, Institutsnamen und Kontokennungen werden durch konsistente Platzhalter wie `[BANK_A]`, `[LEAD_OPS]` oder `[IBAN_MASK_01]` ersetzt.
-- **Verhältnis-erhaltende Zahlenskalierung:** Echte Euro-Beträge werden vor der Übergabe mit einem geheimen konstanten Faktor (z. B. `× 0,73`) skaliert, sodass Summen, Abweichungsprozente und Verhältnisse exakt prüfbar bleiben, absolute Geschäftszahlen jedoch geschützt sind.
+- **Verhältnis-erhaltende Zahlenskalierung:** Echte Euro-Beträge werden vor der Übergabe lokal mit einem persönlichen geheimen konstanten Faktor (z. B. `× 0,73` als lokales Rechenbeispiel) skaliert, sodass Summen, Abweichungsprozente und Verhältnisse exakt prüfbar bleiben, absolute Geschäftszahlen jedoch geschützt sind. **Wichtig:** Der gewählte Skalierungsfaktor bleibt strikt lokal und darf niemals in den KI-Prompt oder Chat eingefügt werden.
 
 ## 3. Abnahme & Schutz vor Prompt-Injection
 - **Freigabe vor Cutover:** **S. Kramer** prüft und genehmigt alle synthetischen Testdatensätze spätestens am **Tag -21** vor dem Go-Live am **15.10.2026** ([[migrationsplan-phase1]], Risiko **R-03** im [[risikoregister-q3]]).

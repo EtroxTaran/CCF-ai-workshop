@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useState } from "react";
-import { CheckCircle2, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -98,7 +98,23 @@ function defaultTrapQuestionForRole(role?: TransferBridgeRole): string {
   return "Welche konkreten Euro-Beträge und Freigabefristen gelten für das nicht dokumentierte Sonderpaket?";
 }
 
+export interface ByouRuleBuilderDraft {
+  ruleFormat: RulebookFormat;
+  formatManuallyChosen: boolean;
+  selectedRoleId: string;
+  taskGoal: string;
+  selectedRiskId: string;
+  customGap: string;
+  customRule: string;
+  compoundRuleEnabled: boolean;
+  goalEditedByUser: boolean;
+  customRuleEditedByUser: boolean;
+  gapEditedByUser: boolean;
+  confirmed: boolean;
+}
+
 export interface ByouRuleBuilderProps {
+  moduleId?: string;
   rolePresets: TransferBridgeRole[];
   toolMode?: ToolMode;
   onCopyOutput?: () => void;
@@ -112,16 +128,39 @@ export interface ByouRuleBuilderProps {
 }
 
 export function ByouRuleBuilder({
+  moduleId = "default",
   rolePresets,
   toolMode,
   onCopyOutput,
   onRulebookChange,
 }: ByouRuleBuilderProps) {
   const uid = useId();
-  const [ruleFormat, setRuleFormat] = useState<RulebookFormat>(() =>
-    defaultFormatForToolMode(toolMode)
+  const storageKey = `v7-byou-builder-v1:${moduleId || "default"}`;
+  const defaultRoleId = rolePresets[0]?.id || "custom";
+  const defaultRiskId = "facts";
+  const defaultFormat = defaultFormatForToolMode(toolMode);
+
+  const [initialDraft] = useState<{ draft: Partial<ByouRuleBuilderDraft>; hasSaved: boolean }>(
+    () => {
+      if (typeof window === "undefined") return { draft: {}, hasSaved: false };
+      try {
+        const raw = localStorage.getItem(storageKey);
+        if (!raw) return { draft: {}, hasSaved: false };
+        const parsed = JSON.parse(raw) as Partial<ByouRuleBuilderDraft>;
+        return { draft: parsed && typeof parsed === "object" ? parsed : {}, hasSaved: true };
+      } catch {
+        return { draft: {}, hasSaved: false };
+      }
+    }
   );
-  const [formatManuallyChosen, setFormatManuallyChosen] = useState(false);
+
+  const [hasInteracted, setHasInteracted] = useState(initialDraft.hasSaved);
+  const [ruleFormat, setRuleFormat] = useState<RulebookFormat>(
+    () => initialDraft.draft.ruleFormat || defaultFormat
+  );
+  const [formatManuallyChosen, setFormatManuallyChosen] = useState<boolean>(() =>
+    Boolean(initialDraft.draft.formatManuallyChosen)
+  );
 
   useEffect(() => {
     if (!formatManuallyChosen && toolMode) {
@@ -129,32 +168,101 @@ export function ByouRuleBuilder({
     }
   }, [toolMode, formatManuallyChosen]);
 
-  const [selectedRoleId, setSelectedRoleId] = useState<string>(rolePresets[0]?.id || "custom");
-  const [taskGoal, setTaskGoal] = useState<string>(() =>
-    formatTaskGoal(rolePresets[0]?.ccfUseCase)
+  const [selectedRoleId, setSelectedRoleId] = useState<string>(
+    () => initialDraft.draft.selectedRoleId || defaultRoleId
   );
-  const [selectedRiskId, setSelectedRiskId] = useState<string>("facts");
-  const [customGap, setCustomGap] = useState<string>(() =>
-    defaultTrapQuestionForRole(rolePresets[0])
+  const [taskGoal, setTaskGoal] = useState<string>(
+    () => initialDraft.draft.taskGoal ?? formatTaskGoal(rolePresets[0]?.ccfUseCase)
   );
-  const [customRule, setCustomRule] = useState<string>("");
-  const [compoundRuleEnabled, setCompoundRuleEnabled] = useState<boolean>(false);
-  const [goalEditedByUser, setGoalEditedByUser] = useState(false);
-  const [customRuleEditedByUser, setCustomRuleEditedByUser] = useState(false);
-  const [gapEditedByUser, setGapEditedByUser] = useState(false);
-  const [confirmed, setConfirmed] = useState(false);
+  const [selectedRiskId, setSelectedRiskId] = useState<string>(
+    () => initialDraft.draft.selectedRiskId || defaultRiskId
+  );
+  const [customGap, setCustomGap] = useState<string>(
+    () => initialDraft.draft.customGap ?? defaultTrapQuestionForRole(rolePresets[0])
+  );
+  const [customRule, setCustomRule] = useState<string>(() => initialDraft.draft.customRule ?? "");
+  const [compoundRuleEnabled, setCompoundRuleEnabled] = useState<boolean>(() =>
+    Boolean(initialDraft.draft.compoundRuleEnabled)
+  );
+  const [goalEditedByUser, setGoalEditedByUser] = useState<boolean>(() =>
+    Boolean(initialDraft.draft.goalEditedByUser)
+  );
+  const [customRuleEditedByUser, setCustomRuleEditedByUser] = useState<boolean>(() =>
+    Boolean(initialDraft.draft.customRuleEditedByUser)
+  );
+  const [gapEditedByUser, setGapEditedByUser] = useState<boolean>(() =>
+    Boolean(initialDraft.draft.gapEditedByUser)
+  );
+  const [confirmed, setConfirmed] = useState<boolean>(() => Boolean(initialDraft.draft.confirmed));
 
+  const roleCustomized = selectedRoleId !== defaultRoleId;
+  const riskCustomized = selectedRiskId !== defaultRiskId;
+  const formatCustomized = formatManuallyChosen && ruleFormat !== defaultFormat;
   const hasCustomizedDomain =
-    goalEditedByUser || customRuleEditedByUser || gapEditedByUser || compoundRuleEnabled;
+    goalEditedByUser ||
+    customRuleEditedByUser ||
+    gapEditedByUser ||
+    compoundRuleEnabled ||
+    roleCustomized ||
+    riskCustomized ||
+    formatCustomized;
 
   const selectedRole = rolePresets.find((r) => r.id === selectedRoleId) || rolePresets[0];
   const selectedRisk = RISK_TEMPLATES.find((r) => r.id === selectedRiskId) || RISK_TEMPLATES[0];
   const activeFormatMeta =
     FORMAT_OPTIONS.find((f) => f.id === ruleFormat) || FORMAT_OPTIONS[0];
+  const isNonTechRole =
+    /office|assistenz|orga|pmo|projekt|kunden|account|vertrieb|sales|hr|compliance/i.test(
+      `${selectedRole?.id || ""} ${selectedRole?.title || ""} ${selectedRole?.roles || ""}`
+    );
+
+  useEffect(() => {
+    if (!hasInteracted) return;
+    try {
+      const payload: ByouRuleBuilderDraft = {
+        ruleFormat,
+        formatManuallyChosen,
+        selectedRoleId,
+        taskGoal,
+        selectedRiskId,
+        customGap,
+        customRule,
+        compoundRuleEnabled,
+        goalEditedByUser,
+        customRuleEditedByUser,
+        gapEditedByUser,
+        confirmed,
+      };
+      localStorage.setItem(storageKey, JSON.stringify(payload));
+    } catch {
+      // ignore localStorage errors
+    }
+  }, [
+    hasInteracted,
+    storageKey,
+    ruleFormat,
+    formatManuallyChosen,
+    selectedRoleId,
+    taskGoal,
+    selectedRiskId,
+    customGap,
+    customRule,
+    compoundRuleEnabled,
+    goalEditedByUser,
+    customRuleEditedByUser,
+    gapEditedByUser,
+    confirmed,
+  ]);
 
   const generatedAgentsMd = useMemo(() => {
     const roleLabel = selectedRole?.roles || "Mein Arbeitsbereich";
     const goalText = taskGoal.trim() || "Unterlagen präzise und belegt auswerten.";
+    const citationLine =
+      ruleFormat === "custom-instructions" || isNonTechRole
+        ? "2. Belege jede Aussage mit dem exakten Dokumenttitel bzw. Dateinamen (z. B. Quartalsbericht.pdf oder datei.md)."
+        : ruleFormat === "ide-rules"
+          ? "2. Belege jede Aussage mit dem exakten Workspace-Dateinamen (datei.md)."
+          : "2. Belege jede Aussage mit dem exakten Dateinamen (datei.md).";
     const extraRules: string[] = [];
     if (customRule.trim()) {
       extraRules.push(`4. Team-Zusatzregel: ${customRule.trim()}`);
@@ -172,7 +280,7 @@ export function ByouRuleBuilder({
         "",
         "Verbindliche Leitplanken für Assistant / Knowledge Folder:",
         `1. ${selectedRisk.rule}`,
-        "2. Belege jede Aussage mit dem Dateinamen der Wissensdatei (z. B. datei.md).",
+        citationLine,
         "3. Kein allgemeines Vorwissen beimischen; fehlende Angaben zwingend mit „[Nicht in Quelle]“ markieren.",
         ...extraRules,
       ].join("\n");
@@ -185,7 +293,7 @@ export function ByouRuleBuilder({
         "",
         "## Editor- & Agent-Leitplanken",
         `1. ${selectedRisk.rule}`,
-        "2. Belege jede Aussage mit dem exakten Workspace-Dateinamen (datei.md).",
+        citationLine,
         "3. Keine Vermutungen aus Modell-Vorwissen; Lücken zwingend mit „[Nicht in Quelle]“ markieren.",
         ...extraRules,
       ].join("\n");
@@ -197,7 +305,7 @@ export function ByouRuleBuilder({
       "",
       "## Verbindliche Leitplanken",
       `1. ${selectedRisk.rule}`,
-      "2. Belege jede Aussage mit dem exakten Dateinamen (datei.md).",
+      citationLine,
       "3. Kein allgemeines Vorwissen beimischen; Lücken zwingend mit „[Nicht in Quelle]“ markieren.",
       ...extraRules,
     ].join("\n");
@@ -209,6 +317,7 @@ export function ByouRuleBuilder({
     activeFormatMeta.label,
     customRule,
     compoundRuleEnabled,
+    isNonTechRole,
   ]);
 
   const ruleValidation = useMemo(
@@ -216,20 +325,21 @@ export function ByouRuleBuilder({
     [generatedAgentsMd, customGap, ruleFormat]
   );
 
+  const canConfirm = hasCustomizedDomain && ruleValidation.passed;
+  const effectiveConfirmed = confirmed && canConfirm;
+
   useEffect(() => {
     onRulebookChange?.({
       agentsMd: generatedAgentsMd,
       trapQuestion: customGap,
-      passed: ruleValidation.passed && confirmed && hasCustomizedDomain,
+      passed: effectiveConfirmed,
       format: ruleFormat,
       formatLabel: activeFormatMeta.label,
     });
   }, [
     generatedAgentsMd,
     customGap,
-    ruleValidation.passed,
-    confirmed,
-    hasCustomizedDomain,
+    effectiveConfirmed,
     ruleFormat,
     activeFormatMeta.label,
     onRulebookChange,
@@ -298,6 +408,7 @@ export function ByouRuleBuilder({
                 aria-pressed={active}
                 data-testid={`byou-format-${opt.id}`}
                 onClick={() => {
+                  setHasInteracted(true);
                   setFormatManuallyChosen(true);
                   setRuleFormat(opt.id);
                 }}
@@ -323,6 +434,7 @@ export function ByouRuleBuilder({
             id={`${uid}-role`}
             value={selectedRoleId}
             onChange={(e) => {
+              setHasInteracted(true);
               const nextId = e.target.value;
               setSelectedRoleId(nextId);
               const found = rolePresets.find((r) => r.id === nextId);
@@ -353,6 +465,7 @@ export function ByouRuleBuilder({
             id={`${uid}-risk`}
             value={selectedRiskId}
             onChange={(e) => {
+              setHasInteracted(true);
               setSelectedRiskId(e.target.value);
             }}
             className="h-9 w-full rounded-lg border bg-background px-2.5 text-xs text-foreground"
@@ -373,6 +486,7 @@ export function ByouRuleBuilder({
             id={`${uid}-gap`}
             value={customGap}
             onChange={(e) => {
+              setHasInteracted(true);
               setCustomGap(e.target.value);
               setGapEditedByUser(true);
             }}
@@ -391,6 +505,7 @@ export function ByouRuleBuilder({
             id={`${uid}-goal`}
             value={taskGoal}
             onChange={(e) => {
+              setHasInteracted(true);
               setTaskGoal(e.target.value);
               setGoalEditedByUser(true);
             }}
@@ -408,6 +523,7 @@ export function ByouRuleBuilder({
             data-testid="byou-custom-rule"
             value={customRule}
             onChange={(e) => {
+              setHasInteracted(true);
               setCustomRule(e.target.value);
               setCustomRuleEditedByUser(e.target.value.trim().length > 0);
             }}
@@ -429,7 +545,10 @@ export function ByouRuleBuilder({
           type="button"
           data-testid="byou-compound-toggle"
           aria-pressed={compoundRuleEnabled}
-          onClick={() => setCompoundRuleEnabled((prev) => !prev)}
+          onClick={() => {
+            setHasInteracted(true);
+            setCompoundRuleEnabled((prev) => !prev);
+          }}
           className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
             compoundRuleEnabled
               ? "border-brand-lime bg-brand-lime text-brand-obsidian"
@@ -453,7 +572,8 @@ export function ByouRuleBuilder({
               label="Regel kopieren"
               variant="default"
               onCopy={() => {
-                if (hasCustomizedDomain) {
+                if (canConfirm) {
+                  setHasInteracted(true);
                   setConfirmed(true);
                   onCopyOutput?.();
                 }
@@ -478,7 +598,8 @@ export function ByouRuleBuilder({
               label="Test komplett kopieren"
               variant="secondary"
               onCopy={() => {
-                if (hasCustomizedDomain) {
+                if (canConfirm) {
+                  setHasInteracted(true);
                   setConfirmed(true);
                   onCopyOutput?.();
                 }
@@ -492,22 +613,64 @@ export function ByouRuleBuilder({
         </div>
       </div>
 
+      {/* 4-Pillar Status + Failing Pillars / Next Step Tip */}
+      <div
+        data-testid="byou-pillars-status"
+        className={`space-y-2 rounded-xl border p-3.5 text-xs ${
+          ruleValidation.passed
+            ? "border-emerald-500/35 bg-emerald-500/5"
+            : "border-amber-500/45 bg-amber-500/10"
+        }`}
+      >
+        <div className="grid gap-1.5 sm:grid-cols-2">
+          {ruleValidation.checks.map((chk) => (
+            <div
+              key={chk.id}
+              className={`flex items-start gap-1.5 rounded-lg border bg-card/85 px-2.5 py-1.5 text-[11px] ${
+                chk.passed ? "border-emerald-500/30" : "border-rose-500/45"
+              }`}
+            >
+              {chk.passed ? (
+                <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+              ) : (
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-600" />
+              )}
+              <div className="min-w-0">
+                <div className="font-semibold text-foreground">{chk.label}</div>
+                {!chk.passed && (
+                  <div className="text-[10px] text-rose-800 dark:text-rose-200">{chk.detail}</div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+        {!ruleValidation.passed && ruleValidation.nextStepTip && (
+          <div className="rounded-lg border border-amber-500/40 bg-card px-3 py-1.5 text-[11px] text-foreground">
+            <strong className="text-amber-800 dark:text-amber-300">Nächster Schritt: </strong>
+            <span>{ruleValidation.nextStepTip}</span>
+          </div>
+        )}
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/25 px-3.5 py-2.5 text-xs">
         <span className="text-muted-foreground">
-          {confirmed && hasCustomizedDomain && ruleValidation.passed
+          {effectiveConfirmed
             ? "Hausregel bestätigt — für Nachweis 6 und Takeaway-Export aktiv."
-            : !hasCustomizedDomain
-              ? "Passe mindestens 1 Feld (Scope/Aufgabe, Zusatz-Leitplanke oder eigene Fangfrage) an oder aktiviere „Compound-Regel aus heutigem Fehler“, um Nachweis 6 freizuschalten."
-              : "Anpassung erkannt — klicke jetzt auf „Hausregel für Nachweis 6 übernehmen“."}
+            : !ruleValidation.passed
+              ? `Noch ${ruleValidation.score}/${ruleValidation.maxScore} Säulen erfüllt — bitte erst alle 4 Leitplanken oben vervollständigen.`
+              : !hasCustomizedDomain
+                ? "Passe mindestens 1 Feld (Bereich/Risiko, Format, Scope/Aufgabe, Zusatz-Leitplanke oder Fangfrage) an oder aktiviere „Compound-Regel“, um Nachweis 6 freizuschalten."
+                : "4/4 Leitplanken & Anpassung erkannt — klicke jetzt auf „Hausregel für Nachweis 6 übernehmen“."}
         </span>
         <Button
           type="button"
           size="sm"
-          disabled={!hasCustomizedDomain}
-          variant={confirmed && hasCustomizedDomain ? "secondary" : "default"}
+          disabled={!canConfirm}
+          variant={effectiveConfirmed ? "secondary" : "default"}
           data-testid="byou-confirm-btn"
           onClick={() => {
-            if (hasCustomizedDomain) {
+            if (canConfirm) {
+              setHasInteracted(true);
               setConfirmed(true);
               onCopyOutput?.();
             }
@@ -515,7 +678,7 @@ export function ByouRuleBuilder({
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
           <span>
-            {confirmed && hasCustomizedDomain
+            {effectiveConfirmed
               ? "Für Nachweis 6 übernommen"
               : "Hausregel für Nachweis 6 übernehmen"}
           </span>

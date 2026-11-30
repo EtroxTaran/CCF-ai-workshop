@@ -17,53 +17,56 @@ export function McpConfigTabs({
   toolMode,
   isSyntheticData,
 }: McpConfigTabsProps) {
+  const stufe3Depth = stageFolders.stufe3.split("/").filter(Boolean).length || 1;
+  const stufe3RelPrefix = "../".repeat(stufe3Depth);
+
   const configs = [
     {
       id: "claude",
       kind: "repo" as const,
-      path: `.mcp.json (im Root & ${stageFolders.stufe3})`,
+      path: `.mcp.json (Root: ./mcp-server/server.mjs · ${stageFolders.stufe3}/: ${stufe3RelPrefix}mcp-server/server.mjs)`,
       code: mcpConfigs.claudeCode,
     },
     {
       id: "claudeDesktop",
       kind: "user-placeholder" as const,
-      path: "%APPDATA%\\Claude\\claude_desktop_config.json (Win) · ~/Library/Application Support/Claude/claude_desktop_config.json (macOS) · ~/.config/Claude/claude_desktop_config.json (Linux)",
+      path: "%APPDATA%\\Claude\\claude_desktop_config.json (oder Windows MSIX/Store-AppData) · ~/Library/Application Support/Claude/claude_desktop_config.json (macOS) · ~/.config/Claude/claude_desktop_config.json (Linux)",
       code: mcpConfigs.claudeDesktop || mcpConfigs.claudeCode,
     },
     {
       id: "opencode",
       kind: "repo" as const,
-      path: `opencode.json (Root, ${stageFolders.stufe3} oder ~/.config/opencode/opencode.json)`,
+      path: `opencode.json (Root: ./mcp-server/server.mjs · ${stageFolders.stufe3}/: ${stufe3RelPrefix}mcp-server/server.mjs · User: ~/.config/opencode/opencode.json)`,
       code: mcpConfigs.openCode,
     },
     {
       id: "gemini",
       kind: "repo" as const,
-      path: `.gemini/settings.json (Root, ${stageFolders.stufe3} oder ~/.gemini/settings.json)`,
+      path: `.gemini/settings.json (Root: ./mcp-server/server.mjs · ${stageFolders.stufe3}/: ${stufe3RelPrefix}mcp-server/server.mjs · User: ~/.gemini/settings.json)`,
       code: mcpConfigs.geminiCli,
     },
     {
       id: "antigravity",
       kind: "user-placeholder" as const,
-      path: "~/.gemini/config/mcp_config.json (UI: Additional Options (...) > MCP Servers)",
+      path: `Projekt: ${stageFolders.stufe3}/.agents/mcp_config.json (${stufe3RelPrefix}mcp-server/server.mjs) · User: ~/.gemini/config/mcp_config.json (UI: Additional Options (...) > MCP Servers)`,
       code: mcpConfigs.antigravity || mcpConfigs.claudeCode,
     },
     {
       id: "codex",
       kind: "repo" as const,
-      path: `.codex/config.toml (Root, ${stageFolders.stufe3} oder ~/.codex/config.toml)`,
+      path: `.codex/config.toml (Root: ./mcp-server/server.mjs · ${stageFolders.stufe3}/: ${stufe3RelPrefix}mcp-server/server.mjs · User: ~/.codex/config.toml)`,
       code: mcpConfigs.codex,
     },
     {
       id: "vscode",
       kind: "repo" as const,
-      path: `.vscode/mcp.json (im Root & ${stageFolders.stufe3})`,
+      path: `.vscode/mcp.json (Root: \${workspaceFolder}/mcp-server/server.mjs · ${stageFolders.stufe3}/: \${workspaceFolder}/${stufe3RelPrefix}mcp-server/server.mjs)`,
       code: mcpConfigs.vscode,
     },
     {
       id: "cursor",
       kind: "repo" as const,
-      path: `.cursor/mcp.json (Root, ${stageFolders.stufe3} oder ~/.cursor/mcp.json)`,
+      path: `.cursor/mcp.json (Root: \${workspaceFolder}/mcp-server/server.mjs · ${stageFolders.stufe3}/: \${workspaceFolder}/${stufe3RelPrefix}mcp-server/server.mjs · User: ~/.cursor/mcp.json)`,
       code: mcpConfigs.cursor,
     },
     {
@@ -75,8 +78,8 @@ export function McpConfigTabs({
     {
       id: "setup",
       kind: "setup" as const,
-      path: "Terminal (schreibt absolute Pfade sicher in User-Config für alle 9 Clients)",
-      code: `${mcpConfigs.setupCommand}\n# Produktiv schreiben:\n${mcpConfigs.applyUserCommand}`,
+      path: "Terminal (schreibt absolute Pfade sicher in User-Config für alle 9 Clients; inkl. Windows MSIX-Erkennung & --node-bin execPath für macOS GUI-Apps)",
+      code: `${mcpConfigs.setupCommand}\n# Produktiv schreiben:\n${mcpConfigs.applyUserCommand}\n# macOS GUI-Apps (Claude Desktop, Antigravity, Windsurf, Cursor ohne Homebrew-$PATH):\nnode mcp-server/setup-client.mjs --client all --scope user --node-bin execPath\n# Später sauber entfernen:\nnode mcp-server/setup-client.mjs --client all --scope user --remove`,
     },
   ];
 
@@ -164,16 +167,19 @@ export function McpConfigTabs({
             {cfg.kind === "user-placeholder" && (
               <p className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
                 Hinweis: <code>/ABSOLUTE/PATH/TO/...</code> ist ein Platzhalter. Am schnellsten
-                erzeugt der Tab <strong>Setup-CLI</strong> diese User-Konfig mit deinem echten
-                lokalen Pfad automatisch.
+                erzeugt der Tab <strong>Setup-CLI</strong> diese User-Konfig automatisch (auf
+                macOS für GUI-Apps wie Claude Desktop, Antigravity, Windsurf &amp; Cursor am besten
+                mit <code>--node-bin execPath</code>, da GUI-Apps oft kein Homebrew-<code>$PATH</code>{" "}
+                erben; unter Windows inkl. automatischer MSIX/Store-Erkennung für Claude Desktop;
+                zum Entfernen <code>--remove</code> / <code>--uninstall</code> nutzen).
               </p>
             )}
             {cfg.kind === "repo" && (
               <p className="rounded-lg border bg-muted/30 px-3 py-2 text-[11px] text-muted-foreground">
-                Pfad-Hinweis: Im Repository-Root zeigt die Vorkonfig auf{" "}
-                <code>./mcp-server/server.mjs</code>; beim Öffnen eines Unterordners (
-                <code>{stageFolders.stufe3}/</code>) auf den relativen Pfad zum Root (
-                <code>../</code> bzw. <code>../../mcp-server/server.mjs</code>).
+                Pfad-Hinweis: Das Snippet unten zeigt die <strong>Repository-Root</strong>-Konfig (
+                <code>./mcp-server/server.mjs</code>). Die eingecheckte Unterordner-Konfig in{" "}
+                <code>{stageFolders.stufe3}/</code> zeigt automatisch mit dem relativen Pfad{" "}
+                <code>{stufe3RelPrefix}mcp-server/server.mjs</code> auf den Root.
               </p>
             )}
             <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-xl border bg-muted/40 p-3.5 font-mono text-xs">

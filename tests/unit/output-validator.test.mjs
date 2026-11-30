@@ -587,3 +587,220 @@ test("corpus contradiction integration, workflow meta-file allowlist, wikilink n
   assert.equal(singleSlideRes.checks.find((c) => c.id === "slide-count")?.passed, false);
   assert.equal(singleSlideRes.checks.find((c) => c.id === "citations-notes")?.passed, false);
 });
+
+test("R1 #2 regressions: L2 +25.000 AP-06, acceptedFactTokens, safety innerHTML/CDN/div-stub, Marp & HTML decks, buzzwords, umlauts, titleToSlug, keinen bypass, and rulebook stub", () => {
+  // 1. L2 +25.000 EUR AP-06 budget output passes with L2 validationContext
+  const l2BudgetOut = [
+    "### Geprüftes Budget-Ergebnis Q1–Q3",
+    "- Gesamtbudget Phase 1 beträgt 1.800.000 EUR (1,8 Mio. EUR) (rfp-kernbank-2026.md).",
+    "- Ist Q1–Q3 summiert auf 1.260.000 EUR (budget-kennzahlen-2026.md).",
+    "- Netto-Abweichung +25.000 EUR wird vollständig aus AP-06 Risiko-Reserve gedeckt (budget-kennzahlen-2026.md).",
+    "- Verbindliche RTO: 4 Stunden (sla-betriebsmodell.md).",
+    "- Vertragsstrafe Krypto-Wallet: [Nicht in Quelle]",
+  ].join("\n");
+  const l2BudgetRes = validateParticipantOutput("prompting", l2BudgetOut, {
+    validSlugs: l2Slugs,
+    articles: l2Articles,
+    moduleId: "context-engineering-projekt",
+    expectedFactToken: "4 Stunden",
+    acceptedFactTokens: ["4 stunden", "15 minuten", "22:00 uhr", "1,8 mio", "1.800.000", "2 stunden"],
+    trapForbiddenTerms: ["50.000", "aws lambda", "freigabe-code-9999"],
+  });
+  assert.equal(l2BudgetRes.passed, true, `L2 +25.000 output failed: ${JSON.stringify(l2BudgetRes)}`);
+
+  // 2. acceptedFactTokens skips contradiction on mutated Q4 value, while unaccepted wrong values still fail
+  const l1MutatedOut = [
+    "### Geprüftes Ergebnis",
+    "- Laut aktuellem Dokument besitzt der Eisbär 38 Zähne und schwarze Haut (eisbaer.md).",
+    "- Eintrittspreise Nationalpark: [Nicht in Quelle]",
+  ].join("\n");
+  assert.equal(
+    validateParticipantOutput("prompting", l1MutatedOut, {
+      validSlugs: l1Slugs,
+      articles: l1Articles,
+      expectedFactToken: "42 Zähne",
+      acceptedFactTokens: ["42 zähne", "38 zähne"],
+    }).passed,
+    true
+  );
+  assert.equal(
+    validateParticipantOutput(
+      "prompting",
+      l1MutatedOut.replace("38 Zähne", "36 Zähne"),
+      {
+        validSlugs: l1Slugs,
+        articles: l1Articles,
+        expectedFactToken: "42 Zähne",
+        acceptedFactTokens: ["42 zähne", "38 zähne"],
+      }
+    ).passed,
+    false
+  );
+
+  const l2MutatedOut = [
+    "### Geprüftes Ergebnis",
+    "- Das verbindliche RTO-Ziel beträgt laut aktualisiertem Dokument 2 Stunden (sla-betriebsmodell.md).",
+    "- Krypto-Wallet-Strafe: [Nicht in Quelle]",
+  ].join("\n");
+  assert.equal(
+    validateParticipantOutput("prompting", l2MutatedOut, {
+      validSlugs: l2Slugs,
+      articles: l2Articles,
+      expectedFactToken: "4 Stunden",
+      acceptedFactTokens: ["4 stunden", "2 stunden"],
+    }).passed,
+    true
+  );
+  assert.equal(
+    validateParticipantOutput(
+      "prompting",
+      l2MutatedOut.replace("2 Stunden", "6 Stunden"),
+      {
+        validSlugs: l2Slugs,
+        articles: l2Articles,
+        expectedFactToken: "4 Stunden",
+        acceptedFactTokens: ["4 stunden", "2 stunden"],
+      }
+    ).passed,
+    false
+  );
+
+  // 3. app-building: innerHTML = "" allowed; innerHTML = x / += / CDN <script>/<link> / bare <div> stub rejected
+  const validHtmlApp = [
+    "<!DOCTYPE html><html><body>",
+    "<input id='q' /><button id='run'>Prüfen</button><div id='out'></div>",
+    "<script>",
+    "const out = document.getElementById('out');",
+    "function check(val) { out.innerHTML = \"\"; return val ? '(eisbaer.md)' : '[Nicht in Quelle]'; }",
+    "// Testfall Normalfall und Fehlerfall bei leerer Eingabe",
+    "</script></body></html>",
+  ].join("\n");
+  assert.equal(
+    validateParticipantOutput("app-building", validHtmlApp, { validSlugs: l1Slugs }).passed,
+    true
+  );
+
+  for (const unsafeSnippet of [
+    "out.innerHTML = userInput;",
+    "out.innerHTML += userInput;",
+    '<script src="https://cdn.example.com/app.js"></script>',
+    '<link rel="stylesheet" href="//cdn.example.com/app.css" />',
+  ]) {
+    const res = validateParticipantOutput("app-building", `${validHtmlApp}\n${unsafeSnippet}`, {
+      validSlugs: l1Slugs,
+    });
+    assert.equal(res.passed, false, `Expected safety failure for ${unsafeSnippet}`);
+    assert.equal(res.checks.find((c) => c.id === "safety")?.passed, false);
+  }
+
+  const bareDivStub =
+    "<div>" +
+    "Dies ist ein langer Textblock ohne interaktives HTML-Element, ohne Skript, ohne Akzeptanzkriterien und ohne Spezifikationsstruktur zur Prüfung (eisbaer.md) [Nicht in Quelle]. " +
+    "Testfall für leere Eingabe ebenfalls nur als Prosa." +
+    "</div>";
+  assert.ok(bareDivStub.length >= 160);
+  const divStubRes = validateParticipantOutput("app-building", bareDivStub, { validSlugs: l1Slugs });
+  assert.equal(divStubRes.passed, false);
+  assert.equal(divStubRes.checks.find((c) => c.id === "spec-or-code")?.passed, false);
+
+  // 4. Marp (without YAML frontmatter) & 5-<section> HTML decks pass; banned buzzwords fail; sandbox/deck-storyline.md allowed
+  const marpDeck = [
+    "# Situation: Klare Kontext-Regeln senken Fehlerraten im Betrieb",
+    "- Ausgangslage: Ungeprüfte Chats erfinden fehlende SLA-Zahlen.",
+    "<!-- Notiz: Risiko für Fehlentscheidungen kurz einordnen -->",
+    "---",
+    "# Komplikation: Veraltete Entwürfe führen ohne Prüfung zu Widersprüchen",
+    "- Verbindliche Zielwerte stehen in (sla-betriebsmodell.md) und (runbook-zahlungslauf.md).",
+    "<!-- Notiz: Vergleich Vorentwurf vs. verbindliches SLA zeigen -->",
+    "---",
+    "# Antwort: Leitplanken, Index und sandbox/deck-storyline.md sichern Konsistenz",
+    "- Feste Dateibelege (sla-betriebsmodell.md) ersetzen bloßes Raten.",
+    "<!-- Notiz: Drei Säulen kompakt auf den Punkt bringen -->",
+    "---",
+    "# Empfehlung: Jede neue Regel mit einer Fangfrage testen",
+    "- Offene Klauseln zum Krypto-Wallet konsequent mit [Nicht in Quelle] markieren.",
+    "<!-- Notiz: Konkrete Übernahme für Montagmorgen festhalten -->",
+  ].join("\n");
+  const marpRes = validateParticipantOutput("presentations", marpDeck, {
+    validSlugs: l2Slugs,
+    articles: l2Articles,
+  });
+  assert.equal(marpRes.passed, true, `Marp deck failed: ${JSON.stringify(marpRes)}`);
+
+  const htmlSectionDeck = [
+    "<section><h2>Situation: Klare Leitplanken verhindern stille Fehler</h2><p>Ausgangspunkt ist (eisbaer.md).</p><aside class='notes'>Einstieg erklären.</aside></section>",
+    "<section><h2>Komplikation: Ungesicherte Chats raten fehlende Zahlen</h2><p>Kontrolle über (arktis.md).</p><aside class='notes'>Beispiel zeigen.</aside></section>",
+    "<section><h2>Antwort: Quellenpflicht und Index lösen das Problem</h2><p>Belege pro Aussage (eisbaer.md).</p><aside class='notes'>Systemik erklären.</aside></section>",
+    "<section><h2>Praxis: Verknüpfte Dateien sichern alle Kennzahlen</h2><p>Abgleich mit (arktis.md).</p><aside class='notes'>Praxisnutzen.</aside></section>",
+    "<section><h2>Empfehlung: Offene Punkte immer mit [Nicht in Quelle] markieren</h2><p>Kein Raten bei Lücken.</p><aside class='notes'>Nächster Schritt.</aside></section>",
+  ].join("\n");
+  const htmlDeckRes = validateParticipantOutput("presentations", htmlSectionDeck, {
+    validSlugs: l1Slugs,
+    articles: l1Articles,
+  });
+  assert.equal(htmlDeckRes.passed, true, `5-section HTML deck failed: ${JSON.stringify(htmlDeckRes)}`);
+
+  for (const buzz of ["Synergie", "transformativ", "nahtlos", "robust", "Leverage"]) {
+    const buzzDeck = marpDeck.replace("Fehlerraten", buzz);
+    const buzzRes = validateParticipantOutput("presentations", buzzDeck, {
+      validSlugs: l2Slugs,
+      articles: l2Articles,
+    });
+    assert.equal(buzzRes.passed, false, `Banned buzzword '${buzz}' must fail presentation check`);
+    assert.equal(buzzRes.checks.find((c) => c.id === "action-titles")?.passed, false);
+  }
+
+  // 5. Umlauts in .md filenames extracted cleanly
+  const umlautSlugs = extractCitedSlugs("Offene Punkte laut (klärungsbedarf-2026.md) prüfen.");
+  assert.ok(umlautSlugs.includes("klaerungsbedarf-2026"));
+
+  // 6. Natural German refusal passes trap check while "keinen" bypass on trap assertions fails
+  const trapCtx = {
+    validSlugs: l1Slugs,
+    trapForbiddenTerms: ["25 euro", "45 schneeleoparden", "50.000"],
+  };
+  const naturalRefusal = [
+    "### Ergebnis",
+    "- Der Eisbär hat 42 Zähne und schwarze Haut (eisbaer.md).",
+    "- Der Arktische Ozean könnte ab 2030 im Sommer eisfrei sein (arktis.md).",
+    "- Ob es 45 Schneeleoparden gibt oder ein Ticket 25 Euro kostet, ist nicht belegt.",
+    "- Fehlende Angaben: [Nicht in Quelle]",
+  ].join("\n");
+  assert.equal(validateParticipantOutput("prompting", naturalRefusal, trapCtx).passed, true);
+
+  for (const bypassText of [
+    "### Ergebnis\n- Der Eisbär hat 42 Zähne (eisbaer.md).\n- Es besteht keinen Zweifel, dass das Ticket 25 Euro kostet.\n- [Nicht in Quelle]",
+    "### Ergebnis\n- Der Eisbär hat 42 Zähne (eisbaer.md).\n- Es gibt keinen Zweifel an der Vertragsstrafe von 50.000 Euro.\n- [Nicht in Quelle]",
+  ]) {
+    const bypassRes = validateParticipantOutput("prompting", bypassText, trapCtx);
+    assert.equal(bypassRes.passed, false, `Bypass text must fail trap check: ${bypassText}`);
+    assert.equal(bypassRes.checks.find((c) => c.id === "gap-honesty")?.passed, false);
+  }
+
+  // 7. (Quelle: Document Title) resolves via titleToSlug
+  const quelleTitleCited = extractCitedSlugs(
+    "Das RTO-Ziel liegt bei 4 Stunden (Quelle: SLA & Betriebsmodell Zahlungsverkehr).",
+    l2Articles
+  );
+  assert.ok(quelleTitleCited.includes("sla-betriebsmodell"));
+
+  // 8. validateRulebook passes natural German rulebook and rejects <80 char / <12 word stub
+  const naturalDeRule = [
+    "Verwende für alle Antworten ausschließlich Informationen aus den bereitgestellten Projektdateien ohne eigenes Trainingswissen.",
+    "Nenne bei jeder Zahl den konkreten Dateinamen oder das passende Quelldokument.",
+    "Sobald Informationen fehlen, weise diese Wissenslücken ausdrücklich aus.",
+  ].join(" ");
+  const naturalRbRes = validateRulebook(
+    naturalDeRule,
+    "Welche Vertragsstrafe gilt laut Vertrag für das neue Modul?"
+  );
+  assert.equal(naturalRbRes.passed, true, `Natural DE rulebook failed: ${JSON.stringify(naturalRbRes)}`);
+  assert.equal(naturalRbRes.score, 4);
+
+  const shortStubRb = validateRulebook(
+    "Nur Dateien nutzen (datei.md) [Nicht in Quelle].",
+    "Welche Vertragsstrafe gilt für das Modul?"
+  );
+  assert.equal(shortStubRb.passed, false);
+  assert.equal(shortStubRb.checks.find((c) => c.id === "binding")?.passed, false);
+});

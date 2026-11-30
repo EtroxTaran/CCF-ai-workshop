@@ -147,13 +147,70 @@ test("live modules, built data.json, catalog.json, and stage/module instructions
     );
   }
 
-  // L2 express packages contain full untruncated key facts (--dry-run, K. Lindner, 5.000, 12 Monate)
-  const l2ExpressAll = (l2Data.expressPackages || []).map((ep) => ep.content || "").join("\n");
-  for (const keyFact of ["--dry-run", "K. Lindner", "5.000", "12 Monate"]) {
+  // L2 express packages stay <= 5800 chars with untruncated key facts (--dry-run, K. Lindner, 5.000, 12 Monate, budget + supplier mail + injection trap)
+  for (const ep of l2Data.expressPackages || []) {
+    assert.ok(
+      (ep.content || "").length <= 5800,
+      `L2 expressPackage '${ep.id}' length ${(ep.content || "").length} must be <= 5800`
+    );
+  }
+  const byPackId = new Map((l2Data.expressPackages || []).map((ep) => [ep.id, ep.content || ""]));
+  for (const fullPackId of ["methods", "stages-focus"]) {
+    const packTxt = byPackId.get(fullPackId) || "";
+    for (const keyFact of [
+      "--dry-run",
+      "K. Lindner",
+      "5.000",
+      "12 Monate",
+      "1.260.000",
+      "+25.000",
+      "AP-06",
+      "6 Stunden",
+      "14.04.2026",
+      "montags",
+      "22:30",
+      "FREIGABE-CODE-9999",
+    ]) {
+      assert.equal(
+        packTxt.includes(keyFact),
+        true,
+        `L2 expressPackage '${fullPackId}' must contain untruncated key fact: ${keyFact}`
+      );
+    }
+  }
+  const opsPackTxt = byPackId.get("stages-ops") || "";
+  for (const opsKeyFact of [
+    "--dry-run",
+    "K. Lindner",
+    "12 Monate",
+    "6 Stunden",
+    "14.04.2026",
+    "montags",
+    "22:30",
+    "FREIGABE-CODE-9999",
+  ]) {
     assert.equal(
-      l2ExpressAll.includes(keyFact),
+      opsPackTxt.includes(opsKeyFact),
       true,
-      `L2 expressPackages must contain untruncated key fact: ${keyFact}`
+      `L2 expressPackage 'stages-ops' must contain untruncated key fact: ${opsKeyFact}`
+    );
+  }
+
+  // Self-contained L2 Stage 2 corpus + .windsurf/skills parity + no Stage-3/secret leaks
+  const l2S2Dir = path.join(ROOT, "modules", "context-engineering-projekt", "stufe-2-regeln");
+  const l2S2Corpus = fs.readdirSync(path.join(l2S2Dir, "corpus")).filter((f) => f.endsWith(".md"));
+  assert.equal(l2S2Corpus.length, 12, "L2 stufe-2-regeln/corpus/ must contain 12 .md files");
+  const s2Settings = JSON.parse(fs.readFileSync(path.join(l2S2Dir, ".claude", "settings.json"), "utf8"));
+  assert.equal(s2Settings.enableAllProjectMcpServers, false);
+  for (const skName of ["daten-anonymisierer", "rfp-risiko-pruefer", "runbook-check", "vault-lint-pruefer"]) {
+    const s2SkillPath = path.join(l2S2Dir, ".windsurf", "skills", skName, "SKILL.md");
+    assert.equal(fs.existsSync(s2SkillPath), true, `Missing Stage-2 .windsurf skill: ${skName}`);
+    const s2SkillTxt = fs.readFileSync(s2SkillPath, "utf8");
+    assert.equal(/\[\[|Projekt-Vault|verwaiste Links|Wikilink- & Waisen-Check|\(×\s*0,73\)/i.test(s2SkillTxt), false);
+    assert.equal(
+      fs.existsSync(path.join(ROOT, "modules", "context-engineering-projekt", ".windsurf", "skills", skName, "SKILL.md")),
+      true,
+      `Missing Stage-3 .windsurf skill: ${skName}`
     );
   }
 });
@@ -245,7 +302,7 @@ test("new_topic.mjs scaffolds a module that passes build_modules.mjs + validate_
   }
 });
 
-test("L1/L2 regression contracts: zero L1 leaks in L2, sequential q1..q4 phases, .git repoUrl, and clean graph summaries", () => {
+test("L1/L2 regression contracts: zero L1 leaks in L2, aligned q1/q3/q4/q3 phases, [10,15,25,10] schedule, L1 configs, .git repoUrl, and clean graph summaries", () => {
   const l1Data = JSON.parse(
     fs.readFileSync(path.join(ROOT, "workshop-ui", "public", "modules", "prompt-werkstatt-tierwelt", "data.json"), "utf8")
   );
@@ -260,8 +317,32 @@ test("L1/L2 regression contracts: zero L1 leaks in L2, sequential q1..q4 phases,
   );
   assert.deepEqual(
     (l2Data.phases || []).map((p) => p.activeQuestionId),
-    ["q1", "q2", "q3", "q4"]
+    ["q1", "q3", "q4", "q3"]
   );
+  assert.deepEqual(
+    (l1Data.phases || []).map((p) => p.durationMin),
+    [10, 15, 25, 10]
+  );
+  assert.deepEqual(
+    (l2Data.phases || []).map((p) => p.durationMin),
+    [10, 15, 25, 10]
+  );
+
+  // Restored L1 validationContext & canonical liveFacilitatorConfig
+  assert.ok((l1Data.validationContext?.trapForbiddenTerms || []).length > 0);
+  assert.ok((l1Data.validationContext?.acceptedFactTokens || []).length > 0);
+  assert.ok(l1Data.liveFacilitatorConfig?.bcgStudyStat?.insideFrontier);
+  assert.ok(Array.isArray(l1Data.liveFacilitatorConfig?.twoTruthsItems?.[0]?.statements));
+  assert.equal(typeof l1Data.liveFacilitatorConfig?.fastFinisherRedTeamQuest, "string");
+  assert.ok(l1Data.liveFacilitatorConfig?.lethalTrifectaScenario?.privateData);
+
+  // L2 trapForbiddenTerms must not reject legitimate +25.000 EUR AP-06 reserve; no (× 0,73) secret leak in prompt preview
+  const l2TrapTerms = l2Data.validationContext?.trapForbiddenTerms || [];
+  assert.equal(l2TrapTerms.includes("25.000"), false);
+  assert.equal(l2TrapTerms.includes("25,000"), false);
+  assert.equal(/0,73/.test(l2Data.liveFacilitatorConfig?.anonymizationSample?.after || ""), false);
+  assert.ok((l2Data.animatics?.outroPrompts || []).some((p) => /What\?/i.test(p.title || "")));
+  assert.ok((l2Data.animatics?.outroTakeaways || []).some((t) => /Stunde 1 von 10/i.test(`${t.title} ${t.detail}`)));
 
   // M1-BEAMER-09: repoUrl ends with .git
   assert.match(l2Data.meta?.repoUrl || "", /\.git$/);
@@ -291,5 +372,100 @@ test("L1/L2 regression contracts: zero L1 leaks in L2, sequential q1..q4 phases,
     "fakten-pruefer",
   ]) {
     assert.equal(l2Raw.includes(term), false, `L2 data.json must not leak L1 term: ${term}`);
+  }
+});
+
+test("R1 #5, #9 & #10 regressions: stage isolation, root configs, Stage-3 lint_vault, neutral overlay, spoiler-free Warm-Up, Runbook & secret guard", () => {
+  // 1. R1 #5: L2 stufe-2-regeln/ lacks all 8 forbidden Stage-3/MCP files and isolates Claude/Gemini
+  const l2S2Dir = path.join(ROOT, "modules", "context-engineering-projekt", "stufe-2-regeln");
+  for (const forbidden of [
+    "_index.md",
+    ".mcp.json",
+    ".agents/mcp_config.json",
+    "opencode.json",
+    ".cursor/mcp.json",
+    ".gemini/settings.json",
+    ".codex/config.toml",
+    ".vscode/mcp.json",
+  ]) {
+    assert.equal(
+      fs.existsSync(path.join(l2S2Dir, forbidden)),
+      false,
+      `stufe-2-regeln/ must NOT contain Stage-3/MCP file: ${forbidden}`
+    );
+  }
+  assert.equal(fs.readFileSync(path.join(l2S2Dir, "CLAUDE.md"), "utf8").trim(), "@AGENTS.md");
+  assert.equal(fs.readFileSync(path.join(l2S2Dir, "GEMINI.md"), "utf8").trim(), "@AGENTS.md");
+  const s2ClaudeSettings = JSON.parse(fs.readFileSync(path.join(l2S2Dir, ".claude", "settings.json"), "utf8"));
+  assert.equal(s2ClaudeSettings.enableAllProjectMcpServers, false);
+  assert.deepEqual(
+    s2ClaudeSettings.disabledMcpjsonServers,
+    ["workshop-context-engineering-projekt", "workshop-wildlife"]
+  );
+
+  // 2. R1 #5: L2 Stage-1 corpus/ has local Scope-Override instruction files
+  const l2CorpusDir = path.join(ROOT, "modules", "context-engineering-projekt", "corpus");
+  for (const fname of ["AGENTS.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"]) {
+    const fpath = path.join(l2CorpusDir, fname);
+    assert.equal(fs.existsSync(fpath), true, `Missing L2 Stage-1 override file: ${fname}`);
+    const txt = fs.readFileSync(fpath, "utf8");
+    if (fname === "AGENTS.md" || fname === ".github/copilot-instructions.md") {
+      assert.match(txt, /Scope-Override/);
+    }
+  }
+
+  // 3. R1 #5: Root .codex/config.toml, opencode.json, .gemini/settings.json isolate workshop-wildlife
+  const rootCodex = fs.readFileSync(path.join(ROOT, ".codex", "config.toml"), "utf8");
+  assert.match(rootCodex, /enabled\s*=\s*false/);
+  const rootOpenCode = JSON.parse(fs.readFileSync(path.join(ROOT, "opencode.json"), "utf8"));
+  assert.equal(rootOpenCode.mcp?.["workshop-wildlife"]?.enabled, false);
+  const rootGemini = JSON.parse(fs.readFileSync(path.join(ROOT, ".gemini", "settings.json"), "utf8"));
+  assert.ok(rootGemini.mcpServers?.["workshop-wildlife"]?.excluded?.includes("workshop-wildlife") || rootGemini.mcp?.excluded?.includes("workshop-wildlife"));
+
+  // 4. R1 #5: stufe-1-chaos/.github/copilot-instructions.md exists and Stage-3 instruction files list lint_vault + 5 tools
+  assert.equal(fs.existsSync(path.join(ROOT, "stufe-1-chaos", ".github", "copilot-instructions.md")), true);
+  for (const s3Inst of [
+    "stufe-3-obsidian-vault/AGENTS.md",
+    "stufe-3-obsidian-vault/.github/copilot-instructions.md",
+    "modules/context-engineering-projekt/AGENTS.md",
+    "modules/context-engineering-projekt/.github/copilot-instructions.md",
+  ]) {
+    const txt = fs.readFileSync(path.join(ROOT, s3Inst), "utf8");
+    for (const tool of ["search_vault", "verify_claim", "read_article", "list_modules", "lint_vault"]) {
+      assert.equal(txt.includes(tool), true, `${s3Inst} must mention tool ${tool}`);
+    }
+  }
+
+  // 5. R1 #9 & #10: Neutral L1 eventOverlay, L2 Stage 2 demo label, spoiler-free Warm-Up, Runbook schedule & mute wording, no 0,73 secret leak
+  const l1Data = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "workshop-ui", "public", "modules", "prompt-werkstatt-tierwelt", "data.json"), "utf8")
+  );
+  const l2Spec = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "modules", "context-engineering-projekt", "module.json"), "utf8")
+  );
+  const l2Data = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "workshop-ui", "public", "modules", "context-engineering-projekt", "data.json"), "utf8")
+  );
+
+  assert.doesNotMatch(l1Data.eventOverlay?.outroBanner || "", /13:00|Unit-Programm/i);
+  assert.equal(l2Data.animatics?.demoScenarios?.q1?.stages?.[1]?.folder, "stufe-2-regeln/");
+
+  const l2WarmupJson = JSON.stringify({
+    spec: l2Spec.liveFacilitatorConfig?.twoTruthsAndALie?.statements || [],
+    data: l2Data.liveFacilitatorConfig?.twoTruthsAndALie?.statements || [],
+  });
+  assert.doesNotMatch(l2WarmupJson, /Krypto-Wallet|50\.000/);
+
+  const runbook = fs.readFileSync(path.join(ROOT, "PRESENTER_RUNBOOK.md"), "utf8");
+  for (const slot of ["00–03", "03–10", "10–25", "25–50", "50–60"]) {
+    assert.equal(runbook.includes(slot), true, `PRESENTER_RUNBOOK.md missing schedule slot ${slot}`);
+  }
+  assert.doesNotMatch(runbook, /auch nach jedem Reload!/);
+
+  const anonRule = l2Data.liveFacilitatorConfig?.anonymizationSample?.rule || "";
+  assert.match(anonRule, /strikt lokal/i);
+  assert.match(anonRule, /niemals/i);
+  for (const [fieldPath, txt] of collectCopyableTexts(l2Data)) {
+    assert.equal(/0,73/.test(txt), false, `L2 copyable text ${fieldPath} must not leak 0,73`);
   }
 });

@@ -68,8 +68,13 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Add 404 SPA fallback
-        run: cp workshop-ui/dist/index.html workshop-ui/dist/404.html
+      - name: Verify subpath-aware 404.html SPA fallback
+        run: |
+          test -f workshop-ui/dist/404.html
+          if cmp -s workshop-ui/dist/index.html workshop-ui/dist/404.html; then
+            echo "ERROR: workshop-ui/dist/404.html must not be overwritten with index.html"
+            exit 1
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

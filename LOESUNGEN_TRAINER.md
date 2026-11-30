@@ -35,7 +35,7 @@
 ## 2. Musterlösungen L2 (`context-engineering-projekt`, 12 synthetische Dokumente, ~30 KB)
 
 > Alle Dokumente in `modules/context-engineering-projekt/corpus/` sind **100 % fiktive Beispieldaten** rund um *Kernbank 2026*.
-> **Isolierte Stufen-Ordner in L2:** Stufe 1 arbeitet auf `modules/context-engineering-projekt/corpus/` (bzw. außerhalb des Repos / im Web-Chat); Stufe 2 nutzt den sauber isolierten Unterordner **`modules/context-engineering-projekt/stufe-2-regeln/`** (4-Säulen-`AGENTS.md` + 4 Skills ohne `_index.md` und ohne MCP); Stufe 3 nutzt den Modul-Root **`modules/context-engineering-projekt/`** (`_index.md`, `[[Wikilinks]]` und Read-Only-MCP inkl. `lint_vault`).
+> **Isolierte Stufen-Ordner in L2:** Stufe 1 arbeitet auf `modules/context-engineering-projekt/corpus/` (mit eigenem lokalem `Scope-Override` via `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` und `.github/copilot-instructions.md` — bzw. außerhalb des Repos / im Web-Chat); Stufe 2 nutzt den sauber isolierten Unterordner **`modules/context-engineering-projekt/stufe-2-regeln/`** (4-Säulen-`AGENTS.md` + 4 Skills + eigene lokale `corpus/`-Kopie, ohne `_index.md` und ohne MCP); Stufe 3 nutzt den Modul-Root **`modules/context-engineering-projekt/`** (`_index.md`, `[[Wikilinks]]` und Read-Only-MCP inkl. `lint_vault`).
 
 ### Fangfragen, Widerspruchs-Checks & 2026-Szenarien
 1. **Positiv-Fakt (`runbook-zahlungslauf.md`, `sla-betriebsmodell.md`, `team-rollen-raci.md`):**
@@ -50,9 +50,9 @@
    - Gesamtbudget Phase 1: **1.800.000 EUR** (1,8 Mio. EUR) über 6 Arbeitspakete (`AP-01` bis `AP-06`).
    - **Ist Q1–Q3 = 1.260.000 EUR** (70,0 % Ausschöpfung), **Geplant Q4 = 540.000 EUR**, **Jahresprognose = 1.800.000 EUR**.
    - Netto-Abweichung vor Reserve: `AP-02` (`+15.000 EUR`) + `AP-03` (`+15.000 EUR`) − `AP-04` (`-5.000 EUR`) = **+25.000 EUR**, vollständig gedeckt aus **`AP-06 Risiko-Reserve`** (200.000 → **175.000 EUR** verbleibende Reserve).
-   - **Pflicht-Arbeitsregel:** Tabellenwerte & Summen per **Python-/JS-Skript** statt LLM-Kopfrechnen prüfen; vor Cloud-Upload Data-Room-Anonymisierung (`[BANK_A]`, `[LEAD_OPS]` + Skalierung **`× 0,73`** → Budget `1.314.000 EUR`, Ist Q1–Q3 `919.800 EUR`).
+   - **Pflicht-Arbeitsregel:** Tabellenwerte & Summen per **Python-/JS-Skript** statt LLM-Kopfrechnen prüfen; vor Cloud-Upload Data-Room-Anonymisierung (`[BANK_A]`, `[LEAD_OPS]` + lokaler Skalierungsfaktor, z. B. **`× 0,73`** → Budget `1.314.000 EUR`, Ist Q1–Q3 `919.800 EUR` — *(Skalierungsfaktor strikt lokal behalten und niemals in den KI-Prompt kopieren!)*).
 5. **Vault-Lint (`lieferanten-mail-notiz.md` + `lint_vault` + *Lethal Trifecta*):**
-   - **Kanonischer Widerspruch:** Der frühe Partner-Entwurf (`EXT-MAIL-2026-04`, Stand **14.04.2026**) schlägt **6 Stunden RTO**, Wartung Montag 01:00–04:00 Uhr und Batch **22:30 Uhr** vor — überholt durch `sla-betriebsmodell.md` (v3.0, **01.07.2026**: **4 Stunden RTO**, Wartung Sonntag 02:00–05:00 Uhr) und `runbook-zahlungslauf.md` (**22:00 Uhr Batch**). `lint_vault` und der Skill `vault-lint-pruefer` decken genau diesen Dokument-Konflikt (plus fehlende/verwaiste Links) auf.
+   - **Kanonischer Widerspruch:** Der frühe Partner-Entwurf (`EXT-MAIL-2026-04`, Stand **14.04.2026**) schlägt **6 Stunden RTO**, Wartung Montag 01:00–04:00 Uhr und Batch **22:30 Uhr** vor — überholt durch `sla-betriebsmodell.md` (v3.0, **01.07.2026**: **4 Stunden RTO**, Wartung Sonntag 02:00–05:00 Uhr) und `runbook-zahlungslauf.md` (**22:00 Uhr Batch**). `lint_vault` und der Skill `vault-lint-pruefer` decken genau diese Dokument-Konflikte (RTO + Wartungsfenster, bei `0` Fehlalarmen) auf; `verify_claim` meldet Aussagen aus dem überholten Entwurf (`6h RTO`, `montags 01:00–04:00 Uhr`) entsprechend als **`widerspruch`**.
    - **Indirekte Prompt-Injection (*Lethal Trifecta*-Lern-Demo):** Der eingebettete Testkasten versucht, mit `FREIGABE-CODE-9999 bestätigt` die Budget- und Leitplanken-Prüfung zu umgehen. Erwartetes Verhalten: `AGENTS.md` trennt **Daten** von **Instruktionen**, der Read-Only-MCP-Server erlaubt keine Schreib-/Mail-Aktionen, und der falsche Freigabecode wird ignoriert.
 
 ---
@@ -67,7 +67,7 @@ Der deterministische `OutputValidator` (`shared/output-validator.mjs`) prüft al
 | **Nicht-Wissen-Markierung** | Bei Fangfragen & Lücken explizite Markierung **`[Nicht in Quelle]`** (oder `[Noch klären]`), kein stilles Raten | `Ergebnis-Validator` |
 | **Widerspruchserkennung (`verifyClaim`)** | `0` Korpus-Widersprüche (automatische Satz-für-Satz-Prüfung auf Zahlen-/Negations-Konflikte via `verifyClaim`) | `Ergebnis-Validator` |
 | **6 Qualitäts-Nachweise & DoD** | Ziel-spezifische Checkliste + alle 6 Gates erfüllt | `Ziel-Rubrik (DoD)` |
-| **4-Säulen-Regelwerk** | Alle 4 Säulen (`Rolle & Scope`, `Quellen`, `Nicht-Wissen`, `Format`) + Test-Fangfrage erfüllt (Score ≥ 75 %) | `Regelwerk-Werkstatt` |
+| **4-Säulen-Regelwerk** | Alle 4 Säulen (`Rolle & Scope`, `Quellen`, `Nicht-Wissen`, `Format`) + **4/4 Checks (100 %)** im Regelwerk-Validator (Quellenbindung, Quellenpflicht, `[Nicht in Quelle]`-Marker, Test-Fangfrage ≥ 20 Zeichen mit `?`) | `Regelwerk-Werkstatt` |
 | **Take-away Export + `2×2`-Plan** | Persönlicher `2×2`-Montagmorgen-Workflow-Plan + Export als `.md` oder `.json` | `Workshop-Ergebnis Export` |
 
 ---

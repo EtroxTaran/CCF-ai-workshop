@@ -15,6 +15,9 @@ import type { OutcomeGateStatus } from "@/components/guidance/WorkshopSummaryExp
 import { GOAL_LABELS } from "@/data/goalTracks";
 import type { GoalId, WorkshopStepId } from "@/types/workshop";
 
+export const PENDING_STEP4_TAB_KEY = "v7-pending-step4-tab";
+export const STEP4_TAB_EVENT = "v7-step4-tab";
+
 export interface OutcomeGatesDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -126,6 +129,24 @@ export function OutcomeGatesDrawer({
                   <button
                     type="button"
                     onClick={() => {
+                      const targetTab =
+                        gate.id === "gate-rulebook"
+                          ? "rulebook"
+                          : gate.id === "gate-validator" || gate.id === "gate-rubric"
+                            ? "lab"
+                            : null;
+                      if (targetTab && typeof window !== "undefined") {
+                        try {
+                          sessionStorage.setItem(PENDING_STEP4_TAB_KEY, targetTab);
+                        } catch {
+                          // ignore sessionStorage errors
+                        }
+                        window.dispatchEvent(
+                          new CustomEvent<{ tab: string }>(STEP4_TAB_EVENT, {
+                            detail: { tab: targetTab },
+                          })
+                        );
+                      }
                       onGoToStep(targetStep);
                       onOpenChange(false);
                     }}

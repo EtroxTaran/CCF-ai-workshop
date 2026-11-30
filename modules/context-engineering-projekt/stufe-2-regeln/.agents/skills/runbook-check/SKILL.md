@@ -1,13 +1,13 @@
 ---
 name: runbook-check
-description: Verifiziert Betriebsabläufe, RTO/RPO-Ziele, Eskalationsketten und Cutover-Rollback-Schritte entlang der [[Wikilinks]] zwischen SLA, Runbook, ADR und RACI.
+description: Verifiziert Betriebsabläufe, RTO/RPO-Ziele, Eskalationsketten und Cutover-Rollback-Schritte entlang der Querverweise (`corpus/`) zwischen SLA, Runbook, ADR und RACI.
 ---
 
 # Skill · Runbook- & SLA-Check (Kernbank 2026)
 
 ## Wann anwenden (Trigger-Grenzen)
 - **Anwenden bei:** Störungsanalysen rund um den nächtlichen SEPA-Batch (`22:00 Uhr`), RTO/RPO-Fragen, Outbox-Rückstaus (`5.000` Events), Replay-Abläufen (`replay_outbox --dry-run`) sowie Dual-Write- und Rollback-Fragen (`04:00 Uhr`).
-- **Nicht anwenden bei:** Reinen Budget-/Workstream-Abweichungen (nutze `rfp-risiko-pruefer`) oder der Erkennung allgemeiner Querschnittswidersprüche im Vault (nutze `vault-lint-pruefer`).
+- **Nicht anwenden bei:** Reinen Budget-/Workstream-Abweichungen (nutze `rfp-risiko-pruefer`) oder der Erkennung allgemeiner Querschnittswidersprüche in `corpus/` (nutze `vault-lint-pruefer`).
 
 ## Verbindliche Entscheidungsregeln
 1. **Mindest-Quellensatz prüfen:** Prüfe bei Betriebs- und Störfallfragen immer `sla-betriebsmodell.md`, `runbook-zahlungslauf.md`, `team-rollen-raci.md` und — bei Outbox/Cutover — `architektur-entscheidung-01.md` sowie `migrationsplan-phase1.md`.

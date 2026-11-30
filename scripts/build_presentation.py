@@ -232,7 +232,12 @@ def fill_slide_background(slide, color: RGBColor) -> None:
     fill.fore_color.rgb = color
 
 
-def add_rect(slide, left: float, top: float, width: float, height: float, fill_color: RGBColor):
+def _next_shape_name(slide, prefix: str) -> str:
+    idx = len(slide.shapes) + 1
+    return f"{prefix} {idx}"
+
+
+def add_rect(slide, left: float, top: float, width: float, height: float, fill_color: RGBColor, name: str | None = None):
     rect = slide.shapes.add_shape(
         MSO_SHAPE.RECTANGLE,
         Inches(left),
@@ -240,6 +245,7 @@ def add_rect(slide, left: float, top: float, width: float, height: float, fill_c
         Inches(width),
         Inches(height),
     )
+    rect.name = name or _next_shape_name(slide, "Balken")
     rect.fill.solid()
     rect.fill.fore_color.rgb = fill_color
     rect.line.fill.background()
@@ -255,6 +261,7 @@ def add_rounded_card(
     fill_color: RGBColor = V7_CARD_BG,
     border_color: RGBColor = V7_BORDER,
     accent_bar_color: RGBColor | None = None,
+    name: str | None = None,
 ):
     card = slide.shapes.add_shape(
         MSO_SHAPE.ROUNDED_RECTANGLE,
@@ -263,6 +270,7 @@ def add_rounded_card(
         Inches(width),
         Inches(height),
     )
+    card.name = name or _next_shape_name(slide, "Kachel")
     card.adjustments[0] = 0.03
     card.fill.solid()
     card.fill.fore_color.rgb = fill_color
@@ -277,6 +285,7 @@ def add_rounded_card(
             Inches(width - 0.28),
             Inches(0.08),
         )
+        bar.name = _next_shape_name(slide, "Akzentlinie")
         bar.adjustments[0] = 0.5
         bar.fill.solid()
         bar.fill.fore_color.rgb = accent_bar_color
@@ -294,8 +303,10 @@ def add_textbox(
     align: PP_ALIGN = PP_ALIGN.LEFT,
     valign: MSO_ANCHOR = MSO_ANCHOR.TOP,
     space_after_pt: int = 8,
+    name: str | None = None,
 ):
     tb = slide.shapes.add_textbox(Inches(left), Inches(top), Inches(width), Inches(height))
+    tb.name = name or _next_shape_name(slide, "Textfeld")
     tf = tb.text_frame
     tf.word_wrap = True
     tf.vertical_anchor = valign
@@ -329,6 +340,7 @@ def add_badge_pill(
     fill_color: RGBColor,
     text_color: RGBColor,
     size_pt: int = 22,
+    name: str | None = None,
 ):
     if size_pt < MIN_FONT_PT:
         raise ValueError(f"Badge font size {size_pt}pt < {MIN_FONT_PT}pt minimum")
@@ -339,6 +351,7 @@ def add_badge_pill(
         Inches(width),
         Inches(height),
     )
+    pill.name = name or _next_shape_name(slide, "Label")
     pill.adjustments[0] = 0.5
     pill.fill.solid()
     pill.fill.fore_color.rgb = fill_color
@@ -498,7 +511,10 @@ def generate_qr_png_bytes(url: str) -> bytes | None:
     try:
         import qrcode  # type: ignore
 
-        img = qrcode.make(url)
+        qr = qrcode.QRCode(border=4, box_size=10)
+        qr.add_data(url)
+        qr.make(fit=True)
+        img = qr.make_image(fill_color="black", back_color="white")
         out = io.BytesIO()
         img.save(out, format="PNG")
         return out.getvalue()
@@ -509,7 +525,7 @@ def generate_qr_png_bytes(url: str) -> bytes | None:
     if qr_mod.is_file():
         script = (
             "const QR = require(process.argv[1]);"
-            "QR.toBuffer(process.argv[2], { width: 320, margin: 1 }, (err, buf) => {"
+            "QR.toBuffer(process.argv[2], { width: 400, margin: 4 }, (err, buf) => {"
             "if (err) process.exit(1); process.stdout.write(buf);"
             "});"
         )
@@ -568,6 +584,8 @@ def validate_deck(prs: Presentation) -> None:
 
 def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX) -> None:
     prs, is_master = open_presentation(master_arg)
+    prs.core_properties.author = "virtual7 · CCF Prompt-Werkstatt"
+    prs.core_properties.title = "Hands-on: CCF Prompt-Werkstatt"
 
     # ------------------------------------------------------------------
     # SLIDE 1: Titelfolie (16:9 Daylight/Brand Hero)
@@ -719,7 +737,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
     for i, (st_title, bg, accent, bullets) in enumerate(stages):
         sx = 0.42 + i * (sw + sgap)
         add_rounded_card(s3, sx, 1.66, sw, 2.74, fill_color=bg, border_color=V7_BORDER, accent_bar_color=accent)
-        lines = [(st_title, 23, True, accent)]
+        lines = [(st_title, 24, True, accent)]
         for b in bullets:
             lines.append((b, 22, False, V7_INK))
         add_textbox(s3, sx + 0.14, 1.90, sw - 0.28, 2.38, lines, space_after_pt=6)
@@ -897,7 +915,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
             s6,
             0.65,
             3.84,
-            4.35,
+            4.15,
             2.90,
             [
                 ("Bühne: #/beamer · #/beamer-presenter", 22, False, V7_INK),
@@ -906,8 +924,16 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
                 ("Modi: 0 Warm-Up .. 4 Outro (T/M/P/?)", 22, False, V7_MUTED),
             ],
             space_after_pt=8,
+            name="Textfeld Bühnensteuerung",
         )
-        s6.shapes.add_picture(io.BytesIO(qr_png), Inches(5.15), Inches(4.20), width=Inches(1.90), height=Inches(1.90))
+        qr_pic = s6.shapes.add_picture(
+            io.BytesIO(qr_png),
+            Inches(4.98),
+            Inches(4.10),
+            width=Inches(2.16),
+            height=Inches(2.16),
+        )
+        qr_pic.name = "QR-Code Workshop-App"
     else:
         add_textbox(
             s6,

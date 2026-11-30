@@ -72,9 +72,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import {
+  clearPersistedBeamerState,
   createBeamerChannel,
   readPersistedBeamerState,
   writePersistedBeamerState,
+  type BeamerChannelHandle,
   type BeamerSyncCommand,
   type BeamerSyncState,
 } from "@/lib/beamerSync";
@@ -84,6 +86,7 @@ import {
   fetchModuleData,
   fetchModuleSearchIndex,
 } from "@/lib/moduleLoader";
+import { normalizeLiveFacilitatorConfig } from "@/lib/normalizeFacilitator";
 import { computePhaseGroupMinutes, scalePhasesExact } from "@/lib/scalePhases";
 import {
   isSoundMuted,
@@ -176,6 +179,17 @@ const TOOL_MODE_CARDS: { id: ToolMode; label: string; icon: typeof Globe }[] = [
   { id: "agent", label: "CLI Code-Agent", icon: Terminal },
 ];
 
+const DEFAULT_NEUTRAL_OUTRO_BANNER = "72h-Anker & eigene Team-Regel für den nächsten Werktag";
+
+function openPresenterWindow(href: string) {
+  if (typeof window === "undefined") return;
+  const win = window.open(href, "v7-beamer-presenter");
+  if (win) {
+    win.opener = null;
+    win.focus();
+  }
+}
+
 const OUTRO_PROMPTS = [
   {
     num: "01",
@@ -193,7 +207,7 @@ const OUTRO_PROMPTS = [
     num: "03",
     title: "Now What? · Montagmorgen",
     prompt:
-      "Welchen EINEN wiederkehrenden Task testest du innerhalb von 72 Stunden ab Montag mit deiner neuen Regel?",
+      "2×2-Matrix & 72h-Anker: Welchen EINEN wiederkehrenden Task testest du innerhalb von 72 Stunden ab Montag? (Heute war Stunde 1 von 10.)",
   },
 ];
 
@@ -215,11 +229,18 @@ const OUTRO_TAKEAWAYS = [
   },
 ];
 
+interface LanInterfaceEntry {
+  address: string;
+  name: string;
+  kind: "lan" | "vpn" | "virtual" | "other";
+}
+
 interface LanInfoResponse {
   host?: string;
   port?: number;
   isLanBound?: boolean;
   lanUrls?: string[];
+  interfaces?: LanInterfaceEntry[];
 }
 
 function renderInlineCode(text: string) {
@@ -431,12 +452,37 @@ function BeamerAppInner({
   const [overlayOpen, setOverlayOpen] = useState<boolean>(false);
   const [shortcutsOpen, setShortcutsOpen] = useState<boolean>(false);
   const [speakerNotesOpen, setSpeakerNotesOpen] = useState<boolean>(false);
-  const [qrMode, setQrMode] = useState<"online" | "local">("online");
+  const [qrMode, setQrMode] = useState<"online" | "local">(() =>
+    persistedInit?.qrMode === "local" ? "local" : "online"
+  );
+  const [qrModeExplicit, setQrModeExplicit] = useState<boolean>(() =>
+    Boolean(persistedInit?.qrModeExplicit)
+  );
   const [lanInfo, setLanInfo] = useState<LanInfoResponse | null>(null);
-  const [customLanUrl, setCustomLanUrl] = useState<string>("");
-  const [outroView, setOutroView] = useState<"debrief" | "battle">("debrief");
+  const [selectedLanUrl, setSelectedLanUrl] = useState<string>(
+    () => persistedInit?.selectedLanUrl || ""
+  );
+  const [customLanUrl, setCustomLanUrl] = useState<string>(
+    () => persistedInit?.customLanUrl || ""
+  );
+  const [outroView, setOutroView] = useState<"debrief" | "battle">(() =>
+    persistedInit?.outroView === "battle" ? "battle" : "debrief"
+  );
+  const [warmupRoundIdx, setWarmupRoundIdx] = useState<number>(() =>
+    typeof persistedInit?.warmupRoundIdx === "number" ? persistedInit.warmupRoundIdx : 0
+  );
+  const [warmupRevealed, setWarmupRevealed] = useState<Record<number, boolean>>(() =>
+    persistedInit?.warmupRevealed && typeof persistedInit.warmupRevealed === "object"
+      ? persistedInit.warmupRevealed
+      : {}
+  );
   const [catalogModules, setCatalogModules] = useState<ModuleCatalogEntry[]>([]);
   const [moduleSearchIndex, setModuleSearchIndex] = useState<CorpusSearchIndex | null>(null);
+
+  const qrModeExplicitRef = useRef(qrModeExplicit);
+  const selectedLanUrlRef = useRef(selectedLanUrl);
+  qrModeExplicitRef.current = qrModeExplicit;
+  selectedLanUrlRef.current = selectedLanUrl;
 
   const baseTotalDuration = useMemo(
     () => data.phases.reduce((sum, p) => sum + p.durationMin, 0) || 60,
@@ -467,16 +513,29 @@ function BeamerAppInner({
       .catch(() => undefined);
   }, []);
 
-  // Fetch /api/lan-info when running locally so Offline-LAN QR picks real LAN IP automatically
+  // Fetch /api/lan-info whenever not on GitHub Pages so Offline-LAN QR picks real LAN IP automatically
   useEffect(() => {
     if (typeof window === "undefined") return;
     const host = window.location.hostname;
-    if (host !== "127.0.0.1" && host !== "localhost") return;
+    if (host.endsWith("github.io")) return;
     let active = true;
     fetch("/api/lan-info")
-      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        const ct = (r.headers.get("content-type") || "").toLowerCase();
+        if (!r.ok || !ct.includes("application/json")) return null;
+        return r.json();
+      })
       .then((info: LanInfoResponse | null) => {
-        if (active && info) setLanInfo(info);
+        if (!active || !info || typeof info.isLanBound !== "boolean") return;
+        setLanInfo(info);
+        if (info.isLanBound) {
+          if (!qrModeExplicitRef.current) {
+            setQrMode("local");
+          }
+          if (info.lanUrls?.length && !selectedLanUrlRef.current) {
+            setSelectedLanUrl(info.lanUrls[0]);
+          }
+        }
       })
       .catch(() => undefined);
     return () => {
@@ -488,7 +547,7 @@ function BeamerAppInner({
     const defaults: EventOverlaySpec = {
       unitLabel: data.eventOverlay?.unitLabel || data.meta.cluster,
       timeSlot: data.eventOverlay?.timeSlot || data.meta.timeSlot,
-      outroBanner: data.eventOverlay?.outroBanner || "13:00 Uhr Unit-Programm & World Café",
+      outroBanner: data.eventOverlay?.outroBanner || DEFAULT_NEUTRAL_OUTRO_BANNER,
       roomHint: data.eventOverlay?.roomHint || "",
     };
     const saved = persistedInit?.overlay;
@@ -534,8 +593,12 @@ function BeamerAppInner({
   );
   const [running, setRunning] = useState<boolean>(false);
   const [resetConfirmPending, setResetConfirmPending] = useState<boolean>(false);
-  const [audioMuted, setAudioMuted] = useState<boolean>(() => isSoundMuted());
-  const [solutionOpen, setSolutionOpen] = useState<boolean>(false);
+  const [audioMuted, setAudioMuted] = useState<boolean>(() =>
+    typeof persistedInit?.audioMuted === "boolean" ? persistedInit.audioMuted : true
+  );
+  const [solutionOpen, setSolutionOpen] = useState<boolean>(() =>
+    Boolean(persistedInit?.solutionOpen)
+  );
   const [nowClock, setNowClock] = useState<string>(() => formatWallClock());
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
 
@@ -550,12 +613,24 @@ function BeamerAppInner({
     typeof persistedInit?.demoRevealStep === "number" ? persistedInit.demoRevealStep : 0
   );
   const [q4Mutated, setQ4Mutated] = useState<boolean>(() => persistedInit?.q4Mutated ?? true);
-  const [spotlightMethodIdx, setSpotlightMethodIdx] = useState<number>(0);
-  const [methodSpotlightRevealed, setMethodSpotlightRevealed] = useState<boolean>(false);
-  const [layerRevealCount, setLayerRevealCount] = useState<number>(1);
-  const [mcpMode, setMcpMode] = useState<"search" | "verify">("search");
-  const [mcpTriggerPulse, setMcpTriggerPulse] = useState<number>(0);
-  const [graphWalkIdx, setGraphWalkIdx] = useState<number | null>(null);
+  const [spotlightMethodIdx, setSpotlightMethodIdx] = useState<number>(() =>
+    typeof persistedInit?.spotlightMethodIdx === "number" ? persistedInit.spotlightMethodIdx : 0
+  );
+  const [methodSpotlightRevealed, setMethodSpotlightRevealed] = useState<boolean>(() =>
+    Boolean(persistedInit?.methodSpotlightRevealed)
+  );
+  const [layerRevealCount, setLayerRevealCount] = useState<number>(() =>
+    typeof persistedInit?.layerRevealCount === "number" ? persistedInit.layerRevealCount : 1
+  );
+  const [mcpMode, setMcpMode] = useState<"search" | "verify">(() =>
+    persistedInit?.mcpMode === "verify" ? "verify" : "search"
+  );
+  const [mcpTriggerPulse, setMcpTriggerPulse] = useState<number>(() =>
+    typeof persistedInit?.mcpTriggerPulse === "number" ? persistedInit.mcpTriggerPulse : 0
+  );
+  const [graphWalkIdx, setGraphWalkIdx] = useState<number | null>(() =>
+    persistedInit?.graphWalkIdx !== undefined ? persistedInit.graphWalkIdx : null
+  );
 
   const fired60Ref = useRef<boolean>(false);
   const fired0Ref = useRef<boolean>(false);
@@ -595,14 +670,47 @@ function BeamerAppInner({
   const onlineJoinUrl =
     moduleId === DEFAULT_MODULE_ID ? cleanPagesBase : `${cleanPagesBase}#/m/${moduleId}`;
 
+  const lanOptions = useMemo(() => {
+    if (!lanInfo?.isLanBound) return [] as { url: string; label: string }[];
+    const proto = typeof window !== "undefined" ? window.location.protocol : "http:";
+    const port =
+      lanInfo.port || (typeof window !== "undefined" && window.location.port ? Number(window.location.port) : 3777);
+    if (lanInfo.interfaces?.length) {
+      return lanInfo.interfaces.map((iface) => {
+        const url = `${proto}//${iface.address}:${port}`;
+        const tag =
+          iface.kind === "vpn"
+            ? " · VPN"
+            : iface.kind === "virtual"
+              ? " · Virtuell"
+              : iface.kind === "lan"
+                ? " · LAN"
+                : "";
+        return {
+          url,
+          label: `${iface.address} (${iface.name}${tag})`,
+        };
+      });
+    }
+    return (lanInfo.lanUrls || []).map((url) => ({ url, label: url }));
+  }, [lanInfo]);
+
+  const effectiveSelectedLanUrl = useMemo(() => {
+    if (!lanInfo?.isLanBound) return "";
+    if (selectedLanUrl && lanOptions.some((o) => o.url === selectedLanUrl)) {
+      return selectedLanUrl;
+    }
+    return lanInfo.lanUrls?.[0] || lanOptions[0]?.url || "";
+  }, [lanInfo, lanOptions, selectedLanUrl]);
+
   const defaultLocalJoinUrl = useMemo(() => {
     if (typeof window === "undefined") return onlineJoinUrl;
-    const detectedLan = lanInfo?.isLanBound ? lanInfo?.lanUrls?.[0] : undefined;
+    const detectedLan = lanInfo?.isLanBound ? effectiveSelectedLanUrl || lanInfo?.lanUrls?.[0] : undefined;
     if (detectedLan) {
       return `${detectedLan.replace(/\/$/, "")}/${appHref}`;
     }
     return `${window.location.origin}${window.location.pathname.replace(/\/beamer\/?.*$/, "/")}${appHref}`;
-  }, [appHref, lanInfo?.isLanBound, lanInfo?.lanUrls, onlineJoinUrl]);
+  }, [appHref, effectiveSelectedLanUrl, lanInfo?.isLanBound, lanInfo?.lanUrls, onlineJoinUrl]);
 
   const activeLocalJoinUrl = customLanUrl.trim() || defaultLocalJoinUrl;
   const isLoopbackLanUrl =
@@ -628,10 +736,25 @@ function BeamerAppInner({
       darkBeamer,
       blankScreen,
       helpBannerVisible,
+      audioMuted,
+      solutionOpen,
+      outroView,
+      qrMode,
+      qrModeExplicit,
+      selectedLanUrl: effectiveSelectedLanUrl || selectedLanUrl,
+      customLanUrl,
+      warmupRoundIdx,
+      warmupRevealed,
       demoTab,
       demoQuestionKey,
       demoRevealStep,
       q4Mutated,
+      spotlightMethodIdx,
+      methodSpotlightRevealed,
+      layerRevealCount,
+      mcpMode,
+      mcpTriggerPulse,
+      graphWalkIdx,
       overlay: {
         unitLabel: overlay.unitLabel || "",
         timeSlot: overlay.timeSlot || "",
@@ -643,25 +766,46 @@ function BeamerAppInner({
       updatedAt: Date.now(),
     }),
     [
+      audioMuted,
       blankScreen,
+      customLanUrl,
       darkBeamer,
       demoQuestionKey,
       demoRevealStep,
       demoTab,
       durationPreset,
+      effectiveSelectedLanUrl,
+      graphWalkIdx,
       helpBannerVisible,
+      layerRevealCount,
+      mcpMode,
+      mcpTriggerPulse,
+      methodSpotlightRevealed,
       moduleId,
+      outroView,
       overtimeSeconds,
       overlay,
       phaseIdx,
       q4Mutated,
+      qrMode,
+      qrModeExplicit,
       running,
       secondsLeft,
+      selectedLanUrl,
+      solutionOpen,
+      spotlightMethodIdx,
       stageMode,
+      warmupRevealed,
+      warmupRoundIdx,
     ]
   );
 
-  const channelRef = useRef<ReturnType<typeof createBeamerChannel> | null>(null);
+  const channelRef = useRef<BeamerChannelHandle | null>(null);
+  const buildSnapshotRef = useRef(buildSnapshot);
+  buildSnapshotRef.current = buildSnapshot;
+  const latestSnapshotRef = useRef<BeamerSyncState | null>(null);
+  const lastPersistedAtRef = useRef<number>(0);
+  const lastNonTimerKeyRef = useRef<string>("");
 
   // Sync fullscreen state
   useEffect(() => {
@@ -679,14 +823,10 @@ function BeamerAppInner({
     };
   }, [darkBeamer]);
 
-  // Reset sound muted on mount & unmount so #/beamer ALWAYS starts strictly muted
+  // Keep soundFx mute state synchronized with persisted/synced audioMuted (no unconditional reset on module switch!)
   useEffect(() => {
-    setSoundMuted(true);
-    setAudioMuted(true);
-    return () => {
-      setSoundMuted(true);
-    };
-  }, []);
+    setSoundMuted(audioMuted);
+  }, [audioMuted]);
 
   // Wall-clock refresh
   useEffect(() => {
@@ -821,88 +961,95 @@ function BeamerAppInner({
     [data.phases, phaseIdx]
   );
 
-  // Persist + Broadcast snapshot whenever state changes
+  const resetSession = useCallback(() => {
+    clearPersistedBeamerState(moduleId, true);
+    lastNonTimerKeyRef.current = "";
+    lastPersistedAtRef.current = 0;
+
+    const basePhases = scalePhasesExact(data.phases, baseTotalDuration);
+    const defaultOutro = data.eventOverlay?.outroBanner || DEFAULT_NEUTRAL_OUTRO_BANNER;
+    const defaultOverlay: EventOverlaySpec = {
+      unitLabel: data.eventOverlay?.unitLabel || data.meta.cluster,
+      timeSlot: data.eventOverlay?.timeSlot || data.meta.timeSlot,
+      outroBanner: defaultOutro,
+      roomHint: data.eventOverlay?.roomHint || "",
+      organizerNote: data.eventOverlay?.organizerNote || "",
+    };
+
+    runningRef.current = false;
+    fired60Ref.current = false;
+    fired0Ref.current = false;
+    setRunning(false);
+    setResetConfirmPending(false);
+    setStageMode("stage");
+    setPhaseIdx(0);
+    setDurationPreset(baseTotalDuration);
+    setSecondsLeft((basePhases[0]?.durationMin || 10) * 60);
+    setOvertimeSeconds(0);
+    setDarkBeamer(false);
+    setBlankScreen(false);
+    setHelpBannerVisible(false);
+    setAudioMuted(true);
+    setSoundMuted(true);
+    setSolutionOpen(false);
+    setOutroView("debrief");
+    setQrModeExplicit(false);
+    setQrMode(lanInfo?.isLanBound ? "local" : "online");
+    setSelectedLanUrl(lanInfo?.isLanBound ? lanInfo.lanUrls?.[0] || "" : "");
+    setCustomLanUrl("");
+    setWarmupRoundIdx(0);
+    setWarmupRevealed({});
+    setDemoTab("stages");
+    setDemoQuestionKey("q3");
+    setDemoRevealStep(0);
+    setQ4Mutated(true);
+    setSpotlightMethodIdx(0);
+    setMethodSpotlightRevealed(false);
+    setLayerRevealCount(1);
+    setMcpMode("search");
+    setMcpTriggerPulse(0);
+    setGraphWalkIdx(null);
+    setOverlay(defaultOverlay);
+  }, [baseTotalDuration, data.eventOverlay, data.meta.cluster, data.meta.timeSlot, data.phases, lanInfo, moduleId]);
+
+  // Broadcast live snapshot every state change, throttle localStorage writes during countdown ticks
   useEffect(() => {
     const snap = buildSnapshot();
-    writePersistedBeamerState(moduleId, snap);
+    latestSnapshotRef.current = snap;
     channelRef.current?.post({ type: "STATE_SNAPSHOT", state: snap });
+
+    const nonTimerKey = JSON.stringify({
+      ...snap,
+      secondsLeft: 0,
+      overtimeSeconds: 0,
+      updatedAt: 0,
+    });
+    const now = Date.now();
+    const nonTimerChanged = nonTimerKey !== lastNonTimerKeyRef.current;
+    const elapsedSinceWrite = now - lastPersistedAtRef.current;
+
+    if (nonTimerChanged || !snap.running || elapsedSinceWrite >= 10_000) {
+      lastNonTimerKeyRef.current = nonTimerKey;
+      lastPersistedAtRef.current = now;
+      writePersistedBeamerState(moduleId, snap);
+    }
   }, [buildSnapshot, moduleId]);
 
-  // Bidirectional BroadcastChannel handler for Presenter Console
+  // Flush latest state on pagehide / beforeunload / unmount
   useEffect(() => {
-    const handleMsg = (msg: BeamerSyncCommand) => {
-      if (msg.type !== "COMMAND") return;
-      if (msg.payload) {
-        const p = msg.payload;
-        if (p.stageMode) setStageMode(p.stageMode);
-        if (typeof p.phaseIdx === "number") goPhase(p.phaseIdx);
-        if (p.demoTab) setDemoTab(p.demoTab);
-        if (p.demoQuestionKey) setDemoQuestionKey(p.demoQuestionKey);
-        if (typeof p.demoRevealStep === "number") setDemoRevealStep(p.demoRevealStep);
-        if (typeof p.q4Mutated === "boolean") setQ4Mutated(p.q4Mutated);
-        if (typeof p.darkBeamer === "boolean") setDarkBeamer(p.darkBeamer);
-        if (typeof p.blankScreen === "boolean") setBlankScreen(p.blankScreen);
-        if (typeof p.helpBannerVisible === "boolean") setHelpBannerVisible(p.helpBannerVisible);
-        if (p.overlay) {
-          setOverlay((prev) => ({ ...prev, ...p.overlay }));
-          if (typeof p.overlay.durationPresetMin === "number") {
-            applyDurationPreset(p.overlay.durationPresetMin);
-          }
-        }
-      }
-      switch (msg.action) {
-        case "TOGGLE_RUN":
-          toggleRunning();
-          break;
-        case "PREV_PHASE":
-          goPhase(phaseIdx - 1);
-          break;
-        case "NEXT_PHASE":
-          goPhase(phaseIdx + 1);
-          break;
-        case "ADD_MIN":
-          addOneMinute();
-          break;
-        case "SUB_MIN":
-          subOneMinute();
-          break;
-        case "RESET_TIMER":
-          resetPhaseTimer();
-          break;
-        case "TOGGLE_THEME":
-          setDarkBeamer((v) => !v);
-          break;
-        case "TOGGLE_BLANK":
-          setBlankScreen((v) => !v);
-          break;
-        case "TOGGLE_HELP_BANNER":
-          setHelpBannerVisible((v) => !v);
-          break;
-        case "TEST_GONG":
-          playTestGong();
-          break;
-        case "REQUEST_SYNC":
-          channelRef.current?.post({ type: "STATE_SNAPSHOT", state: buildSnapshot() });
-          break;
+    const flush = () => {
+      if (latestSnapshotRef.current) {
+        writePersistedBeamerState(moduleId, latestSnapshotRef.current);
       }
     };
-
-    const ch = createBeamerChannel(handleMsg);
-    channelRef.current = ch;
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
     return () => {
-      ch.close();
-      channelRef.current = null;
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+      flush();
     };
-  }, [
-    addOneMinute,
-    applyDurationPreset,
-    buildSnapshot,
-    goPhase,
-    phaseIdx,
-    resetPhaseTimer,
-    subOneMinute,
-    toggleRunning,
-  ]);
+  }, [moduleId]);
 
   const advanceDemoReveal = useCallback(() => {
     if (demoTab === "stages") {
@@ -983,6 +1130,186 @@ function BeamerAppInner({
       });
     }
   }, [data.promptMethods.length, demoQuestionKey, demoRevealStep, demoTab, ragWalkSteps.length]);
+
+  const handleSyncCommandRef = useRef<(msg: BeamerSyncCommand) => void>(() => undefined);
+  handleSyncCommandRef.current = (msg: BeamerSyncCommand) => {
+    if (msg.type !== "COMMAND") return;
+    if (msg.action === "REQUEST_SYNC") {
+      channelRef.current?.post({ type: "STATE_SNAPSHOT", state: buildSnapshotRef.current() });
+      return;
+    }
+
+    const applyPatch = (p?: Partial<BeamerSyncState>) => {
+      if (!p) return;
+      if (p.stageMode) setStageMode(p.stageMode);
+      if (typeof p.phaseIdx === "number") goPhase(p.phaseIdx);
+      if (p.demoTab) setDemoTab(p.demoTab);
+      if (p.demoQuestionKey) setDemoQuestionKey(p.demoQuestionKey);
+      if (typeof p.demoRevealStep === "number") setDemoRevealStep(p.demoRevealStep);
+      if (typeof p.q4Mutated === "boolean") setQ4Mutated(p.q4Mutated);
+      if (typeof p.darkBeamer === "boolean") setDarkBeamer(p.darkBeamer);
+      if (typeof p.blankScreen === "boolean") setBlankScreen(p.blankScreen);
+      if (typeof p.helpBannerVisible === "boolean") setHelpBannerVisible(p.helpBannerVisible);
+      if (typeof p.audioMuted === "boolean") setAudioMuted(p.audioMuted);
+      if (typeof p.solutionOpen === "boolean") setSolutionOpen(p.solutionOpen);
+      if (p.outroView) setOutroView(p.outroView);
+      if (p.qrMode) setQrMode(p.qrMode);
+      if (typeof p.qrModeExplicit === "boolean") setQrModeExplicit(p.qrModeExplicit);
+      if (p.selectedLanUrl !== undefined) setSelectedLanUrl(p.selectedLanUrl);
+      if (p.customLanUrl !== undefined) setCustomLanUrl(p.customLanUrl);
+      if (typeof p.warmupRoundIdx === "number") setWarmupRoundIdx(p.warmupRoundIdx);
+      if (p.warmupRevealed && typeof p.warmupRevealed === "object") {
+        setWarmupRevealed(p.warmupRevealed);
+      }
+      if (typeof p.spotlightMethodIdx === "number") setSpotlightMethodIdx(p.spotlightMethodIdx);
+      if (typeof p.methodSpotlightRevealed === "boolean") {
+        setMethodSpotlightRevealed(p.methodSpotlightRevealed);
+      }
+      if (typeof p.layerRevealCount === "number") setLayerRevealCount(p.layerRevealCount);
+      if (p.mcpMode) setMcpMode(p.mcpMode);
+      if (typeof p.mcpTriggerPulse === "number") setMcpTriggerPulse(p.mcpTriggerPulse);
+      if (p.graphWalkIdx !== undefined) setGraphWalkIdx(p.graphWalkIdx);
+      if (p.overlay) {
+        setOverlay((prev) => ({ ...prev, ...p.overlay }));
+        if (typeof p.overlay.durationPresetMin === "number") {
+          applyDurationPreset(p.overlay.durationPresetMin);
+        }
+      }
+    };
+
+    switch (msg.action) {
+      case "TOGGLE_RUN":
+        toggleRunning();
+        break;
+      case "PREV_PHASE":
+        goPhase(phaseIdx - 1);
+        break;
+      case "NEXT_PHASE":
+        goPhase(phaseIdx + 1);
+        break;
+      case "ADD_MIN":
+        addOneMinute();
+        break;
+      case "SUB_MIN":
+        subOneMinute();
+        break;
+      case "RESET_TIMER":
+        resetPhaseTimer();
+        break;
+      case "TOGGLE_THEME":
+        setDarkBeamer((v) => !v);
+        break;
+      case "TOGGLE_BLANK":
+        setBlankScreen((v) => !v);
+        break;
+      case "TOGGLE_HELP_BANNER":
+        setHelpBannerVisible((v) => !v);
+        break;
+      case "TOGGLE_MUTE":
+        handleToggleMute();
+        break;
+      case "TOGGLE_SOLUTION":
+        setSolutionOpen((v) => !v);
+        break;
+      case "SET_OUTRO_VIEW":
+        if (msg.payload?.outroView) setOutroView(msg.payload.outroView);
+        break;
+      case "SET_QR_MODE":
+        if (msg.payload?.qrMode) {
+          setQrMode(msg.payload.qrMode);
+          setQrModeExplicit(true);
+        }
+        break;
+      case "SET_LAN_URL":
+        if (msg.payload?.selectedLanUrl !== undefined) setSelectedLanUrl(msg.payload.selectedLanUrl);
+        if (msg.payload?.customLanUrl !== undefined) setCustomLanUrl(msg.payload.customLanUrl);
+        break;
+      case "SET_DURATION_PRESET":
+        if (typeof msg.payload?.overlay?.durationPresetMin === "number") {
+          applyDurationPreset(msg.payload.overlay.durationPresetMin);
+        }
+        break;
+      case "SWITCH_MODULE":
+        if (msg.payload?.moduleId && msg.payload.moduleId !== moduleId) {
+          const nextId = msg.payload.moduleId;
+          window.location.hash =
+            nextId === DEFAULT_MODULE_ID ? "#/beamer" : `#/m/${nextId}/beamer`;
+        }
+        break;
+      case "RESET_SESSION":
+        resetSession();
+        break;
+      case "WARMUP_ACTION":
+        if (msg.warmupAction) {
+          const wa = msg.warmupAction;
+          if (wa.type === "SET_ROUND") {
+            setWarmupRoundIdx(wa.roundIdx);
+            setWarmupRevealed({});
+          } else if (wa.type === "TOGGLE_STATEMENT") {
+            setWarmupRevealed((prev) => ({ ...prev, [wa.idx]: !prev[wa.idx] }));
+          } else if (wa.type === "REVEAL_ALL") {
+            const next: Record<number, boolean> = {};
+            for (let i = 0; i < wa.count; i++) next[i] = true;
+            setWarmupRevealed(next);
+          } else if (wa.type === "RESET") {
+            setWarmupRevealed({});
+          }
+        }
+        break;
+      case "DEMO_ACTION":
+        if (msg.demoAction) {
+          const da = msg.demoAction;
+          if (da.type === "ADVANCE") advanceDemoReveal();
+          else if (da.type === "RETREAT") retreatDemoReveal();
+          else if (da.type === "SET_METHOD") {
+            setStageMode("demo");
+            setDemoTab("methods");
+            setSpotlightMethodIdx(da.idx);
+            setMethodSpotlightRevealed(false);
+          } else if (da.type === "TOGGLE_METHOD_REVEAL") {
+            setStageMode("demo");
+            setDemoTab("methods");
+            setMethodSpotlightRevealed((v) => !v);
+          } else if (da.type === "SET_LAYER_COUNT") {
+            setStageMode("demo");
+            setDemoTab("layers");
+            setLayerRevealCount(da.count);
+          } else if (da.type === "MCP_TRIGGER") {
+            setStageMode("demo");
+            setDemoTab("mcp");
+            setMcpTriggerPulse((n) => n + 1);
+          } else if (da.type === "SET_MCP_MODE") {
+            setStageMode("demo");
+            setDemoTab("mcp");
+            setMcpMode(da.mode);
+          } else if (da.type === "GRAPH_STEP") {
+            setStageMode("demo");
+            setDemoTab("graph");
+            setGraphWalkIdx(da.idx);
+          }
+        }
+        break;
+      case "PATCH_STATE":
+        applyPatch(msg.payload);
+        break;
+      case "TEST_GONG":
+        playTestGong();
+        break;
+    }
+  };
+
+  // Stable BroadcastChannel lifecycle (no 1-Hz teardown/recreation!)
+  useEffect(() => {
+    const ch = createBeamerChannel((msg) => {
+      handleSyncCommandRef.current(msg);
+    });
+    channelRef.current = ch;
+    ch.post({ type: "STATE_SNAPSHOT", state: buildSnapshotRef.current() });
+    return () => {
+      ch.close();
+      channelRef.current = null;
+    };
+  }, [moduleId]);
 
   const toggleFullscreen = useCallback(() => {
     if (!document.fullscreenElement) {
@@ -1089,57 +1416,74 @@ function BeamerAppInner({
         e.preventDefault();
         if (stageMode === "demo") {
           if (demoTab === "methods") {
-            setSpotlightMethodIdx((prev) => (prev + 1) % Math.max(1, data.promptMethods.length));
-            setMethodSpotlightRevealed(false);
+            const count = Math.max(1, data.promptMethods.length);
+            if (spotlightMethodIdx < count - 1) {
+              setSpotlightMethodIdx((prev) => prev + 1);
+              setMethodSpotlightRevealed(false);
+            } else {
+              setDemoTab("layers");
+            }
           } else {
             const cur = DEMO_TAB_ORDER.indexOf(demoTab);
-            setDemoTab(DEMO_TAB_ORDER[(cur + 1) % DEMO_TAB_ORDER.length]);
+            const nextTab = DEMO_TAB_ORDER[(cur + 1) % DEMO_TAB_ORDER.length];
+            setDemoTab(nextTab);
+            if (nextTab === "methods") {
+              setSpotlightMethodIdx(0);
+              setMethodSpotlightRevealed(false);
+            }
           }
-        } else {
+        } else if (stageMode === "stage") {
           goPhase(phaseIdx + 1);
         }
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
         if (stageMode === "demo") {
           if (demoTab === "methods") {
-            setSpotlightMethodIdx(
-              (prev) =>
-                (prev - 1 + Math.max(1, data.promptMethods.length)) %
-                Math.max(1, data.promptMethods.length)
-            );
-            setMethodSpotlightRevealed(false);
+            if (spotlightMethodIdx > 0) {
+              setSpotlightMethodIdx((prev) => prev - 1);
+              setMethodSpotlightRevealed(false);
+            } else {
+              setDemoTab("stages");
+            }
           } else {
             const cur = DEMO_TAB_ORDER.indexOf(demoTab);
-            setDemoTab(DEMO_TAB_ORDER[(cur - 1 + DEMO_TAB_ORDER.length) % DEMO_TAB_ORDER.length]);
+            const prevTab = DEMO_TAB_ORDER[(cur - 1 + DEMO_TAB_ORDER.length) % DEMO_TAB_ORDER.length];
+            setDemoTab(prevTab);
+            if (prevTab === "methods") {
+              setSpotlightMethodIdx(Math.max(0, data.promptMethods.length - 1));
+              setMethodSpotlightRevealed(false);
+            }
           }
-        } else {
+        } else if (stageMode === "stage") {
           goPhase(phaseIdx - 1);
         }
       } else if (e.key === "PageDown") {
         e.preventDefault();
         if (stageMode === "demo") {
           advanceDemoReveal();
-        } else {
+        } else if (stageMode === "stage") {
           goPhase(phaseIdx + 1);
         }
       } else if (e.key === "PageUp") {
         e.preventDefault();
         if (stageMode === "demo") {
           retreatDemoReveal();
-        } else {
+        } else if (stageMode === "stage") {
           goPhase(phaseIdx - 1);
         }
       } else if ((e.key === "s" || e.key === "S") && stageMode === "stage") {
         e.preventDefault();
         setSolutionOpen((v) => !v);
-      } else if (e.code === "Space" || e.key === " " || e.key === "n" || e.key === "N") {
+      } else if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
         if (stageMode === "demo") {
-          e.preventDefault();
           advanceDemoReveal();
-        } else if (stageMode === "stage" && (e.code === "Space" || e.key === " ")) {
-          e.preventDefault();
+        } else if (stageMode === "stage") {
           toggleRunning();
         }
+      } else if ((e.key === "n" || e.key === "N") && stageMode === "demo") {
+        e.preventDefault();
+        advanceDemoReveal();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -1158,6 +1502,7 @@ function BeamerAppInner({
     retreatDemoReveal,
     shortcutsOpen,
     solutionOpen,
+    spotlightMethodIdx,
     stageMode,
     subOneMinute,
     toggleFullscreen,
@@ -1172,8 +1517,9 @@ function BeamerAppInner({
   const remainingPct = Math.max(0, Math.min(100, (secondsLeft / totalPhaseSec) * 100));
   const isFinalMinute = secondsLeft > 0 && secondsLeft <= 60;
   const isTimeUp = secondsLeft === 0;
+  const validatorThresholdSec = Math.min(7 * 60, Math.round(totalPhaseSec * 0.3));
   const isValidatorMilestone =
-    activePhase.phaseGroup === "praxis-pfad" && secondsLeft <= 7 * 60;
+    activePhase.phaseGroup === "praxis-pfad" && secondsLeft <= validatorThresholdSec;
 
   // Progress ring geometry
   const ringRadius = 46;
@@ -1203,7 +1549,7 @@ function BeamerAppInner({
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
       {/* Slim Trainer Header */}
-      <header className="relative flex min-h-14 flex-wrap items-center justify-between gap-2 border-b bg-card/90 px-3 py-2 backdrop-blur-md sm:px-4 xl:flex-nowrap xl:px-5 xl:py-1.5">
+      <header className="relative flex min-h-14 flex-wrap items-center justify-between gap-1.5 border-b bg-card/90 px-3 py-2 backdrop-blur-md sm:px-4 xl:flex-nowrap xl:py-1.5 2xl:gap-2 2xl:px-5">
         {/* Left Brand + Inline Module Switcher + Room Hint */}
         <div className="flex min-w-0 shrink items-center gap-2">
           <Virtual7Logo compact className="shrink-0 text-foreground" />
@@ -1224,7 +1570,7 @@ function BeamerAppInner({
                   window.location.hash =
                     nextId === DEFAULT_MODULE_ID ? "#/beamer" : `#/m/${nextId}/beamer`;
                 }}
-                className="h-8 max-w-[165px] truncate rounded-lg border bg-muted/60 px-2 text-xs font-semibold text-foreground 2xl:max-w-[225px]"
+                className="h-8 max-w-[130px] truncate rounded-lg border bg-muted/60 px-2 text-xs font-semibold text-foreground 2xl:max-w-[225px]"
               >
                 {catalogModules.map((m) => (
                   <option key={m.id} value={m.id}>
@@ -1277,7 +1623,7 @@ function BeamerAppInner({
         </nav>
 
         {/* Right Compact Stage Controls */}
-        <div className="flex shrink-0 items-center gap-1 2xl:gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-1 xl:flex-nowrap 2xl:gap-1.5">
           {/* Compact timer badge outside Stage mode */}
           {stageMode !== "stage" && (
             <button
@@ -1287,7 +1633,7 @@ function BeamerAppInner({
                 setStageMode("stage");
               }}
               title="Zurück zu Stage-Countdown (1)"
-              className={`num-tabular hidden items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-xs font-bold sm:inline-flex ${
+              className={`num-tabular hidden items-center gap-1.5 rounded-lg border px-2 py-1 font-mono text-xs font-bold sm:inline-flex ${
                 isTimeUp || (isFinalMinute && running)
                   ? "border-rose-600/40 bg-rose-500/10 text-rose-700 dark:text-rose-400"
                   : "bg-muted/70 text-foreground"
@@ -1348,29 +1694,30 @@ function BeamerAppInner({
               e.currentTarget.blur();
               handleToggleMute();
             }}
-            className="h-8 shrink-0 gap-1.5 px-2.5"
+            className="h-8 shrink-0 gap-1.5 px-2 2xl:px-2.5"
             title="Bühnen-Gong stumm / aktiv (M)"
           >
             {audioMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
-            <span className="hidden text-xs font-bold sm:inline">
+            <span className="hidden text-xs font-bold 2xl:inline">
               {audioMuted ? "Stumm (M)" : "Gong aktiv (M)"}
             </span>
           </Button>
 
-          {/* 1-Click Test Gong */}
+          {/* 1-Click Test Gong (always visible for T-10 soundcheck incl. 1280x720) */}
           <Button
             type="button"
             size="sm"
             variant="outline"
+            aria-label="Gong testen"
             onClick={(e) => {
               e.currentTarget.blur();
               playTestGong();
             }}
-            className="hidden h-8 shrink-0 gap-1 px-2 text-xs font-semibold 2xl:inline-flex"
+            className="inline-flex h-8 shrink-0 gap-1 px-2 text-xs font-semibold"
             title="Gong testen (T-10 Soundcheck)"
           >
             <Volume2 className="h-3.5 w-3.5 text-brand-ink" />
-            <span>Gong testen</span>
+            <span className="hidden sm:inline">Gong testen</span>
           </Button>
 
           {/* Daylight / Dark Toggle (T) */}
@@ -1396,7 +1743,7 @@ function BeamerAppInner({
             variant="outline"
             onClick={(e) => {
               e.currentTarget.blur();
-              window.open(presenterHref, "v7-beamer-presenter", "noopener");
+              openPresenterWindow(presenterHref);
             }}
             className="hidden h-8 shrink-0 gap-1 px-2 text-xs font-bold lg:inline-flex"
             title="Private Dual-Screen Presenter-Konsole in neuem Fenster öffnen"
@@ -1513,7 +1860,7 @@ function BeamerAppInner({
 
       {/* Single-Surface Projection Workspace */}
       <main
-        className={`relative flex min-h-0 min-w-0 flex-1 flex-col justify-between p-4 sm:p-6 lg:px-10 lg:py-6 ${
+        className={`relative flex min-h-0 min-w-0 flex-1 flex-col justify-between p-3 sm:p-5 lg:px-6 lg:py-3 2xl:px-10 2xl:py-6 ${
           stageMode === "stage" || stageMode === "qr" || stageMode === "warmup"
             ? "stage-atmosphere"
             : ""
@@ -1535,11 +1882,16 @@ function BeamerAppInner({
             }
           >
             <LazyWarmupSlide
+              moduleId={moduleId}
               title={data.meta.title}
               unitLabel={overlay.unitLabel || data.meta.cluster}
               roomHint={overlay.roomHint}
               joinUrl={joinUrl}
               liveFacilitatorConfig={data.liveFacilitatorConfig}
+              activeSetIdx={warmupRoundIdx}
+              onActiveSetIdxChange={setWarmupRoundIdx}
+              revealedMap={warmupRevealed}
+              onRevealedMapChange={setWarmupRevealed}
               onJumpToQr={() => setStageMode("qr")}
               onJumpToDemo={() => setStageMode("demo")}
             />
@@ -1553,18 +1905,25 @@ function BeamerAppInner({
             initial={prefersReduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: prefersReduced ? 0 : 0.12 }}
-            className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col justify-between gap-4"
+            className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col justify-between gap-2.5 2xl:gap-4"
           >
             {/* Optional Help / Tandem Banner toggled by Trainer */}
             {helpBannerVisible && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-amber-500 bg-amber-500/15 px-5 py-3 text-base font-bold text-foreground sm:text-lg">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-amber-500 bg-amber-500/15 px-4 py-2 text-sm font-bold text-foreground sm:text-base 2xl:px-5 2xl:py-3 2xl:text-lg">
                 <div className="flex items-center gap-2.5">
-                  <Users className="h-6 w-6 shrink-0 text-amber-700 dark:text-amber-300" />
+                  <Users className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300 2xl:h-6 2xl:w-6" />
                   <span>
                     Hilfe gewünscht oder kein KI-Zugang? Roten Klebezettel nach oben / Handzeichen — wir kommen direkt zum Platz!
                   </span>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => setHelpBannerVisible(false)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setHelpBannerVisible(false);
+                  }}
+                >
                   Ausblenden
                 </Button>
               </div>
@@ -1572,9 +1931,9 @@ function BeamerAppInner({
 
             {/* Min-48 / 7-Min-Remaining Validator Milestone Banner */}
             {isValidatorMilestone && (
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-brand-lime bg-brand-lime/20 px-5 py-3 text-base font-bold text-foreground sm:text-lg">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-brand-lime bg-brand-lime/20 px-4 py-2 text-sm font-bold text-foreground sm:text-base 2xl:px-5 2xl:py-3 2xl:text-lg">
                 <div className="flex items-center gap-2.5">
-                  <CheckCircle2 className="h-6 w-6 shrink-0 text-brand-ink" />
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-brand-ink 2xl:h-6 2xl:w-6" />
                   <span>
                     Validator-Meilenstein ({Math.ceil(secondsLeft / 60)} Min. Rest): Zwischenstand jetzt in Schritt 04 im OutputValidator prüfen &amp; Rubrik abhaken!
                   </span>
@@ -1583,11 +1942,11 @@ function BeamerAppInner({
             )}
 
             {/* Upper Hero: Giant Countdown + Phase Headline */}
-            <div className="grid items-center gap-5 lg:grid-cols-12">
+            <div className="grid items-center gap-3 lg:grid-cols-12 2xl:gap-5">
               {/* Giant Countdown Focal Block */}
-              <div className="card-elevated flex flex-wrap items-center justify-between gap-4 rounded-3xl border bg-card p-5 lg:col-span-5">
-                <div className="flex items-center gap-4">
-                  <div className="relative flex h-24 w-24 shrink-0 items-center justify-center sm:h-28 sm:w-28">
+              <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-3xl border bg-card p-3.5 lg:col-span-5 2xl:gap-4 2xl:p-5">
+                <div className="flex items-center gap-3 2xl:gap-4">
+                  <div className="relative flex h-20 w-20 shrink-0 items-center justify-center 2xl:h-28 2xl:w-28">
                     <svg
                       viewBox="0 0 112 112"
                       className="h-full w-full -rotate-90"
@@ -1619,7 +1978,7 @@ function BeamerAppInner({
                         }
                       />
                     </svg>
-                    <span className="num-tabular absolute font-mono text-sm font-bold text-muted-foreground">
+                    <span className="num-tabular absolute font-mono text-xs font-bold text-muted-foreground 2xl:text-sm">
                       {Math.round(remainingPct)}%
                     </span>
                   </div>
@@ -1642,7 +2001,7 @@ function BeamerAppInner({
                       )}
                     </div>
                     <div
-                      className={`num-tabular mt-1 font-mono text-[clamp(3rem,6vw,5.5rem)] font-extrabold leading-none tracking-tight ${
+                      className={`num-tabular mt-1 font-mono text-[clamp(2.5rem,4.6vw,5.5rem)] font-extrabold leading-none tracking-tight ${
                         isTimeUp || (isFinalMinute && running)
                           ? "text-rose-700 dark:text-rose-400"
                           : "text-foreground"
@@ -1752,7 +2111,7 @@ function BeamerAppInner({
                   )}
                 </div>
 
-                <h1 className="font-display text-[clamp(1.85rem,3.1vw,3.15rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground">
+                <h1 className="font-display text-[clamp(1.6rem,2.7vw,3.15rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground">
                   {formatScaledHeadline(
                     activePhase.beamerHeadline,
                     activePhase.durationMin,
@@ -1760,14 +2119,14 @@ function BeamerAppInner({
                   )}
                 </h1>
 
-                <p className="text-[clamp(1.15rem,1.5vw,1.5rem)] font-medium leading-snug text-muted-foreground">
+                <p className="text-[clamp(1rem,1.3vw,1.5rem)] font-medium leading-snug text-muted-foreground">
                   {activePhase.keyTakeaway}
                 </p>
               </div>
             </div>
 
             {/* Middle Focus: 4-Column Werkzeug-Hilfe Cues (10m legible >= 18-22px) */}
-            <div className="grid gap-4 border-y py-4 md:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-2.5 border-y py-2.5 md:grid-cols-2 xl:grid-cols-4 2xl:gap-4 2xl:py-4">
               {TOOL_MODE_CARDS.map((tool) => {
                 const Icon = tool.icon;
                 const cueText =
@@ -1775,14 +2134,14 @@ function BeamerAppInner({
                 return (
                   <div
                     key={tool.id}
-                    className="space-y-2 rounded-xl border bg-card/60 p-4"
+                    className="space-y-1.5 rounded-xl border bg-card/60 p-3 2xl:space-y-2 2xl:p-4"
                   >
                     <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
                       <Icon className="h-4 w-4 shrink-0" />
                       <span>{tool.label}</span>
                     </div>
-                    <p className="text-[clamp(1.125rem,1.35vw,1.38rem)] font-medium leading-snug text-foreground">
-                      {cueText}
+                    <p className="text-[clamp(0.95rem,1.18vw,1.38rem)] font-medium leading-snug text-foreground">
+                      {renderInlineCode(cueText)}
                     </p>
                   </div>
                 );
@@ -1790,12 +2149,12 @@ function BeamerAppInner({
             </div>
 
             {activePhase.phaseGroup === "praxis-pfad" && (
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/40 bg-secondary/35 px-4 py-2.5 text-sm sm:text-base">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/40 bg-secondary/35 px-4 py-2 text-xs sm:text-sm 2xl:py-2.5 2xl:text-base">
                 <span className="font-bold text-brand-ink">4 Ziele wählbar in Schritt 01 &amp; 04:</span>
                 <div className="flex flex-wrap gap-2">
                   {["1 · Prompting", "2 · App bauen", "3 · Präsentation", "4 · KI im Arbeitsalltag"].map(
                     (g) => (
-                      <Badge key={g} variant="outline" className="bg-card text-sm font-semibold">
+                      <Badge key={g} variant="outline" className="bg-card text-xs font-semibold 2xl:text-sm">
                         {g}
                       </Badge>
                     )
@@ -1806,7 +2165,7 @@ function BeamerAppInner({
 
             {/* Bottom Anchor: Active Test Question Spotlight */}
             <div
-              className={`card-elevated rounded-2xl border bg-card p-5 ${
+              className={`card-elevated rounded-2xl border bg-card p-3.5 2xl:p-5 ${
                 activeQuestion.isTrap
                   ? "border-l-4 border-l-rose-600"
                   : "border-l-4 border-l-brand-lime"
@@ -1842,11 +2201,11 @@ function BeamerAppInner({
                 </Button>
               </div>
 
-              <p className="mt-2.5 font-display text-[clamp(1.25rem,1.65vw,1.75rem)] font-bold leading-snug text-foreground">
+              <p className="mt-1.5 font-display text-[clamp(1.1rem,1.45vw,1.75rem)] font-bold leading-snug text-foreground 2xl:mt-2.5">
                 „{activeQuestion.question}“
               </p>
 
-              <p className="mt-2 text-base font-medium text-muted-foreground sm:text-lg">
+              <p className="mt-1 text-sm font-medium text-muted-foreground sm:text-base 2xl:mt-2 2xl:text-lg">
                 <strong className="text-foreground">Beobachtung: </strong>
                 {renderInlineCode(activeQuestion.whatToWatch)}
               </p>
@@ -1861,15 +2220,15 @@ function BeamerAppInner({
             initial={prefersReduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: prefersReduced ? 0 : 0.12 }}
-            className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col justify-between gap-4"
+            className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col justify-between gap-2.5 2xl:gap-4"
           >
             {/* Demo Header & Sub-Tabs */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 2xl:gap-3">
               <div>
                 <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
                   Keynote-Demo · Progressive Enthüllung (Space / N / PageDown)
                 </div>
-                <h1 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
+                <h1 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl 2xl:text-3xl">
                   Warum Struktur, Regeln &amp; Wissen alles verändern
                 </h1>
               </div>
@@ -1947,7 +2306,8 @@ function BeamerAppInner({
                           <button
                             key={m.id}
                             type="button"
-                            onClick={() => {
+                            onClick={(e) => {
+                              e.currentTarget.blur();
                               setSpotlightMethodIdx(idx);
                               setMethodSpotlightRevealed(false);
                             }}
@@ -1969,7 +2329,8 @@ function BeamerAppInner({
                         size="icon"
                         variant="outline"
                         aria-label="Vorherige Methode"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.currentTarget.blur();
                           setSpotlightMethodIdx(
                             (prev) =>
                               (prev - 1 + data.promptMethods.length) % data.promptMethods.length
@@ -1984,7 +2345,8 @@ function BeamerAppInner({
                         size="icon"
                         variant="outline"
                         aria-label="Nächste Methode"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.currentTarget.blur();
                           setSpotlightMethodIdx((prev) => (prev + 1) % data.promptMethods.length);
                           setMethodSpotlightRevealed(false);
                         }}
@@ -1996,7 +2358,7 @@ function BeamerAppInner({
                 </div>
 
                 {/* Big 10m-Readable Spotlight Card */}
-                <div className="card-elevated flex flex-1 flex-col justify-between gap-5 rounded-3xl border border-t-4 border-t-brand-lime bg-card p-6">
+                <div className="card-elevated flex flex-1 flex-col justify-between gap-4 rounded-3xl border border-t-4 border-t-brand-lime bg-card p-5 2xl:gap-5 2xl:p-6">
                   <div className="grid gap-5 lg:grid-cols-12">
                     {/* Left: Method Anatomy */}
                     <div className="space-y-4 lg:col-span-5">
@@ -2050,7 +2412,10 @@ function BeamerAppInner({
                                 type="button"
                                 size="sm"
                                 variant="outline"
-                                onClick={() => setMethodSpotlightRevealed(false)}
+                                onClick={(e) => {
+                                  e.currentTarget.blur();
+                                  setMethodSpotlightRevealed(false);
+                                }}
                               >
                                 Verdecken
                               </Button>
@@ -2065,8 +2430,11 @@ function BeamerAppInner({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => setMethodSpotlightRevealed(true)}
-                          className="flex min-h-[280px] flex-1 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-brand-lime/60 bg-muted/35 p-6 text-center transition-colors hover:bg-secondary/40"
+                          onClick={(e) => {
+                            e.currentTarget.blur();
+                            setMethodSpotlightRevealed(true);
+                          }}
+                          className="flex min-h-[240px] flex-1 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-brand-lime/60 bg-muted/35 p-6 text-center transition-colors hover:bg-secondary/40 2xl:min-h-[280px]"
                         >
                           <Eye className="h-10 w-10 text-brand-ink" />
                           <div className="font-display text-2xl font-extrabold text-foreground">
@@ -2272,6 +2640,7 @@ function BeamerAppInner({
                   vaultArticles={data.vaultArticles}
                   starterArticles={data.starterArticles}
                   labPresets={data.labPresets}
+                  indexMarkdown={data.stages.find((s) => s.indexMd)?.indexMd ?? data.stages[2]?.indexMd}
                 />
               </Suspense>
             )}
@@ -2309,13 +2678,13 @@ function BeamerAppInner({
                 <QrCodeSvg
                   value={joinUrl}
                   margin={4}
-                  className="w-[min(82vw,clamp(340px,34vw,460px))]"
+                  className="w-[min(82vw,46dvh,clamp(300px,34vw,460px))]"
                 />
               </div>
             </div>
 
             {/* Clean Join URL, LAN Controls & 3 Onboarding Steps (NO git clone clutter) */}
-            <div className="min-w-0 max-w-xl flex-1 space-y-5 text-center lg:text-left">
+            <div className="min-w-0 max-w-xl flex-1 space-y-4 text-center lg:text-left 2xl:space-y-5">
               <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
                 <div className="inline-flex items-center gap-2 rounded-full border border-brand-lime/45 bg-brand-lime/15 px-3.5 py-1 text-xs font-bold uppercase tracking-[0.1em] text-brand-ink sm:text-sm">
                   <QrCode className="h-4 w-4" />
@@ -2333,7 +2702,12 @@ function BeamerAppInner({
                 <div className="inline-flex rounded-xl border bg-muted p-1 text-xs sm:text-sm">
                   <button
                     type="button"
-                    onClick={() => setQrMode("online")}
+                    aria-pressed={qrMode === "online"}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      setQrMode("online");
+                      setQrModeExplicit(true);
+                    }}
                     className={`rounded-lg px-3 py-1 font-bold ${
                       qrMode === "online"
                         ? "bg-card text-foreground shadow-sm"
@@ -2344,7 +2718,12 @@ function BeamerAppInner({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setQrMode("local")}
+                    aria-pressed={qrMode === "local"}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      setQrMode("local");
+                      setQrModeExplicit(true);
+                    }}
                     className={`rounded-lg px-3 py-1 font-bold ${
                       qrMode === "local"
                         ? "bg-card text-foreground shadow-sm"
@@ -2368,9 +2747,31 @@ function BeamerAppInner({
                 <CopyButton text={joinUrl} label="URL" />
               </div>
 
-              {/* Loopback Warning Banner + Custom LAN URL Override in local mode */}
+              {/* Loopback Warning Banner + NIC Selector + Custom LAN URL Override in local mode */}
               {qrMode === "local" && (
                 <div className="space-y-3 text-left">
+                  {lanOptions.length > 0 && (
+                    <label className="block space-y-1">
+                      <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                        Netzwerk-Adapter (LAN-IP)
+                      </span>
+                      <select
+                        aria-label="Netzwerk-Adapter (LAN-IP) wählen"
+                        value={effectiveSelectedLanUrl}
+                        onChange={(e) => {
+                          e.currentTarget.blur();
+                          setSelectedLanUrl(e.target.value);
+                        }}
+                        className="h-9 w-full rounded-lg border bg-card px-2.5 font-mono text-xs font-semibold text-foreground"
+                      >
+                        {lanOptions.map((opt) => (
+                          <option key={opt.url} value={opt.url}>
+                            {opt.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
                   {isLoopbackLanUrl && (
                     <div className="flex items-start gap-3 rounded-2xl border-2 border-amber-500 bg-amber-500/15 p-4 text-sm font-medium text-foreground sm:text-base">
                       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
@@ -2436,7 +2837,7 @@ function BeamerAppInner({
             initial={prefersReduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: prefersReduced ? 0 : 0.12 }}
-            className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-between gap-5"
+            className="relative z-10 mx-auto flex w-full max-w-[1240px] flex-1 flex-col justify-between gap-3 2xl:gap-5"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="space-y-1.5">
@@ -2462,7 +2863,10 @@ function BeamerAppInner({
               <div className="inline-flex rounded-xl border bg-muted p-1">
                 <button
                   type="button"
-                  onClick={() => setOutroView("debrief")}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setOutroView("debrief");
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
                     outroView === "debrief"
                       ? "bg-card text-foreground shadow-sm"
@@ -2474,7 +2878,10 @@ function BeamerAppInner({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setOutroView("battle")}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setOutroView("battle");
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
                     outroView === "battle"
                       ? "bg-brand-lime text-brand-obsidian shadow-sm"
@@ -2498,23 +2905,19 @@ function BeamerAppInner({
                 <LazyPromptBattleView
                   moduleId={moduleId}
                   hallucinationPrompt={
-                    (
-                      data.liveFacilitatorConfig as
-                        | { hallucinationBounty?: { challenge?: string } }
-                        | undefined
-                    )?.hallucinationBounty?.challenge ||
-                    data.liveFacilitatorConfig?.hallucinationBountySnippet?.prompt
+                    normalizeLiveFacilitatorConfig(data.liveFacilitatorConfig).hallucinationBounty
+                      ?.prompt
                   }
                 />
               </Suspense>
             ) : (
               <>
                 {/* 3 Moderated Hand-Raise Debrief Prompts (W³) */}
-                <div className="grid gap-4 md:grid-cols-3">
+                <div className="grid gap-3 md:grid-cols-3 2xl:gap-4">
                   {outroPrompts.map((item) => (
                     <div
                       key={item.num}
-                      className="card-elevated flex flex-col justify-between rounded-2xl border border-t-4 border-t-brand-lime bg-card p-5"
+                      className="card-elevated flex flex-col justify-between rounded-2xl border border-t-4 border-t-brand-lime bg-card p-4 2xl:p-5"
                     >
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
@@ -2534,11 +2937,11 @@ function BeamerAppInner({
                 </div>
 
                 {/* 3 Key Take-aways */}
-                <div className="grid gap-4 md:grid-cols-3">
+                <div className="grid gap-3 md:grid-cols-3 2xl:gap-4">
                   {outroTakeaways.map((tk) => (
                     <div
                       key={tk.title}
-                      className="flex items-start gap-3 rounded-2xl border bg-muted/55 p-4"
+                      className="flex items-start gap-3 rounded-2xl border bg-muted/55 p-3 2xl:p-4"
                     >
                       <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700 dark:text-emerald-400" />
                       <div>
@@ -2554,7 +2957,7 @@ function BeamerAppInner({
                 </div>
 
                 {/* Unit-Programm / Ausblick Banner */}
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-brand-lime bg-brand-lime/15 px-6 py-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-brand-lime bg-brand-lime/15 px-5 py-3 2xl:gap-4 2xl:px-6 2xl:py-4">
                   <div className="flex items-center gap-3">
                     <Compass className="h-7 w-7 shrink-0 text-brand-ink" />
                     <div>
@@ -2564,7 +2967,7 @@ function BeamerAppInner({
                       <div className="font-display text-xl font-extrabold text-foreground sm:text-2xl">
                         {overlay.outroBanner ||
                           data.eventOverlay?.outroBanner ||
-                          "13:00 Uhr Unit-Programm & World Café"}
+                          DEFAULT_NEUTRAL_OUTRO_BANNER}
                       </div>
                     </div>
                   </div>
@@ -2604,7 +3007,10 @@ function BeamerAppInner({
             type="button"
             variant="outline"
             size="lg"
-            onClick={() => setBlankScreen(false)}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              setBlankScreen(false);
+            }}
             className="gap-2 font-bold"
           >
             <Eye className="h-5 w-5" />
@@ -2626,7 +3032,7 @@ function BeamerAppInner({
               </div>
               <p className="text-foreground">
                 {stageMode === "warmup"
-                  ? "BCG 758-Consultant Jagged Frontier (+40 % vs. −19 pp) anmoderieren & Two Truths per Handzeichen abfragen."
+                  ? "Empirischen Kontext-Effekt anmoderieren & Two Truths per Handzeichen abfragen."
                   : stageMode === "stage"
                     ? `Kernaussage: „${activePhase.keyTakeaway}“ · Danach mit Space Timer starten oder mit S Lösung aufdecken.`
                     : stageMode === "demo"
@@ -2641,7 +3047,10 @@ function BeamerAppInner({
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => window.open(presenterHref, "v7-beamer-presenter", "noopener")}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  openPresenterWindow(presenterHref);
+                }}
               >
                 <Monitor className="mr-1.5 h-4 w-4" />
                 Presenter-Konsole
@@ -2650,7 +3059,10 @@ function BeamerAppInner({
                 type="button"
                 size="sm"
                 variant="outline"
-                onClick={() => setSpeakerNotesOpen(false)}
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setSpeakerNotesOpen(false);
+                }}
               >
                 Schließen (P)
               </Button>
@@ -2660,7 +3072,7 @@ function BeamerAppInner({
       )}
 
       {/* Bottom Timeline & Shortcut Bar (10m legible) */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t bg-card/90 px-4 py-2.5 text-sm text-muted-foreground lg:px-6">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t bg-card/90 px-4 py-1.5 text-sm text-muted-foreground lg:px-6 2xl:py-2.5">
         <div className="no-scrollbar flex max-w-full flex-wrap items-center gap-1.5 sm:flex-nowrap sm:overflow-x-auto">
           {scaledPhases.map((p, idx) => {
             const active = idx === phaseIdx;
@@ -2689,7 +3101,10 @@ function BeamerAppInner({
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
-            onClick={() => setShortcutsOpen(true)}
+            onClick={(e) => {
+              e.currentTarget.blur();
+              setShortcutsOpen(true);
+            }}
             className="hidden font-mono text-xs hover:text-foreground xl:inline"
           >
             0–4 Modi · B Pause · T Licht/Dunkel · M Gong · P Notizen · ? Kürzel
@@ -2795,7 +3210,10 @@ function BeamerAppInner({
                     key={minVal}
                     type="button"
                     aria-pressed={durationPreset === minVal}
-                    onClick={() => applyDurationPreset(minVal)}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      applyDurationPreset(minVal);
+                    }}
                     className={`rounded-lg border px-3 py-1 text-xs font-semibold ${
                       durationPreset === minVal
                         ? "border-brand-lime bg-secondary/70 text-foreground"
@@ -2814,29 +3232,51 @@ function BeamerAppInner({
               <Input
                 value={overlay.outroBanner || ""}
                 onChange={(e) => updateOverlay({ outroBanner: e.target.value })}
-                placeholder={data.eventOverlay?.outroBanner || "z. B. Nächster Schritt & Transfer ins Team"}
+                placeholder={data.eventOverlay?.outroBanner || DEFAULT_NEUTRAL_OUTRO_BANNER}
               />
             </label>
-            <div className="flex justify-between pt-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    const defaults: EventOverlaySpec = {
+                      unitLabel: data.eventOverlay?.unitLabel || data.meta.cluster,
+                      timeSlot: data.eventOverlay?.timeSlot || data.meta.timeSlot,
+                      outroBanner:
+                        data.eventOverlay?.outroBanner || DEFAULT_NEUTRAL_OUTRO_BANNER,
+                      roomHint: data.eventOverlay?.roomHint || "",
+                    };
+                    setOverlay(defaults);
+                    applyDurationPreset(baseTotalDuration);
+                  }}
+                >
+                  Zurücksetzen
+                </Button>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  size="sm"
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    resetSession();
+                    setOverlayOpen(false);
+                  }}
+                >
+                  Session neu starten
+                </Button>
+              </div>
               <Button
                 type="button"
-                variant="outline"
                 size="sm"
-                onClick={() => {
-                  const defaults: EventOverlaySpec = {
-                    unitLabel: data.eventOverlay?.unitLabel || data.meta.cluster,
-                    timeSlot: data.eventOverlay?.timeSlot || data.meta.timeSlot,
-                    outroBanner:
-                      data.eventOverlay?.outroBanner || "13:00 Uhr Unit-Programm & World Café",
-                    roomHint: data.eventOverlay?.roomHint || "",
-                  };
-                  setOverlay(defaults);
-                  applyDurationPreset(baseTotalDuration);
+                onClick={(e) => {
+                  e.currentTarget.blur();
+                  setOverlayOpen(false);
                 }}
               >
-                Zurücksetzen
-              </Button>
-              <Button type="button" size="sm" onClick={() => setOverlayOpen(false)}>
                 Übernehmen
               </Button>
             </div>
@@ -2860,12 +3300,12 @@ function BeamerAppInner({
             {[
               ["0 / 1 / 2 / 3 / 4", "Warm-Up / Stage / Demo / QR / Outro"],
               ["Shift + 1..6", "Direkt zu Demo-Tab 1–6 (inkl. Live-Check)"],
-              ["Space / N / PageDown", "Timer Start/Pause oder Demo aufdecken"],
-              ["← / → / PageUp", "Phasen (Stage) bzw. Demo-Tabs/Methoden"],
+              ["Space", "Timer Start/Pause (Stage) oder Schritt aufdecken (Demo)"],
+              ["N / PageDown / PageUp", "Demo-Schritte vor/zurück · Stage-Phasen (in 0/3/4 gesperrt)"],
+              ["← / →", "Phasen wechseln (Stage) bzw. Demo-Tabs & Methoden"],
               ["+ / - / R", "+1 Min. / -1 Min. / Reset (2× bei Lauf)"],
-              ["B / .", "Blank Screen (Fokus-Pause ein/aus)"],
-              ["S / P", "Lösung öffnen (S) / Notizen (P)"],
-              ["T / M / F", "Hell-Dunkel / Gong / Vollbild"],
+              ["B / . · S · P", "Blank Screen / Lösung (Stage) / Notizen"],
+              ["T / M / F", "Hell-Dunkel / Gong stumm·aktiv / Vollbild"],
             ].map(([key, desc]) => (
               <div key={key} className="rounded-lg border bg-muted/35 p-2.5">
                 <div className="font-mono font-bold text-brand-ink">{key}</div>

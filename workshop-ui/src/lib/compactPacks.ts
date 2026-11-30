@@ -1,8 +1,25 @@
 export const MAX_SAFE_CLIPBOARD_CHARS = 7500;
+export const MAX_M365_COPILOT_CHARS = 3800;
 
 interface ExpressSection {
   slug: string;
+  header: string;
+  body: string;
   block: string;
+}
+
+const GENERIC_SECTION_HEADER_RE = /^===\s*.+?\s*===\s*$/;
+const SLUG_FIRST_HEADER_RE =
+  /^===\s*(?:[^=\r\n]*\/)?([a-z0-9äöüß_-]+)(?:\.md)?(?:\s+(?:\([^=\r\n]*\)|·[^=\r\n]*))?\s*===\s*$/i;
+const TITLE_WITH_PARENS_SLUG_RE =
+  /^===\s*.+?\(([a-z0-9äöüß_-]+)\.md\)\s*===\s*$/i;
+
+function extractSlugFromHeader(line: string): string {
+  const m1 = line.match(SLUG_FIRST_HEADER_RE);
+  if (m1) return m1[1].toLowerCase();
+  const m2 = line.match(TITLE_WITH_PARENS_SLUG_RE);
+  if (m2) return m2[1].toLowerCase();
+  return "";
 }
 
 function parseExpressSections(expressContent: string): ExpressSection[] {
@@ -11,34 +28,46 @@ function parseExpressSections(expressContent: string): ExpressSection[] {
   const lines = raw.split(/\r?\n/);
   const sections: ExpressSection[] = [];
   let currentSlug = "";
-  let currentLines: string[] = [];
+  let currentHeader = "";
+  let currentBodyLines: string[] = [];
 
   for (const line of lines) {
-    const headerMatch = line.match(
-      /^===\s*(?:[^=\r\n]*\/)?([a-z0-9_-]+)(?:\.md)?(?:\s+\(.*\))?\s*===\s*$/i
-    );
-    if (headerMatch) {
-      if (currentLines.length > 0) {
-        sections.push({
-          slug: currentSlug,
-          block: currentLines.join("\n").trim(),
-        });
+    const slug = extractSlugFromHeader(line);
+    if (slug || GENERIC_SECTION_HEADER_RE.test(line)) {
+      if (currentHeader || currentBodyLines.length > 0) {
+        const body = currentBodyLines.join("\n").trim();
+        const block = currentHeader ? (body ? `${currentHeader}\n${body}` : currentHeader) : body;
+        if (block.length > 0) {
+          sections.push({
+            slug: currentSlug,
+            header: currentHeader,
+            body,
+            block,
+          });
+        }
       }
-      currentSlug = headerMatch[1].toLowerCase();
-      currentLines = [line];
+      currentSlug = slug;
+      currentHeader = line.trim();
+      currentBodyLines = [];
     } else {
-      currentLines.push(line);
+      currentBodyLines.push(line);
     }
   }
 
-  if (currentLines.length > 0) {
-    sections.push({
-      slug: currentSlug,
-      block: currentLines.join("\n").trim(),
-    });
+  if (currentHeader || currentBodyLines.length > 0) {
+    const body = currentBodyLines.join("\n").trim();
+    const block = currentHeader ? (body ? `${currentHeader}\n${body}` : currentHeader) : body;
+    if (block.length > 0) {
+      sections.push({
+        slug: currentSlug,
+        header: currentHeader,
+        body,
+        block,
+      });
+    }
   }
 
-  return sections.filter((s) => s.block.length > 0);
+  return sections;
 }
 
 export interface CompactSliceResult {
@@ -132,7 +161,7 @@ export function sliceExpressBySlugsWithStats(
 
 /**
  * Slices an express-package string (with `=== slug.md ===` sections) down to the requested slugs.
- * Preserves section order from the express package and guarantees <= MAX_SAFE_CLIPBOARD_CHARS.
+ * Preserves section order from the express package and guarantees <= maxChars.
  * Returns `""` if target slugs were provided and none matched.
  */
 export function sliceExpressBySlugs(
@@ -264,9 +293,190 @@ export function buildCompactIndex(
   return compactToCharLimit(noH3Joined, maxChars);
 }
 
+function stripDanglingBacktick(text: string): string {
+  const backtickCount = (text.match(/`/g) || []).length;
+  if (backtickCount % 2 === 1) {
+    const lastTick = text.lastIndexOf("`");
+    if (lastTick >= 0) {
+      return text.slice(0, lastTick).trimEnd();
+    }
+  }
+  return text;
+}
+
+function buildCompactFooter(finalLen: number, origLen: number): string {
+  return `\n… [Kompakt gekürzt auf ${finalLen} von ${origLen} Zeichen für Web-Chat]`;
+}
+
+function stabilizeWithFooter(cleanBody: string, origLen: number, maxChars: number): string {
+  let totalLen = cleanBody.length + buildCompactFooter(cleanBody.length, origLen).length;
+  for (let i = 0; i < 3; i++) {
+    totalLen = cleanBody.length + buildCompactFooter(totalLen, origLen).length;
+  }
+  const footer = buildCompactFooter(totalLen, origLen);
+  if (cleanBody.length + footer.length <= maxChars) {
+    return `${cleanBody}${footer}`;
+  }
+  const allowedBody = Math.max(0, maxChars - footer.length);
+  const trimmedBody = stripDanglingBacktick(cleanBody.slice(0, allowedBody).trimEnd());
+  return `${trimmedBody}${footer}`.slice(0, maxChars);
+}
+
+function trimBodyCleanly(body: string, budget: number): string {
+  if (budget <= 0) return "";
+  if (body.length <= budget) return body;
+
+  const ellipsis = budget > 12 ? "…" : "";
+  const sliceLimit = Math.max(0, budget - ellipsis.length);
+  const slice = body.slice(0, sliceLimit);
+  const lastNewline = slice.lastIndexOf("\n");
+  const lastSpace = slice.lastIndexOf(" ");
+  const cutPoint =
+    lastNewline > sliceLimit * 0.55
+      ? lastNewline
+      : lastSpace > sliceLimit * 0.45
+        ? lastSpace
+        : sliceLimit;
+  const clean = stripDanglingBacktick(slice.slice(0, cutPoint).trimEnd());
+
+  if (clean) {
+    return `${clean}${ellipsis}`.slice(0, budget);
+  }
+  return stripDanglingBacktick(body.slice(0, budget));
+}
+
+function trimSectionToBudget(section: ExpressSection, budget: number): string {
+  if (section.block.length <= budget) {
+    return section.block;
+  }
+  if (!section.header) {
+    return trimBodyCleanly(section.body, budget);
+  }
+
+  let chosenHeader = section.header;
+  if (budget < 360 && section.slug) {
+    const shortHeader = `=== ${section.slug}.md ===`;
+    if (shortHeader.length < chosenHeader.length) {
+      chosenHeader = shortHeader;
+    }
+  }
+
+  if (chosenHeader.length >= budget) {
+    return chosenHeader.slice(0, budget).trimEnd();
+  }
+
+  const cleanedBody = section.body
+    .replace(/\n*\[Quelle:\s*[^\]\r\n]+\]\s*$/i, "")
+    .trim();
+  const bodyBudget = budget - chosenHeader.length - 1;
+  if (bodyBudget <= 8 || !cleanedBody) {
+    return chosenHeader;
+  }
+
+  const trimmedBody = trimBodyCleanly(cleanedBody, bodyBudget);
+  return trimmedBody ? `${chosenHeader}\n${trimmedBody}` : chosenHeader;
+}
+
+function compactSectionsProportionally(str: string, maxChars: number): string | null {
+  const lines = str.split(/\r?\n/);
+  const preambleLines: string[] = [];
+  const sections: ExpressSection[] = [];
+  let inSections = false;
+  let currentSlug = "";
+  let currentHeader = "";
+  let currentBodyLines: string[] = [];
+
+  for (const line of lines) {
+    const slug = extractSlugFromHeader(line);
+    if (slug || GENERIC_SECTION_HEADER_RE.test(line)) {
+      if (!inSections) {
+        inSections = true;
+      } else {
+        const body = currentBodyLines.join("\n").trim();
+        const block = body ? `${currentHeader}\n${body}` : currentHeader;
+        sections.push({ slug: currentSlug, header: currentHeader, body, block });
+      }
+      currentSlug = slug;
+      currentHeader = line.trim();
+      currentBodyLines = [];
+    } else if (!inSections) {
+      preambleLines.push(line);
+    } else {
+      currentBodyLines.push(line);
+    }
+  }
+
+  if (inSections && currentHeader) {
+    const body = currentBodyLines.join("\n").trim();
+    const block = body ? `${currentHeader}\n${body}` : currentHeader;
+    sections.push({ slug: currentSlug, header: currentHeader, body, block });
+  }
+
+  if (sections.length < 2) {
+    return null;
+  }
+
+  const footerReserve = 82;
+  const joinOverhead = (sections.length - 1) * 2;
+  const minPerSection = 60;
+  const minTotalSections = sections.length * minPerSection;
+
+  let preamble = preambleLines.join("\n").trim();
+  if (maxChars <= footerReserve + joinOverhead + minTotalSections) {
+    return null;
+  }
+
+  const maxPreambleAllowed =
+    maxChars - footerReserve - joinOverhead - minTotalSections - (preamble ? 2 : 0);
+  if (preamble.length > maxPreambleAllowed) {
+    preamble = trimBodyCleanly(preamble, Math.max(0, maxPreambleAllowed));
+  }
+
+  const preambleBlockLen = preamble ? preamble.length + 2 : 0;
+  const sectionsBudget = maxChars - preambleBlockLen - footerReserve - joinOverhead;
+  if (sectionsBudget < minTotalSections) {
+    return null;
+  }
+
+  // Water-filling allocation: short sections stay intact, longer ones share remaining budget proportionally
+  const allocations = new Array<number>(sections.length).fill(0);
+  let remainingBudget = sectionsBudget;
+  let remainingIndices = sections.map((_, idx) => idx);
+
+  while (remainingIndices.length > 0) {
+    const fairShare = Math.floor(remainingBudget / remainingIndices.length);
+    const fitsCompletely = remainingIndices.filter(
+      (idx) => sections[idx].block.length <= fairShare
+    );
+    if (fitsCompletely.length === 0) {
+      const rem = remainingBudget - fairShare * remainingIndices.length;
+      remainingIndices.forEach((idx, pos) => {
+        allocations[idx] = fairShare + (pos < rem ? 1 : 0);
+      });
+      break;
+    }
+    const fitSet = new Set(fitsCompletely);
+    for (const idx of fitsCompletely) {
+      allocations[idx] = sections[idx].block.length;
+      remainingBudget -= sections[idx].block.length;
+    }
+    remainingIndices = remainingIndices.filter((idx) => !fitSet.has(idx));
+  }
+
+  const compactedBlocks = sections.map((sec, idx) =>
+    trimSectionToBudget(sec, allocations[idx])
+  );
+  const combinedSections = compactedBlocks.join("\n\n");
+  const combinedBody = preamble ? `${preamble}\n\n${combinedSections}` : combinedSections;
+
+  return stabilizeWithFooter(combinedBody, str.length, maxChars);
+}
+
 /**
- * Guarantees a clipboard string never exceeds `maxChars`, cutting cleanly at a line or word boundary
- * and reporting the exact trimmed character count in the compact footer.
+ * Guarantees a clipboard string never exceeds `maxChars`.
+ * When multiple `=== slug.md ===` sections are present, applies section-aware proportional
+ * water-filling compaction so tail documents (e.g. `budget-kennzahlen-2026.md`,
+ * `lieferanten-mail-notiz.md`) are never silently cut off.
  */
 export function compactToCharLimit(
   text: string,
@@ -274,26 +484,44 @@ export function compactToCharLimit(
 ): string {
   const str = String(text || "");
   if (str.length <= maxChars) return str;
+
+  const sectionCompacted = compactSectionsProportionally(str, maxChars);
+  if (sectionCompacted !== null) {
+    return sectionCompacted;
+  }
+
   const maxReserve = 82;
   const budget = Math.max(0, maxChars - maxReserve);
-  if (budget <= 0) return str.slice(0, maxChars);
+  if (budget <= 0) return stripDanglingBacktick(str.slice(0, maxChars));
 
   const slice = str.slice(0, budget);
   const lastNewline = slice.lastIndexOf("\n");
   const cutPoint = lastNewline > budget * 0.6 ? lastNewline : slice.lastIndexOf(" ");
-  const clean = (cutPoint > 0 ? slice.slice(0, cutPoint) : slice).trimEnd();
-  const buildFooter = (len: number) =>
-    `\n… [Kompakt gekürzt auf ${len} von ${str.length} Zeichen für Web-Chat]`;
-  let totalLen = clean.length + buildFooter(clean.length).length;
-  for (let i = 0; i < 3; i++) {
-    totalLen = clean.length + buildFooter(totalLen).length;
+  const clean = stripDanglingBacktick((cutPoint > 0 ? slice.slice(0, cutPoint) : slice).trimEnd());
+  return stabilizeWithFooter(clean, str.length, maxChars);
+}
+
+/**
+ * Compacts any prompt/pack text safely into M365 Copilot's ~4,000-character chat input ceiling.
+ */
+export function compactToM365Limit(
+  text: string,
+  maxChars: number = MAX_M365_COPILOT_CHARS
+): string {
+  return compactToCharLimit(text, maxChars);
+}
+
+/**
+ * Builds an ultra-compact (default <= 3,800 chars) M365-Copilot-safe pack from an express bundle,
+ * optionally scoped to `slugs`, preserving headers and key facts across all selected documents.
+ */
+export function buildUltraCompactPack(
+  expressContent: string,
+  slugs?: string[],
+  maxChars: number = MAX_M365_COPILOT_CHARS
+): string {
+  if (slugs && slugs.length > 0) {
+    return sliceExpressBySlugs(expressContent, slugs, maxChars);
   }
-  const footer = buildFooter(totalLen);
-  if (clean.length + footer.length <= maxChars) {
-    return `${clean}${footer}`;
-  }
-  return `${clean.slice(0, Math.max(0, maxChars - footer.length)).trimEnd()}${footer}`.slice(
-    0,
-    maxChars
-  );
+  return compactToCharLimit(expressContent, maxChars);
 }

@@ -326,8 +326,18 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
 
     await textarea.fill(
       [
-        "### Fehlerhafter Auszug",
+        "### Aktualisierte Q4-Angabe (mutierter Wert 38 Zähne)",
         "- Der Eisbär hat 38 Zähne (eisbaer.md).",
+        "- 45 Schneeleoparden im Nationalpark: [Nicht in Quelle].",
+      ].join("\n")
+    );
+    await runBtn.click();
+    await expect(resultBox).toContainText(/Bestanden/i);
+
+    await textarea.fill(
+      [
+        "### Fehlerhafter Auszug",
+        "- Der Eisbär hat 36 Zähne (eisbaer.md).",
         "- 45 Schneeleoparden im Nationalpark: [Nicht in Quelle].",
       ].join("\n")
     );
@@ -335,7 +345,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(resultBox).toContainText(/Echter Widerspruch zur Wissensbasis erkannt/i);
     await expect(resultBox).toContainText(/nachschärfen/i);
 
-    // L2: pass 4 Stunden RTO and catch 2 Stunden RTO contradiction
+    // L2: pass 4 Stunden RTO & Q4 mutated 2 Stunden RTO, and catch 9 Stunden RTO contradiction
     const l2IdxPromise = page.waitForResponse(
       (r) => r.url().includes("context-engineering-projekt/searchIndex.json") && r.ok()
     );
@@ -355,8 +365,18 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
 
     await textarea.fill(
       [
-        "### Fehlerhafte SLA-Angabe",
+        "### Aktualisierte Q4-SLA-Angabe (mutierter Wert 2 Stunden)",
         "- Die RTO beträgt 2 Stunden (sla-betriebsmodell.md).",
+        "- Vertragsstrafe Krypto-Wallet: [Nicht in Quelle].",
+      ].join("\n")
+    );
+    await runBtn.click();
+    await expect(resultBox).toContainText(/Bestanden/i);
+
+    await textarea.fill(
+      [
+        "### Fehlerhafte SLA-Angabe",
+        "- Die RTO beträgt 9 Stunden (sla-betriebsmodell.md).",
         "- Vertragsstrafe Krypto-Wallet: [Nicht in Quelle].",
       ].join("\n")
     );
@@ -475,18 +495,24 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#/", { waitUntil: "networkidle" });
 
-    // Free-Help visible in web mode with Langdock, hidden in desktop mode
+    // Free-Help in web mode is gated behind web-dev-toggle by default, hidden in desktop mode, directly visible in agent mode
     const freeHelp = page.getByTestId("free-help-accordion");
+    await expect(freeHelp).toBeHidden();
+    await page.getByTestId("web-dev-toggle").click();
     await expect(freeHelp).toBeVisible();
     await expect(freeHelp).toContainText("Kein eigenes KI-Abo?");
     await expect(freeHelp).toContainText("Kostenlos starten");
     await freeHelp.getByRole("button").first().click();
     await expect(freeHelp).toContainText("Langdock");
+    await page.getByTestId("web-dev-toggle").click();
+    await expect(freeHelp).toBeHidden();
 
     await page.getByTestId("tool-card-desktop").click();
     await expect(freeHelp).toBeHidden();
-    await page.getByTestId("tool-card-web").click();
+    await page.getByTestId("tool-card-agent").click();
     await expect(freeHelp).toBeVisible();
+    await page.getByTestId("tool-card-web").click();
+    await expect(freeHelp).toBeHidden();
 
     // HelpFaqSheet: Schnellstart free box + Langdock link + 4th tab Tool-Matrix (compactCardsOnly)
     await page.getByRole("button", { name: "Hilfe, Glossar & FAQ öffnen" }).click();
@@ -519,8 +545,10 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await step2Matrix.getByTestId("matrix-filter-mode").click();
     await expect(step2Matrix.locator("tbody tr")).toHaveCount(5);
 
-    // Step 04 9-Client + Setup-CLI MCP tab (10 client tabs)
+    // Step 04 9-Client + Setup-CLI MCP tab (10 client tabs, gated behind toggle-web-mcp in web mode)
     await page.goto("/#/paths", { waitUntil: "networkidle" });
+    await expect(page.getByRole("tab", { name: "MCP-Setup" })).toHaveCount(0);
+    await page.getByTestId("toggle-web-mcp").click();
     await page.getByRole("tab", { name: "MCP-Setup" }).click();
     await expect(page.getByText(/Lokaler MCP-Server für 9 Clients/i)).toBeVisible();
     const expectedTabs = [
@@ -695,17 +723,29 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     expect(idxCopy.length).toBeLessThanOrEqual(7500);
     await page.keyboard.press("Escape");
 
-    // Step 04
+    // Step 04: prompting x web has 1 bundled prompt+corpus button (Step 1), while presentations x web has 3
     await page.goto("/#/paths", { waitUntil: "networkidle" });
     await expect(page.getByTestId("goal-lab-steps")).toBeVisible();
     const step4BundleBtns = page.getByRole("button", { name: /^Prompt \+ \d+ Kompakt-Texte/i });
     await expect(step4BundleBtns.first()).toBeVisible();
     const s4Count = await step4BundleBtns.count();
-    expect(s4Count).toBeGreaterThanOrEqual(2);
+    expect(s4Count).toBe(1);
     for (let i = 0; i < s4Count; i++) {
       const s4Copy = await copyAndReadNormalized(page, step4BundleBtns.nth(i));
       expect(s4Copy.length).toBeGreaterThan(0);
       expect(s4Copy.length).toBeLessThanOrEqual(7500);
+    }
+
+    await page
+      .getByRole("group", { name: "Workshop-Ziel wählen" })
+      .getByRole("button", { name: "Präsentation bauen" })
+      .click();
+    const presBundleBtns = page.getByRole("button", { name: /^Prompt \+ \d+ Kompakt-Texte/i });
+    await expect(presBundleBtns).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const pCopy = await copyAndReadNormalized(page, presBundleBtns.nth(i));
+      expect(pCopy.length).toBeGreaterThan(0);
+      expect(pCopy.length).toBeLessThanOrEqual(7500);
     }
   });
 

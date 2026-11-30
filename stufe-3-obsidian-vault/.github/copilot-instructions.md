@@ -17,12 +17,12 @@
 - `wissen-synthese`: Saubere, quellenbelegte Zusammenführung über mehrere `wiki/`-Notizen.
 
 ## Optionaler lokaler MCP-Server (`workshop-wildlife`)
-Dieser Ordner bindet den lokalen MCP-Server automatisch über `.vscode/mcp.json`, `.cursor/mcp.json`, `.mcp.json`, `opencode.json`, `.gemini/settings.json` und `.codex/config.toml` ein:
-- **Kanonische Tools:** `search_vault`, `verify_claim`, `read_article`, `list_modules` (L1-Aliase: `search_wildlife_vault`, `verify_claim_against_corpus`, `read_vault_article`)
+Dieser Ordner bindet den lokalen MCP-Server automatisch über `.vscode/mcp.json`, `.cursor/mcp.json`, `.mcp.json`, `opencode.json`, `.gemini/settings.json`, `.codex/config.toml` und `.agents/mcp_config.json` ein:
+- **5 kanonische Tools:** `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault` (L1-Aliase: `search_wildlife_vault`, `verify_claim_against_corpus`, `read_vault_article`)
 - **Resources:** `vault://_index.md` und `vault://wiki/<kategorie>/<slug>.md`
 
 ## Verbindliche Guardrails
 - Antworte ausschließlich auf Basis von `wiki/` und `raw/`.
 - Zitiere immer die exakten Artikel-Links (`[[Artikelname]]`) bzw. Dateipfade.
 - Wenn eine Information fehlt, antworte exakt mit `[Nicht in Quelle]` – erfinde nichts.
-- Markiere mögliche Widersprüche zwischen Dateien explizit (bei Nutzung von `verify_claim` bzw. `verify_claim_against_corpus` wird ein erkannter Zahlen- oder Negationskonflikt direkt als `widerspruch` gemeldet).
+- Markiere mögliche Widersprüche zwischen Dateien explizit (bei Nutzung von `verify_claim` bzw. `verify_claim_against_corpus` wird ein erkannter Zahlen- oder Negationskonflikt direkt als `widerspruch` gemeldet; `lint_vault` prüft zusätzlich auf dokumentübergreifende Konflikte, Orphans und defekte `[[Wikilinks]]`).

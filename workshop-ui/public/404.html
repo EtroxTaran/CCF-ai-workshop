@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prompt-Werkstatt · Weiterleitung</title>
+    <script>
+      (function () {
+        var loc = window.location;
+        var pathname = loc.pathname || "/";
+        var search = loc.search || "";
+        var hash = loc.hash || "";
+
+        var m = pathname.match(
+          /^(.*?)\/(m\/[^/?#]+(?:\/(?:beamer-presenter|beamer|hub|start|methods|stages|paths))?|beamer-presenter|beamer|hub|methods|stages|paths|start)\/?$/i
+        );
+        var base = "/";
+        var target = "";
+
+        if (m) {
+          base = (m[1] || "") + "/";
+          target = base + "#/" + m[2] + search;
+        } else {
+          var sub = pathname.match(/^(\/CCF-ai-workshop)(?:\/|$)/i);
+          base = sub ? sub[1] + "/" : "/";
+          var targetHash = hash && hash !== "#" ? hash : "#/";
+          target = base + targetHash + (targetHash.indexOf("?") === -1 ? search : "");
+        }
+
+        var nextUrl = loc.origin + target;
+        if (pathname !== base && nextUrl !== loc.href) {
+          loc.replace(target);
+        }
+      })();
+    </script>
+  </head>
+  <body style="font-family: system-ui, -apple-system, sans-serif; padding: 2rem; line-height: 1.5;">
+    <noscript>
+      <p>
+        Weiterleitung zur <strong>virtual7 CCF Prompt-Werkstatt</strong>. Bitte JavaScript aktivieren
+        oder direkt zur Startseite wechseln:
+        <a href="./#/">Prompt-Werkstatt öffnen</a>
+      </p>
+    </noscript>
+  </body>
+</html>
