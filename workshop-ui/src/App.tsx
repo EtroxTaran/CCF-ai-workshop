@@ -13,9 +13,13 @@ const ParticipantApp = lazy(() =>
 const ModuleHubPage = lazy(() =>
   import("@/pages/ModuleHubPage").then((m) => ({ default: m.ModuleHubPage }))
 );
+const VaultReaderPage = lazy(() =>
+  import("@/pages/VaultReaderPage").then((m) => ({ default: m.VaultReaderPage }))
+);
 
 type AppRoute =
   | { kind: "hub" }
+  | { kind: "vault"; moduleId: string; initialDoc?: string }
   | { kind: "beamer"; moduleId: string }
   | { kind: "beamer-presenter"; moduleId: string }
   | { kind: "participant"; moduleId: string };
@@ -30,6 +34,13 @@ function safeDecodeSegment(raw: string): string {
   }
 }
 
+function parseHashDocParam(hash: string): string | undefined {
+  const qIdx = hash.indexOf("?");
+  if (qIdx < 0) return undefined;
+  const doc = new URLSearchParams(hash.slice(qIdx + 1)).get("doc");
+  return doc ? doc.trim() : undefined;
+}
+
 function parseAppRoute(): AppRoute {
   if (typeof window === "undefined") {
     return { kind: "participant", moduleId: DEFAULT_MODULE_ID };
@@ -37,6 +48,21 @@ function parseAppRoute(): AppRoute {
   const hash = window.location.hash;
   if (/^#\/hub(?:[/?#]|$)/.test(hash)) {
     return { kind: "hub" };
+  }
+  const modVault = hash.match(/^#\/m\/([^/?#]+)\/vault(?:[/?#]|$)/);
+  if (modVault) {
+    return {
+      kind: "vault",
+      moduleId: safeDecodeSegment(modVault[1]),
+      initialDoc: parseHashDocParam(hash),
+    };
+  }
+  if (/^#\/vault(?:[/?#]|$)/.test(hash)) {
+    return {
+      kind: "vault",
+      moduleId: DEFAULT_MODULE_ID,
+      initialDoc: parseHashDocParam(hash),
+    };
   }
   const modPresenter = hash.match(/^#\/m\/([^/?#]+)\/beamer-presenter(?:[/?#]|$)/);
   if (modPresenter) {
@@ -64,6 +90,19 @@ function parseAppRoute(): AppRoute {
     const segments = pathname.split("/").filter(Boolean);
     const hasStaticDir = segments.some((seg) => STATIC_PATH_DIRS.has(seg));
     if (!hasStaticDir) {
+      const searchDoc =
+        new URLSearchParams(window.location.search).get("doc")?.trim() || undefined;
+      const modVaultPath = pathname.match(/(?:^|\/)m\/([^/?#]+)\/vault(?:\/|$)/);
+      if (modVaultPath && !STATIC_PATH_DIRS.has(modVaultPath[1])) {
+        return {
+          kind: "vault",
+          moduleId: safeDecodeSegment(modVaultPath[1]),
+          initialDoc: searchDoc,
+        };
+      }
+      if (/(?:^|\/)vault(?:\/|$)/.test(pathname)) {
+        return { kind: "vault", moduleId: DEFAULT_MODULE_ID, initialDoc: searchDoc };
+      }
       const modPresenterPath = pathname.match(/(?:^|\/)m\/([^/?#]+)\/beamer-presenter(?:\/|$)/);
       if (modPresenterPath && !STATIC_PATH_DIRS.has(modPresenterPath[1])) {
         return { kind: "beamer-presenter", moduleId: safeDecodeSegment(modPresenterPath[1]) };
@@ -117,6 +156,12 @@ export function App() {
       >
         {route.kind === "hub" ? (
           <ModuleHubPage />
+        ) : route.kind === "vault" ? (
+          <VaultReaderPage
+            key={`vault-${route.moduleId}`}
+            moduleId={route.moduleId}
+            initialDoc={route.initialDoc}
+          />
         ) : route.kind === "beamer-presenter" ? (
           <BeamerPresenterPage
             key={`beamer-presenter-${route.moduleId}`}

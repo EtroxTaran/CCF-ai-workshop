@@ -21,7 +21,8 @@
         "prompting",
         "app-building",
         "presentations",
-        "everyday-ai"
+        "everyday-ai",
+        "rag"
       ],
       "tags": [
         "Prompting",
@@ -37,7 +38,7 @@
     {
       "id": "context-engineering-projekt",
       "title": "Context Engineering · Projekt & Betrieb",
-      "subtitle": "Eigene Leitplanken, Skills & vernetzter Projekt-Vault an 12 synthetischen Dokumenten (Kernbank 2026)",
+      "subtitle": "Eigene Leitplanken, Skills & vernetzter Projekt-Vault an 48 synthetischen Dokumenten (Kernbank 2026)",
       "level": "L2",
       "badge": "Praxis · Synthetisches Projekt",
       "domainLabel": "Kernbank 2026 · Projekt, SLA & Governance",
@@ -47,13 +48,14 @@
         60,
         90
       ],
-      "articleCount": 12,
+      "articleCount": 48,
       "checklistTotal": 6,
       "goals": [
         "prompting",
         "app-building",
         "presentations",
-        "everyday-ai"
+        "everyday-ai",
+        "rag"
       ],
       "tags": [
         "Context Engineering",

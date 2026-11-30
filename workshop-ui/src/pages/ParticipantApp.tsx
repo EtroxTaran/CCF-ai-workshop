@@ -27,19 +27,26 @@ import {
   STEP4_TAB_EVENT,
 } from "@/components/participant/OutcomeGatesDrawer";
 import { STEP04_CHAPTERS, type Step04Section } from "@/components/steps/Step04GoalLab";
+import {
+  APP_BUILDER_CHIPS,
+  DEFAULT_APP_FEATURES,
+} from "@/components/steps/TrackChapterStep";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Separator } from "@/components/ui/separator";
-import { GOAL_LABELS } from "@/data/goalTracks";
+import { getTrackStepLabels, GOAL_LABELS } from "@/data/goalTracks";
+import { APP_VIBE_STYLES } from "@/data/trackUpgrades";
 import { useWorkshopState } from "@/hooks/useWorkshopState";
 import {
   DEFAULT_MODULE_ID,
   fetchModuleData,
   fetchModuleSearchIndex,
+  writeGlobalWorkshopPrefs,
 } from "@/lib/moduleLoader";
 import type {
   CorpusSearchIndex,
+  GoalId,
   WorkshopDataset,
   WorkshopStepId,
 } from "@/types/workshop";
@@ -52,6 +59,9 @@ const Step02Methods = lazy(() =>
 );
 const Step03Stages = lazy(() =>
   import("@/components/steps/Step03Stages").then((m) => ({ default: m.Step03Stages }))
+);
+const TrackChapterStep = lazy(() =>
+  import("@/components/steps/TrackChapterStep").then((m) => ({ default: m.TrackChapterStep }))
 );
 const Step04GoalLab = lazy(() =>
   import("@/components/steps/Step04GoalLab").then((m) => ({ default: m.Step04GoalLab }))
@@ -164,7 +174,43 @@ function ParticipantAppInner({
   const [moduleMenuOpen, setModuleMenuOpen] = useState(false);
   const moduleMenuRef = useRef<HTMLDivElement | null>(null);
   const [showWebMcp, setShowWebMcp] = useState(false);
-  const canShowMcpTab = ws.toolMode !== "web" || showWebMcp;
+  const canShowMcpTab = ws.toolMode !== "web" || ws.goalId === "rag" || showWebMcp;
+
+  const [scenarioByGoal, setScenarioByGoal] = useState<
+    Record<GoalId, { presetId: string | null; customTopic: string }>
+  >({
+    prompting: { presetId: null, customTopic: "" },
+    "app-building": { presetId: null, customTopic: "" },
+    presentations: { presetId: null, customTopic: "" },
+    "everyday-ai": { presetId: null, customTopic: "" },
+    rag: { presetId: null, customTopic: "" },
+  });
+  const [selectedAppFeatures, setSelectedAppFeatures] = useState<string[]>(DEFAULT_APP_FEATURES);
+  const [appVibeId, setAppVibeId] = useState<string>("mgmt-clean");
+  const [storyArcId, setStoryArcId] = useState<string>("scqa");
+
+  const activeScenarioState = scenarioByGoal[ws.goalId] || { presetId: null, customTopic: "" };
+  const appFeatureSummary = useMemo(() => {
+    const parts: string[] = [];
+    if (selectedAppFeatures.length > 0) {
+      const phrases = APP_BUILDER_CHIPS.filter((c) => selectedAppFeatures.includes(c.id)).map(
+        (c) => c.promptPhrase
+      );
+      if (phrases.length > 0) parts.push(`Gewünschte App-Bausteine: ${phrases.join("; ")}`);
+    }
+    const activeVibe = APP_VIBE_STYLES.find((v) => v.id === appVibeId);
+    if (activeVibe) parts.push(activeVibe.promptSnippet);
+    return parts.join(" — ");
+  }, [selectedAppFeatures, appVibeId]);
+
+  const trackLabels = useMemo(() => getTrackStepLabels(ws.goalId), [ws.goalId]);
+
+  function getDynamicStepText(stepId: WorkshopStepId, fallbackLabel: string, fallbackShort: string) {
+    if (stepId === "methods") return trackLabels.step02;
+    if (stepId === "stages") return trackLabels.step03;
+    if (stepId === "paths") return trackLabels.step04;
+    return { label: fallbackLabel, short: fallbackShort };
+  }
 
   const [step04Section, setStep04Section] = useState<Step04Section>(() => {
     if (typeof window === "undefined") return "lab";
@@ -218,7 +264,17 @@ function ParticipantAppInner({
   }, [canShowMcpTab, step04Section]);
 
   useEffect(() => {
-    if (ws.resetEpoch > 0) setStep04Section("lab");
+    if (ws.resetEpoch > 0) {
+      setStep04Section("lab");
+      setScenarioByGoal({
+        prompting: { presetId: null, customTopic: "" },
+        "app-building": { presetId: null, customTopic: "" },
+        presentations: { presetId: null, customTopic: "" },
+        "everyday-ai": { presetId: null, customTopic: "" },
+        rag: { presetId: null, customTopic: "" },
+      });
+      setSelectedAppFeatures(DEFAULT_APP_FEATURES);
+    }
   }, [ws.resetEpoch]);
 
   const visibleStep04Chapters = useMemo(
@@ -259,6 +315,8 @@ function ParticipantAppInner({
   function handleModuleSwitch(targetId: string, targetTitle: string, targetHash: string) {
     setModuleMenuOpen(false);
     if (targetId === moduleId) return;
+    // Preserve active toolMode across L1 <-> L2 switches (even if user kept the default)
+    writeGlobalWorkshopPrefs({ toolMode: ws.toolMode });
     window.location.hash = targetHash;
     window.scrollTo({ top: 0, behavior: "smooth" });
     toast.success(`Modul gewechselt: ${targetTitle}`);
@@ -315,7 +373,7 @@ function ParticipantAppInner({
                       handleModuleSwitch(
                         "prompt-werkstatt-tierwelt",
                         "Übungswelt 1 · Tierwelt",
-                        `#/?goal=${encodeURIComponent(ws.goalId)}`
+                        `#/?goal=${encodeURIComponent(ws.goalId)}&tool=${encodeURIComponent(ws.toolMode)}`
                       )
                     }
                     className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
@@ -344,7 +402,7 @@ function ParticipantAppInner({
                       handleModuleSwitch(
                         "context-engineering-projekt",
                         "Übungswelt 2 · Kernbank 2026",
-                        `#/m/context-engineering-projekt?goal=${encodeURIComponent(ws.goalId)}`
+                        `#/m/context-engineering-projekt?goal=${encodeURIComponent(ws.goalId)}&tool=${encodeURIComponent(ws.toolMode)}`
                       )
                     }
                     className={`mt-0.5 flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
@@ -360,7 +418,7 @@ function ParticipantAppInner({
                         {isL2Active && <Check className="h-3.5 w-3.5 shrink-0 text-brand-ink" />}
                       </div>
                       <p className="text-[11px] font-normal text-muted-foreground">
-                        Finance-Praxis (L2) · 12 SLA-, Budget- &amp; Runbook-Doks
+                        Finance-Praxis (L2) · 48 SLA-, Budget- &amp; Runbook-Doks
                       </p>
                     </div>
                   </button>
@@ -492,18 +550,23 @@ function ParticipantAppInner({
             <div className="space-y-1.5">
               <HintTooltip
                 side="right"
-                content="Der gemeinsame Einstieg für alle Ziele: In Schritt 01–03 erlebst du den Unterschied zwischen ungefiltertem Chat, Prompt-Methoden und quellenbasierten KI-Regeln."
+                content={
+                  ws.goalId === "prompting"
+                    ? "Der Grundlagen-Pfad: In Schritt 01–03 erlebst du den Unterschied zwischen ungefiltertem Chat, Prompt-Methoden und quellenbasierten KI-Regeln."
+                    : `Dein eigener Deep-Dive-Pfad „${GOAL_LABELS[ws.goalId]}“: Schritt 01 (Start), Schritt 02 (Fundament & Bauplan) und Schritt 03 (Großer WOW-Wurf).`
+                }
               >
                 <div
                   tabIndex={0}
                   className="cursor-help px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground underline decoration-dotted underline-offset-4"
                 >
-                  Aha-Kern · Grundlagen
+                  {trackLabels.section02Header}
                 </div>
               </HintTooltip>
               {ws.ahaSteps.map((s) => {
                 const Icon = STEP_ICONS[s.id];
                 const isActive = s.id === ws.step;
+                const dyn = getDynamicStepText(s.id, s.label, s.short);
                 return (
                   <button
                     key={s.id}
@@ -517,7 +580,7 @@ function ParticipantAppInner({
                     }`}
                   >
                     <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-brand-ink" : ""}`} />
-                    <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                    <span className="min-w-0 flex-1 truncate">{dyn.label}</span>
                   </button>
                 );
               })}
@@ -526,18 +589,19 @@ function ParticipantAppInner({
             <div className="space-y-1.5">
               <HintTooltip
                 side="right"
-                content="Deine persönliche Praxis-Vertiefung in Schritt 04: 3-Schritte-Fahrplan für dein gewähltes Ziel inkl. Faktenprüfer, Anonymisierung und Montagmorgen-Transfer."
+                content="Dein Praxis-Abschluss in Schritt 04: 4.1 Feinschliff & Qualitäts-Check, 4.2 Sicherheit & Anonymisierung, 4.3 Hausregel & Spickzettel, 4.4 Faktenprüfer."
               >
                 <div
                   tabIndex={0}
                   className="cursor-help px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground underline decoration-dotted underline-offset-4"
                 >
-                  Ziel-Labor · Praxis
+                  {trackLabels.section04Header}
                 </div>
               </HintTooltip>
               {ws.praxisSteps.map((s) => {
                 const Icon = STEP_ICONS[s.id];
                 const isActive = s.id === ws.step;
+                const dyn = getDynamicStepText(s.id, s.label, s.short);
                 return (
                   <div key={s.id} className="space-y-1">
                     <button
@@ -551,7 +615,7 @@ function ParticipantAppInner({
                       }`}
                     >
                       <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-brand-ink" : ""}`} />
-                      <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                      <span className="min-w-0 flex-1 truncate">{dyn.label}</span>
                     </button>
 
                     {/* FB-022: Visible indented 4.1 - 4.4 (+ 4.5) sub-chapters */}
@@ -701,53 +765,164 @@ function ParticipantAppInner({
                     />
                   )}
 
-                  {ws.step === "methods" && (
-                    <Step02Methods
-                      data={data}
-                      moduleId={moduleId}
-                      toolMode={ws.toolMode}
-                      methodsExpressPack={ws.methodsExpressPack}
-                      stageFolders={ws.stageFolders}
-                      onMarkMethodsExplored={() => ws.setMethodsExplored(true)}
-                    />
-                  )}
+                  {ws.step === "methods" &&
+                    (ws.goalId === "prompting" ? (
+                      <Step02Methods
+                        data={data}
+                        moduleId={moduleId}
+                        toolMode={ws.toolMode}
+                        methodsExpressPack={ws.methodsExpressPack}
+                        stageFolders={ws.stageFolders}
+                        onMarkMethodsExplored={() => ws.setMethodsExplored(true)}
+                      />
+                    ) : (
+                      <TrackChapterStep
+                        chapter={2}
+                        data={data}
+                        moduleId={moduleId}
+                        goalId={ws.goalId}
+                        activeGoalTrack={ws.activeGoalTrack}
+                        toolMode={ws.toolMode}
+                        currentToolModeSpec={ws.currentToolModeSpec}
+                        stagesExpressPack={ws.stagesExpressPack}
+                        stagePacks={ws.stagePacks}
+                        stageFolders={ws.stageFolders}
+                        unitPlural={ws.unitPlural}
+                        unitSlug={ws.unitSlug}
+                        unitUpper={ws.unitUpper}
+                        expressPackCount={ws.expressPackCount}
+                        selectedPresetId={activeScenarioState.presetId}
+                        customTopic={activeScenarioState.customTopic}
+                        onSelectPreset={(preset) =>
+                          setScenarioByGoal((prev) => ({
+                            ...prev,
+                            [ws.goalId]: {
+                              presetId: preset ? preset.id : null,
+                              customTopic: preset ? "" : prev[ws.goalId].customTopic,
+                            },
+                          }))
+                        }
+                        onCustomTopicChange={(val) =>
+                          setScenarioByGoal((prev) => ({
+                            ...prev,
+                            [ws.goalId]: {
+                              presetId: val.trim() ? null : prev[ws.goalId].presetId,
+                              customTopic: val,
+                            },
+                          }))
+                        }
+                        onResetScenario={() =>
+                          setScenarioByGoal((prev) => ({
+                            ...prev,
+                            [ws.goalId]: { presetId: null, customTopic: "" },
+                          }))
+                        }
+                        selectedAppFeatures={selectedAppFeatures}
+                        onToggleAppFeature={(id) =>
+                          setSelectedAppFeatures((prev) =>
+                            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+                          )
+                        }
+                        appVibeId={appVibeId}
+                        onSelectAppVibe={setAppVibeId}
+                        storyArcId={storyArcId}
+                        onSelectStoryArc={setStoryArcId}
+                        corpusIndex={corpusIndex}
+                        ensureCorpusIndex={ensureCorpusIndex}
+                        onMarkChapterDone={() => ws.setMethodsExplored(true)}
+                        onJumpToStep04Section={goToStep04Section}
+                      />
+                    ))}
 
-                  {ws.step === "stages" && (
-                    <Step03Stages
-                      data={data}
-                      moduleId={moduleId}
-                      toolMode={ws.toolMode}
-                      currentToolModeSpec={ws.currentToolModeSpec}
-                      activeStageIdx={ws.activeStageIdx}
-                      setActiveStageIdx={ws.setActiveStageIdx}
-                      currentStage={ws.currentStage}
-                      currentModeNote={ws.currentModeNote}
-                      stageWebCopyPayload={ws.stageWebCopyPayload}
-                      compactStage3Index={ws.compactStage3Index}
-                      stagesExpressPack={ws.stagesExpressPack}
-                      stagePacks={ws.stagePacks}
-                      compactStagePacks={ws.compactStagePacks}
-                      unitPlural={ws.unitPlural}
-                      unitSlug={ws.unitSlug}
-                      unitUpper={ws.unitUpper}
-                      showAllQuestions={ws.showAllQuestions}
-                      setShowAllQuestions={ws.setShowAllQuestions}
-                      q4SimulatedMutated={ws.q4SimulatedMutated}
-                      setQ4SimulatedMutated={ws.setQ4SimulatedMutated}
-                      revealQ4Answer={ws.revealQ4Answer}
-                      setRevealQ4Answer={ws.setRevealQ4Answer}
-                      debugSolved={ws.debugSolved}
-                      onSolvedDebug={() => ws.setDebugSolved(true)}
-                      reflectionPills={ws.reflectionPills}
-                      reflections={ws.reflections}
-                      toggleReflection={ws.toggleReflection}
-                      showGraphEarly={ws.showGraphEarly}
-                      setShowGraphEarly={ws.setShowGraphEarly}
-                      graphSelectedSlug={ws.graphSelectedSlug}
-                      corpusIndex={corpusIndex}
-                      ensureCorpusIndex={ensureCorpusIndex}
-                    />
-                  )}
+                  {ws.step === "stages" &&
+                    (ws.goalId === "prompting" ? (
+                      <Step03Stages
+                        data={data}
+                        moduleId={moduleId}
+                        toolMode={ws.toolMode}
+                        currentToolModeSpec={ws.currentToolModeSpec}
+                        activeStageIdx={ws.activeStageIdx}
+                        setActiveStageIdx={ws.setActiveStageIdx}
+                        currentStage={ws.currentStage}
+                        currentModeNote={ws.currentModeNote}
+                        stagesExpressPack={ws.stagesExpressPack}
+                        stagePacks={ws.stagePacks}
+                        compactStagePacks={ws.compactStagePacks}
+                        unitPlural={ws.unitPlural}
+                        unitSlug={ws.unitSlug}
+                        unitUpper={ws.unitUpper}
+                        showAllQuestions={ws.showAllQuestions}
+                        setShowAllQuestions={ws.setShowAllQuestions}
+                        q4SimulatedMutated={ws.q4SimulatedMutated}
+                        setQ4SimulatedMutated={ws.setQ4SimulatedMutated}
+                        revealQ4Answer={ws.revealQ4Answer}
+                        setRevealQ4Answer={ws.setRevealQ4Answer}
+                        debugSolved={ws.debugSolved}
+                        onSolvedDebug={() => ws.setDebugSolved(true)}
+                        showGraphEarly={ws.showGraphEarly}
+                        setShowGraphEarly={ws.setShowGraphEarly}
+                        graphSelectedSlug={ws.graphSelectedSlug}
+                        corpusIndex={corpusIndex}
+                        ensureCorpusIndex={ensureCorpusIndex}
+                      />
+                    ) : (
+                      <TrackChapterStep
+                        chapter={3}
+                        data={data}
+                        moduleId={moduleId}
+                        goalId={ws.goalId}
+                        activeGoalTrack={ws.activeGoalTrack}
+                        toolMode={ws.toolMode}
+                        currentToolModeSpec={ws.currentToolModeSpec}
+                        stagesExpressPack={ws.stagesExpressPack}
+                        stagePacks={ws.stagePacks}
+                        stageFolders={ws.stageFolders}
+                        unitPlural={ws.unitPlural}
+                        unitSlug={ws.unitSlug}
+                        unitUpper={ws.unitUpper}
+                        expressPackCount={ws.expressPackCount}
+                        selectedPresetId={activeScenarioState.presetId}
+                        customTopic={activeScenarioState.customTopic}
+                        onSelectPreset={(preset) =>
+                          setScenarioByGoal((prev) => ({
+                            ...prev,
+                            [ws.goalId]: {
+                              presetId: preset ? preset.id : null,
+                              customTopic: preset ? "" : prev[ws.goalId].customTopic,
+                            },
+                          }))
+                        }
+                        onCustomTopicChange={(val) =>
+                          setScenarioByGoal((prev) => ({
+                            ...prev,
+                            [ws.goalId]: {
+                              presetId: val.trim() ? null : prev[ws.goalId].presetId,
+                              customTopic: val,
+                            },
+                          }))
+                        }
+                        onResetScenario={() =>
+                          setScenarioByGoal((prev) => ({
+                            ...prev,
+                            [ws.goalId]: { presetId: null, customTopic: "" },
+                          }))
+                        }
+                        selectedAppFeatures={selectedAppFeatures}
+                        onToggleAppFeature={(id) =>
+                          setSelectedAppFeatures((prev) =>
+                            prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+                          )
+                        }
+                        appVibeId={appVibeId}
+                        onSelectAppVibe={setAppVibeId}
+                        storyArcId={storyArcId}
+                        onSelectStoryArc={setStoryArcId}
+                        corpusIndex={corpusIndex}
+                        ensureCorpusIndex={ensureCorpusIndex}
+                        onMarkChapterDone={() => ws.setDebugSolved(true)}
+                        onJumpToStep04Section={goToStep04Section}
+                      />
+                    ))}
 
                   {ws.step === "paths" && (
                     <Step04GoalLab
@@ -788,6 +963,33 @@ function ParticipantAppInner({
                         setShowWebMcp(next);
                         if (!next && step04Section === "mcp") setStep04Section("lab");
                       }}
+                      selectedPresetId={activeScenarioState.presetId}
+                      customTopic={activeScenarioState.customTopic}
+                      onSelectPreset={(preset) =>
+                        setScenarioByGoal((prev) => ({
+                          ...prev,
+                          [ws.goalId]: {
+                            presetId: preset ? preset.id : null,
+                            customTopic: preset ? "" : prev[ws.goalId].customTopic,
+                          },
+                        }))
+                      }
+                      onCustomTopicChange={(val) =>
+                        setScenarioByGoal((prev) => ({
+                          ...prev,
+                          [ws.goalId]: {
+                            presetId: val.trim() ? null : prev[ws.goalId].presetId,
+                            customTopic: val,
+                          },
+                        }))
+                      }
+                      onResetScenario={() =>
+                        setScenarioByGoal((prev) => ({
+                          ...prev,
+                          [ws.goalId]: { presetId: null, customTopic: "" },
+                        }))
+                      }
+                      appFeatureSummary={appFeatureSummary}
                     />
                   )}
                 </Suspense>
@@ -825,7 +1027,16 @@ function ParticipantAppInner({
                           onClick={() => ws.goToStep(ws.prevStep!.id)}
                         >
                           <ArrowLeft className="h-4 w-4" />
-                          <span>Zurück: {ws.prevStep.short}</span>
+                          <span>
+                            Zurück:{" "}
+                            {
+                              getDynamicStepText(
+                                ws.prevStep.id,
+                                ws.prevStep.label,
+                                ws.prevStep.short
+                              ).short
+                            }
+                          </span>
                         </Button>
                       ) : (
                         <div />
@@ -863,7 +1074,13 @@ function ParticipantAppInner({
                         onClick={() => ws.goToStep(ws.prevStep!.id)}
                       >
                         <ArrowLeft className="h-4 w-4" />
-                        <span>Zurück: {ws.prevStep.short}</span>
+                        <span>
+                          Zurück:{" "}
+                          {
+                            getDynamicStepText(ws.prevStep.id, ws.prevStep.label, ws.prevStep.short)
+                              .short
+                          }
+                        </span>
                       </Button>
                     ) : (
                       <div />
@@ -877,7 +1094,13 @@ function ParticipantAppInner({
                           ws.goToStep(ws.nextStep!.id);
                         }}
                       >
-                        <span>Weiter: {ws.nextStep.short}</span>
+                        <span>
+                          Weiter:{" "}
+                          {
+                            getDynamicStepText(ws.nextStep.id, ws.nextStep.label, ws.nextStep.short)
+                              .short
+                          }
+                        </span>
                         <ArrowRight className="h-4 w-4" />
                       </Button>
                     ) : (
@@ -906,6 +1129,7 @@ function ParticipantAppInner({
         {data.steps.map((s) => {
           const Icon = STEP_ICONS[s.id];
           const isActive = s.id === ws.step;
+          const dyn = getDynamicStepText(s.id, s.label, s.short);
           return (
             <button
               key={s.id}
@@ -921,7 +1145,7 @@ function ParticipantAppInner({
               )}
               <Icon className="h-4 w-4" />
               <span className="max-w-full truncate">
-                {s.num} · {s.short}
+                {s.num} · {dyn.short}
               </span>
             </button>
           );

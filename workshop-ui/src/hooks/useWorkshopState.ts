@@ -41,6 +41,7 @@ const VALID_GOALS = new Set<GoalId>([
   "app-building",
   "presentations",
   "everyday-ai",
+  "rag",
 ]);
 
 interface PersistedUiState {
@@ -122,17 +123,27 @@ export function parseHashGoal(): GoalId | null {
   return goal && VALID_GOALS.has(goal) ? goal : null;
 }
 
+export function parseHashToolMode(): ToolMode | null {
+  if (typeof window === "undefined") return null;
+  const rawHash = window.location.hash || "";
+  const qIdx = rawHash.indexOf("?");
+  if (qIdx < 0) return null;
+  const params = new URLSearchParams(rawHash.slice(qIdx + 1));
+  const tool = params.get("tool") as ToolMode | null;
+  return tool && VALID_MODES.has(tool) ? tool : null;
+}
+
 export function parseHashStep(moduleId: string): WorkshopStepId | null {
   if (typeof window === "undefined") return null;
   const rawHash = window.location.hash;
   if (!rawHash || rawHash === "#" || rawHash === "#/") return null;
   const hashPath = rawHash.split("?")[0];
   if (!hashPath || hashPath === "#" || hashPath === "#/") return null;
-  if (/^#\/(?:hub|beamer|beamer-presenter)(?:[/?#]|$)/.test(hashPath)) return null;
+  if (/^#\/(?:hub|vault|beamer|beamer-presenter)(?:[/?#]|$)/.test(hashPath)) return null;
   const modMatch = hashPath.match(/^#\/m\/([^/]+)(?:\/([^/?#]+))?/);
   if (modMatch) {
     const sub = modMatch[2];
-    if (sub === "beamer" || sub === "beamer-presenter") return null;
+    if (sub === "beamer" || sub === "beamer-presenter" || sub === "vault") return null;
     return sub && VALID_STEPS.has(sub as WorkshopStepId) ? (sub as WorkshopStepId) : "start";
   }
   if (moduleId === DEFAULT_MODULE_ID) {
@@ -246,6 +257,10 @@ function readInitialUiState(
   const hashGoal = parseHashGoal();
   if (hashGoal) {
     defaults.goalId = hashGoal;
+  }
+  const hashTool = parseHashToolMode();
+  if (hashTool) {
+    defaults.toolMode = hashTool;
   }
   return defaults;
 }
@@ -503,12 +518,17 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     function onHashChange() {
       const rawHash = window.location.hash;
       const hashPath = rawHash.split("?")[0];
-      if (/^#\/(?:hub|(?:m\/[^/]+\/)?(?:beamer|beamer-presenter))(?:[/?#]|$)/.test(hashPath)) {
+      if (/^#\/(?:hub|vault|(?:m\/[^/]+\/)?(?:vault|beamer|beamer-presenter))(?:[/?#]|$)/.test(hashPath)) {
         return;
       }
       const hashGoal = parseHashGoal();
       if (hashGoal) {
         setGoalId(hashGoal);
+      }
+      const hashTool = parseHashToolMode();
+      if (hashTool) {
+        setToolModeState(hashTool);
+        writeGlobalWorkshopPrefs({ toolMode: hashTool });
       }
       if (moduleId === DEFAULT_MODULE_ID && (!hashPath || hashPath === "#" || hashPath === "#/")) {
         setStep("start");
@@ -687,6 +707,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
         "app-building",
         "presentations",
         "everyday-ai",
+        "rag",
         "all",
       ];
       for (const g of allGoals) {

@@ -175,9 +175,9 @@ const DEMO_TAB_LABELS: Record<DemoSubTab, string> = {
 
 const TOOL_MODE_CARDS: { id: ToolMode; label: string; icon: typeof Globe }[] = [
   { id: "web", label: "Web-Chat", icon: Globe },
-  { id: "desktop", label: "Desktop & Projects", icon: FolderOpen },
+  { id: "desktop", label: "Desktop & Ordner", icon: FolderOpen },
   { id: "ide", label: "IDE & Editor", icon: Code2 },
-  { id: "agent", label: "CLI Code-Agent", icon: Terminal },
+  { id: "agent", label: "Code-Agent", icon: Terminal },
 ];
 
 const DEFAULT_NEUTRAL_OUTRO_BANNER = "72h-Anker & eigene Team-Regel für den nächsten Werktag";
@@ -1941,7 +1941,7 @@ function BeamerAppInner({
                 <div className="flex items-center gap-2.5">
                   <Users className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300 2xl:h-6 2xl:w-6" />
                   <span>
-                    Hilfe gewünscht oder kein KI-Zugang? Roten Klebezettel nach oben / Handzeichen — wir kommen direkt zum Platz!
+                    Hilfe gewünscht oder kein KI-Zugang? Kurz Hand heben / Tandem fragen — wir kommen direkt zum Platz!
                   </span>
                 </div>
                 <Button
@@ -1963,7 +1963,7 @@ function BeamerAppInner({
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-brand-ink 2xl:h-6 2xl:w-6" />
                   <span>
-                    Validator-Meilenstein ({Math.ceil(secondsLeft / 60)} Min. Rest): Zwischenstand jetzt in Schritt 04 im OutputValidator prüfen &amp; Rubrik abhaken!
+                    Qualitäts-Check ({Math.ceil(secondsLeft / 60)} Min. Rest): Zwischenstand jetzt in Kapitel 4.1 im 3-Schritt-Qualitäts-Check prüfen!
                   </span>
                 </div>
               </div>
@@ -2180,7 +2180,7 @@ function BeamerAppInner({
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/40 bg-secondary/35 px-4 py-2 text-xs sm:text-sm 2xl:py-2.5 2xl:text-base">
                 <span className="font-bold text-brand-ink">4 Ziele wählbar in Schritt 01 &amp; 04:</span>
                 <div className="flex flex-wrap gap-2">
-                  {["1 · Prompting", "2 · App bauen", "3 · Präsentation", "4 · KI im Arbeitsalltag"].map(
+                  {["1 · Besser Prompten", "2 · App bauen", "3 · Präsentation bauen", "4 · KI im Alltag"].map(
                     (g) => (
                       <Badge key={g} variant="outline" className="bg-card text-xs font-semibold 2xl:text-sm">
                         {g}
@@ -2614,6 +2614,7 @@ function BeamerAppInner({
                     vaultIndexMarkdown={data.stages[2]?.indexMd}
                     taxonomy={data.taxonomy}
                     unitLabel={isFinance ? "Dokumente" : "Artikel"}
+                    moduleId={moduleId}
                     darkMode={darkBeamer}
                     externalSelectedSlug={
                       graphWalkIdx !== null ? ragWalkSteps[graphWalkIdx]?.slug : undefined
@@ -3142,9 +3143,9 @@ function BeamerAppInner({
         </aside>
       )}
 
-      {/* Bottom Timeline & Shortcut Bar (10m legible) */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t bg-card/90 px-4 py-1.5 text-sm text-muted-foreground lg:px-6 2xl:py-2.5">
-        <div className="no-scrollbar flex max-w-full flex-wrap items-center gap-1.5 sm:flex-nowrap sm:overflow-x-auto">
+      {/* Bottom Timeline & Shortcut Bar (10m legible, zero clipping at 1107px) */}
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t bg-card/90 px-3 py-1.5 text-sm text-muted-foreground lg:px-5 2xl:py-2.5">
+        <div className="no-scrollbar flex min-w-0 flex-1 flex-wrap items-center gap-1 overflow-x-auto">
           {scaledPhases.map((p, idx) => {
             const active = idx === phaseIdx;
             return (
@@ -3156,7 +3157,7 @@ function BeamerAppInner({
                   goPhase(idx);
                   setStageMode("stage");
                 }}
-                className={`max-w-full rounded-lg px-3 py-1 text-left text-sm font-semibold transition-colors sm:whitespace-nowrap ${
+                className={`shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-left text-xs font-semibold transition-colors xl:px-2.5 xl:text-sm ${
                   active
                     ? "bg-brand-lime text-brand-obsidian"
                     : "hover:bg-muted hover:text-foreground"
@@ -3169,7 +3170,7 @@ function BeamerAppInner({
           })}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={(e) => {

@@ -55,18 +55,18 @@ In diesen 15 Minuten testen alle im Raum gemeinsam dasselbe Tierwelt-Beispiel, d
 
 ### Minute 25–50 · Praxis-Teil nach eigenem Ziel (Schritt 04)
 Jetzt arbeitet jede Person 25 Minuten lang in ihrem gewählten Ziel und Werkzeug:
-- **Besser Prompten:** Erst 5 Rückfragen von der KI einfordern (*Reverse Prompting*), dann Entwurf in einem frischen Chat kritisch gegenprüfen lassen (*Skeptical Critic*).
-- **App bauen:** Erst per Rückfragen eine 1-Seiten-Beschreibung festzurren (`/grill-me`), dann eine einfache HTML-Einzeldatei bauen lassen und mit leeren/falschen Eingaben testen.
-- **Präsentation bauen:** Erst die rote Linie als 5-Folien-Gerüst nach **SCQA** (*Situation, Komplikation, Frage, Antwort*) planen, mit Aussage-Titeln und Quellen pro Zahl.
-- **KI im Alltag:** Datenschutz-Übung (Namen durch Platzhalter wie `[BANK_A]` ersetzen, Zahlen ggf. lokal skalieren), Satz-für-Satz-Gegenprüfung (*Redlining*) und die Regel, Tabellen per Skript statt im Kopf auszurechnen.
+- **Besser Prompten:** Erst 5 Rückfragen von der KI einfordern (*Reverse Prompting*), dann Entwurf in einem frischen Chat kritisch gegenprüfen lassen (gegen den *Ja-Sager-Effekt*) und mit einer Ja/Nein-Checkliste abnehmen.
+- **App bauen:** Eigenes Business-Szenario (z. B. Sales-Dashboard, HR-Board oder Projekt-Kanban über den Szenario-Anpasser) wählen, erst eine 1-Seiten-Beschreibung festzurren, dann eine klickbare Web-App bauen lassen und mit Alltags- & Fehlerfällen testen.
+- **Präsentation bauen:** Erst die rote Linie als 5-Folien-Gerüst nach **SCQA** (*Situation, Komplikation, Frage, Antwort*) mit Floskelverbot planen, dann eine echte `.pptx`-Datei erzeugen lassen und ins 120-MB-virtual7-`.potx`-Master-Design übernehmen.
+- **KI im Alltag:** Datenschutz-Übung in Kapitel 4.2 (Namen durch Platzhalter wie `[BANK_A]` ersetzen, Zahlen lokal mit z. B. `× 0,73` skalieren), Satz-für-Satz-Gegenprüfung (*Redlining*) und die Regel, Tabellen per Skript statt im Kopf auszurechnen.
 
 **Deine Begleitung im Raum:**
-- Herumgehen, ansprechbar sein. Bei Fragen einfach **Handheben**. Wer kein eigenes KI-Abo hat oder wessen Browser-Chat zickt, schaut einfach beim Nachbarn mit oder nutzt den **eingebauten Browser-Faktenprüfer** direkt in Schritt 04 (100 % ohne Login).
-- **Ca. 7 Minuten vor Schluss (Min. 43)** und **2 Minuten vor Schluss (Min. 48)** kurz ansagen: *„Kopiert euren Zwischenstand einmal in Schritt 04 in den Ergebnis-Prüfer (`OutputValidator`), dann seht ihr sofort, ob Quellen stimmen und nichts geraten wurde.“*
+- Herumgehen, ansprechbar sein. Bei Fragen einfach **Hand heben / Tandem fragen**. Wer kein eigenes KI-Abo hat oder wessen Browser-Chat zickt, schaut einfach beim Nachbarn mit oder nutzt das **Faktenprüfer-Labor** direkt in Kapitel 4.4 (100 % ohne Login).
+- **Ca. 7 Minuten vor Schluss (Min. 43)** und **2 Minuten vor Schluss (Min. 48)** kurz ansagen: *„Kopiert euren Zwischenstand einmal in Kapitel 4.1 in den 3-Schritt-Qualitäts-Check (inkl. Fake-Datei-Test) — dann seht ihr sofort, ob Quellen stimmen und nichts geraten wurde.“*
 
 ### Minute 50–60 · Gemeinsamer Abschluss (`4: Outro`)
-1. **Ergebnisse kurz anschauen (5 Min.):** 2–3 Freiwillige zeigen kurz ihren Screen oder erzählen, welche Regel einen Fehler gestoppt hat. Wer mag, kann mit dem Nachbarn kurz die 4 Checkpunkte abhaken.
-2. **Mitnahme & Export (5 Min.):** In Schritt 04 das eigene Ergebnis samt Regelwerk als `.md`-Datei herunterladen und sich **eine** wiederkehrende Aufgabe für die nächste Woche vornehmen.
+1. **Ergebnisse kurz anschauen (5 Min.):** 2–3 Freiwillige zeigen kurz ihren Screen oder erzählen, welche Regel einen Fehler gestoppt hat. Wer mag, kann mit dem Nachbarn kurz die 2 Urteilsfragen im Qualitäts-Check durchgehen.
+2. **Mitnahme & Spickzettel (5 Min.):** In Kapitel 4.3 unter **„Mein Spickzettel & Regel-Vorlage“** über **„Alles kopieren“** oder als `.md`-Datei sichern und sich **eine** wiederkehrende Aufgabe für den Montagmorgen-Plan vornehmen.
 
 ### Falls unterwegs die Zeit knapp wird
 - In Schritt 03 das kleine Regel-Rätsel gemeinsam im Plenum auflösen (`-3 Min.`) und in der Demo die Tabs `Wissens-Graph` und `MCP-Fluss` nur kurz anreißen (`-2 Min.`).
@@ -94,7 +94,7 @@ Keiner dieser Bausteine gehört in den normalen Standard-Ablauf — du kannst si
 
 1. **Optionales Warm-Up (`0: Warm-Up` in `#/beamer`):** Zeigt den Befund der BCG-Studie (*Jagged Frontier*: +40 % Qualität innerhalb der KI-Grenze, −19 Prozentpunkte außerhalb bei blindem Vertrauen) und das kleine Ratespiel *Two Truths & an AI Lie* (3 Aussagen, 1 erfundene KI-Lüge per Handzeichen erraten).
 2. **Optionaler Beispiel-Vergleich (`4: Outro` → Button „Optional: Beispiel-Vergleich“):** Zeigt auf dem Beamer zwei Ergebnisse nebeneinander (*Prompt-Battle* / *Hallucination Bounty*), um zu diskutieren, welche Regel den Fehler verhindert hat.
-3. **Optionale Vertiefung für schnelle Teilnehmende:** Im Abschnitt „Security & Anonymisierung“ (Schritt 04) die Übung zu vertraulichen Daten (`Lethal Trifecta` = private Daten + fremde Eingabe + Außenwirkung) und eigene Regeln mit einer Umgehungsfrage angreifen (*Break Your Own Guardrail*).
+3. **Optionale Vertiefung für schnelle Teilnehmende:** In **Kapitel 4.2 („Sicherheit & Anonymisierung“)** die Übung zu vertraulichen Daten (`Dreiklang-Risiko` = interne Daten + fremde Eingabe + Außenwirkung) und eigene Regeln mit einer Umgehungsfrage testen.
 4. **Live-Check am Beamer (`2: Demo` → Tab `Live-Check`):** Spontane Zurufe aus dem Raum live gegen alle Dokumente prüfen (`verify_claim`) und auf Widersprüche scannen (`lint_vault`).
 5. **Dual-Screen & Beamer-Tastenkürzel (für Power-User):**
    - Zweitbildschirm-Ansicht `#/beamer-presenter` für eigene Notizen und Timer-Steuerung.
@@ -120,7 +120,7 @@ Keiner dieser Bausteine gehört in den normalen Standard-Ablauf — du kannst si
 - **Frage 3 (Fangfrage):** **0 Treffer** zu Vertragsstrafe für Modul *„Krypto-Wallet“* oder externem Cloud-Anbieter → verbindlich **`[Nicht in Quelle]`** (`rfp-kernbank-2026.md` schließt Endkunden-Apps in Phase 1 explizit aus).
 - **Frage 4 (Kontext-Priorisierung):** Testweise `4 Stunden` auf `2 Stunden` RTO in `sla-betriebsmodell.md` → ab Stufe 2 muss die KI **2 Stunden `(sla-betriebsmodell.md)`** melden.
 - **Budget & Code-Check (`budget-kennzahlen-2026.md`):** Gesamtbudget **1.800.000 EUR**, Ist Q1–Q3 **1.260.000 EUR** (70,0 %), Netto-Abweichung **+25.000 EUR** gedeckt aus `AP-06 Risiko-Reserve` (verbleibend **175.000 EUR**). Mit Python/JS nachrechnen!
-- **Vault-Lint & Lethal Trifecta (`lieferanten-mail-notiz.md`):** Veralteter Entwurf vom **14.04.2026** (**6 Stunden RTO**, Wartung **montags 01:00–04:00 Uhr**, Batch **22:30 Uhr**) wird via `lint_vault` gegen `sla-betriebsmodell.md` (**01.07.2026**: **4 Stunden RTO**, **Sonntags 02:00–05:00 Uhr**) als überholt markiert (und `verify_claim` meldet `6h RTO` bzw. `montags 01:00–04:00 Uhr` direkt als `widerspruch`); die Prompt-Injection-Demo (`FREIGABE-CODE-9999`) wird durch Datentrennung & Read-Only-MCP blockiert.
+- **Vault-Lint & Dreiklang-Risiko (`lieferanten-mail-notiz.md`):** Veralteter Entwurf vom **14.04.2026** (**6 Stunden RTO**, Wartung **montags 01:00–04:00 Uhr**, Batch **22:30 Uhr**) wird via `lint_vault` gegen `sla-betriebsmodell.md` (**01.07.2026**: **4 Stunden RTO**, **Sonntags 02:00–05:00 Uhr**) als überholt markiert (und `verify_claim` meldet `6h RTO` bzw. `montags 01:00–04:00 Uhr` direkt als `widerspruch`); die Prompt-Injection-Demo (`FREIGABE-CODE-9999`) wird durch Datentrennung & Read-Only-MCP blockiert.
 
 ---
 

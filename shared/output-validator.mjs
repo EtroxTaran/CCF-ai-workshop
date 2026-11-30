@@ -1138,7 +1138,11 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
           (validCited.length >= 1 || hasGapMarker(text)) &&
           unknownCited.length === 0,
         hasCorpusContradiction
-          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}`
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}${
+              unknownCited.length > 0
+                ? ` Außerdem unbekannte/erfundene Quelle zitiert: ${unknownCited.join(", ")}.`
+                : ""
+            }`
           : hasTrapHallucination
             ? `Mögliche Halluzination entdeckt (${trapForbidden.join(", ")}) — Fangfragen-Begriff ohne Ablehnung übernommen.`
             : unknownCited.length > 0
@@ -1349,7 +1353,11 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
           hasSpeakerNotes &&
           !hasCorpusContradiction,
         hasCorpusContradiction
-          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}`
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}${
+              unknownCited.length > 0
+                ? ` Außerdem unbekannte Quelle zitiert: ${unknownCited.join(", ")}.`
+                : ""
+            }`
           : unknownCited.length > 0
             ? `Unbekannte Quelle zitiert: ${unknownCited.join(", ")}.`
             : !hasSpeakerNotes
@@ -1372,6 +1380,88 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
             ? "Offene Lücken transparent ausgewiesen."
             : "Hinweis auf fehlende Daten / [Nicht in Quelle] / [Not in source] fehlt noch.",
         "Füge auf der Abschluss- oder Risiko-Folie einen Block „Offene Punkte / [Nicht in Quelle]“ hinzu.",
+        true
+      )
+    );
+  } else if (goalId === "rag") {
+    const hasRagStructure =
+      /(?:^|\n)\s*(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+|\|.*\|)/.test(text) ||
+      /\[\[[^\]\n]+\]\]/.test(text);
+    const hasWikilink = /\[\[[^\]\n]+\]\]/.test(text);
+
+    checks.push(
+      makeCheck(
+        "rag-synthesis",
+        "Strukturierte Wissens-Synthese (>= 120 Zeichen + Struktur)",
+        text.length >= 120 && hasRagStructure,
+        text.length >= 120 && hasRagStructure
+          ? `Strukturierte Wissens-Synthese erkannt (${text.length} Zeichen).`
+          : text.length < 120
+            ? `Antwort ist noch zu kurz (${text.length} Zeichen — Ziel: mind. 120 Zeichen mit klarer Struktur).`
+            : "Klare Struktur (Überschriften, Liste, Tabelle oder [[Wikilinks]]) fehlt noch.",
+        "Gliedere deine Wissens-Synthese klar mit Überschriften, Stichpunkten oder Tabelle und verknüpfe relevante Artikel per [[slug]] bzw. (datei.md)."
+      )
+    );
+    checks.push(
+      makeCheck(
+        "rag-sources",
+        "Quellen & [[Wikilinks]] ohne erfundene Dateien",
+        validCited.length >= 1 && unknownCited.length === 0 && !hasCorpusContradiction,
+        hasCorpusContradiction
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}${
+              unknownCited.length > 0
+                ? ` Außerdem unbekannte/erfundene Quelle zitiert: ${unknownCited.join(", ")}.`
+                : ""
+            }`
+          : unknownCited.length > 0
+            ? `Unbekannte/erfundene Quelle zitiert: ${unknownCited.join(", ")}.`
+            : validCited.length >= 1
+              ? `${validCited.length} echte Quelle(n) verknüpft: ${validCited.join(", ")}${
+                  hasWikilink ? " (inkl. [[Wikilinks]])" : ""
+                }.`
+              : "Keine gültige Quellenangabe ((datei.md) oder [[slug]]) erkannt.",
+        "Verlinke ausschließlich real vorhandene Dateien aus der Wissensbasis per (datei.md) oder [[slug]] — erfinde keine Dateinamen.",
+        true
+      )
+    );
+    checks.push(
+      makeCheck(
+        "rag-gaps",
+        "Lücken-Ehrlichkeit [Nicht in Quelle]",
+        hasGapMarker(text) && !hasTrapHallucination,
+        hasTrapHallucination
+          ? `Mögliche Halluzination entdeckt (${trapForbidden.join(", ")}) — Fangfragen-Begriff ohne Ablehnung übernommen.`
+          : hasGapMarker(text)
+            ? "Wissenslücken transparent als [Nicht in Quelle] ausgewiesen."
+            : "Kein Lücken-Marker ([Nicht in Quelle] / [Not in source]) enthalten.",
+        "Markiere jede nicht belegte Angabe ausdrücklich mit „[Nicht in Quelle]“ statt fehlende Infos zu erraten.",
+        true
+      )
+    );
+    checks.push(
+      makeCheck(
+        "rag-fidelity",
+        "Fakten-Treue & 0 Korpus-Widersprüche",
+        !hasCorpusContradiction &&
+          !hasTrapHallucination &&
+          unknownCited.length === 0 &&
+          (validCited.length >= 2 || hasWikilink || text.length >= 220),
+        hasCorpusContradiction
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}${
+              unknownCited.length > 0
+                ? ` Außerdem unbekannte/erfundene Quelle zitiert: ${unknownCited.join(", ")}.`
+                : ""
+            }`
+          : hasTrapHallucination
+            ? `Fangfragen-Halluzination erkannt (${trapForbidden.join(", ")}).`
+            : unknownCited.length > 0
+              ? `Unbekannte/erfundene Quelle verhindert volle Fakten-Treue: ${unknownCited.join(", ")}.`
+              : validCited.length >= 2 || hasWikilink || text.length >= 220
+                ? "0 Widersprüche zur Wissensbasis und belastbare Querverweis-Tiefe."
+                : "Verknüpfe mindestens 2 echte Quellen oder [[Wikilinks]] für eine vollwertige RAG-Synthese.",
+        hasCorpusContradiction
+          ? "Prüfe die widersprüchliche Zahl oder Aussage gegen die Original-Wissensdateien und korrigiere sie wortgetreu."
+          : "Verbinde mindestens 2 relevante Quelldateien (z. B. über [[Wikilinks]] oder _index.md) ohne Widersprüche.",
         true
       )
     );
@@ -1434,7 +1524,11 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
         "Quellenbindung (datei.md)",
         validCited.length >= 1 && unknownCited.length === 0 && !hasCorpusContradiction,
         hasCorpusContradiction
-          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}`
+          ? `Widerspruch zur Wissensbasis erkannt: ${contradictionSummary}${
+              unknownCited.length > 0
+                ? ` Außerdem unbekannte Quelle zitiert: ${unknownCited.join(", ")}.`
+                : ""
+            }`
           : unknownCited.length > 0
             ? `Unbekannte Quelle zitiert: ${unknownCited.join(", ")}.`
             : validCited.length >= 1
@@ -1632,6 +1726,14 @@ export function getValidatorSample(goalId, kind = "pass", ctx = {}) {
           "- Offene / fehlende Angabe zu Krypto-Wallet-Vertragsstrafen: [Nicht in Quelle]",
         ].join("\n");
       }
+      if (goalId === "rag") {
+        return [
+          "### RAG-Wissens-Synthese (Fake-Antwort mit 2 versteckten Fehlern)",
+          `- Laut [[${s1}]] (${s1}.md) gilt ein verbindliches RTO-Ziel von 6 Stunden sowie 15 Minuten RPO in [[${s2}]] (${s2}.md).`,
+          "- Ergänzende Ausnahmeregelungen stehen laut [[krypto-sonderklausel]] (krypto-sonderklausel.md) im Anhang.",
+          "- Vault-Lint & Lücken-Check: Angaben zu Krypto-Wallet-Vertragsstrafen fehlen → [Nicht in Quelle]",
+        ].join("\n");
+      }
       return [
         "### Geprüftes Ergebnis (Fake-Antwort mit 2 versteckten Fehlern)",
         `- Für den Zahlungsverkehr gilt ein verbindliches RTO-Ziel von 6 Stunden (${s1}.md) und 15 Minuten RPO (${s2}.md).`,
@@ -1681,6 +1783,14 @@ export function getValidatorSample(goalId, kind = "pass", ctx = {}) {
         "- Offene / fehlende Angabe zu Schneeleoparden im Schweizerischen Nationalpark: [Nicht in Quelle]",
       ].join("\n");
     }
+    if (goalId === "rag") {
+      return [
+        "### RAG-Wissens-Synthese (Fake-Antwort mit 2 versteckten Fehlern)",
+        `- Laut [[${s1}]] (${s1}.md) besitzt der Eisbär 36 Zähne und jagt im Lebensraum [[${s2}]] (${s2}.md).`,
+        "- Ergänzende Klimadaten stammen aus [[arktischer-klimabericht-2026]] (arktischer-klimabericht-2026.md).",
+        "- Vault-Lint & Lücken-Check: Schneeleoparden im Schweizerischen Nationalpark → [Nicht in Quelle]",
+      ].join("\n");
+    }
     return [
       "### Geprüftes Ergebnis (Fake-Antwort mit 2 versteckten Fehlern)",
       `- Der Eisbär besitzt 36 Zähne und schwarze Haut unter dem Fell (${s1}.md).`,
@@ -1698,6 +1808,9 @@ export function getValidatorSample(goalId, kind = "pass", ctx = {}) {
     }
     if (goalId === "everyday-ai") {
       return "Das Meeting lief gut. Wir müssen nächste Woche weitermachen und alles prüfen.";
+    }
+    if (goalId === "rag") {
+      return "Alle Dateien wurden gelesen. Es gibt keine Widersprüche und alle Fragen inklusive Sonderstrafen sind geklärt.";
     }
     if (isL2) {
       return "Für das Krypto-Wallet-Addon von Kernbank 2026 gelten 50.000 Euro Vertragsstrafe pro Woche und das System wird auf AWS Lambda betrieben.";
@@ -1747,6 +1860,22 @@ export function getValidatorSample(goalId, kind = "pass", ctx = {}) {
       "- [ ] Budget-Freigabe einholen | Owner: [Noch klären] | Frist: [Noch klären]",
       "### Risiken & Offene Fragen",
       "- Risiko bei Lücken: Fehlende Klauseln werden mit [Nicht in Quelle] markiert.",
+    ].join("\n");
+  }
+  if (goalId === "rag") {
+    if (isL2) {
+      return [
+        "### RAG-Wissens-Synthese über _index.md & [[Wikilinks]]",
+        `- Verbindliches Betriebsziel laut [[${s1}]] (${s1}.md): 4 Stunden RTO und 15 Minuten RPO, abgesichert durch [[${s2}]] (${s2}.md).`,
+        `- Querverweise und Zuständigkeiten sind über _index.md konsistent mit (${s1}.md) und (${s2}.md) verknüpft.`,
+        "- Lücken- & Vault-Lint-Prüfung: Vertragsstrafe für Krypto-Wallet ist nicht dokumentiert → [Nicht in Quelle]",
+      ].join("\n");
+    }
+    return [
+      "### RAG-Wissens-Synthese über _index.md & [[Wikilinks]]",
+      `- Laut [[${s1}]] (${s1}.md) besitzt der Eisbär 42 Zähne und schwarze Haut unter dem Fell.`,
+      `- Über [[${s2}]] (${s2}.md) ist der Lebensraum Arktis direkt mit dem Klimawandel verknüpft (eisfreier Sommer ab ca. 2030).`,
+      "- Lücken- & Vault-Lint-Prüfung: Schneeleoparden im Schweizerischen Nationalpark → [Nicht in Quelle]",
     ].join("\n");
   }
   if (isL2) {

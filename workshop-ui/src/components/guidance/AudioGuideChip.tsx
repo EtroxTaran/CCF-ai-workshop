@@ -56,7 +56,7 @@ const MODE_TRANSCRIPT_HINTS: Partial<Record<AudioGuideId, Record<ToolMode, strin
       "Desktop-Tipp: Füge die Hausregeln in die Project-/Assistant-Instructions ein und hänge die Fokus-Texte als .md an.",
     ide: "IDE-Tipp: Referenziere @AGENTS.md vor deinem Prompt, damit Stil und Quellenpflicht dauerhaft im Fokus bleiben.",
     agent:
-      "CLI-Tipp: Starte mit „Nur Prompt“ in der CLI — Stufe-2-Regeln liegen bereits als AGENTS.md im Arbeitsordner.",
+      "CLI-Tipp: Starte mit „Prompt kopieren“ in der CLI — Stufe-2-Regeln liegen bereits als AGENTS.md im Arbeitsordner.",
   },
   "step-03": {
     web: "Web-Chat-Tipp: Öffne für jede Stufe unbedingt „+ Neuer Chat“, damit keine alten Antworten aus Stufe 1 nachwirken.",

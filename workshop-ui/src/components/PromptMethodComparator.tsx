@@ -206,7 +206,7 @@ export function PromptMethodComparator({
           <>
             <strong className="text-brand-ink">Desktop &amp; Projects Hinweis: </strong>
             Du kannst entweder den Ordner <code>{stage1Folder}/</code> direkt öffnen oder per{" "}
-            <strong>„Nur Prompt“</strong> /{" "}
+            <strong>„Prompt kopieren“</strong> /{" "}
             <strong>„{expressPackage.sources.length} Kompakt-Texte (.md)“</strong> testen.
           </>
         ) : toolMode === "ide" ? (
@@ -220,7 +220,7 @@ export function PromptMethodComparator({
         ) : (
           <>
             <strong className="text-brand-ink">CLI Code-Agent Hinweis: </strong>
-            Kopiere per <strong>„Nur Prompt“</strong> direkt in deine CLI im Ordner{" "}
+            Kopiere per <strong>„Prompt kopieren“</strong> direkt in deine CLI im Ordner{" "}
             <code>{stage1Folder}/</code> oder lade das kompakte Testpaket als <code>.md</code>.
           </>
         )}
@@ -413,9 +413,7 @@ export function PromptMethodComparator({
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
                   <span>
-                    {methodsMarked
-                      ? "Methoden geprüft (Nachweis 2)"
-                      : "Methoden & Vergleich geprüft (Nachweis 2)"}
+                    {methodsMarked ? "Methoden geprüft" : "Methoden & Vergleich geprüft"}
                   </span>
                 </Button>
               </div>

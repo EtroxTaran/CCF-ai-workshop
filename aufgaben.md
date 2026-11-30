@@ -12,12 +12,12 @@ Dieses Dokument ergänzt die interaktive **Workshop-App** (`https://etroxtaran.g
 Wähle **1 Ziel** und **1 Werkzeug** für deinen Durchlauf:
 
 - **Ziele:**
-  1. **Besser Prompten** — Reverse Prompting, Skeptical Critic, Compound Rule und binäre 4-Punkte-Evaluation
-  2. **App bauen** — `/grill-me`-Spec, Single-File-HTML/JS-Micro-Tool, „Break It“-Test und Screenshot-Check
-  3. **Präsentation bauen** — Storyline-First SCQA Ghost Deck, Anti-Slop-Verbotsliste und 4-Punkte-Vorlese-Titeltest
-  4. **KI im Alltag** — Data-Room-Anonymisierung, Redlining/Pushback-Check, Code/Python-Regel für CSV/Excel & `AGENTS.md`-Export
+  1. **Besser Prompten** — 5 Rückfragen vor Entwurf, Kritiker-Check gegen den Ja-Sager-Effekt, eigene Hausregel und Ja/Nein-Checkliste
+  2. **App bauen** — Business-Dashboard oder Kanban-Board (Sales/HR/PM per Szenario-Anpasser): 1-Seiten-Plan, klickbare Web-App und Alltagstest
+  3. **Präsentation bauen** — Storyline-First SCQA, Floskelverbot, echte `.pptx` erzeugen & ins 120-MB-virtual7-`.potx`-Master-Design übernehmen
+  4. **KI im Alltag** — Anonymisierung (`[BANK_A]`, `× 0,73` lokal), Redlining-Check, Code/Python-Regel für CSV/Excel & Spickzettel / `AGENTS.md`
 - **Werkzeuge (`Werkzeug-Hilfe`):**
-  - **Web-Chat** (ChatGPT, Claude.ai, M365 Copilot, Google Gemini im Browser): Arbeite mit den Download-/Kopierpaketen (`<= 7.500` Zeichen) aus der App oder lade `.md`-Dateien aus `stufe-1-chaos/docs/` bzw. `modules/context-engineering-projekt/corpus/` hoch *(Cloud-SaaS startet kein lokales `stdio`-MCP)*.
+  - **Web-Chat** (ChatGPT, Claude.ai, M365 Copilot, Google Gemini im Browser): **Weg A (Standard):** Lade in Schritt 01 einmal die `.md`-Gesamtdatei herunter (inkl. MD-Wiki-Vorschau), hänge sie per `+` / 📎 im Chat an und kopiere danach nur den reinen Prompt. **Weg B (Fallback ohne Upload):** Nutze die Kompakt-Pakete (`<= 7.500` Zeichen, für M365 Copilot `M365-Safe <= 3.800 Z.`). *(Cloud-SaaS startet kein lokales `stdio`-MCP)*.
   - **Desktop & Ordner** (Claude Desktop / Cowork, ChatGPT / Claude Projects, Gemini Gems): Öffne den jeweiligen Ordner lokal (ohne Git einfach per 1-Klick-`.zip`-Download direkt aus der Workshop-App laden & entpacken) oder hinterlege Regeln + `.md`-Dateien im Project/Knowledge Folder.
   - **IDE & Editor** (Google Antigravity, Cursor, Windsurf, VS Code + GitHub Copilot): Lade die Übungsordner ohne Git als ZIP direkt aus der Workshop-App herunter (oder nutze das geklonte Repo), öffne den jeweiligen Übungsordner als separates Workspace-Fenster und nutze `.vscode/mcp.json` bzw. `.cursor/mcp.json` (erst ab Stufe 3).
   - **Code-Agent** (Claude Code, Codex CLI, Gemini CLI, OpenCode): Starte dein CLI-Tool direkt im jeweiligen Übungs- oder Modul-Unterordner. Hinweise zur sauberen Stufen-Isolation stehen in [docs/ISOLATION_GUIDE.md](docs/ISOLATION_GUIDE.md).
@@ -63,32 +63,32 @@ Falls du im L2-Modul (`modules/context-engineering-projekt/`) arbeitest:
 
 ## Teil B — 30 Min. Praxis-Pfad (Dein Ziel-Labor)
 
-Wähle in Schritt 04 der Workshop-App dein gewähltes Ziel:
+Wähle in **Kapitel 4.1** der Workshop-App dein gewähltes Ziel (und passe das Szenario bei Bedarf im Szenario-Anpasser an):
 - **Besser Prompten:**
-  1. **Reverse Prompting:** Starte mit *„Stelle mir zuerst exakt 5 klärende Rückfragen zu Zielgruppe, Quellen, Format, Ausschlüssen und Abbruchkriterium, bevor du den ersten Entwurf schreibst“*.
-  2. **Fresh-Context Skeptical Critic:** Öffne einen **neuen Chat** und lass ein kritisches Gegenmodell deinen Output nach erfundenen Zahlen und versteckten Annahmen absuchen.
-  3. **Compound Rule & 4-Item Binary Eval:** Formuliere pro gefundenem Fehler eine dauerhafte Regel (*1 Fehler = 1 Regel*) und bewerte deine Endfassung mit 4 binären Ja/Nein-Checks (Quellen `(datei.md)`/`[[Slug]]`, `[Nicht in Quelle]` bei Lücken, 0 Widersprüche, Ziel-Format erfüllt).
+  1. **5 Rückfragen vor Entwurf:** Starte mit *„Stelle mir zuerst exakt 5 klärende Rückfragen zu Zielgruppe, Quellen, Format, Ausschlüssen und Abbruchkriterium, bevor du den ersten Entwurf schreibst“*.
+  2. **Kritischer Gegen-Check im frischen Chat:** Öffne einen **neuen Chat** und lass die KI deinen Entwurf nach erfundenen Zahlen, versteckten Annahmen und dem Ja-Sager-Effekt absuchen.
+  3. **Eigene Hausregel & Ja/Nein-Checkliste:** Formuliere pro gefundenem Fehler eine dauerhafte Regel (*1 Fehler = 1 Regel*) und bewerte deine Endfassung mit 4 klaren Ja/Nein-Checks (Quellen `(datei.md)`/`[[Slug]]`, `[Nicht in Quelle]` bei Lücken, 0 Widersprüche, Ziel-Format erfüllt).
 - **App bauen:**
-  1. **`/grill-me` → 1-Seiten-Spec:** Lass dich vor der ersten Codezeile kritisch nach Nutzerfluss, Fehlerzuständen und Datenbasis befragen und friere eine 1-seitige Spezifikation ein.
-  2. **Single-File Pure HTML/JS Micro-Tool:** Generiere eine eigenständige `.html`-Datei (ohne externe CDNs, ohne API-Keys/Secrets, ohne `eval()`/`innerHTML =`) mit sichtbaren Quellenbelegen `(datei.md)`.
-  3. **„Break It“-Test & Screenshot-Check:** Teste gezielt leere Eingaben, Sonderzeichen und eine Fangfrage (`[Nicht in Quelle]`), öffne die Datei im Browser, prüfe die Konsole auf Fehler und mache einen kurzen visuellen/Screenshot-Check.
+  1. **1-Seiten-Plan & Szenario wählen:** Wähle ein Business-Dashboard oder Kanban-Board (Sales, HR oder Projektmanagement), lass dich nach Nutzerfluss, Fehlerzuständen und Datenbasis befragen und friere einen 1-Seiten-Plan ein.
+  2. **Klickbare Web-App erzeugen:** Generiere eine direkt im Browser lauffähige Web-App (ohne externe CDNs, ohne API-Keys/Secrets, ohne `eval()`/`innerHTML =`) mit sichtbaren Quellenbelegen `(datei.md)`.
+  3. **Alltags- & Fehlerfall-Test:** Teste gezielt leere Eingaben, Tippfehler und eine Fangfrage (`[Nicht in Quelle]`), öffne die App im Browser und prüfe Oberfläche und Verhalten.
 - **Präsentation bauen:**
-  1. **Storyline-First SCQA Ghost Deck:** Entwirf erst ein 5-Folien-Ghost-Deck nach *Situation → Komplikation → Frage → Antwort* ohne Volltext-Folien.
-  2. **Anti-Slop-Verbotsliste:** Verbiete generische Themen-Überschriften (*„Überblick“*, *„Agenda“*, *„Risiken“*), KI-Füllwörter, Textwände (> 3 Bullets pro Folie) und erfundene Vergleichszahlen; fordere für jede Zahl `(datei.md)` und eine explizite Lücken-Folie (`[Nicht in Quelle]`).
-  3. **4-Punkte-Vorlese-Titeltest:** Lies ausschließlich die 5 Folientitel laut hintereinander vor — ergeben sie allein eine vollständige, belegte Entscheidungstory?
+  1. **Storyline-First SCQA:** Entwirf erst ein 5-Folien-Gerüst nach *Situation → Komplikation → Frage → Antwort* ohne Volltext-Folien.
+  2. **Floskelverbot & Quellenpflicht:** Verbiete generische Themen-Überschriften (*„Überblick“*, *„Agenda“*, *„Risiken“*), KI-Füllwörter und Textwände (> 3 Bullets pro Folie); fordere für jede Zahl `(datei.md)` und eine explizite Lücken-Folie (`[Nicht in Quelle]`).
+  3. **Echte `.pptx` & virtual7-`.potx`-Workflow:** Lass eine echte `.pptx`-Datei erzeugen, prüfe den Vorlese-Titeltest und übernimm die Folien im letzten Schritt in das 120-MB-virtual7-`.potx`-Master-Design.
 - **KI im Alltag:**
-  1. **3-Min. Data-Room-Anonymisierung:** Maskiere Namen/Mandanten konsistent (`[BANK_A]`, `[LEAD_OPS]`) und skaliere echte Beträge verhältniserhaltend (z. B. `× 0,73` — der Schlüssel bleibt strikt lokal!).
-  2. **Redlining & Pushback-Check:** Lass einen fehlerhaften Entwurf Satz für Satz gegen die Quelldateien prüfen (`[Belegt]`, `[Widerspruch]`, `[Nicht in Quelle]`).
-  3. **Code/Python-Regel für Excel/CSV & `AGENTS.md`/Playbook-Export:** Erzwinge für Tabellen wie `budget-kennzahlen-2026.md` deterministische Python-/JS-Berechnung statt LLM-Kopfrechnen und exportiere deine geprüfte Hausregel (`AGENTS.md` / Assistant Instructions) samt Fangfrage.
+  1. **Anonymisierung vor dem Upload (Kapitel 4.2):** Maskiere Namen/Mandanten konsistent (`[BANK_A]`, `[LEAD_OPS]`) und skaliere echte Beträge verhältniserhaltend (z. B. `× 0,73` — der Schlüssel bleibt strikt lokal!).
+  2. **Redlining & Gegenprüfung:** Lass einen fehlerhaften Entwurf Satz für Satz gegen die Quelldateien prüfen (`[Belegt]`, `[Widerspruch]`, `[Nicht in Quelle]`).
+  3. **Code/Python-Regel für Excel/CSV & Hausregel:** Erzwinge für Tabellen wie `budget-kennzahlen-2026.md` deterministische Python-/JS-Berechnung statt LLM-Kopfrechnen und sichere deine geprüfte Hausregel (`AGENTS.md` / Assistant Instructions) in Kapitel 4.3.
 
 ---
 
-## Teil C — Ergebnis-Validierung & Take-away (5 Minuten)
+## Teil C — 3-Schritt-Qualitäts-Check & Spickzettel (5 Minuten)
 
-1. Kopiere das letzte Ergebnis deiner KI in Schritt 04 in den **Ergebnis-Validator** (`OutputValidator`) der Workshop-App (Tab *„KI-Ergebnis prüfen“*).
+1. Kopiere das letzte Ergebnis deiner KI in **Kapitel 4.1** in den **3-Schritt-Qualitäts-Check** (und teste gerne kurz den **Fake-Datei Live-Test**!).
 2. Überprüfe:
    - Wurden mindestens 1–2 belegte Quellen (`(datei.md)` oder `[[Artikelname]]`) ohne erfundene Dateinamen zitiert?
-   - Wurden nicht belegte Claims ehrlich mit **`[Nicht in Quelle]`** markiert statt geraten?
+   - Wurden nicht belegte Aussagen ehrlich mit **`[Nicht in Quelle]`** markiert statt geraten?
    - Wurden echte Korpus-Widersprüche über `verifyClaim` sauber vermieden (`0` Widersprüche)?
-3. Hake deine **Definition-of-Done-Checkliste** für dein Ziel ab und prüfe alle **6 Qualitäts-Nachweise**.
-4. Ergänze deinen persönlichen **`2×2`-Montagmorgen-Workflow-Plan** und klicke auf **„Workshop-Ergebnis (.md)“** oder **„(.json)“**, um dein Prompt-, Regelwerk- und Prüfpaket zu sichern.
+3. Beantworte die **2 Urteilsfragen** im Qualitäts-Check und schau kurz in **Kapitel 4.2** (Sicherheit & Anonymisierung).
+4. Baue in **Kapitel 4.3** deine eigene Hausregel, ergänze deinen **Montagmorgen-Plan** und sichere unter **„Mein Spickzettel & Regel-Vorlage“** alles per **„Alles kopieren“** oder als **`.md`-Datei**.

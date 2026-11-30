@@ -33,34 +33,124 @@ export function WebChatWorkflowPlayer({
 }: WebChatWorkflowPlayerProps) {
   const sA = sampleSources[0] || "quelle-1.md";
   const sB = sampleSources[1] || sA;
-  const steps = [
-    {
-      num: 1,
-      title: "Wissensdatei (.md)",
-      icon: ClipboardCheck,
-      detail: `Weg A (Standard): Hänge die .md-Datei (${sourceCount} Texte) einmal über „+“ / 📎 im Chat an. Weg B (Fallback ohne Upload): Nutze „Ohne Upload: Kompakt-Paket (${approxCharsLabel})“.`,
-    },
-    {
-      num: 2,
-      title: "Neuer Chat",
-      icon: MessageSquarePlus,
-      detail:
-        "Öffne in ChatGPT, Claude, Gemini oder Copilot einen frischen Chat (+ Neuer Chat), damit alte Nachrichten deine Methode nicht verwässern.",
-    },
-    {
-      num: 3,
-      title: "Prompt einfügen",
-      icon: ClipboardPaste,
-      detail:
-        "Klicke auf „Prompt kopieren“ und füge den klaren, reinen Prompt mit Strg+V (Mac: ⌘+V) in deinen Chat ein.",
-    },
-    {
-      num: 4,
-      title: "Prüfen",
-      icon: CheckCircle2,
-      detail: `Kontrolliere, ob hinter jedem Fakt ein Dateiname wie (${sA}) oder (${sB}) oder ehrlich [Nicht in Quelle] steht.`,
-    },
-  ];
+  const steps =
+    toolMode === "web"
+      ? [
+          {
+            num: 1,
+            title: "Wissensdatei (.md)",
+            icon: ClipboardCheck,
+            detail: `Weg A (Standard): Hänge die .md-Datei (${sourceCount} Texte) einmal über „+“ / 📎 im Chat an. Weg B (Fallback ohne Upload): Nutze „Ohne Upload: Kompakt-Paket (${approxCharsLabel})“.`,
+          },
+          {
+            num: 2,
+            title: "Neuer Chat",
+            icon: MessageSquarePlus,
+            detail:
+              "Öffne in ChatGPT, Claude, Gemini oder Copilot einen frischen Chat (+ Neuer Chat), damit alte Nachrichten deine Methode nicht verwässern.",
+          },
+          {
+            num: 3,
+            title: "Prompt einfügen",
+            icon: ClipboardPaste,
+            detail:
+              "Klicke auf „Prompt kopieren“ und füge den klaren, reinen Prompt mit Strg+V (Mac: ⌘+V) in deinen Chat ein.",
+          },
+          {
+            num: 4,
+            title: "Prüfen",
+            icon: CheckCircle2,
+            detail: `Kontrolliere, ob hinter jedem Fakt ein Dateiname wie (${sA}) oder (${sB}) oder ehrlich [Nicht in Quelle] steht.`,
+          },
+        ]
+      : toolMode === "desktop"
+        ? [
+            {
+              num: 1,
+              title: "Ordner / Projekt",
+              icon: FolderOpen,
+              detail: `Öffne den entpackten Übungsordner in Claude Cowork oder lade die Fokus-Texte (${sourceCount} Texte als .md) in den Knowledge Folder.`,
+            },
+            {
+              num: 2,
+              title: "Neuer Thread",
+              icon: MessageSquarePlus,
+              detail:
+                "Starte einen frischen Thread im Projekt, damit frühere Antworten deine gewählte Methode nicht beeinflussen.",
+            },
+            {
+              num: 3,
+              title: "Prompt einfügen",
+              icon: ClipboardPaste,
+              detail:
+                "Klicke auf „Prompt kopieren“ und sende den Prompt ab — bei Bedarf kannst du die kompakte .md-Datei direkt mit anhängen.",
+            },
+            {
+              num: 4,
+              title: "Prüfen",
+              icon: CheckCircle2,
+              detail: `Prüfe, ob hinter jedem Fakt ein Dateiname wie (${sA}) oder (${sB}) oder ehrlich [Nicht in Quelle] steht.`,
+            },
+          ]
+        : toolMode === "ide"
+          ? [
+              {
+                num: 1,
+                title: "Workspace öffnen",
+                icon: Code2,
+                detail:
+                  "Öffne den passenden Stufen-Ordner in Antigravity, Cursor, Windsurf oder VS Code — so liest der Editor die lokalen Dateien direkt.",
+              },
+              {
+                num: 2,
+                title: "Dateien referenzieren",
+                icon: FileSearch,
+                detail:
+                  "Starte einen neuen Editor-Chat und verweise bei Bedarf per @-Mention oder #file: gezielt auf die relevanten Markdown-Quellen.",
+              },
+              {
+                num: 3,
+                title: "Prompt einfügen",
+                icon: ClipboardPaste,
+                detail:
+                  "Klicke auf „Prompt kopieren“ und füge den reinen Prompt mit Strg+V (Mac: ⌘+V) in deinen Editor-Chat ein.",
+              },
+              {
+                num: 4,
+                title: "Prüfen",
+                icon: CheckCircle2,
+                detail: `Prüfe, ob jede Aussage mit (${sA}) / (${sB}) belegt ist und fehlende Infos ehrlich als [Nicht in Quelle] markiert sind.`,
+              },
+            ]
+          : [
+              {
+                num: 1,
+                title: "Ordner im Terminal",
+                icon: Terminal,
+                detail:
+                  "Wechsle per cd in den passenden Stufen-Ordner, damit dein Code-Agent nur die dort liegenden Dateien und Regeln sieht.",
+              },
+              {
+                num: 2,
+                title: "Frische Session",
+                icon: MessageSquarePlus,
+                detail:
+                  "Starte eine frische Agent-Session (z. B. /clear oder neu starten), damit keine alten Kontext-Reste mitlaufen.",
+              },
+              {
+                num: 3,
+                title: "Prompt einfügen",
+                icon: ClipboardPaste,
+                detail:
+                  "Klicke auf „Prompt kopieren“ und füge den reinen Prompt direkt in dein CLI-Terminal ein.",
+              },
+              {
+                num: 4,
+                title: "Prüfen",
+                icon: CheckCircle2,
+                detail: `Kontrolliere Dateibelege wie (${sA}) / (${sB}) und dass Lücken sauber als [Nicht in Quelle] ausgegeben werden.`,
+              },
+            ];
 
   return (
     <div className={cn("rounded-xl border bg-muted/30 p-3.5 space-y-3", className)}>

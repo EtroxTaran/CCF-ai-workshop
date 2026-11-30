@@ -1,5 +1,5 @@
 export type ToolMode = "web" | "desktop" | "ide" | "agent";
-export type GoalId = "prompting" | "app-building" | "presentations" | "everyday-ai";
+export type GoalId = "prompting" | "app-building" | "presentations" | "everyday-ai" | "rag";
 export type WorkshopStepId = "start" | "methods" | "stages" | "paths";
 export type PhaseGroup = "demo" | "aha-kern" | "praxis-pfad" | "debrief";
 export type BeamerMode = "stage" | "demo" | "qr" | "outro";

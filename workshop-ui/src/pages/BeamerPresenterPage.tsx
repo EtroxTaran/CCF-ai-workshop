@@ -331,14 +331,14 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
         id: "praxis",
         badge: `Min. ${pad(ahaEnd)}–${pad(praxisEnd)} (${praxisMin} Min.) · Phase 3: Praxis-Teil`,
         title: `Eigenes Ziel wählen & umsetzen (Hinweis bei Min. ${validatorCueAt})`,
-        script: `„Jeder wählt in Schritt 04 ein Ziel (Besser Prompten, App bauen, Präsentation oder KI im Alltag) und arbeitet in seinem KI-Tool. Bei Fragen einfach kurz melden oder zu zweit schauen. ${validatorRestMin} Min. vor Schluss (Min. ${validatorCueAt}): Ergebnis in Schritt 04 im Ergebnis-Prüfer testen!“`,
+        script: `„Jeder wählt in Kapitel 4.1 ein Ziel (Besser Prompten, App bauen, Präsentation bauen oder KI im Alltag) und arbeitet in seinem KI-Tool. Bei Fragen einfach kurz Hand heben oder Tandem fragen. ${validatorRestMin} Min. vor Schluss (Min. ${validatorCueAt}): Ergebnis in Kapitel 4.1 im 3-Schritt-Qualitäts-Check prüfen & kurz den Fake-Datei-Test zeigen!“`,
       },
       {
         id: "debrief",
         badge: `Min. ${pad(praxisEnd)}–${pad(debriefEnd)} (${groupMins.debrief} Min.) · 4: Abschlussrunde`,
-        title: "2–3 Ergebnisse kurz zeigen, Was nehmen wir mit? & Export",
+        title: "2–3 Ergebnisse kurz zeigen, Sicherheit (4.2) & Spickzettel (4.3)",
         script:
-          "„Kurz in die Runde schauen: Was hat gut geklappt, wo musste man nachsteuern? Eigenes Ergebnis als .md exportieren und 1 Aufgabe für nächste Woche mitnehmen. Optional im Outro: zwei Beispiele nebeneinander vergleichen.“",
+          "„Kurz in die Runde schauen: Was hat gut geklappt, wo musste man nachsteuern? In Kapitel 4.2 kurz Sicherheit & Anonymisierung (× 0,73) ansprechen, dann in Kapitel 4.3 ‚Mein Spickzettel & Regel-Vorlage‘ über ‚Alles kopieren‘ oder als .md sichern und 1 Aufgabe für Montagmorgen mitnehmen.“",
       },
     ];
   }, [groupMins]);
@@ -1617,7 +1617,7 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
               <p className="text-sm text-muted-foreground">
                 {nextPhase
                   ? nextPhase.keyTakeaway
-                  : "2×2 Workflow Audit Matrix & 72h-Commitment einsammeln — Stunde 1 von 10!"}
+                  : "Spickzettel & eigene Regel-Vorlage sichern und 1 konkrete Aufgabe für den Montagmorgen-Plan festlegen!"}
               </p>
             </div>
           </div>

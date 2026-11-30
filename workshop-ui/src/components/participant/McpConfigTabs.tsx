@@ -86,7 +86,7 @@ export function McpConfigTabs({
       id: "setup",
       kind: "setup" as const,
       path: "Terminal (schreibt absolute Pfade sicher in User-Config für alle 9 Clients; inkl. Windows MSIX-Erkennung & --node-bin execPath für macOS GUI-Apps)",
-      code: `${mcpConfigs.setupCommand}\n# Produktiv schreiben:\n${mcpConfigs.applyUserCommand}\n# macOS GUI-Apps (Claude Desktop, Antigravity, Windsurf, Cursor ohne Homebrew-$PATH):\nnode mcp-server/setup-client.mjs --client all --scope user --node-bin execPath\n# Später sauber entfernen:\nnode mcp-server/setup-client.mjs --client all --scope user --remove`,
+      code: `${mcpConfigs.setupCommand}\n# Produktiv schreiben:\n${mcpConfigs.applyUserCommand}\n# macOS GUI-Apps (Claude Desktop, Antigravity, Windsurf, Cursor ohne Homebrew-$PATH):\n${mcpConfigs.applyUserCommand} --node-bin execPath\n# Später sauber entfernen:\nnode mcp-server/setup-client.mjs --client all --scope user --remove`,
     },
   ];
 

@@ -6,6 +6,7 @@ import {
   FolderOpen,
   Globe,
   HelpCircle,
+  Network,
   Presentation,
   Sparkles,
   Terminal,
@@ -20,6 +21,7 @@ const GOAL_ICONS: Record<GoalId, typeof Sparkles> = {
   "app-building": Wrench,
   presentations: Presentation,
   "everyday-ai": Compass,
+  rag: Network,
 };
 
 const MODE_ICONS: Record<ToolMode, typeof Globe> = {
@@ -80,14 +82,14 @@ export function GoalToolMatrixChooser({
       <div className="space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            1 · Dein Ziel für heute wählen (passt Schritt 04 &amp; Ergebnis-Prüfung an)
+            1 · Dein Ziel für heute wählen (passt Schritte 02–04 &amp; Ergebnis-Prüfung an)
           </span>
           <Badge variant="outline" className="text-[11px]">
-            4 Ziele verfügbar
+            {goalTracks.length} Ziele verfügbar
           </Badge>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {goalTracks.map((track) => {
             const Icon = GOAL_ICONS[track.id];
             const isActive = track.id === selectedGoalId;

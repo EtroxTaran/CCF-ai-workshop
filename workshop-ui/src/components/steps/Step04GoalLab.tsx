@@ -2,11 +2,18 @@ import { useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
+  ArrowRight,
   BookCheck,
   Check,
+  Clock,
   Download,
+  Eye,
   FileCode2,
+  FolderPlus,
+  MessageSquareWarning,
+  Share2,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Wrench,
 } from "lucide-react";
@@ -19,6 +26,17 @@ import { GoalScenarioCustomizer } from "@/components/guidance/GoalScenarioCustom
 import { LethalTrifectaCard } from "@/components/guidance/LethalTrifectaCard";
 import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
 import { applyScenarioToPrompt } from "@/data/goalTracks";
+import {
+  APP_MONDAY_SHARE_TABS,
+  AUDIENCE_OBJECTION_ROLES,
+  buildTimeSaverPrompt,
+  EMPTY_INDEX_MD_TEMPLATE,
+  OWN_KB_SOURCE_CHIPS,
+  PERSPECTIVE_LENSES,
+  TIME_SAVER_PRESETS,
+  WISSENS_TUEV_COPY_BLOCK,
+  WISSENS_TUEV_RULES,
+} from "@/data/trackUpgrades";
 import {
   MondayWorkflowAuditCard,
   type MondayPlanSnapshot,
@@ -37,6 +55,7 @@ import { McpConfigTabs } from "@/components/participant/McpConfigTabs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   compactToCharLimit,
@@ -125,6 +144,11 @@ const GOAL_GLOSSARY_CHIPS: Record<GoalId, Array<{ id: string; label: string }>> 
     { id: "pii-anonymisierung", label: "PII-Schutz?" },
     { id: "prompt-injection", label: "Prompt Injection?" },
   ],
+  rag: [
+    { id: "rag", label: "RAG?" },
+    { id: "context-rot", label: "Context Rot?" },
+    { id: "mcp", label: "MCP?" },
+  ],
 };
 
 export interface Step04GoalLabProps {
@@ -166,6 +190,12 @@ export interface Step04GoalLabProps {
   onSelectSection: (section: Step04Section) => void;
   showWebMcp: boolean;
   onToggleWebMcp: () => void;
+  selectedPresetId?: string | null;
+  customTopic?: string;
+  onSelectPreset?: (preset: { id: string; label: string; promptContext: string } | null) => void;
+  onCustomTopicChange?: (val: string) => void;
+  onResetScenario?: () => void;
+  appFeatureSummary?: string;
 }
 
 export function Step04GoalLab({
@@ -202,30 +232,71 @@ export function Step04GoalLab({
   onSelectSection,
   showWebMcp,
   onToggleWebMcp,
+  selectedPresetId: controlledPresetId,
+  customTopic: controlledCustomTopic,
+  onSelectPreset: controlledOnSelectPreset,
+  onCustomTopicChange: controlledOnCustomTopicChange,
+  onResetScenario: controlledOnResetScenario,
+  appFeatureSummary = "",
 }: Step04GoalLabProps) {
   const prefersReduced = useReducedMotion();
   const [m365Compact, setM365Compact] = useM365CompactMode();
-  const canShowMcpTab = toolMode !== "web" || showWebMcp;
+  const canShowMcpTab = toolMode !== "web" || goalId === "rag" || showWebMcp;
 
   const [validatedDraft, setValidatedDraft] = useState<ValidatorDraftSnapshot | null>(() =>
     readStoredValidatorDraft(moduleId, goalId)
   );
-  const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
-  const [customTopic, setCustomTopic] = useState("");
+  const [localPresetId, setLocalPresetId] = useState<string | null>(null);
+  const [localCustomTopic, setLocalCustomTopic] = useState("");
+  const [activeLensId, setActiveLensId] = useState<string>(PERSPECTIVE_LENSES[0].id);
+  const [activeObjectionRoleId, setActiveObjectionRoleId] = useState<string>(
+    AUDIENCE_OBJECTION_ROLES[0].id
+  );
+  const [activeTimeSaverPresetId, setActiveTimeSaverPresetId] = useState<string | null>(
+    TIME_SAVER_PRESETS[0].id
+  );
+  const [timeSaverInput, setTimeSaverInput] = useState<string>(TIME_SAVER_PRESETS[0].exampleTask);
+  const [activeKbSourceId, setActiveKbSourceId] = useState<string>(OWN_KB_SOURCE_CHIPS[0].id);
+
+  const activeLens =
+    PERSPECTIVE_LENSES.find((l) => l.id === activeLensId) || PERSPECTIVE_LENSES[0];
+  const activeObjectionRole =
+    AUDIENCE_OBJECTION_ROLES.find((r) => r.id === activeObjectionRoleId) ||
+    AUDIENCE_OBJECTION_ROLES[0];
+  const activeKbSource =
+    OWN_KB_SOURCE_CHIPS.find((s) => s.id === activeKbSourceId) || OWN_KB_SOURCE_CHIPS[0];
+  const timeSaverPrompt = useMemo(() => buildTimeSaverPrompt(timeSaverInput), [timeSaverInput]);
+
+  const isScenarioControlled = controlledOnCustomTopicChange !== undefined;
+  const selectedPresetId = isScenarioControlled ? (controlledPresetId ?? null) : localPresetId;
+  const customTopic = isScenarioControlled ? (controlledCustomTopic ?? "") : localCustomTopic;
 
   useEffect(() => {
     setValidatedDraft(readStoredValidatorDraft(moduleId, goalId));
-    setSelectedPresetId(null);
-    setCustomTopic("");
-  }, [moduleId, goalId, resetEpoch]);
+    if (!isScenarioControlled) {
+      setLocalPresetId(null);
+      setLocalCustomTopic("");
+    }
+  }, [moduleId, goalId, resetEpoch, isScenarioControlled]);
 
   const effectiveScenario = useMemo(() => {
-    if (customTopic.trim()) return customTopic.trim();
-    if (!selectedPresetId || !activeGoalTrack.customizer) return "";
-    return (
-      activeGoalTrack.customizer.presets.find((p) => p.id === selectedPresetId)?.promptContext || ""
-    );
-  }, [customTopic, selectedPresetId, activeGoalTrack.customizer]);
+    const base = customTopic.trim()
+      ? customTopic.trim()
+      : selectedPresetId && activeGoalTrack.customizer
+        ? activeGoalTrack.customizer.presets.find((p) => p.id === selectedPresetId)?.promptContext ||
+          ""
+        : "";
+    if (goalId === "app-building" && appFeatureSummary) {
+      return base ? `${base} — ${appFeatureSummary}` : appFeatureSummary;
+    }
+    return base;
+  }, [customTopic, selectedPresetId, activeGoalTrack.customizer, goalId, appFeatureSummary]);
+
+  // For non-prompting tracks, Chapters 02 & 03 already own Steps 01 & 02; Chapter 4.1 focuses on Step 03 + Quality Check!
+  const visibleTrackSteps = useMemo(
+    () => (goalId === "prompting" ? activeGoalTrack.steps : activeGoalTrack.steps.slice(2)),
+    [goalId, activeGoalTrack.steps]
+  );
 
   // Preload corpusSearchIndex so OutputValidatorWidget contradiction checks run live immediately
   useEffect(() => {
@@ -306,11 +377,11 @@ export function Step04GoalLab({
         />
       </div>
 
-      {/* 4-Goal Quick Switcher */}
+      {/* 5-Goal Quick Switcher */}
       <div
         role="group"
         aria-label="Workshop-Ziel wählen"
-        className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
       >
         {goalTracks.map((track) => {
           const isActive = track.id === goalId;
@@ -403,7 +474,7 @@ export function Step04GoalLab({
               </HintTooltip>
             )}
           </TabsList>
-          {toolMode === "web" && (
+          {toolMode === "web" && goalId !== "rag" && (
             <HintTooltip content="Blendet den optionalen MCP-Setup-Tab ein (lokale Werkzeug-Anbindung für Code-Editoren & CLI-Agenten). Im Web-Chat brauchst du MCP nicht.">
               <button
                 type="button"
@@ -423,7 +494,9 @@ export function Step04GoalLab({
           <section data-testid="goal-lab-steps" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-display text-lg font-bold text-foreground">
-                4.1 · Dein 3-Schritte-Fahrplan ({currentToolModeSpec.label})
+                {goalId === "prompting"
+                  ? `4.1 · Dein 3-Schritte-Fahrplan (${currentToolModeSpec.label})`
+                  : `4.1 · Feinschliff, Härtetest & Qualitäts-Check (${currentToolModeSpec.label})`}
               </h2>
               <div className="flex flex-wrap items-center gap-2">
                 {toolMode === "web" && (
@@ -454,29 +527,181 @@ export function Step04GoalLab({
               </div>
             </div>
 
+            {goalId !== "prompting" && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-muted/25 px-4 py-3 text-xs">
+                <span className="text-muted-foreground">
+                  <strong className="text-foreground">Bereits erledigt:</strong> Fundament (Schritt
+                  02) &amp; großer WOW-Wurf (Schritt 03) gehören jetzt als eigene Kapitel zu deinem
+                  Pfad „{activeGoalTrack.shortLabel}“. Hier folgt der Feinschliff &amp; Qualitäts-Check.
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onGoToStep("methods")}
+                    className="h-7 px-2.5 text-[11px]"
+                  >
+                    Zu Schritt 02
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={() => onGoToStep("stages")}
+                    className="h-7 px-2.5 text-[11px]"
+                  >
+                    Zu Schritt 03
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {activeGoalTrack.customizer && (
               <GoalScenarioCustomizer
                 config={activeGoalTrack.customizer}
                 selectedPresetId={selectedPresetId}
                 customTopic={customTopic}
                 onSelectPreset={(preset) => {
-                  setSelectedPresetId(preset ? preset.id : null);
-                  if (preset) setCustomTopic("");
+                  if (controlledOnSelectPreset) {
+                    controlledOnSelectPreset(preset);
+                  } else {
+                    setLocalPresetId(preset ? preset.id : null);
+                    if (preset) setLocalCustomTopic("");
+                  }
                 }}
                 onCustomTopicChange={(val) => {
-                  setCustomTopic(val);
-                  if (val.trim()) setSelectedPresetId(null);
+                  if (controlledOnCustomTopicChange) {
+                    controlledOnCustomTopicChange(val);
+                  } else {
+                    setLocalCustomTopic(val);
+                    if (val.trim()) setLocalPresetId(null);
+                  }
                 }}
                 onReset={() => {
-                  setSelectedPresetId(null);
-                  setCustomTopic("");
+                  if (controlledOnResetScenario) {
+                    controlledOnResetScenario();
+                  } else {
+                    setLocalPresetId(null);
+                    setLocalCustomTopic("");
+                  }
                 }}
               />
             )}
 
             <div className="space-y-4">
-              {activeGoalTrack.steps.map((gStep) => {
-                const rawModePrompt = gStep.promptsByMode[toolMode] || gStep.promptsByMode.web;
+              {visibleTrackSteps.map((gStep) => {
+                // FB-033: Replace thin passive e-step-3 box in everyday-ai with interactive Mein Wochen-Zeitfresser-Konverter
+                if (goalId === "everyday-ai" && (gStep.id === "e-step-3" || gStep.isActionStep)) {
+                  return (
+                    <div
+                      key={gStep.id}
+                      data-testid="everyday-time-saver-converter"
+                      className="space-y-4 rounded-2xl border border-brand-lime/50 bg-card p-5"
+                    >
+                      <div className="flex flex-wrap items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Badge variant="lime" className="font-mono text-[11px]">
+                              Schritt {gStep.num} · Mein Montag-Transfer
+                            </Badge>
+                            <h3 className="flex items-center gap-1.5 font-display text-base font-bold text-foreground">
+                              <Clock className="h-4 w-4 text-brand-ink" />
+                              <span>Mein Wochen-Zeitfresser-Konverter</span>
+                            </h3>
+                          </div>
+                          <p className="text-xs leading-relaxed text-muted-foreground">
+                            Wähle deinen größten wöchentlichen Zeitfresser (oder tippe ihn in 1 Zeile
+                            ein) — der Prompt baut dir sofort eine wiederverwendbare Montagmorgen-Vorlage.
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <CopyButton
+                            text={timeSaverPrompt}
+                            label="Vorlagen-Prompt kopieren"
+                            variant="secondary"
+                            data-testid="time-saver-copy-btn"
+                          />
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              const targetEl = document.getElementById("output-validator-section");
+                              targetEl?.scrollIntoView({
+                                behavior: prefersReduced ? "auto" : "smooth",
+                                block: "start",
+                              });
+                            }}
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                            <span>Zum Qualitäts-Check</span>
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div
+                        role="group"
+                        aria-label="Typischen Wochen-Zeitfresser wählen"
+                        className="flex flex-wrap gap-2"
+                      >
+                        {TIME_SAVER_PRESETS.map((preset) => {
+                          const isSelected = activeTimeSaverPresetId === preset.id;
+                          return (
+                            <HintTooltip key={preset.id} content={preset.tooltip}>
+                              <button
+                                type="button"
+                                aria-pressed={isSelected}
+                                data-testid={`time-saver-preset-${preset.id}`}
+                                onClick={() => {
+                                  setActiveTimeSaverPresetId(preset.id);
+                                  setTimeSaverInput(preset.exampleTask);
+                                }}
+                                className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                                  isSelected
+                                    ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                                    : "border-border bg-muted/30 text-foreground hover:border-brand-lime hover:bg-secondary/50"
+                                }`}
+                              >
+                                {preset.label}
+                              </button>
+                            </HintTooltip>
+                          );
+                        })}
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="time-saver-input"
+                          className="text-xs font-semibold text-foreground"
+                        >
+                          Deine wiederkehrende Aufgabe (1 Zeile):
+                        </label>
+                        <Input
+                          id="time-saver-input"
+                          data-testid="time-saver-input"
+                          value={timeSaverInput}
+                          onChange={(e) => {
+                            setTimeSaverInput(e.target.value);
+                            setActiveTimeSaverPresetId(null);
+                          }}
+                          placeholder="z. B. Montags-Statusbericht aus 5 Team-Notizen für die Abteilungsleitung"
+                          className="text-xs"
+                        />
+                      </div>
+
+                      <pre className="whitespace-pre-wrap break-words rounded-xl border bg-muted/40 p-3.5 font-mono text-xs leading-relaxed text-foreground">
+                        {timeSaverPrompt}
+                      </pre>
+                    </div>
+                  );
+                }
+
+                const isPromptingLensStep = goalId === "prompting" && gStep.num === "03";
+                const rawModePrompt = isPromptingLensStep
+                  ? activeLens.prompt
+                  : gStep.promptsByMode[toolMode] || gStep.promptsByMode.web;
                 const modePrompt = gStep.isActionStep
                   ? rawModePrompt
                   : applyScenarioToPrompt(rawModePrompt, effectiveScenario, goalId);
@@ -547,6 +772,45 @@ export function Step04GoalLab({
                       </div>
                     </div>
 
+                    {/* FB-033: Perspektiv-Wechsel-Sparring 3-lens switcher inside Prompting Step 03 header */}
+                    {isPromptingLensStep && (
+                      <div
+                        data-testid="prompting-perspective-lenses"
+                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/40 bg-secondary/20 px-3.5 py-2.5 text-xs"
+                      >
+                        <span className="inline-flex items-center gap-1.5 font-semibold text-brand-ink">
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>Perspektiv-Wechsel-Sparring:</span>
+                        </span>
+                        <div
+                          role="group"
+                          aria-label="Prüf-Perspektive für Schritt 03 wählen"
+                          className="flex flex-wrap gap-1.5"
+                        >
+                          {PERSPECTIVE_LENSES.map((lens) => {
+                            const isSelected = lens.id === activeLens.id;
+                            return (
+                              <HintTooltip key={lens.id} content={lens.tooltip}>
+                                <button
+                                  type="button"
+                                  aria-pressed={isSelected}
+                                  data-testid={`perspective-lens-${lens.id}`}
+                                  onClick={() => setActiveLensId(lens.id)}
+                                  className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                                    isSelected
+                                      ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                                      : "border-border bg-card text-foreground hover:border-brand-lime hover:bg-secondary/50"
+                                  }`}
+                                >
+                                  {lens.label}
+                                </button>
+                              </HintTooltip>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                     {gStep.dumbModeContrast && (
                       <div className="rounded-xl border border-rose-500/25 bg-rose-500/5 px-3 py-2 text-xs text-muted-foreground">
                         <span className="font-semibold text-rose-700 dark:text-rose-300">
@@ -590,6 +854,239 @@ export function Step04GoalLab({
               })}
             </div>
           </section>
+
+          {/* FB-033: Track-specific 4.1 Power-Up Cards directly above OutputValidatorWidget */}
+          {goalId === "app-building" && (
+            <section
+              data-testid="app-monday-share-card"
+              className="space-y-4 rounded-2xl border border-brand-lime/45 bg-card p-5"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>Am Montag teilen — ohne IT-Ticket</span>
+                  </div>
+                  <h2 className="font-display text-base font-bold text-foreground">
+                    So nutzt dein Team deine fertige Mini-App sofort im Arbeitsalltag
+                  </h2>
+                </div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => onSelectSection("security")}
+                >
+                  <span>Zu 4.2 Sicherheit</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+
+              <Tabs defaultValue={APP_MONDAY_SHARE_TABS[0].id} className="space-y-3">
+                <TabsList className="grid h-auto w-full grid-cols-1 gap-1 sm:grid-cols-3">
+                  {APP_MONDAY_SHARE_TABS.map((tab) => (
+                    <TabsTrigger
+                      key={tab.id}
+                      value={tab.id}
+                      className="text-xs font-semibold"
+                    >
+                      {tab.label}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+                {APP_MONDAY_SHARE_TABS.map((tab) => (
+                  <TabsContent
+                    key={tab.id}
+                    value={tab.id}
+                    className="space-y-2.5 rounded-xl border bg-muted/20 p-4 text-xs"
+                  >
+                    <div className="font-display text-sm font-bold text-foreground">
+                      {tab.headline}
+                    </div>
+                    <ol className="list-decimal space-y-1.5 pl-4 leading-relaxed text-foreground">
+                      {tab.steps.map((s) => (
+                        <li key={s}>{s}</li>
+                      ))}
+                    </ol>
+                    <p className="rounded-lg border border-brand-lime/35 bg-secondary/20 px-3 py-2 text-[11px] text-muted-foreground">
+                      <strong className="text-foreground">Praxis-Tipp: </strong>
+                      {tab.tip}
+                    </p>
+                  </TabsContent>
+                ))}
+              </Tabs>
+            </section>
+          )}
+
+          {goalId === "presentations" && (
+            <section
+              data-testid="audience-objection-simulator"
+              className="space-y-4 rounded-2xl border border-brand-lime/45 bg-card p-5"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                    <MessageSquareWarning className="h-3.5 w-3.5" />
+                    <span>Publikums-Einwand-Simulator &amp; Backup-Folien</span>
+                  </div>
+                  <h2 className="font-display text-base font-bold text-foreground">
+                    Simuliere die 3 härtesten Rückfragen vor dem Termin — inkl. belegter Backup-Antworten
+                  </h2>
+                </div>
+                <CopyButton
+                  text={activeObjectionRole.prompt}
+                  label="Einwand-Prompt kopieren"
+                  variant="secondary"
+                  data-testid="objection-copy-btn"
+                />
+              </div>
+
+              <div
+                role="group"
+                aria-label="Kritische Publikumsrolle wählen"
+                className="flex flex-wrap gap-2"
+              >
+                {AUDIENCE_OBJECTION_ROLES.map((role) => {
+                  const isSelected = role.id === activeObjectionRole.id;
+                  return (
+                    <HintTooltip key={role.id} content={role.tooltip}>
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        data-testid={`objection-role-${role.id}`}
+                        onClick={() => setActiveObjectionRoleId(role.id)}
+                        className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                          isSelected
+                            ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                            : "border-border bg-muted/30 text-foreground hover:border-brand-lime hover:bg-secondary/50"
+                        }`}
+                      >
+                        {role.label}
+                      </button>
+                    </HintTooltip>
+                  );
+                })}
+              </div>
+
+              <div className="text-[11px] text-muted-foreground">
+                <strong className="text-foreground">Fokus dieser Rolle:</strong>{" "}
+                {activeObjectionRole.focus}
+              </div>
+
+              <pre className="whitespace-pre-wrap break-words rounded-xl border bg-muted/40 p-3.5 font-mono text-xs leading-relaxed text-foreground">
+                {activeObjectionRole.prompt}
+              </pre>
+            </section>
+          )}
+
+          {goalId === "rag" && (
+            <section
+              data-testid="rag-own-kb-and-tuev"
+              className="grid gap-4 lg:grid-cols-2"
+            >
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-brand-lime/45 bg-card p-5">
+                <div className="space-y-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="space-y-0.5">
+                      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                        <FolderPlus className="h-3.5 w-3.5" />
+                        <span>Eigene Wissensbasis in 5 Minuten</span>
+                      </div>
+                      <h2 className="font-display text-base font-bold text-foreground">
+                        Wähle deine Quellenart → sofort startklar
+                      </h2>
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      data-testid="download-index-template-btn"
+                      onClick={() =>
+                        downloadMarkdownFile(
+                          "_index-vorlage.md",
+                          EMPTY_INDEX_MD_TEMPLATE,
+                          "_index-vorlage.md heruntergeladen"
+                        )
+                      }
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>_index-vorlage.md</span>
+                    </Button>
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="Quellenart für eigene Wissensbasis wählen"
+                    className="flex flex-wrap gap-1.5"
+                  >
+                    {OWN_KB_SOURCE_CHIPS.map((src) => {
+                      const isSelected = src.id === activeKbSource.id;
+                      return (
+                        <HintTooltip key={src.id} content={src.tooltip}>
+                          <button
+                            type="button"
+                            aria-pressed={isSelected}
+                            data-testid={`kb-source-${src.id}`}
+                            onClick={() => setActiveKbSourceId(src.id)}
+                            className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                              isSelected
+                                ? "border-primary bg-primary text-primary-foreground shadow-xs"
+                                : "border-border bg-muted/30 text-foreground hover:border-brand-lime hover:bg-secondary/50"
+                            }`}
+                          >
+                            {src.label}
+                          </button>
+                        </HintTooltip>
+                      );
+                    })}
+                  </div>
+
+                  <pre className="whitespace-pre-wrap break-words rounded-xl border bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground">
+                    {activeKbSource.prompt}
+                  </pre>
+                </div>
+
+                <CopyButton
+                  text={activeKbSource.prompt}
+                  label="Struktur-Prompt kopieren"
+                  variant="secondary"
+                  data-testid="kb-source-copy-btn"
+                />
+              </div>
+
+              <div className="flex flex-col justify-between gap-3 rounded-2xl border border-brand-lime/45 bg-card p-5">
+                <div className="space-y-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>Wissens-TÜV · 4 Hygiene-Regeln fürs Team</span>
+                    </div>
+                    <h2 className="font-display text-base font-bold text-foreground">
+                      Damit deine Wissensbasis auch in 6 Monaten noch zuverlässig bleibt
+                    </h2>
+                  </div>
+
+                  <ul className="space-y-2 text-xs">
+                    {WISSENS_TUEV_RULES.map((rule) => (
+                      <li key={rule.id} className="rounded-xl border bg-muted/20 p-3">
+                        <div className="font-semibold text-foreground">{rule.title}</div>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+                          {rule.detail}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <CopyButton
+                  text={WISSENS_TUEV_COPY_BLOCK}
+                  label="Wissens-TÜV-Regeln kopieren"
+                  variant="outline"
+                  data-testid="wissens-tuev-copy-btn"
+                />
+              </div>
+            </section>
+          )}
 
           <div id="output-validator-section" className="scroll-mt-20">
             <OutputValidatorWidget

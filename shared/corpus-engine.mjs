@@ -12003,7 +12003,8 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
     /\b(?:noerdlich(?:e[rn]?|es)?|suedlich(?:e[rn]?|es)?|oestlich(?:e[rn]?|es)?|westlich(?:e[rn]?|es)?)\s+(?:breite|laenge|breitengrad|laengengrad)\b|\b(?:breitengrad|laengengrad)\b/i;
   const LINT_IGNORE_TOPIC_TOKENS = new Set([
     "januar", "februar", "maerz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember",
-    "maximal", "minimal", "verbindlich", "verbindlicher", "verbindliche", "live",
+    "maximal", "minimal", "mindestens", "spaetestens", "erfolgreich", "erfolgreiche", "erfolgreichen",
+    "produktiver", "produktiven", "produktive", "verbindlich", "verbindlicher", "verbindliche", "live",
     "tiere", "meist", "hohen", "hoehen", "breite", "noerdliche", "noerdlicher", "suedlicher",
     "automatische", "automatischen", "verpflichtend", "verpflichtende", "regulaer", "regulaeren",
   ]);

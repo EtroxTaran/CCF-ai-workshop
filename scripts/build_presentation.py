@@ -693,21 +693,21 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         4.05,
         [
             ("• 0: Warm-Up (Two Truths & an AI Lie)", 22, False, V7_INK),
-            ("• Sticky Notes (Rot/Grün): stille Triage", 22, False, V7_INK),
-            ("• Mob Prompting: Driver/Architect/Critic", 22, False, V7_INK),
-            ("• Fast-Finisher: Break Your Guardrail", 22, False, V7_INK),
-            ("→ Min. 43 & 48: Output-Validator-Cue!", 22, True, V7_GREEN_DARK),
+            ("• Fragen? Kurz Hand heben / Tandem", 22, False, V7_INK),
+            ("• Weg A: .md einmal anhängen → reiner Prompt", 22, False, V7_INK),
+            ("• Zusatz-Challenge: Eigene Regel prüfen", 22, False, V7_INK),
+            ("→ Min. 43 & 48: Kapitel 4.1 Qualitäts-Check!", 22, True, V7_GREEN_DARK),
         ],
         space_after_pt=12,
     )
     set_notes(
         s2,
         "Standard 60-Min.-Takt (in #/beamer über Overlay auch auf 30/45/90 Min. skalierbar): "
-        "00-03 Warm-Up (0: Warm-Up mit Two Truths & an AI Lie + BCG Jagged Frontier), "
+        "00-03 Warm-Up (0: Warm-Up mit Two Truths & an AI Lie + 70/20/10-Regel), "
         "03-10 Keynote-Demo (2: Demo startet auf q3 Fangfrage -> q4 -> Tab 6 Live-Check & lint_vault -> 3: QR Join), "
-        "10-25 einheitlicher Aha-Kern im ganzen Raum (4-Min. Hallucination Bounty, Faded Guardrail Template, 3-Min. Compound Rule), "
-        "25-50 Praxis-Sprint in zwei Live Focus Lanes (Browser vs. IDE/Agent) mit Red/Green Sticky Notes, Mob Prompting und Min.-43/48-Validator-Cues, "
-        "50-60 Peer Audit (4-Punkte-Rubrik), Mini Prompt Battle & What/So What/Now What.",
+        "10-25 einheitlicher Aha-Kern im ganzen Raum (Weg A: .md-Gesamtdatei in Schritt 01 anhängen + MD-Wiki-Vorschau, danach reiner Prompt; Kompakt-Paket als Fallback), "
+        "25-50 Praxis-Sprint in Kapitel 4.1 (4 Ziele: Besser Prompten, App bauen, Präsentation bauen, KI im Alltag) mit kurzem Handzeichen/Tandem und Min.-43/48-Hinweis auf den 3-Schritt-Qualitäts-Check + Fake-Datei-Test, "
+        "50-60 Abschlussrunde (Kapitel 4.2 Sicherheit & Anonymisierung x 0,73, Kapitel 4.3 Mein Spickzettel & Regel-Vorlage per 'Alles kopieren' oder .md, Montagmorgen-Plan).",
     )
 
     # ------------------------------------------------------------------
@@ -729,7 +729,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         ("STUFE 3 · WIKI + MCP", V7_CREAM_GREEN, V7_GREEN_DARK, [
             "• _index.md + [[Wikilinks]]",
             "• 5-Tool-MCP + lint_vault",
-            "• Lethal Trifecta Abwehr",
+            "• Dreiklang-Risiko abwehren",
         ]),
     ]
     sw = 3.98
@@ -783,7 +783,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         s3,
         "Erkläre die 5 Kontext-Ebenen und den Weg von Stufe 1 (Chaos) über Stufe 2 (AGENTS.md + Skills + [Nicht in Quelle]) "
         "zu Stufe 3 (LLM Wiki mit _index.md, [[Wikilinks]] und den 5 kanonischen MCP-Tools: search_vault, verify_claim, read_article, list_modules, lint_vault). "
-        "lint_vault prüft Widersprüche, Orphans und defekte Links; AGENTS.md + Read-Only-MCP wehren indirekte Prompt-Injections (Lethal Trifecta) ab.",
+        "lint_vault prüft Widersprüche, Orphans und defekte Links; AGENTS.md + Read-Only-MCP wehren indirekte Prompt-Injections (Dreiklang-Risiko) ab.",
     )
 
     # ------------------------------------------------------------------
@@ -851,18 +851,18 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         5.75,
         4.05,
         [
-            ("• Prompting: Reverse Prompting (5 Fragen)", 22, True, V7_INK),
-            ("  + Skeptical Critic + 4-Item Binary Eval", 22, False, V7_MUTED),
-            ("• App bauen: /grill-me → 1-Seiten-Spec", 22, True, V7_INK),
-            ("  + Pure HTML/JS + Break-It + Screen", 22, False, V7_MUTED),
-            ("• Präsentation: SCQA Ghost Deck", 22, True, V7_INK),
-            ("  + Anti-Slop-Liste + Vorlese-Titeltest", 22, False, V7_MUTED),
+            ("• Prompting: 5 Rückfragen + Kritiker-Check", 22, True, V7_INK),
+            ("  + Ja/Nein-Checkliste & eigene Hausregel", 22, False, V7_MUTED),
+            ("• App bauen: Business-Dashboard / Kanban", 22, True, V7_INK),
+            ("  (Sales/HR/PM) · 1-Seiten-Plan → Klick-App", 22, False, V7_MUTED),
+            ("• Präsentation: SCQA + echte .pptx", 22, True, V7_INK),
+            ("  + Floskelverbot + 120-MB virtual7-.potx", 22, False, V7_MUTED),
         ],
         space_after_pt=6,
     )
 
     add_rounded_card(s5, 6.84, 1.68, 6.06, 5.26, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_INK)
-    add_badge_pill(s5, 7.07, 1.98, 5.25, 0.52, "ALLTAG & OUTPUT-VALIDATOR", V7_INK, WHITE, size_pt=22)
+    add_badge_pill(s5, 7.07, 1.98, 5.25, 0.52, "KAPITEL 4.1–4.4 & QUALITÄTS-CHECK", V7_INK, WHITE, size_pt=22)
     add_textbox(
         s5,
         7.07,
@@ -870,29 +870,29 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         5.60,
         4.05,
         [
-            ("• Scrubbing: [BANK_A] + × 0,73 lokal", 22, True, V7_INK),
-            ("• Redlining + Python/Code für CSV/Excel", 22, False, V7_INK),
-            ("• Output-Validator prüft deterministisch:", 22, True, V7_GREEN_DARK),
-            ("  – (datei.md) & [[Artikelname]]", 22, False, V7_INK),
+            ("• 4.2 Anonymisierung: [BANK_A] + × 0,73 lokal", 22, True, V7_INK),
+            ("• 4.1 3-Schritt-Qualitäts-Check + Fake-Datei", 22, True, V7_GREEN_DARK),
+            ("  – Belege (datei.md) & [[Artikelname]]", 22, False, V7_INK),
             ("  – Ehrliches [Nicht in Quelle]", 22, False, V7_INK),
-            ("  – Korpus-Widersprüche (verifyClaim)", 22, True, V7_GREEN_DARK),
+            ("  – Korpus-Widersprüche & 2 Urteilsfragen", 22, True, V7_GREEN_DARK),
+            ("• 4.3 Spickzettel · 4.4 Faktenprüfer-Labor", 22, False, V7_INK),
         ],
         space_after_pt=6,
     )
     set_notes(
         s5,
-        "2026 Quality & Consulting Guardrails im Detail: "
-        "Besser Prompten = Reverse Prompting (5 Rückfragen vor Entwurf) + Fresh-Context Skeptical Critic + Compound Rule + 4-Item Binary Eval; "
-        "App bauen = /grill-me -> 1-Seiten-Spec + Single-File Pure HTML/JS Micro-Tool + Break-It-Test + Screenshot-Check; "
-        "Präsentation bauen = Storyline-First SCQA Ghost Deck + Anti-Slop-Verbotsliste + 4-Punkte-Vorlese-Titeltest; "
-        "KI im Alltag = 3-Min. Data-Room-Anonymisierung ([BANK_A] + x 0,73) + Redlining/Pushback + Code/Python für Excel/CSV (budget-kennzahlen-2026.md) + AGENTS.md/Playbook-Export. "
-        "Der Output-Validator (shared/output-validator.mjs) prüft Zitate inkl. [[Artikelname]], [Nicht in Quelle] und echte Korpus-Widersprüche über verifyClaim.",
+        "Kapitel 4.1–4.4 Qualitäts- & Praxis-Guardrails im Detail: "
+        "Besser Prompten = 5 Rückfragen vor Entwurf + kritischer Gegen-Check im frischen Chat + Ja/Nein-Checkliste; "
+        "App bauen = Business-Dashboards & Kanban-Boards (Sales/HR/PM) über GoalScenarioCustomizer: 1-Seiten-Plan -> klickbare Web-App -> Alltagstest; "
+        "Präsentation bauen = Storyline-First SCQA + Floskelverbot + echte .pptx erzeugen & ins 120-MB virtual7-.potx-Master-Design übernehmen; "
+        "KI im Alltag = Kapitel 4.2 Anonymisierung ([BANK_A] + x 0,73 lokal) + Meeting-Protokoll & Tabellen-Check mit Code statt Kopfrechnen. "
+        "Kapitel 4.1 vereint den 3-Schritt-Qualitäts-Check + Fake-Datei Live-Test + 2 Urteilsfragen (shared/output-validator.mjs).",
     )
 
     # ------------------------------------------------------------------
-    # SLIDE 6: 6 Nachweise, 2x2 Workflow Audit & Trainer-Bühne
+    # SLIDE 6: Kapitel 4.3 Spickzettel, Montagmorgen-Plan & Trainer-Bühne
     # ------------------------------------------------------------------
-    s6 = setup_content_slide(prs, is_master, "6 NACHWEISE, 2×2 AUDIT & BÜHNEN-START")
+    s6 = setup_content_slide(prs, is_master, "SPICKZETTEL, MONTAGMORGEN & BÜHNE")
 
     add_rounded_card(s6, 0.42, 1.68, 6.90, 5.26, fill_color=V7_CARD_BG, border_color=V7_BORDER, accent_bar_color=V7_INK)
     add_badge_pill(s6, 0.65, 1.98, 5.05, 0.52, "START, CONSOLE & OFFLINE-LAN", V7_INK, WHITE, size_pt=22)
@@ -950,7 +950,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         )
 
     add_rounded_card(s6, 7.55, 1.68, 5.35, 5.26, fill_color=V7_CREAM_GREEN, border_color=V7_GREEN, accent_bar_color=V7_GREEN)
-    add_badge_pill(s6, 7.78, 1.98, 4.75, 0.52, "6 NACHWEISE & MONTAGS-ANKER", V7_GREEN_DARK, WHITE, size_pt=22)
+    add_badge_pill(s6, 7.78, 1.98, 4.75, 0.52, "SPICKZETTEL & MONTAGMORGEN", V7_GREEN_DARK, WHITE, size_pt=22)
     add_textbox(
         s6,
         7.78,
@@ -958,11 +958,11 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         4.90,
         4.05,
         [
-            ("• 6 Qualitäts-Nachweise + DoD grün", 22, True, V7_INK),
-            ("• 2×2 Workflow Audit (Takt × Risiko)", 22, True, V7_INK),
-            ("• 72h-Anker: 1 repetitiver Task", 22, True, V7_INK),
-            ("• Framing: „Stunde 1 von 10“", 22, True, V7_GREEN_DARK),
-            ("• Export (.md / .json) + #/hub L2", 22, True, V7_GREEN_DARK),
+            ("• 4.1 3-Schritt-Check + Fake-Datei-Test", 22, True, V7_INK),
+            ("• 4.2 Sicherheit & Anonymisierung", 22, True, V7_INK),
+            ("• 4.3 Mein Spickzettel & Regel-Vorlage", 22, True, V7_INK),
+            ("• „Alles kopieren“ oder .md sichern", 22, True, V7_GREEN_DARK),
+            ("• Montagmorgen-Plan: 1 konkrete Aufgabe", 22, True, V7_GREEN_DARK),
         ],
         space_after_pt=10,
     )
@@ -971,7 +971,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         "Abschluss & Übergang zur Trainer-Bühne (#/beamer und Dual-Screen Presenter Console #/beamer-presenter): "
         "5 Modi (0 Warm-Up, 1 Stage, 2 Demo ab q3 -> q4 -> q2 -> q1 plus Tab 6 Live-Check & lint_vault, 3 QR Join, 4 Outro), "
         "Shortcuts B (Blank Screen), PageUp/PageDown (Clicker), -1m/+1m, M + Test-Gong, T (Hell/Dunkel), P (Notizen), ? (Shortcuts) und Offline-Start mit --lan. "
-        "Debrief über 6 Qualitäts-Nachweise, 2x2 Workflow Audit Matrix, 72h Commitment (1 repetitiver Task) und das Framing 'Stunde 1 von 10'.",
+        "Debrief über Kapitel 4.1 (3-Schritt-Qualitäts-Check + Fake-Datei-Test), Kapitel 4.2 (Anonymisierung), Kapitel 4.3 (Mein Spickzettel & Regel-Vorlage über 'Alles kopieren' oder .md) und den Montagmorgen-Plan.",
     )
 
     validate_deck(prs)

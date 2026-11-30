@@ -5,6 +5,7 @@ import {
   Eye,
   FolderArchive,
   FolderOpen,
+  GitBranch,
   Network,
   ShieldCheck,
 } from "lucide-react";
@@ -36,11 +37,11 @@ import {
   downloadCorpusBundle,
   downloadMarkdownFile,
 } from "@/lib/exportCorpusMd";
+import { REFINEMENT_CHAIN_STEPS } from "@/data/trackUpgrades";
 import { useM365CompactMode } from "@/hooks/useWorkshopState";
 import type {
   CorpusSearchIndex,
   ExpressPackage,
-  ReflectionPillSpec,
   StagePackSpecItem,
   StageSpec,
   ToolMode,
@@ -87,8 +88,6 @@ export interface Step03StagesProps {
   setActiveStageIdx: (idx: number) => void;
   currentStage: StageSpec;
   currentModeNote: StageSpec["modeNotes"][ToolMode];
-  stageWebCopyPayload: string;
-  compactStage3Index: string;
   stagesExpressPack: ExpressPackage;
   stagePacks: {
     arctic: string;
@@ -108,9 +107,6 @@ export interface Step03StagesProps {
   setRevealQ4Answer: (updater: (prev: boolean) => boolean) => void;
   debugSolved: boolean;
   onSolvedDebug: () => void;
-  reflectionPills: ReflectionPillSpec[];
-  reflections: Record<string, boolean>;
-  toggleReflection: (id: string) => void;
   showGraphEarly: boolean;
   setShowGraphEarly: (v: boolean) => void;
   graphSelectedSlug: string | undefined;
@@ -174,6 +170,49 @@ export function Step03Stages({
       .replace(new RegExp(escaped, "gi"), mc.originalValue);
   };
 
+  const renderRefinementChainCard = () => (
+    <section
+      data-testid="refinement-chain-card"
+      className="space-y-4 rounded-2xl border border-brand-lime/45 bg-card p-5"
+    >
+      <div className="space-y-0.5">
+        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+          <GitBranch className="h-3.5 w-3.5" />
+          <span>3-Züge-Verfeinerungskette · Von 60 % auf 95 % Ergebnis-Qualität</span>
+        </div>
+        <h2 className="font-display text-base font-bold text-foreground">
+          Statt 1 Mega-Prompt: In 3 kurzen Zügen zum versandfertigen Ergebnis
+        </h2>
+      </div>
+      <div className="grid gap-3 md:grid-cols-3">
+        {REFINEMENT_CHAIN_STEPS.map((step) => (
+          <div
+            key={step.id}
+            className="flex flex-col justify-between gap-3 rounded-xl border bg-muted/20 p-3.5 text-xs"
+          >
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display text-sm font-bold text-foreground">
+                  {step.stepLabel}
+                </span>
+                <Badge variant="lime" className="font-mono text-[10px]">
+                  {step.pct}
+                </Badge>
+              </div>
+              <p className="leading-relaxed text-muted-foreground">{step.whatHappens}</p>
+            </div>
+            <CopyButton
+              text={step.copyPrompt}
+              label="Zug-Prompt kopieren"
+              variant="outline"
+              data-testid={`refinement-copy-${step.id}`}
+            />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+
   // Web-Chat Option B: Honest 3-Block Flow (Live Comparison -> Guardrail Debug -> Collapsible Stage 3 Outlook)
   if (toolMode === "web") {
     const isQ4Original = Boolean(q4Spec?.manipulationCheck) && !q4SimulatedMutated;
@@ -231,7 +270,7 @@ export function Step03Stages({
               </li>
               <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
                 <strong className="font-mono text-brand-ink">2.</strong> Den kurzen{" "}
-                <strong>Regel-Debug</strong> direkt darunter lösen (Nachweis 3).
+                <strong>Regel-Debug</strong> direkt darunter lösen.
               </li>
               <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
                 <strong className="font-mono text-brand-ink">3.</strong> Optional den Ausblick auf{" "}
@@ -608,6 +647,9 @@ export function Step03Stages({
           )}
         </section>
 
+        {/* FB-033: Compact 3-Züge-Verfeinerungskette between Block 1 and Block 2 */}
+        {renderRefinementChainCard()}
+
         {/* BLOCK 2: 1 Compact Transfer Check (GuardrailDebugChallenge — Gate 3) */}
         {data.guardrailDebugChallenge && (
           <GuardrailDebugChallenge
@@ -671,6 +713,7 @@ export function Step03Stages({
                   taxonomy={data.taxonomy}
                   externalSelectedSlug={graphSelectedSlug}
                   unitLabel={unitPlural}
+                  moduleId={data.meta.moduleId || data.moduleId}
                 />
               </Suspense>
             </AccordionContent>
@@ -687,8 +730,7 @@ export function Step03Stages({
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
           <span>Schritt 03 von 4 · Aha-Kern 2</span>
           <GlossaryTip id="guardrails" label="Guardrails?" />
-          <GlossaryTip id="wissensbasis" label="Wissensbasis?" />
-          <GlossaryTip id="rag" label="Markdown-RAG?" />
+          <GlossaryTip id="rag" label="Wissensbasis?" />
         </div>
         <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
           Stufe 1 → Stufe 2 → Stufe 3
@@ -977,6 +1019,9 @@ export function Step03Stages({
         </div>
       </section>
 
+      {/* FB-033: Compact 3-Züge-Verfeinerungskette below stage test questions */}
+      {renderRefinementChainCard()}
+
       {/* 4. Q4 Manipulation Check Live Preview */}
       {q4Spec?.manipulationCheck && (() => {
         const mc = q4Spec.manipulationCheck;
@@ -1160,6 +1205,7 @@ export function Step03Stages({
               taxonomy={data.taxonomy}
               externalSelectedSlug={graphSelectedSlug}
               unitLabel={unitPlural}
+              moduleId={data.meta.moduleId || data.moduleId}
             />
           </Suspense>
         </section>

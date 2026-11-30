@@ -199,7 +199,7 @@ test("live modules, built data.json, catalog.json, and stage/module instructions
   // Self-contained L2 Stage 2 corpus + .windsurf/skills parity + no Stage-3/secret leaks
   const l2S2Dir = path.join(ROOT, "modules", "context-engineering-projekt", "stufe-2-regeln");
   const l2S2Corpus = fs.readdirSync(path.join(l2S2Dir, "corpus")).filter((f) => f.endsWith(".md"));
-  assert.equal(l2S2Corpus.length, 12, "L2 stufe-2-regeln/corpus/ must contain 12 .md files");
+  assert.equal(l2S2Corpus.length, 48, "L2 stufe-2-regeln/corpus/ must contain 48 .md files");
   const s2Settings = JSON.parse(fs.readFileSync(path.join(l2S2Dir, ".claude", "settings.json"), "utf8"));
   assert.equal(s2Settings.enableAllProjectMcpServers, false);
   for (const skName of ["daten-anonymisierer", "rfp-risiko-pruefer", "runbook-check", "vault-lint-pruefer"]) {

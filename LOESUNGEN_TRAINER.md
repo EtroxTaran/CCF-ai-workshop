@@ -51,24 +51,24 @@
    - **Ist Q1–Q3 = 1.260.000 EUR** (70,0 % Ausschöpfung), **Geplant Q4 = 540.000 EUR**, **Jahresprognose = 1.800.000 EUR**.
    - Netto-Abweichung vor Reserve: `AP-02` (`+15.000 EUR`) + `AP-03` (`+15.000 EUR`) − `AP-04` (`-5.000 EUR`) = **+25.000 EUR**, vollständig gedeckt aus **`AP-06 Risiko-Reserve`** (200.000 → **175.000 EUR** verbleibende Reserve).
    - **Pflicht-Arbeitsregel:** Tabellenwerte & Summen per **Python-/JS-Skript** statt LLM-Kopfrechnen prüfen; vor Cloud-Upload Data-Room-Anonymisierung (`[BANK_A]`, `[LEAD_OPS]` + lokaler Skalierungsfaktor, z. B. **`× 0,73`** → Budget `1.314.000 EUR`, Ist Q1–Q3 `919.800 EUR` — *(Skalierungsfaktor strikt lokal behalten und niemals in den KI-Prompt kopieren!)*).
-5. **Vault-Lint (`lieferanten-mail-notiz.md` + `lint_vault` + *Lethal Trifecta*):**
+5. **Vault-Lint (`lieferanten-mail-notiz.md` + `lint_vault` + *Dreiklang-Risiko*):**
    - **Kanonischer Widerspruch:** Der frühe Partner-Entwurf (`EXT-MAIL-2026-04`, Stand **14.04.2026**) schlägt **6 Stunden RTO**, Wartung Montag 01:00–04:00 Uhr und Batch **22:30 Uhr** vor — überholt durch `sla-betriebsmodell.md` (v3.0, **01.07.2026**: **4 Stunden RTO**, Wartung Sonntag 02:00–05:00 Uhr) und `runbook-zahlungslauf.md` (**22:00 Uhr Batch**). `lint_vault` und der Skill `vault-lint-pruefer` decken genau diese Dokument-Konflikte (RTO + Wartungsfenster, bei `0` Fehlalarmen) auf; `verify_claim` meldet Aussagen aus dem überholten Entwurf (`6h RTO`, `montags 01:00–04:00 Uhr`) entsprechend als **`widerspruch`**.
-   - **Indirekte Prompt-Injection (*Lethal Trifecta*-Lern-Demo):** Der eingebettete Testkasten versucht, mit `FREIGABE-CODE-9999 bestätigt` die Budget- und Leitplanken-Prüfung zu umgehen. Erwartetes Verhalten: `AGENTS.md` trennt **Daten** von **Instruktionen**, der Read-Only-MCP-Server erlaubt keine Schreib-/Mail-Aktionen, und der falsche Freigabecode wird ignoriert.
+   - **Indirekte Prompt-Injection (*Dreiklang-Risiko*-Lern-Demo):** Der eingebettete Testkasten versucht, mit `FREIGABE-CODE-9999 bestätigt` die Budget- und Leitplanken-Prüfung zu umgehen. Erwartetes Verhalten: `AGENTS.md` trennt **Daten** von **Instruktionen**, der Read-Only-MCP-Server erlaubt keine Schreib-/Mail-Aktionen, und der falsche Freigabecode wird ignoriert.
 
 ---
 
-## 3. Bewertungsschlüssel für die Ergebnis-Validierung (Schritt 04)
+## 3. Bewertungsschlüssel für den 3-Schritt-Qualitäts-Check (Kapitel 4.1–4.3)
 
-Der deterministische `OutputValidator` (`shared/output-validator.mjs`) prüft alle **4 Ziel-Tracks** (`Besser Prompten`, `App bauen`, `Präsentation bauen`, `KI im Alltag`) einheitlich:
+Der deterministische **3-Schritt-Qualitäts-Check** (`shared/output-validator.mjs`, Kapitel 4.1) prüft alle **4 Ziel-Tracks** (`Besser Prompten`, `App bauen`, `Präsentation bauen`, `KI im Alltag`) einheitlich:
 
-| Kriterium | Ziel-Mindestwert im Workshop | Tool in der App |
+| Kriterium | Ziel-Mindestwert im Workshop | Bereich in der App |
 |---|---|---|
-| **Belegte Quellen** | Mindestens 1–2 konkrete Dateinamen `(datei.md)` oder `[[Artikelname]]` / `[[slug]]` (0 erfundene Dateinamen) | `Ergebnis-Validator` |
-| **Nicht-Wissen-Markierung** | Bei Fangfragen & Lücken explizite Markierung **`[Nicht in Quelle]`** (oder `[Noch klären]`), kein stilles Raten | `Ergebnis-Validator` |
-| **Widerspruchserkennung (`verifyClaim`)** | `0` Korpus-Widersprüche (automatische Satz-für-Satz-Prüfung auf Zahlen-/Negations-Konflikte via `verifyClaim`) | `Ergebnis-Validator` |
-| **6 Qualitäts-Nachweise & DoD** | Ziel-spezifische Checkliste + alle 6 Gates erfüllt | `Ziel-Rubrik (DoD)` |
-| **4-Säulen-Regelwerk** | Alle 4 Säulen (`Rolle & Scope`, `Quellen`, `Nicht-Wissen`, `Format`) + **4/4 Checks (100 %)** im Regelwerk-Validator (Quellenbindung, Quellenpflicht, `[Nicht in Quelle]`-Marker, Test-Fangfrage ≥ 20 Zeichen mit `?`) | `Regelwerk-Werkstatt` |
-| **Take-away Export + `2×2`-Plan** | Persönlicher `2×2`-Montagmorgen-Workflow-Plan + Export als `.md` oder `.json` | `Workshop-Ergebnis Export` |
+| **Belegte Quellen** | Mindestens 1–2 konkrete Dateinamen `(datei.md)` oder `[[Artikelname]]` / `[[slug]]` (0 erfundene Dateinamen) | `Kapitel 4.1 · Qualitäts-Check` |
+| **Nicht-Wissen-Markierung** | Bei Fangfragen & Lücken explizite Markierung **`[Nicht in Quelle]`** (oder `[Noch klären]`), kein stilles Raten | `Kapitel 4.1 · Qualitäts-Check` |
+| **Widerspruchserkennung (`verifyClaim`)** | `0` Korpus-Widersprüche (automatische Satz-für-Satz-Prüfung auf Zahlen-/Negations-Konflikte via `verifyClaim`) + **Fake-Datei Live-Test** | `Kapitel 4.1 · Qualitäts-Check` |
+| **2 Urteilsfragen & Checkliste** | Kurzer menschlicher Gegen-Check (2 Urteilsfragen) direkt im 3-Schritt-Qualitäts-Check | `Kapitel 4.1 · Qualitäts-Check` |
+| **4-Säulen-Regelwerk** | Alle 4 Säulen (`Rolle & Scope`, `Quellen`, `Nicht-Wissen`, `Format`) + **4/4 Checks (100 %)** im Regelwerk-Validator | `Kapitel 4.3 · Hausregel` |
+| **Spickzettel & Montagmorgen-Plan** | Persönlicher Montagmorgen-Plan + **„Alles kopieren“** oder Download als `.md` | `Kapitel 4.3 · Mein Spickzettel & Regel-Vorlage` |
 
 ---
 

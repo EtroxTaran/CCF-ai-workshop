@@ -31,6 +31,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
+import { getTrackStepLabels } from "@/data/goalTracks";
 import {
   buildAllArticlesMarkdown,
   buildStarterBundleMarkdown,
@@ -119,6 +120,7 @@ export function Step01Start({
   const isLargeCorpus = data.vaultArticles.length > 20;
   const activeToolSpec = data.toolModes.find((m) => m.id === toolMode) || data.toolModes[0];
   const activeGoalTrack = goalTracks.find((g) => g.id === goalId) || goalTracks[0];
+  const trackLabels = getTrackStepLabels(goalId);
 
   return (
     <div className="space-y-6 lg:space-y-8">
@@ -158,8 +160,8 @@ export function Step01Start({
                 "Erlebe in 4 klaren Schritten, wie aus vagen Antworten belegte Ergebnisse werden."}
             </p>
 
-            {/* Compact KPI row */}
-            <div className="grid grid-cols-4 gap-1.5 pt-0.5 sm:gap-2.5 lg:pt-1">
+            {/* Compact KPI row (no truncation at 1107px) */}
+            <div className="grid grid-cols-2 gap-1.5 pt-0.5 sm:gap-2.5 xl:grid-cols-4 lg:pt-1">
               {[
                 {
                   val: "4 Schritte",
@@ -177,12 +179,12 @@ export function Step01Start({
               ].map((kpi) => (
                 <div
                   key={kpi.lbl}
-                  className="rounded-xl border border-white/10 bg-white/[0.04] p-2 lg:p-2.5"
+                  className="min-w-0 rounded-xl border border-white/10 bg-white/[0.04] p-2 lg:p-2.5"
                 >
-                  <div className="num-tabular truncate font-display text-sm font-extrabold text-[#A9C23F] sm:text-base lg:text-xl">
+                  <div className="num-tabular font-display text-sm font-extrabold leading-tight text-[#A9C23F] sm:text-base lg:text-lg">
                     {kpi.val}
                   </div>
-                  <div className="mt-0.5 truncate text-[10px] leading-snug text-[#9FA998] lg:text-[11px]">
+                  <div className="mt-0.5 text-[11px] leading-tight text-[#9FA998]">
                     {kpi.lbl}
                   </div>
                 </div>
@@ -211,15 +213,23 @@ export function Step01Start({
         <ol className="grid gap-2 text-xs text-foreground sm:grid-cols-3">
           <li className="rounded-xl border bg-card/85 px-3 py-2">
             <strong className="font-mono text-brand-ink">1.</strong>{" "}
-            <strong>Ziel wählen</strong> — passt deinen Praxis-Pfad in Schritt 04 an.
+            <strong>Ziel wählen</strong> — passt deine eigenen Kapitel 02, 03 &amp; 04 an.
           </li>
           <li className="rounded-xl border bg-card/85 px-3 py-2">
             <strong className="font-mono text-brand-ink">2.</strong>{" "}
-            <strong>Werkzeug wählen</strong> — im Web-Chat einfach deinen Chat im 2. Tab öffnen.
+            <strong>Werkzeug wählen</strong> —{" "}
+            {toolMode === "web"
+              ? "im Web-Chat einfach deinen Chat im 2. Tab öffnen."
+              : toolMode === "desktop"
+                ? "Projektordner oder Chat-Projekt öffnen."
+                : toolMode === "ide"
+                  ? "Übungsordner im Editor öffnen."
+                  : "Terminal im Übungsordner starten."}
           </li>
           <li className="rounded-xl border bg-card/85 px-3 py-2">
             <strong className="font-mono text-brand-ink">3.</strong>{" "}
-            <strong>Weiter zu Schritt 02</strong> — dort startet deine erste echte Übung.
+            <strong>Weiter zu {trackLabels.step02.label}</strong> — dort startet deine erste echte
+            Übung.
           </li>
         </ol>
       </section>
@@ -279,14 +289,26 @@ export function Step01Start({
               </span>
             </div>
             <Badge variant="lime" className="shrink-0 text-[10px]">
-              {activeGoalTrack.steps.length} Schritte in Schritt 04
+              3 volle Kapitel (02 · 03 · 04)
             </Badge>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-lime/25 pt-2.5">
             <p className="text-[11px] leading-relaxed text-muted-foreground">
-              Erst 2 kurze Grundlagen-Übungen (Schritt 02 &amp; 03) — danach startet dein
-              Praxis-Pfad „<strong className="text-foreground">{activeGoalTrack.shortLabel}</strong>
-              “ in Schritt 04.
+              {goalId === "prompting" ? (
+                <>
+                  Dein Pfad startet mit <strong>{trackLabels.step02.label}</strong> →{" "}
+                  <strong>{trackLabels.step03.label}</strong> →{" "}
+                  <strong>Schritt 04 (4.1–4.4)</strong>.
+                </>
+              ) : (
+                <>
+                  Dein eigener Deep-Dive-Pfad „
+                  <strong className="text-foreground">{activeGoalTrack.shortLabel}</strong>“ startet
+                  direkt in <strong>{trackLabels.step02.label}</strong> →{" "}
+                  <strong>{trackLabels.step03.label}</strong> →{" "}
+                  <strong>Feinschliff, Sicherheit, Hausregel &amp; Faktenprüfer (4.1–4.4)</strong>.
+                </>
+              )}
             </p>
             <Button
               type="button"
@@ -297,7 +319,9 @@ export function Step01Start({
               className="shrink-0 text-xs"
             >
               <span>
-                Grundlagen schon bekannt? Direkt zu „{activeGoalTrack.shortLabel}“ (Schritt 04)
+                {goalId === "prompting"
+                  ? `Grundlagen schon bekannt? Direkt zu Schritt 04`
+                  : `Direkt zu Feinschliff, Sicherheit & Check (4.1–4.4)`}
               </span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
@@ -344,8 +368,8 @@ export function Step01Start({
               </li>
               <li>
                 Klicke anschließend auf{" "}
-                <strong className="text-foreground">„Weiter: Prompt-Methoden“</strong> — hier in
-                Schritt 01 brauchst du noch keinen Prompt.
+                <strong className="text-foreground">„Weiter: {trackLabels.step02.short}“</strong> —
+                hier in Schritt 01 brauchst du noch keinen Prompt.
               </li>
             </ol>
           </div>
@@ -370,9 +394,9 @@ export function Step01Start({
             >
               <Download className="h-3.5 w-3.5" />
               <span>
-                {isLargeCorpus
+                {isL1
                   ? `Alle ${data.vaultArticles.length} Artikel laden (~205 KB .md)`
-                  : `Alle ${data.vaultArticles.length} Projekt-Dokumente laden (~35 KB .md)`}
+                  : `Alle ${data.vaultArticles.length} Projekt-Dokumente laden (~100 KB .md)`}
               </span>
             </Button>
             {isLargeCorpus && (
@@ -391,7 +415,7 @@ export function Step01Start({
               >
                 <Download className="h-3.5 w-3.5" />
                 <span>
-                  Kompakt-Paket ({data.starterArticles.length} Artikel · ideal für M365 Copilot)
+                  Kompakt-Paket ({data.starterArticles.length} {unitPlural} · ideal für M365 Copilot)
                 </span>
               </Button>
             )}
@@ -517,8 +541,71 @@ export function Step01Start({
                   Alle {data.vaultArticles.length} {unitPlural} (.md)
                 </span>
               </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  downloadMarkdownFile(
+                    `fokus-korpus-${data.starterArticles.length}-${unitSlug}.md`,
+                    buildStarterBundleMarkdown(data.starterArticles, data.meta.title),
+                    `${data.starterArticles.length} Fokus-${unitPlural} (.md) heruntergeladen — einfach per + / 📎 im Chat hochladen!`
+                  )
+                }
+              >
+                <FileText className="h-3.5 w-3.5" />
+                <span>
+                  {data.starterArticles.length} Fokus-{unitPlural} (.md)
+                </span>
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="download-clean-corpus-btn"
+                onClick={async () => {
+                  const idx = await ensureCorpusIndex();
+                  downloadCorpusBundle({
+                    vaultArticles: data.vaultArticles,
+                    corpusIndex: idx,
+                    moduleTitle: data.meta.title,
+                    indexMd: data.stages[2]?.indexMd,
+                    chatRulesTemplate: data.chatRulesTemplate,
+                  });
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Reines Wissens-Paket (.md, ohne Skripte)</span>
+              </Button>
+              <Button type="button" size="sm" variant="outline" onClick={onOpenHelp}>
+                <HelpCircle className="h-3.5 w-3.5" />
+                <span>Alle Begriffe &amp; FAQ öffnen</span>
+              </Button>
             </div>
           </div>
+
+          <Accordion type="single" collapsible className="border-t pt-1">
+            <AccordionItem value="md-background" className="border-none">
+              <AccordionTrigger className="py-2 text-xs font-semibold text-foreground">
+                Hintergrund: Was ist eine .md-Datei? &amp; Hinweise für Firmen-Chats
+              </AccordionTrigger>
+              <AccordionContent className="space-y-3 pb-1 text-xs leading-relaxed text-muted-foreground">
+                <p>
+                  <code>.md</code> steht für <strong className="text-foreground">Markdown</strong>{" "}
+                  — ganz normaler Text mit <code>#</code>-Überschriften. Du musst die Datei auf
+                  deinem PC <strong className="text-foreground">nicht öffnen</strong>: Lade sie
+                  einfach in den Knowledge Folder oder per <strong>„+“</strong> / Büroklammer (📎)
+                  in deinen Chat hoch.
+                </p>
+                <AudioGuideChip
+                  clipId="what-is-markdown"
+                  moduleId={moduleId}
+                  audioGuides={data.audioGuides}
+                  toolMode={toolMode}
+                />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </section>
       )}
 
@@ -634,130 +721,64 @@ export function Step01Start({
         </section>
       )}
 
-      {/* Desktop .md Download + Expandable Background Accordion (Web already has Weg A .md downloads above) */}
-      {toolMode === "desktop" && (
-        <section className="space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 space-y-0.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-                <FileText className="h-3.5 w-3.5" />
-                <span>Wissensdateien direkt als .md laden (Projects / Gems)</span>
+      {/* FB-026 + FB-031: Expandable MD-Wiki & Knowledge Graph Preview + 1-Click Obsidian Reader */}
+      {data.vaultArticles.length > 0 && (
+        <div
+          data-testid="step1-wiki-preview"
+          className="rounded-2xl border border-brand-lime/40 bg-card px-4 sm:px-5"
+        >
+          <Accordion type="single" collapsible>
+            <AccordionItem value="wiki-preview" className="border-none">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <AccordionTrigger className="flex-1 py-3.5 text-left hover:no-underline">
+                  <div className="space-y-0.5 pr-3">
+                    <div className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-foreground">
+                      <Network className="h-4 w-4 shrink-0 text-brand-ink" />
+                      <span>Deine Datenbasis auf einen Blick (MD-Wiki &amp; Wissens-Graph)</span>
+                      <Badge variant="lime" className="text-[10px]">
+                        {data.vaultArticles.length} {unitPlural}
+                      </Badge>
+                    </div>
+                    <p className="text-xs font-normal text-muted-foreground">
+                      Schau dir in 5 Sekunden an, welche Themen und Verknüpfungen in deiner Datenbasis
+                      stecken — ohne rohes Markdown durchlesen zu müssen.
+                    </p>
+                  </div>
+                </AccordionTrigger>
+                <a
+                  href={
+                    isL1
+                      ? "#/vault"
+                      : `#/m/${encodeURIComponent(moduleId)}/vault`
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="step1-open-vault-reader"
+                  className="mb-2 inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg border border-brand-lime/60 bg-secondary/45 px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-brand-lime hover:bg-secondary sm:mb-0"
+                >
+                  <span>Im Obsidian-Reader (eigener Tab) öffnen</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-brand-ink" />
+                </a>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Lade die fertigen Markdown-Pakete direkt in den Knowledge Folder deiner Desktop-
-                oder Projekt-App.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  downloadMarkdownFile(
-                    `fokus-korpus-${data.starterArticles.length}-${unitSlug}.md`,
-                    buildStarterBundleMarkdown(data.starterArticles, data.meta.title),
-                    `${data.starterArticles.length} Fokus-${unitPlural} (.md) heruntergeladen — einfach per + / 📎 im Chat hochladen!`
-                  )
-                }
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>
-                  {data.starterArticles.length} Fokus-{unitPlural} (.md)
-                </span>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                data-testid="download-clean-corpus-btn"
-                onClick={async () => {
-                  const idx = await ensureCorpusIndex();
-                  downloadCorpusBundle({
-                    vaultArticles: data.vaultArticles,
-                    corpusIndex: idx,
-                    moduleTitle: data.meta.title,
-                    indexMd: data.stages[2]?.indexMd,
-                    chatRulesTemplate: data.chatRulesTemplate,
-                  });
-                }}
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Reines Wissens-Paket (.md, ohne Skripte)</span>
-              </Button>
-              <Button type="button" size="sm" variant="outline" onClick={onOpenHelp}>
-                <HelpCircle className="h-3.5 w-3.5" />
-                <span>Alle Begriffe &amp; FAQ öffnen</span>
-              </Button>
-            </div>
-          </div>
-
-          <Accordion type="single" collapsible className="border-t pt-1">
-            <AccordionItem value="md-background" className="border-none">
-              <AccordionTrigger className="py-2 text-xs font-semibold text-foreground">
-                Hintergrund: Was ist eine .md-Datei? &amp; Hinweise für Firmen-Chats
-              </AccordionTrigger>
-              <AccordionContent className="space-y-3 pb-1 text-xs leading-relaxed text-muted-foreground">
-                <p>
-                  <code>.md</code> steht für <strong className="text-foreground">Markdown</strong>{" "}
-                  — ganz normaler Text mit <code>#</code>-Überschriften. Du musst die Datei auf
-                  deinem PC <strong className="text-foreground">nicht öffnen</strong>: Lade sie
-                  einfach in den Knowledge Folder oder per <strong>„+“</strong> / Büroklammer (📎)
-                  in deinen Chat hoch.
-                </p>
-                <AudioGuideChip
-                  clipId="what-is-markdown"
+              <AccordionContent className="pb-4 pt-1">
+                <ObsidianKnowledgeGraph
+                  articles={data.vaultArticles}
+                  vaultIndexMarkdown={data.stages[2]?.indexMd}
+                  taxonomy={data.taxonomy}
+                  unitLabel={unitPlural}
                   moduleId={moduleId}
-                  audioGuides={data.audioGuides}
-                  toolMode={toolMode}
                 />
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-        </section>
-      )}
-
-      {/* FB-026: Expandable MD-Wiki & Knowledge Graph Preview for every module */}
-      {data.vaultArticles.length > 0 && (
-        <Accordion
-          type="single"
-          collapsible
-          data-testid="step1-wiki-preview"
-          className="rounded-2xl border border-brand-lime/40 bg-card px-4 sm:px-5"
-        >
-          <AccordionItem value="wiki-preview" className="border-none">
-            <AccordionTrigger className="py-3.5 text-left hover:no-underline">
-              <div className="space-y-0.5 pr-3">
-                <div className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-foreground">
-                  <Network className="h-4 w-4 shrink-0 text-brand-ink" />
-                  <span>Deine Datenbasis auf einen Blick (MD-Wiki &amp; Wissens-Graph)</span>
-                  <Badge variant="lime" className="text-[10px]">
-                    {data.vaultArticles.length} {unitPlural}
-                  </Badge>
-                </div>
-                <p className="text-xs font-normal text-muted-foreground">
-                  Schau dir in 5 Sekunden an, welche Themen und Verknüpfungen in deiner{" "}
-                  <code>.md</code>-Datei stecken — ohne rohes Markdown durchlesen zu müssen.
-                </p>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="pb-4 pt-1">
-              <ObsidianKnowledgeGraph
-                articles={data.vaultArticles}
-                vaultIndexMarkdown={data.stages[2]?.indexMd}
-                taxonomy={data.taxonomy}
-                unitLabel={unitPlural}
-              />
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+        </div>
       )}
 
       {toolMode === "web" && !showWebCliHelp && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3 text-xs">
           <span className="text-muted-foreground">
-            Kein eigenes KI-Abo? Alle 4 Web-Chat-Links im Abschnitt „Web-Chat vorbereiten“ bieten
-            kostenlose Einstiege — und der Faktenprüfer in Schritt 04 läuft komplett lokal im
+            Kein eigenes KI-Abo? Alle 4 Web-Chat-Links im Abschnitt „Weg A (Standard im Web-Chat)“
+            bieten kostenlose Einstiege — und der Faktenprüfer in Schritt 04 läuft komplett lokal im
             Browser.
           </span>
           <HintTooltip content="Nur für Entwickler mit Terminal/Git gedacht. Wenn du im Web-Chat (ChatGPT, Claude, Gemini, Copilot) arbeitest, brauchst du diesen Bereich nicht.">

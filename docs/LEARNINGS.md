@@ -308,3 +308,54 @@ Dieses Dokument ist das lebende Lern-Logbuch für die **virtual7 CCF Prompt-Werk
 - **Kontext / Beobachtung:** Anpassungs-Steuerelemente müssen einheitlich, barrierefrei und ohne Jargon über allen 4 Ziel-Pfaden funktionieren.
 - **Verbindliche Regeln für künftige Arbeit:**
   1. `GoalScenarioCustomizer.tsx` bietet 1-Klick-Preset-Chips (`role="group" aria-label="Thema oder Format anpassen"`, jeder Chip im `<HintTooltip>` gemäß `FB-001`), ein kompaktes Freitext-`<Input>` und einen `Zurücksetzen`-Button; Änderungen aktualisieren die Prompts in Schritt 01–03 live.
+
+---
+
+## FB-030 · Echte Multi-Track-Architektur: 5 gleichwertige Deep-Tracks (inkl. neuem Track „RAG & Wissensbasis“)
+
+- **Kontext / Beobachtung:** Bisher hatten nur `Besser Prompten` eigene Kapitel 02 & 03, während `App bauen`, `Präsentation bauen` und `KI im Alltag` in ein einziges Kapitel 4.1 gedrängt waren. Teilnehmende dieser Ziele (sowie ein eigener RAG-Track) brauchen pro Thema mindestens genauso viel Tiefe, Interaktivität und eigene Kapitel 02 + 03 plus vollständiges `4.1–4.4` (Praxis-Check, Sicherheit & Anonymisierung, Hausregel & Spickzettel, Faktenprüfer).
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **5 gleichwertige `GoalId`-Tracks:** `prompting` · `app-building` · `presentations` · `everyday-ai` · `rag` (`RAG & Wissensbasis`) — vollständig typisiert in `workshop.ts`, `goalTracks.ts`, `useWorkshopState.ts`, `GoalToolMatrixChooser.tsx`, `ModuleHubPage.tsx`, `build_modules.mjs` und `shared/output-validator.mjs`.
+  2. **Eigene Kapitel 02 & 03 pro Track (`TrackChapterStep.tsx`):** `ParticipantApp.tsx` steuert dynamische Schritt-Labels (`getTrackStepLabels(goalId)`) in Seitenleiste, Mobile-Nav und Footer, hebt Szenario- & App-Baukasten-State über `02 → 03 → 4.1` hinweg an und rendert für Nicht-Prompting-Tracks in Schritt 02 (`A vs. B` + interaktives Track-Studio) und Schritt 03 (`C · WOW-Wurf` + Deep-Dive-Widget) eigene Vollseiten.
+  3. **Einheitliches Abschluss-Fundament `4.1–4.4` (+ `4.5 MCP`):** Jeder der 5 Tracks landet in `4.1` (Feinschliff & 3-Schritt-Qualitäts-Check), `4.2` (Sicherheit & Anonymisierung), `4.3` (Hausregel & Spickzettel) und `4.4` (Faktenprüfer-Labor); für `ide`/`agent` sowie den `rag`-Track ist `4.5 · MCP-Setup` direkt sichtbar.
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-030/multi-track-architecture`
+
+---
+
+## FB-032 · Ausbau von L2 (*Kernbank 2026*) auf 48 vernetzte, 100 % synthetische Enterprise-Dokumente
+
+- **Kontext / Beobachtung:** 12 Dokumente reichten für den Erststart, bildeten aber keinen realistischen Enterprise-Wissens-Graph (ADRs, Runbooks, DORA-Compliance, Lenkungsausschuss, Sprints, Schnittstellen, Lieferanten & Change Requests). Gleichzeitig mussten alle 12 bestehenden Kern-Fakten, die Q3-Fangfrage (`Krypto-Wallet` = 0 Treffer) und der gezielte Widerspruch (`lieferanten-mail-notiz.md`) zu 100 % erhalten bleiben.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **48 synthetische L2-Dokumente (~91 KB Korpus, ~11 KB `_index.md`):** Alle 12 Bestandsdokumente bleiben unverändert; 36 neue, dicht über `[[Wikilinks]]` vernetzte Enterprise-Dokumente decken Architektur/ADRs, Betrieb/Runbooks, Compliance/DORA, Projektsteuerung/Sprints, Schnittstellen/Fachprozesse sowie Lieferanten/Change ab — mit 0 Orphans, 0 defekten Wikilinks und 0 unbeabsichtigten `lintVault`-Konflikten.
+  2. **Dynamische Größen- & Zähleranzeige:** UI-Prompts (`goalTracks.ts`) nutzen `${totalDocCount}`, und `Step01Start.tsx` unterscheidet sauber nach `isL1` statt rein nach `vaultArticles.length > 20` (damit L2 trotz > 20 Dokumenten korrekt als `Projekt-Dokumente (~100 KB .md)` plus M365-Kompakt-Paket gerendert wird).
+  3. **Regressionsschutz:** `lintVault` prüft alle 48 L2-Dokumente auf 0 Orphans, 0 defekte Links und isolierte Konflikterkennung auf `lieferanten-mail-notiz.md`; `LINT_IGNORE_TOPIC_TOKENS` filtert generische deutsche Modifikatoren (`mindestens`, `spaetestens`, `erfolgreich`, `produktiver`).
+
+---
+
+## FB-031 · Echter 3-Spalten Obsidian-Volltext-Reader (`#/vault` & `#/m/<slug>/vault`), Inline-Volltext im Graph-Inspektor & 4 Live-Browser-Polishes
+
+- **Kontext / Beobachtung:** Teilnehmende wollten direkt aus Schritt 01 und dem Wissens-Graph heraus echte vollständige Markdown-Dokumente inklusive Tabellen, Codeblöcken und klickbaren `[[Wikilinks]]` lesen — sowohl inline im Inspektor als auch in einer vollwertigen 3-Spalten-Obsidian-Ansicht im eigenen Tab. Zusätzlich zeigten Live-Browser-Tests bei `1107px` vier kleine Layout-/UX-Kanten: (1) Überlappung von Such-Zähler (`68/68`) und Platzhalter im Graph-Suchfeld, (2) abgeschnittene Hero-KPI-Werte (`4 Sc...`, `Eigenes T...`) in Schritt 01, (3) Zurücksetzen des gewählten `toolMode` beim L1↔L2-Wechsel im Header-Switcher und (4) horizontales Abschneiden der Phasen-Leiste im Beamer-Footer.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **XSS-sicherer Zero-Dependency Markdown-Renderer (`VaultMarkdownRenderer.tsx`):** Vollständiges Markdown-Rendering (Überschriften, Listen, Tabellen, Zitate, Codeblöcke, Trennlinien, Inline-Formatierung und klickbare `[[Wikilinks]]`) ohne `dangerouslySetInnerHTML`.
+  2. **3-Spalten Obsidian-Reader (`VaultReaderPage.tsx` unter `#/vault` & `#/m/<slug>/vault`):** Links Datei-/Ordner-Explorer mit Volltextsuche & angepinntem `_index.md`, Mitte Volltext-Lesemodus / `Quelltext (.md)` inkl. Ausgehenden Verknüpfungen & Backlinks (`?doc=<slug>` URL-Sync), Rechts interaktiver Daylight-Graph (`compactRightPane`), auf `< lg` sauberer 3-Tab-Umschalter (`Dokumente` · `Lesen` · `Graph`).
+  3. **Inspektor-Upgrade & 1-Klick-Einstieg:** `ObsidianKnowledgeGraph` bietet im Inspektor den Inline-Toggle `Vollständiges Dokument lesen` / `Kurzfassung` (lädt `searchIndex.json` bei Bedarf nach) sowie `Im Obsidian-Reader (eigener Tab) öffnen ↗` (auch direkt im Kopf der Schritt-01-Vorschaukarte).
+  4. **Live-Browser-Polishes:** Suchfeld mit `pr-20`, Hero-KPI-Raster `grid-cols-2 xl:grid-cols-4` ohne `truncate`, `toolMode`-Erhalt beim L1↔L2-Modulwechsel über `writeGlobalWorkshopPrefs` + `?tool=`, sowie umbruch-/scrollsichere Beamer-Footer-Leiste.
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-031/vault-reader-safe-renderer`
+
+---
+
+## FB-033 · Praxis-Power-Upgrades über alle 5 Tracks (Prompt-Doktor, Look-&-Vibe, Storytelling-Bogen, Alltags-Helfer & RAG-Kompass)
+
+- **Kontext / Beobachtung:** Nach der Trennung in 5 vollwertige Tracks (FB-030) sollten alle 5 Pfade in den Kapiteln `02`, `03` und `4.1` noch praxisnähere 1-Klick-Werkzeuge für den direkten Montagmorgen-Einsatz bieten — ohne Entwickler-Jargon, ohne Textwände und mit vollständiger Durchgängigkeit zwischen Kapitel `02` und `03`.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **Zentrales Datenmodul (`workshop-ui/src/data/trackUpgrades.ts`):** Alle strukturierten Presets, Symptome, Erzählbögen, Einwand-Rollen, Alltags-Demos, RAG-Reifegrade und sauberen Kopier-Prompts liegen typisiert an einer Stelle und enden bei Nutzer-Input-Prompts stets mit `--- HIER DEIN... EINFÜGEN ---\n[...]`.
+  2. **5-Track-Upgrades ohne Ballast:**
+     - **Track 1 (`prompting`):** *Prompt-Doktor* (5 Symptome in `Step02Methods`), *3-Züge-Verfeinerungskette* (`Step03Stages`), *Perspektiv-Wechsel-Sparring* (3 Rollen im Schritt-03-Kopf von `Step04GoalLab`).
+     - **Track 2 (`app-building`, 0 % Dev-Jargon):** *3-Stationen-Klick-Reise* & *Look-&-Vibe-Wähler* (Ch. 02 → live bis Ch. 03/4.1 über `ParticipantApp`), *4 „Mach es lebendig!“ Effekt-Booster* (Ch. 03), *Am Montag teilen — ohne IT-Ticket* (4.1).
+     - **Track 3 (`presentations`):** *4-Pill Storytelling-Bogen-Wähler* & *Visual-/Diagramm-Berater* (Ch. 02 → live in Ch. 03), *1-Minuten-Kurz-Pitch & 3-Zeilen-Vorab-Mail* (Ch. 03), *Publikums-Einwand-Simulator* (4.1).
+     - **Track 4 (`everyday-ai`):** *Excel- & Zahlen-Schutzregel* + *E-Mail- & Meeting-Chaos-Entwirrer* (Ch. 02), *3-Pill Tonfall- & Empfänger-Regler* (Ch. 03), *Mein Wochen-Zeitfresser-Konverter* statt passivem Schritt 03 (4.1).
+     - **Track 5 (`rag`):** *4-Stufen-RAG-Reifegrad-Kompass* (auto-passend zu `toolMode`, Ch. 02), *Widerspruchs-Detektiv* mit direkten `?doc=` Deep-Links in den 3-Spalten-Vault-Reader (Ch. 03), *Eigene Wissensbasis in 5 Min.* inkl. `_index-vorlage.md`-Download & *Wissens-TÜV* (4.1), plus farbcodierte `Status:`-Pills im `VaultReaderPage`.
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-001` (Barrierefreiheit & `<HintTooltip>`), `FB-010` (Klartext-Deutsch), `FB-012` (`trackUpgrades.ts` auf Meta-Anweisungen geprüft), `FB-019` (0 % Dev-Jargon in `app-building`).

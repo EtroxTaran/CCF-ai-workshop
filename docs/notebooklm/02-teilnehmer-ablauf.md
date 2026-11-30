@@ -46,7 +46,7 @@ Du kannst deine Auswahl jederzeit oben ändern, ohne dass dein Fortschritt verlo
 Hier vergleichst du am Beispiel von Eisbären und Korallenriffen, wie unterschiedlich eine KI auf dieselbe Frage antwortet:
 - Erst kopierst du eine unvorbereitete Kurzfrage (**Zero-Shot**, also ohne Beispiele und Vorgaben). Die Antwort klingt oft glatt, bleibt aber vage und nennt keine Datei als Beleg.
 - Danach kopierst du dieselbe Frage mit einer klaren Struktur, zum Beispiel **CO-STAR** (Context = Ausgangslage, Objective = Ziel, Style = Stil, Tone = Tonfall, Audience = Zielgruppe, Response = Ausgabeformat), **Few-Shot** (zwei kurze Musterbeispiele zeigen das gewünschte Format) oder **RISEN** (Rolle, Anweisung, Einzelschritte, Endziel und klare Verbote).
-- In der App klickst du einfach auf **„Kompakt-Paket kopieren“**. Die App legt deine Frage ganz nach oben und die passenden Tierwelt-Texte direkt darunter in deine Zwischenablage.
+- **Weg A (Standard im Web-Chat):** In Schritt 01 lädst du einmal die `.md`-Gesamtdatei herunter (und kannst dir den Inhalt direkt in der MD-Wiki-Vorschau ansehen), hängst sie per `+` / 📎 im Chat an und klickst ab Schritt 02 einfach auf **„Prompt kopieren“**. Falls dein Firmen-Chat keine Datei-Uploads erlaubt, nutzt du als Fallback **„Ohne Upload: Kompakt-Paket“**.
 
 ### Schritt 03: Die drei Stufen gegen Erfinden erleben (ca. 10 Minuten)
 
@@ -63,17 +63,16 @@ Optional kannst du noch den **38-Zähne-Schalter** testen, soweit ersichtlich de
 Hier setzt du das Gelernte für dein gewähltes Ziel um. Die App führt dich in **drei kleinen Schritten** (je etwa 10 Minuten) durch einen konkreten Fahrplan und passt die Kopier-Prompts exakt an dein gewähltes Werkzeug an:
 
 - **Wenn du im Browser-Chat (Web-Chat) arbeitest:**
-  - Du klickst pro Schritt auf den Kopier-Button und fügst Prompt plus Auszug per `Strg+V` in einen frischen Chat ein.
-  - Falls Microsoft 365 Copilot oder ein anderer Chat meckert, der Text sei zu lang, schalte oben einfach **`M365-Safe (≤ 3.800 Z.)`** ein oder lade die benötigten `.md`-Dateien (Markdown ist ganz normaler Klartext, du musst die Datei am PC nicht extra öffnen) über das Plus- oder Büroklammer-Symbol hoch.
-  - Wenn dein Browser-Chat einmal blockiert ist oder dir nicht gefällt, klicke im Tab **„Faktenprüfer & Vault-Lint“** direkt auf den eingebauten Browser-Faktenprüfer der Workshop-App und prüfe Aussagen dort.
+  - Du hängst deine `.md`-Datei einmal im Chat an (Weg A) und kopierst pro Schritt den reinen Prompt per `Strg+V` in einen frischen Chat — oder nutzt ohne Upload den Button **„Ohne Upload: Prompt + Kompakt-Texte“** (für Microsoft 365 Copilot mit dem Schalter **`M365-Safe (≤ 3.800 Z.)`**).
+  - Wenn dein Browser-Chat einmal blockiert ist oder dir nicht gefällt, öffne **Kapitel 4.4 („Faktenprüfer-Labor“)** und prüfe Aussagen direkt lokal im Browser.
 - **Wenn du Desktop & Ordner nutzt:**
   - Lade über den ZIP-Knopf (oder „Alle Dokumente (.md)“) die Übungsdateien herunter, entpacke sie auf Windows per Rechtsklick (*Alle extrahieren*) und lade sie in dein ChatGPT/Claude Project, dein Gemini Gem oder öffne den Ordner lokal in Claude Desktop.
 - **Wenn du IDE & Editor oder Code-Agent nutzt:**
-  - Öffne den heruntergeladenen Ordner (oder das geklonte Repository) als separates Projektfenster für die jeweilige Stufe (`stufe-1-chaos/`, `stufe-2-skills-guardrails/`, `stufe-3-obsidian-vault/`). Dort liegt bereits `AGENTS.md` (die zentrale Regeldatei, auf die auch `CLAUDE.md`, `GEMINI.md` und GitHub Copilot zugreifen). Im Tab **„MCP-Einrichtung“** findest du bei Bedarf die fertige Konfiguration für Stufe 3.
+  - Öffne den heruntergeladenen Ordner (oder das geklonte Repository) als separates Projektfenster für die jeweilige Stufe (`stufe-1-chaos/`, `stufe-2-skills-guardrails/`, `stufe-3-obsidian-vault/`). Dort liegt bereits `AGENTS.md` (die zentrale Regeldatei, auf die auch `CLAUDE.md`, `GEMINI.md` und GitHub Copilot zugreifen). In **Kapitel 4.4** findest du bei Bedarf die fertige MCP-Konfiguration für Stufe 3.
 
 ### Der letzte Schritt: Ergebnis prüfen und mitnehmen (5 Minuten)
 
 Am Ende von Schritt 04 prüfst du dein eigenes Ergebnis statt dich nur auf dein Gefühl zu verlassen:
-1. **Ergebnis-Prüfer (`OutputValidator`):** Kopiere die letzte Antwort deiner KI in das Prüffeld in Schritt 04. Die App prüft automatisch ohne Datenübertragung ins Internet, ob echte Dateinamen `(datei.md)` zitiert wurden, ob Lücken ehrlich als `[Nicht in Quelle]` markiert sind und ob irgendwo ein Zahlen-Widerspruch steckt.
-2. **Eigene Hausregel bauen:** Im Tab **„Regel-Werkbank & Montag“** klickst du dir in zwei Minuten deine eigene Regelvorlage für die Arbeit zusammen und prüfst, ob alle vier Säulen (Rolle, Quellenpflicht, Nicht-Wissen, Format) enthalten sind.
-3. **Export als Mitnahme-Paket:** Überlege dir **eine** konkrete wiederkehrende Aufgabe für nächste Woche und lade am Ende über **„Workshop-Ergebnis (.md)“** dein komplettes Paket aus Prompts, geprüfter Regel und Checkliste auf deinen Rechner herunter.
+1. **3-Schritt-Qualitäts-Check (Kapitel 4.1):** Kopiere die letzte Antwort deiner KI in den Qualitäts-Check in Kapitel 4.1 (und probiere gerne kurz den **Fake-Datei Live-Test** aus!). Die App prüft lokal im Browser auf echte Dateinamen `(datei.md)`, ehrliches `[Nicht in Quelle]`, Zahlen-Widersprüche und stellt dir 2 kurze Urteilsfragen.
+2. **Sicherheit & Eigene Hausregel (Kapitel 4.2 & 4.3):** Schau kurz in **Kapitel 4.2** (Daten anonymisieren mit Platzhaltern und lokalem Skalierungsfaktor) und baue dir in **Kapitel 4.3** in zwei Minuten deine eigene Regelvorlage (Rolle, Quellenpflicht, Nicht-Wissen, Format).
+3. **Spickzettel & Montagmorgen-Plan (Kapitel 4.3):** Überlege dir **eine** konkrete wiederkehrende Aufgabe für nächste Woche und sichere unter **„Mein Spickzettel & Regel-Vorlage“** alles per **„Alles kopieren“** oder als **`.md`-Datei** auf deinen Rechner.

@@ -100,7 +100,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: "Wissensbasis (Korpus)",
     aliases: ["Korpus", "Wissensbasis"],
     category: "Basis",
-    short: "Die kuratierte Sammlung an Beispieldokumenten im jeweiligen Modul (z. B. 68 öffentliche Tierwelt-Artikel oder 12 synthetische Projektdokumente).",
+    short: "Die kuratierte Sammlung an Beispieldokumenten im jeweiligen Modul (z. B. 68 öffentliche Tierwelt-Artikel oder 48 synthetische Projektdokumente).",
     everydayExample: "Absolut sicheres Übungsmaterial mit 0 Kundendaten — kompakte Pakete bündeln die wichtigsten Fokus-Texte.",
   },
   {

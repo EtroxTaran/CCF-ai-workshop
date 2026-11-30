@@ -174,7 +174,7 @@ test("mcp-server L1 supports initialize, tools/list, search, verify (incl. wider
     });
     const parsedL2 = JSON.parse(l2Switch.result.content[0].text);
     assert.equal(parsedL2.module, "context-engineering-projekt");
-    assert.equal(parsedL2.total_articles, 12);
+    assert.equal(parsedL2.total_articles, 48);
     assert.ok((parsedL2.matches || []).length > 0);
   } finally {
     await client.close();
@@ -202,7 +202,7 @@ test("mcp-server supports --module context-engineering-projekt and rejects nonex
 
     const resList = await l2Client.request("resources/list");
     const uris = (resList.result?.resources || []).map((r) => r.uri);
-    assert.equal(uris.length, 13);
+    assert.equal(uris.length, 49);
     assert.ok(uris.includes("vault://_index.md"));
     assert.ok(uris.some((u) => u.startsWith("vault://corpus/")));
     assert.equal(
@@ -219,7 +219,7 @@ test("mcp-server supports --module context-engineering-projekt and rejects nonex
       arguments: { query: "SEPA", category: "runbook" },
     });
     const parsedSearchL2 = JSON.parse(searchL2.result.content[0].text);
-    assert.equal(parsedSearchL2.total_articles, 12);
+    assert.equal(parsedSearchL2.total_articles, 48);
     assert.equal(parsedSearchL2.matches?.[0]?.slug, "runbook-zahlungslauf");
 
     // Defensive exclusion: reading AGENTS.md as article must return isError: true

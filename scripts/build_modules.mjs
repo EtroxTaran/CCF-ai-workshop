@@ -1417,7 +1417,7 @@ function main() {
       durationPresets: spec.durationPresets || [30, 45, 60, 90],
       articleCount: data.vaultArticles.length,
       checklistTotal: data.checklistTotal || 6,
-      goals: spec.goals || ["prompting", "app-building", "presentations", "everyday-ai"],
+      goals: spec.goals || ["prompting", "app-building", "presentations", "everyday-ai", "rag"],
       tags: spec.tags || [],
       isDefault: Boolean(spec.isDefault),
       mcpSupported: spec.mcpSupported !== false,

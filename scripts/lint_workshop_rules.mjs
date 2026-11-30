@@ -480,6 +480,7 @@ for (const file of [...allSrcFiles, ...moduleJsonFiles]) {
 // Prevents human workflow meta-instructions from leaking into copyable prompt payloads.
 const FB012_FILES = [
   "workshop-ui/src/data/goalTracks.ts",
+  "workshop-ui/src/data/trackUpgrades.ts",
   "workshop-ui/src/components/guidance/PeerRubricModal.tsx",
   "workshop-ui/src/components/guidance/OutputValidatorWidget.tsx",
   "workshop-ui/src/components/PromptMethodComparator.tsx",
@@ -603,6 +604,97 @@ for (const file of fb005Files) {
   }
 }
 
+// Rule 18: FB-030/multi-track-architecture
+// Ensures all 5 tracks (including "rag") are registered and TrackChapterStep.tsx is Daylight-clean.
+{
+  const typesRel = "workshop-ui/src/types/workshop.ts";
+  const typesAbs = path.join(ROOT, typesRel);
+  if (fs.existsSync(typesAbs)) {
+    const text = fs.readFileSync(typesAbs, "utf8");
+    if (!/export\s+type\s+GoalId\s*=[^;]*["']rag["']/.test(text)) {
+      violations.push({
+        rule: "FB-030/multi-track-architecture",
+        file: typesRel,
+        line: 1,
+        message: 'GoalId must include the 5th first-class track "rag".',
+      });
+    }
+  }
+  const trackStepRel = "workshop-ui/src/components/steps/TrackChapterStep.tsx";
+  const trackStepAbs = path.join(ROOT, trackStepRel);
+  if (!fs.existsSync(trackStepAbs)) {
+    violations.push({
+      rule: "FB-030/multi-track-architecture",
+      file: trackStepRel,
+      line: 1,
+      message: "TrackChapterStep.tsx is required for dedicated Chapters 02 & 03 per goal track.",
+    });
+  } else {
+    const text = fs.readFileSync(trackStepAbs, "utf8");
+    const graphTagRe = /<ObsidianKnowledgeGraph\b[\s\S]*?\/>/g;
+    let gm;
+    while ((gm = graphTagRe.exec(text)) !== null) {
+      if (/\bdarkMode\b/.test(gm[0])) {
+        violations.push({
+          rule: "FB-030/multi-track-architecture",
+          file: trackStepRel,
+          line: lineNumberAt(text, gm.index),
+          message:
+            "<ObsidianKnowledgeGraph /> in TrackChapterStep must use Daylight theme (do not pass darkMode prop).",
+        });
+      }
+    }
+  }
+}
+
+// Rule 19: FB-031/vault-reader-safe-renderer
+// Ensures VaultMarkdownRenderer uses zero dangerouslySetInnerHTML, VaultReaderPage exists, and App.tsx routes #/vault.
+{
+  const rendererRel = "workshop-ui/src/components/vault/VaultMarkdownRenderer.tsx";
+  const rendererAbs = path.join(ROOT, rendererRel);
+  if (!fs.existsSync(rendererAbs)) {
+    violations.push({
+      rule: "FB-031/vault-reader-safe-renderer",
+      file: rendererRel,
+      line: 1,
+      message: "VaultMarkdownRenderer.tsx is required for safe full-text Markdown & [[Wikilink]] rendering.",
+    });
+  } else {
+    const text = fs.readFileSync(rendererAbs, "utf8");
+    const dangerIdx = text.indexOf("dangerouslySetInnerHTML");
+    if (dangerIdx !== -1) {
+      violations.push({
+        rule: "FB-031/vault-reader-safe-renderer",
+        file: rendererRel,
+        line: lineNumberAt(text, dangerIdx),
+        message: "VaultMarkdownRenderer must never use dangerouslySetInnerHTML (XSS-safe React rendering only).",
+      });
+    }
+  }
+  const readerRel = "workshop-ui/src/pages/VaultReaderPage.tsx";
+  if (!fs.existsSync(path.join(ROOT, readerRel))) {
+    violations.push({
+      rule: "FB-031/vault-reader-safe-renderer",
+      file: readerRel,
+      line: 1,
+      message: "VaultReaderPage.tsx is required for the 3-pane Obsidian Vault Reader.",
+    });
+  }
+  const appRel = "workshop-ui/src/App.tsx";
+  const appAbs = path.join(ROOT, appRel);
+  if (fs.existsSync(appAbs)) {
+    const text = fs.readFileSync(appAbs, "utf8");
+    if (!text.includes('kind: "vault"')) {
+      violations.push({
+        rule: "FB-031/vault-reader-safe-renderer",
+        file: appRel,
+        line: 1,
+        message: 'App.tsx must register the "vault" route kind for #/vault and #/m/<slug>/vault.',
+      });
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
   for (const v of violations) {
@@ -613,5 +705,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-029 rules).`
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-031 rules).`
 );

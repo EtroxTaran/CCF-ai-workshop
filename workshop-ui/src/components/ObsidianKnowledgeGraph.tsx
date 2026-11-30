@@ -13,10 +13,12 @@ import {
 } from "d3-force";
 import {
   ArrowRight,
+  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Compass,
+  ExternalLink,
   FileText,
   Focus,
   Link2,
@@ -36,7 +38,14 @@ import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { Badge } from "@/components/ui/badge";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Input } from "@/components/ui/input";
-import type { CategoryTaxonomyItem, ModuleTaxonomy, VaultArticle } from "@/types/workshop";
+import { VaultMarkdownRenderer } from "@/components/vault/VaultMarkdownRenderer";
+import { DEFAULT_MODULE_ID, fetchModuleSearchIndex } from "@/lib/moduleLoader";
+import type {
+  CategoryTaxonomyItem,
+  CorpusSearchIndex,
+  ModuleTaxonomy,
+  VaultArticle,
+} from "@/types/workshop";
 
 const DEFAULT_RAG_WALK_STEPS: { slug: string; note: string }[] = [
   {
@@ -76,10 +85,14 @@ export interface ObsidianKnowledgeGraphProps {
   vaultIndexMarkdown?: string;
   taxonomy?: ModuleTaxonomy;
   unitLabel?: string;
+  moduleId?: string;
+  corpusIndex?: CorpusSearchIndex | null;
   darkMode?: boolean;
   projectorMode?: boolean;
+  compactRightPane?: boolean;
   externalSelectedSlug?: string;
   onSelectArticle?: (article: VaultArticle) => void;
+  onSelectSlug?: (slug: string) => void;
 }
 
 interface GraphNode extends SimulationNodeDatum {
@@ -152,12 +165,17 @@ export function ObsidianKnowledgeGraph({
   vaultIndexMarkdown,
   taxonomy,
   unitLabel = "Artikel",
+  moduleId,
+  corpusIndex,
   darkMode = false,
   projectorMode = false,
+  compactRightPane = false,
   externalSelectedSlug,
   onSelectArticle,
+  onSelectSlug,
 }: ObsidianKnowledgeGraphProps) {
   const prefersReduced = useReducedMotion();
+  const resolvedModuleId = moduleId || DEFAULT_MODULE_ID;
   const categoryDefs = taxonomy?.categories?.length ? taxonomy.categories : DEFAULT_CATEGORIES;
   const primaryCategoryId = categoryDefs[0]?.id || "lebensraum";
   const ragWalkSteps = taxonomy?.ragWalkSteps?.length ? taxonomy.ragWalkSteps : DEFAULT_RAG_WALK_STEPS;
@@ -177,9 +195,43 @@ export function ObsidianKnowledgeGraph({
   const [isPanning, setIsPanning] = useState<boolean>(false);
   const [showMeta, setShowMeta] = useState<boolean>(false);
   const [showRawYaml, setShowRawYaml] = useState<boolean>(false);
+  const [showFullText, setShowFullText] = useState<boolean>(false);
+  const [loadedCorpusIndex, setLoadedCorpusIndex] = useState<CorpusSearchIndex | null>(
+    corpusIndex ?? null
+  );
+  const [loadingFullText, setLoadingFullText] = useState<boolean>(false);
   const [ragWalkIdx, setRagWalkIdx] = useState<number | null>(null);
   const [ragWalkPlaying, setRagWalkPlaying] = useState<boolean>(false);
   const [dragPositions, setDragPositions] = useState<Record<string, { x: number; y: number }>>({});
+
+  useEffect(() => {
+    if (corpusIndex) {
+      setLoadedCorpusIndex(corpusIndex);
+    }
+  }, [corpusIndex]);
+
+  useEffect(() => {
+    setLoadedCorpusIndex(corpusIndex ?? null);
+  }, [resolvedModuleId, corpusIndex]);
+
+  useEffect(() => {
+    if (!showFullText || loadedCorpusIndex) return;
+    let active = true;
+    setLoadingFullText(true);
+    fetchModuleSearchIndex(resolvedModuleId)
+      .then((idx) => {
+        if (active) setLoadedCorpusIndex(idx);
+      })
+      .catch(() => {
+        if (active) setLoadedCorpusIndex({});
+      })
+      .finally(() => {
+        if (active) setLoadingFullText(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [showFullText, loadedCorpusIndex, resolvedModuleId]);
   const dragStartRef = useRef<{
     slug: string;
     startClientX: number;
@@ -523,6 +575,7 @@ export function ObsidianKnowledgeGraph({
     setDragPositions({});
     setTrail((prev) => (prev[prev.length - 1] === slug ? prev : [...prev.slice(-4), slug]));
     onSelectArticle?.(art);
+    onSelectSlug?.(slug);
   }
 
   function resetView() {
@@ -587,9 +640,22 @@ export function ObsidianKnowledgeGraph({
   const viewX = (WIDTH - viewW) / 2 + pan.x;
   const viewY = (HEIGHT - viewH) / 2 + pan.y;
 
-  const canvasHeightClass = projectorMode
-    ? "h-[400px] sm:h-[500px] lg:h-[580px]"
-    : "h-[360px] sm:h-[460px] lg:h-[510px]";
+  const canvasHeightClass = compactRightPane
+    ? "h-[360px] lg:h-[460px]"
+    : projectorMode
+      ? "h-[400px] sm:h-[500px] lg:h-[580px]"
+      : "h-[360px] sm:h-[460px] lg:h-[510px]";
+
+  const vaultBaseHref =
+    resolvedModuleId === DEFAULT_MODULE_ID
+      ? "#/vault"
+      : `#/m/${encodeURIComponent(resolvedModuleId)}/vault`;
+  const vaultDocHref = selected
+    ? `${vaultBaseHref}?doc=${encodeURIComponent(selected.slug)}`
+    : vaultBaseHref;
+  const fullTextBody = selected
+    ? loadedCorpusIndex?.[selected.slug] || selected.summary || ""
+    : "";
 
   const walkTotalJumps = Math.max(1, ragWalkSteps.length - 1);
   const activeRovingSlug = activeNodes.some((n) => n.slug === rovingSlug)
@@ -759,57 +825,60 @@ export function ObsidianKnowledgeGraph({
               </div>
             )}
 
-            <div
-              role="group"
-              aria-label="Darstellung der Wissensbasis wählen"
-              className={`flex items-center rounded-lg border p-1 ${theme.controlBox}`}
-            >
-              <HintTooltip content="Interaktives Wissensnetz: Zeigt Artikel als Knoten und ihre [[Querverweise]] als Verbindungslinien.">
-                <button
-                  type="button"
-                  aria-pressed={viewMode === "graph"}
-                  onClick={() => setViewMode("graph")}
-                  className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                    viewMode === "graph" ? theme.tabActive : theme.tabIdle
-                  }`}
-                >
-                  <Network className="h-3.5 w-3.5" />
-                  <span>Graph</span>
-                </button>
-              </HintTooltip>
-              <HintTooltip content="Durchsuchbare Kartenliste aller Artikel mit Kategorie, Kurzfassung und Anzahl der Verknüpfungen.">
-                <button
-                  type="button"
-                  aria-pressed={viewMode === "list"}
-                  onClick={() => setViewMode("list")}
-                  className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                    viewMode === "list" ? theme.tabActive : theme.tabIdle
-                  }`}
-                >
-                  <List className="h-3.5 w-3.5" />
-                  <span>Liste</span>
-                </button>
-              </HintTooltip>
-              {vaultIndexMarkdown && (
-                <HintTooltip content="Zentrales Inhaltsverzeichnis (_index.md) der Wissensbasis — dient Mensch und KI als Wegweiser zu den passenden Quellen.">
+            {!compactRightPane && (
+              <div
+                role="group"
+                aria-label="Darstellung der Wissensbasis wählen"
+                className={`flex items-center rounded-lg border p-1 ${theme.controlBox}`}
+              >
+                <HintTooltip content="Interaktives Wissensnetz: Zeigt Artikel als Knoten und ihre [[Querverweise]] als Verbindungslinien.">
                   <button
                     type="button"
-                    aria-pressed={viewMode === "index"}
-                    onClick={() => setViewMode("index")}
+                    aria-pressed={viewMode === "graph"}
+                    onClick={() => setViewMode("graph")}
                     className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                      viewMode === "index" ? theme.tabActive : theme.tabIdle
+                      viewMode === "graph" ? theme.tabActive : theme.tabIdle
                     }`}
                   >
-                    <FileText className="h-3.5 w-3.5" />
-                    <span>Übersicht (_index.md)</span>
+                    <Network className="h-3.5 w-3.5" />
+                    <span>Graph</span>
                   </button>
                 </HintTooltip>
-              )}
-            </div>
+                <HintTooltip content="Durchsuchbare Kartenliste aller Artikel mit Kategorie, Kurzfassung und Anzahl der Verknüpfungen.">
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === "list"}
+                    onClick={() => setViewMode("list")}
+                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                      viewMode === "list" ? theme.tabActive : theme.tabIdle
+                    }`}
+                  >
+                    <List className="h-3.5 w-3.5" />
+                    <span>Liste</span>
+                  </button>
+                </HintTooltip>
+                {vaultIndexMarkdown && (
+                  <HintTooltip content="Zentrales Inhaltsverzeichnis (_index.md) der Wissensbasis — dient Mensch und KI als Wegweiser zu den passenden Quellen.">
+                    <button
+                      type="button"
+                      aria-pressed={viewMode === "index"}
+                      onClick={() => setViewMode("index")}
+                      className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                        viewMode === "index" ? theme.tabActive : theme.tabIdle
+                      }`}
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      <span>Übersicht (_index.md)</span>
+                    </button>
+                  </HintTooltip>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
         {/* Row 2: 3 Clickable Example Path Pills + Compact Search */}
+        {!compactRightPane && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             <span className={`text-[11px] font-semibold ${theme.mutedText}`}>Beispiel-Pfade:</span>
@@ -864,7 +933,7 @@ export function ObsidianKnowledgeGraph({
             </button>
           </div>
 
-          <div className="relative min-w-[190px] flex-1 sm:w-56 sm:flex-none">
+          <div className="relative min-w-[210px] flex-1 sm:w-64 sm:flex-none">
             <Search
               className={`pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 ${theme.mutedText}`}
             />
@@ -877,7 +946,7 @@ export function ObsidianKnowledgeGraph({
                 }
               }}
               placeholder={`Dokument / ${groupFieldLabel} suchen…`}
-              className={`h-8 pl-8 pr-14 text-xs ${theme.input}`}
+              className={`h-8 pl-8 pr-20 text-xs ${theme.input}`}
             />
             <span
               className={`pointer-events-none absolute right-7 top-1/2 -translate-y-1/2 font-mono text-[10px] ${theme.mutedText}`}
@@ -896,6 +965,7 @@ export function ObsidianKnowledgeGraph({
             )}
           </div>
         </div>
+        )}
 
         {/* Category Filters: shown ONLY in "all" scope or "list" view to avoid clutter */}
         {(graphScope === "all" || viewMode === "list") && viewMode !== "index" && (
@@ -936,9 +1006,9 @@ export function ObsidianKnowledgeGraph({
         )}
       </div>
 
-      {/* Main Split: 8-col Interactive Graph/List/Index + 4-col Inspector */}
+      {/* Main Split: 8-col Interactive Graph/List/Index + 4-col Inspector (or 12-col in compactRightPane) */}
       <div className="grid lg:grid-cols-12">
-        <div className="relative min-w-0 lg:col-span-8">
+        <div className={`relative min-w-0 ${compactRightPane ? "lg:col-span-12" : "lg:col-span-8"}`}>
           <div
             className={
               viewMode === "graph" ? `relative w-full ${theme.canvasBg} ${canvasHeightClass}` : "hidden"
@@ -1520,6 +1590,7 @@ export function ObsidianKnowledgeGraph({
         </div>
 
         {/* Right 4-col Didactic Article Inspector (h4.font-display FIRST for E2E!) */}
+        {!compactRightPane && (
         <div
           className={`flex min-w-0 flex-col justify-between gap-4 border-t p-5 lg:col-span-4 lg:border-l lg:border-t-0 ${theme.inspector}`}
         >
@@ -1548,10 +1619,67 @@ export function ObsidianKnowledgeGraph({
               <strong>{selected.related.length} Querverweise</strong>.
             </div>
 
-            {/* Summary */}
-            <p className={`leading-relaxed ${theme.summaryText} ${projectorMode ? "text-sm" : "text-xs"}`}>
-              {String(selected.summary || "").replace(/\*\*/g, "")}
-            </p>
+            {/* Summary OR Inline Full-Text Reader */}
+            <div className="space-y-2">
+              {showFullText ? (
+                <div
+                  data-testid="inspector-fulltext-body"
+                  className={`max-h-[320px] overflow-y-auto rounded-xl border p-3 ${theme.metaBox}`}
+                >
+                  {loadingFullText && !loadedCorpusIndex ? (
+                    <p className={`text-xs ${theme.mutedText}`}>
+                      Volltext wird geladen…
+                    </p>
+                  ) : (
+                    <VaultMarkdownRenderer
+                      content={fullTextBody}
+                      articles={articles}
+                      onSelectSlug={(slug) => selectNode(slug)}
+                      darkMode={darkMode}
+                      compact
+                    />
+                  )}
+                </div>
+              ) : (
+                <p
+                  className={`leading-relaxed ${theme.summaryText} ${
+                    projectorMode ? "text-sm" : "text-xs"
+                  }`}
+                >
+                  {String(selected.summary || "").replace(/\*\*/g, "")}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <HintTooltip content="Schaltet direkt im Inspektor zwischen Kurzfassung und dem vollständigen Markdown-Dokument inkl. klickbarer [[Wikilinks]] um.">
+                  <button
+                    type="button"
+                    data-testid="inspector-fulltext-toggle"
+                    aria-pressed={showFullText}
+                    onClick={() => setShowFullText((v) => !v)}
+                    className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      showFullText ? theme.tabActive : `${theme.controlBox} ${theme.navBtn}`
+                    }`}
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    <span>
+                      {showFullText ? "Kurzfassung" : "Vollständiges Dokument lesen"}
+                    </span>
+                  </button>
+                </HintTooltip>
+
+                <a
+                  href={vaultDocHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="inspector-open-vault-reader"
+                  className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors ${theme.linkChip}`}
+                >
+                  <span>Im Obsidian-Reader (eigener Tab) öffnen</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                </a>
+              </div>
+            </div>
 
             {/* Clickable [[Wikilinks]] Directly Below Summary */}
             <div className="space-y-2 pt-1">
@@ -1669,6 +1797,7 @@ export function ObsidianKnowledgeGraph({
             )}
           </div>
         </div>
+        )}
       </div>
     </div>
   );

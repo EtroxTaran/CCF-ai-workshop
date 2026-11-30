@@ -18,7 +18,7 @@
 
 | Rolle | Direktlink / Einstieg | Wofür gedacht? |
 |---|---|---|
-| **Teilnehmende (Live-Workshop)** | [Workshop-App starten](https://etroxtaran.github.io/CCF-ai-workshop/) | Ziel × Werkzeug wählen, Aha-Kern durchlaufen, Praxis-Ergebnis validieren & als `.md`/`.json` mitnehmen |
+| **Teilnehmende (Live-Workshop)** | [Workshop-App starten](https://etroxtaran.github.io/CCF-ai-workshop/) | Ziel × Werkzeug wählen, Aha-Kern durchlaufen, im 3-Schritt-Qualitäts-Check prüfen & Spickzettel kopieren / als `.md` mitnehmen |
 | **Trainer / Moderation** | [Trainer-Bühne (`#/beamer`)](https://etroxtaran.github.io/CCF-ai-workshop/#/beamer) · [PRESENTER_RUNBOOK.md](PRESENTER_RUNBOOK.md) | 60-Min.-Runbook 2.0 (30/45/60/90 Min. skalierbar), `0: Warm-Up`, `Live-Check` + `lint_vault`, Dual-Screen `#/beamer-presenter`, `--lan` QR-Join |
 | **Selbstlernende / Gruppen** | [aufgaben.md](aufgaben.md) · [Workshop-Hub (`#/hub`)](https://etroxtaran.github.io/CCF-ai-workshop/#/hub) | Eigenständiger Durchlauf mit L1 (*Tierwelt*, 100 % öffentlich) oder L2 (*Kernbank 2026*, 100 % synthetisch) |
 | **Modul-Autor:innen & Devs** | [CONTRIBUTING_MODULE.md](CONTRIBUTING_MODULE.md) · [TOPICS_BACKLOG.md](TOPICS_BACKLOG.md) | Neues Modul anlegen, `build_modules.mjs` ausführen und gesamte Testpyramide lokal prüfen |
@@ -29,10 +29,10 @@
 
 | | Web-Chat (ChatGPT, Claude.ai, M365 Copilot, Gemini) | Desktop & Ordner (Claude Desktop / Cowork, Projects, Gems) | IDE & Editor (Google Antigravity, Cursor, Windsurf, VS Code Copilot) | Code-Agent (Claude Code, Codex CLI, Gemini CLI, OpenCode) |
 |---|---|---|---|---|
-| **Besser Prompten** | Reverse Prompting (5 Rückfragen) + Skeptical Critic + `[Nicht in Quelle]` | Vergleich `stufe-1-chaos/` vs. `stufe-2-skills-guardrails/` bzw. Project-/Gem-Regeln | Editor-Chat mit `@`/Workspace-Dateien, Compound Rule & 4-Item-Eval | CLI-Prompt + `AGENTS.md` + 4-Item Binary Eval |
-| **App bauen** | `/grill-me` → 1-Seiten-Spec + Single-File Pure HTML/JS + „Break It“-Test | Spezifikation + Abnahmekriterien im Projektordner + Screenshot-Check | Single-File-HTML/JS-Micro-Tool direkt im Editor mit Repo-Regeln | End-to-End-Build, Edge-Case-Tests & Screenshot-/Konsolen-Check |
-| **Präsentation bauen** | Storyline-First SCQA Ghost Deck + Anti-Slop-Liste + Vorlese-Titeltest | Folien-Briefing gegen lokale Faktenbasis prüfen & exportieren | Marp-/Slidev-/Deck-Markdown + 4-Punkte-Vorlese-Titeltest im Editor | Generator-Skripte & Fakten-/Quellen-Checks über Vault & MCP |
-| **KI im Alltag** | 3-Min. Data-Room-Anonymisierung (`[BANK_A]`, `× 0,73`) + Redlining | Knowledge Folder + Code/Python-Regel für CSV/Excel statt Kopfrechnen | Workspace-Snippets, Redlining-Check & `AGENTS.md`/Playbook-Export | Wiederkehrende Workflows + 5-Tool-MCP (`search_vault`, `lint_vault`, …) |
+| **Besser Prompten** | 5 Rückfragen vor Entwurf + Kritiker-Check gegen den Ja-Sager-Effekt + `[Nicht in Quelle]` | Vergleich `stufe-1-chaos/` vs. `stufe-2-skills-guardrails/` bzw. Project-/Gem-Regeln | Editor-Chat mit `@`/Workspace-Dateien, eigene Regel & Ja/Nein-Checkliste | CLI-Prompt + `AGENTS.md` + Ja/Nein-Checkliste |
+| **App bauen** | Business-Dashboard / Kanban (Sales/HR/PM per Szenario-Anpasser): 1-Seiten-Plan → klickbare Web-App → Alltagstest | Spezifikation + Abnahmekriterien im Projektordner + Browser-Check | Interaktives Business-Dashboard / Kanban direkt im Editor mit Repo-Regeln | End-to-End-Build, Fehlerfall-Tests & Browser-Check |
+| **Präsentation bauen** | Storyline-First SCQA + Floskelverbot + echte `.pptx` erzeugen & ins 120-MB-virtual7-`.potx`-Master-Design übernehmen | Folien-Briefing gegen lokale Faktenbasis prüfen & als `.pptx` exportieren | Deck-Struktur / Marp / `.pptx`-Skript + Vorlese-Titeltest im Editor | Generator-Skripte & Fakten-/Quellen-Checks über Vault & MCP |
+| **KI im Alltag** | Kapitel 4.2 Anonymisierung (`[BANK_A]`, `× 0,73` lokal) + Redlining & Meeting-Protokoll | Knowledge Folder + Code/Python-Regel für CSV/Excel statt Kopfrechnen | Workspace-Snippets, Redlining-Check & `AGENTS.md`/Spickzettel | Wiederkehrende Workflows + 5-Tool-MCP (`search_vault`, `lint_vault`, …) |
 
 In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erweiterbar durch modulbezogene Audiodateien unter `public/audio/<modulId>/<clipId>.mp3`). Hinweise zur sauberen Trennung der Übungsstufen über alle IDEs, CLIs und Cloud-Hubs findest du im [Isolations-Leitfaden (`docs/ISOLATION_GUIDE.md`)](docs/ISOLATION_GUIDE.md).
 
@@ -43,19 +43,19 @@ In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erwei
 | Modul-ID | Level | Datenbasis | Fokus |
 |---|---|---|---|
 | `prompt-werkstatt-tierwelt` | `L1` | 68 **100 % öffentliche** Wikipedia-Artikel (Tierwelt & Ökosysteme) | Einstieg ohne Vorkenntnisse: Zero-Shot → CO-STAR, Few-Shot & RISEN, 3 Stufen, Fangfragen (`[Nicht in Quelle]`), Obsidian-Vault |
-| `context-engineering-projekt` | `L2` | 12 **100 % synthetische** Projektdokumente (~30 KB, *Kernbank 2026*, null Echtdaten) | Projektalltag für PL, BA, Betrieb & Dev: SLAs, Runbooks, ADRs, isolierte Stufe 2 (`stufe-2-regeln/`), `budget-kennzahlen-2026.md` (Code statt Kopfrechnen), `lieferanten-mail-notiz.md` (`lint_vault`-Widerspruch & *Lethal Trifecta*) |
+| `context-engineering-projekt` | `L2` | 12 **100 % synthetische** Projektdokumente (~30 KB, *Kernbank 2026*, null Echtdaten) | Projektalltag für PL, BA, Betrieb & Dev: SLAs, Runbooks, ADRs, isolierte Stufe 2 (`stufe-2-regeln/`), `budget-kennzahlen-2026.md` (Code statt Kopfrechnen), `lieferanten-mail-notiz.md` (`lint_vault`-Widerspruch & *Dreiklang-Risiko*) |
 
 *(Weitere Themenideen pflegen wir in [TOPICS_BACKLOG.md](TOPICS_BACKLOG.md).)*
 
 ---
 
-## Ergebnis-Validierung & Take-away
+## Ergebnis-Validierung & Spickzettel (Kapitel 4.1–4.4)
 
-Jeder Durchlauf endet nicht mit „fertig geklickt“, sondern mit nachprüfbarer Qualität (**6 Qualitäts-Nachweise**):
-1. **Ergebnis-Validator (`OutputValidator`):** KI-Antwort einfügen und deterministisch prüfen auf echte Quellen-Zitate (inkl. `(datei.md)` und `[[Artikelname]]`-Auflösung), ehrliches Melden fehlender Fakten (**`[Nicht in Quelle]`**) **sowie echte Korpus-Widersprüche via `verifyClaim`** (z. B. `2 Stunden` vs. `4 Stunden` RTO oder `38` vs. `42` Zähne / `Squalen`).
-2. **Definition of Done (Ziel-Rubrik):** Konkrete Checkliste passend zum gewählten Ziel abhaken.
-3. **4-Säulen-Regelwerk:** Eigenes `AGENTS.md` / Projekt-Regelwerk mit Live-Qualitätsscore prüfen (`Rolle & Scope`, `Quellen & Belege`, `Nicht-Wissen`, `Format`).
-4. **1-Klick-Export inkl. `2×2`-Montagmorgen-Workflow-Plan:** Fertiges Paket inkl. persönlichem `2×2`-Montagmorgen-Workflow-Plan als Markdown (`.md`) oder JSON (`.json`) lokal herunterladen — zero Tracking, 100 % im Browser.
+Jeder Durchlauf endet nicht mit „fertig geklickt“, sondern mit nachprüfbarer Qualität in **4 klaren Kapiteln**:
+1. **Kapitel 4.1 · Praxis-Übung & 3-Schritt-Qualitäts-Check:** Eigene Szenarien per `GoalScenarioCustomizer` anpassen, KI-Antwort einfügen und deterministisch prüfen auf echte Quellen-Zitate (`(datei.md)` / `[[Artikelname]]`), ehrliches **`[Nicht in Quelle]`**, echte Korpus-Widersprüche via `verifyClaim` — inklusive **Fake-Datei Live-Test** und **2 Urteilsfragen**.
+2. **Kapitel 4.2 · Sicherheit & Anonymisierung:** Praxis-Drill zu Platzhaltern (`[BANK_A]`), lokaler Skalierung (`× 0,73`) und Abwehr des *Dreiklang-Risikos*.
+3. **Kapitel 4.3 · Mein Spickzettel & Regel-Vorlage:** Eigenes `AGENTS.md` / Projekt-Regelwerk mit Live-Qualitätsscore bauen (`Rolle & Scope`, `Quellen & Belege`, `Nicht-Wissen`, `Format`), Montagmorgen-Plan ergänzen und per **„Alles kopieren“** oder als Markdown (`.md`) lokal sichern — zero Tracking, 100 % im Browser.
+4. **Kapitel 4.4 · Faktenprüfer-Labor & MCP:** Optionaler In-Browser-Faktenprüfer (`verify_claim`, `lint_vault`) sowie fertige MCP-Konfigurationen für lokale Clients.
 
 ---
 

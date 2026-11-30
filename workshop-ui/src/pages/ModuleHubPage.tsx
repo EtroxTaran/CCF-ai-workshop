@@ -168,7 +168,7 @@ export function ModuleHubPage() {
                         <strong className="text-foreground">
                           Übungswelt 2 · Praxis-Fallstudie (L2):
                         </strong>{" "}
-                        Vertiefung mit 12 synthetischen Projekt-, SLA-, Budget- und
+                        Vertiefung mit 48 synthetischen Projekt-, SLA-, Budget- und
                         Runbook-Dokumenten (<em>Kernbank 2026</em>).
                       </li>
                     </ul>
@@ -286,7 +286,7 @@ export function ModuleHubPage() {
                   className="inline-flex max-w-full flex-wrap rounded-xl border bg-muted p-1 text-xs"
                 >
                   {(
-                    ["ALL", "prompting", "app-building", "presentations", "everyday-ai"] as const
+                    ["ALL", "prompting", "app-building", "presentations", "everyday-ai", "rag"] as const
                   ).map((gid) => (
                     <HintTooltip
                       key={gid}

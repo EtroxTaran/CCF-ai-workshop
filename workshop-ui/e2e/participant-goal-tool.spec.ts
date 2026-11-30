@@ -689,7 +689,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     const step4BundleBtns = page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i });
     await expect(step4BundleBtns.first()).toBeVisible();
     const s4Count = await step4BundleBtns.count();
-    expect(s4Count).toBe(1);
+    expect(s4Count).toBe(2);
     for (let i = 0; i < s4Count; i++) {
       const s4Copy = await copyAndReadNormalized(page, step4BundleBtns.nth(i));
       expect(s4Copy.length).toBeGreaterThan(0);
@@ -742,10 +742,10 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.goto("/#/paths", { waitUntil: "networkidle" });
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("0/6");
 
-    // M3-17: Goal 1 Step 03 renders validator jump button instead of 'Prompt kopieren'
+    // M3-17: Goal 4 (KI im Alltag) Step 03 renders validator jump button instead of 'Prompt kopieren'
     await page
       .getByRole("group", { name: "Workshop-Ziel wählen" })
-      .getByRole("button", { name: "Besser Prompten" })
+      .getByRole("button", { name: "KI im Alltag" })
       .click();
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("1/6");
     await expect(page.getByRole("button", { name: /Zum Qualitäts-Check springen/i })).toBeVisible();

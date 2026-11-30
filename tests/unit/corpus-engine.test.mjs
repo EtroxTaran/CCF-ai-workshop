@@ -70,13 +70,13 @@ test("parseFrontmatter handles hyphenated keys, inline YAML arrays, escaped quot
   assert.equal(body.trim(), "Inhalt hier.");
 });
 
-test("L1 & L2 corpora load with expected counts (68 / 12), slugs, and searchCorpus works", () => {
+test("L1 & L2 corpora load with expected counts (68 / 48), slugs, and searchCorpus works", () => {
   const l1 = loadArticlesFromDir(L1_DIR);
   assert.equal(l1.length, 68);
   assert.ok(l1.every((a) => a.slug && a.title && a.group && a.rel_path && a.source_file));
 
   const l2 = loadArticlesFromDir(L2_DIR);
-  assert.equal(l2.length, 12);
+  assert.equal(l2.length, 48);
   assert.ok(l2.every((a) => a.slug && a.title && a.group && a.rel_path && a.source_file));
 
   const hits = searchCorpus(l1, "Eisbär schwarze Haut Squalen", 5);
@@ -566,9 +566,9 @@ test("R1 #2/#3 & R3 regressions: L2 Q1/Q2 clauses, Euro/2026, wordsMatch, L1/L2 
   assert.equal(l1Lint.brokenLinkCount, 0, `Unexpected L1 brokenLinks: ${JSON.stringify(l1Lint.brokenLinks)}`);
   assert.equal(l1Lint.conflictCount, 0, `Unexpected L1 conflicts: ${JSON.stringify(l1Lint.conflicts)}`);
 
-  // 8. R1 #3: lintVault on real L2 (12 docs + _index.md) -> 0 orphans, 0 brokenLinks, catches montags/sonntags & 6/4 RTO without false positives
+  // 8. R1 #3: lintVault on real L2 (48 docs + _index.md) -> 0 orphans, 0 brokenLinks, catches montags/sonntags & 6/4 RTO without false positives
   const l2Lint = lintVault(l2, {}, { indexMarkdown: l2Index });
-  assert.equal(l2Lint.totalArticles, 12);
+  assert.equal(l2Lint.totalArticles, 48);
   assert.equal(l2Lint.orphanCount, 0, `Unexpected L2 orphans: ${JSON.stringify(l2Lint.orphans)}`);
   assert.equal(l2Lint.brokenLinkCount, 0, `Unexpected L2 brokenLinks: ${JSON.stringify(l2Lint.brokenLinks)}`);
   assert.ok(l2Lint.conflictCount >= 1, "Expected L2 lintVault to detect lieferanten-mail-notiz vs sla-betriebsmodell");
