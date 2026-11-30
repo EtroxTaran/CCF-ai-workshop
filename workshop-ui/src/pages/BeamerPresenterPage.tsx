@@ -113,12 +113,12 @@ const ROOM_TRIAGE_CARDS = [
   {
     title: "VPN / Firewall blockiert ChatGPT oder Claude.ai",
     action:
-      "Sofort auf Langdock, M365 Copilot oder Google Gemini ausweichen — ODER 100 % lokal im In-Browser-Faktenprüfer & Output-Validator arbeiten (kein Login nötig).",
+      "Auf M365 Copilot oder Google Gemini ausweichen — ODER 100 % lokal im In-Browser-Faktenprüfer & Output-Validator in Schritt 04 arbeiten (kein Login nötig).",
   },
   {
     title: "Teilnehmer:in hat keinen KI-Account",
     action:
-      "Direkt als Mob-Prompting-Rolle (Architect oder Critic) im 2er/3er-Tandem einbinden + lokalen Faktenprüfer nutzen.",
+      "Einfach zu zweit auf einen Bildschirm schauen oder direkt mit dem eingebauten Browser-Faktenprüfer in Schritt 04 arbeiten.",
   },
   {
     title: "Raum-WLAN blockiert GitHub Pages",
@@ -128,7 +128,7 @@ const ROOM_TRIAGE_CARDS = [
   {
     title: "KI halluziniert trotzdem auf Stufe 2",
     action:
-      "Perfekter Lernmoment! Prüfen: (1) frischer Chat gestartet? (2) Steht „Kein Vorwissen ergänzen“ oben? (3) Sofort als Compound Rule nachhärten.",
+      "Perfekter Lernmoment! Prüfen: (1) frischer Chat gestartet? (2) Steht „Kein Vorwissen ergänzen“ oben? (3) Regel kurz nachschärfen.",
   },
 ];
 
@@ -307,37 +307,37 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
     return [
       {
         id: "warmup",
-        badge: `Min. 00–${pad(warmupMin)} (${warmupMin} Min.) · 0: Warm-Up`,
-        title: "BCG / Kontext-Effekt + Two Truths & an AI Lie",
+        badge: `Min. 00–${pad(warmupMin)} (${warmupMin} Min.) · 0: Optionales Warm-Up`,
+        title: "Ankommen & kurzer Kontext-Aufhänger (optional mit Ratespiel)",
         script:
-          "„KI liefert +40 % bessere Ergebnisse innerhalb ihrer Grenze — aber −19 Prozentpunkte schlechter außerhalb, wenn wir blind vertrauen. Welche dieser 3 Aussagen ist erfunden? Kurzes Handzeichen!“",
+          "„Alle öffnen den Workshop-Link neben ihrem KI-Tool. Optionales Extra auf 0: Warm-Up: Welche dieser 3 Aussagen hat die KI erfunden? Kurzes Handzeichen — oder direkt mit 2: Demo loslegen.“",
       },
       {
         id: "demo",
-        badge: `Min. ${pad(warmupMin)}–${pad(demoTotal)} (${demoMin} Min.) · 2: Demo (q3 → q4 → Live-Check)`,
-        title: "Fangfrage zuerst, dann Kontext-Check & Vault-Audit",
+        badge: `Min. ${pad(warmupMin)}–${pad(demoTotal)} (${demoMin} Min.) · 2: Demo (Q3 → Q4 → Live-Check)`,
+        title: "Fangfrage zuerst, dann Kontext-Check & Vault-Prüfung",
         script:
-          "„Startet auf Q3 (Fangfrage): Space zeigt Stufe 1 (rät frei) → Stufe 2 ([Nicht in Quelle]) → Stufe 3 (_index.md). Danach Q4 (lokaler Wert schlägt Trainingswissen), dann Shift+6 für einen spontanen Live-Check + lint_vault!“",
+          "„Startet auf Q3 (Fangfrage): Stufe 1 rät frei → Stufe 2 sagt [Nicht in Quelle] → Stufe 3 nutzt das Inhaltsverzeichnis (_index.md). Danach Q4 (lokaler Wert schlägt Trainingswissen) und optional Tab 6 Live-Check.“",
       },
       {
         id: "aha",
-        badge: `Min. ${pad(demoTotal)}–${pad(ahaEnd)} (${groupMins["aha-kern"]} Min.) · Phase 2: Aha-Kern`,
-        title: "Alle am gleichen Fall · Hallucination Bounty + Compound Rule",
+        badge: `Min. ${pad(demoTotal)}–${pad(ahaEnd)} (${groupMins["aha-kern"]} Min.) · Phase 2: Gemeinsamer Aha-Kern`,
+        title: "Alle testen denselben Fall (Roh-Prompt vs. klare Regeln)",
         script:
-          "„Kein Split im Raum! Erst 4 Min. Hallucination Bounty (wer entlarvt den Fehler zuerst mit Dateiname?), dann Faded Guardrail Template gemeinsam reparieren, am Ende 1 Fehler = 1 dauerhafte Regel formulieren.“",
+          "„Alle probieren im gleichen Beispiel erst einen vagen Roh-Prompt, dann eine klare Struktur (CO-STAR) mit der Fangfrage und lösen das kleine Regel-Rätsel in Schritt 03.“",
       },
       {
         id: "praxis",
-        badge: `Min. ${pad(ahaEnd)}–${pad(praxisEnd)} (${praxisMin} Min.) · Phase 3: Praxis-Sprint`,
-        title: `Live Focus Lanes (Browser vs. IDE/Agent) + Min-${validatorCueAt} Validator-Cue`,
-        script: `„Grüner Zettel = läuft, roter Zettel = stille Hilfe! In 3er-Tischen alle 6 Min. Driver/Architect/Critic rotieren. Bei ${validatorRestMin} Min. Restzeit (Min. ${validatorCueAt}): Alle kopieren den Zwischenstand in Schritt 04 in den OutputValidator!“`,
+        badge: `Min. ${pad(ahaEnd)}–${pad(praxisEnd)} (${praxisMin} Min.) · Phase 3: Praxis-Teil`,
+        title: `Eigenes Ziel wählen & umsetzen (Hinweis bei Min. ${validatorCueAt})`,
+        script: `„Jeder wählt in Schritt 04 ein Ziel (Besser Prompten, App bauen, Präsentation oder KI im Alltag) und arbeitet in seinem KI-Tool. Bei Fragen einfach kurz melden oder zu zweit schauen. ${validatorRestMin} Min. vor Schluss (Min. ${validatorCueAt}): Ergebnis in Schritt 04 im Ergebnis-Prüfer testen!“`,
       },
       {
         id: "debrief",
-        badge: `Min. ${pad(praxisEnd)}–${pad(debriefEnd)} (${groupMins.debrief} Min.) · 4: Outro & Showdown`,
-        title: "2-Min. Peer Audit + Prompt Battle + W³ + Montag 2×2",
+        badge: `Min. ${pad(praxisEnd)}–${pad(debriefEnd)} (${groupMins.debrief} Min.) · 4: Abschlussrunde`,
+        title: "2–3 Ergebnisse kurz zeigen, Was nehmen wir mit? & Export",
         script:
-          "„2 Min. Nachbar-Audit (4 binäre Checks), 3 Min. Side-by-Side Prompt Battle (welcher Guardrail hat gestoppt?), dann What / So What / Now What, 2×2-Matrix & 72h-Commitment: Heute war Stunde 1 von 10!“",
+          "„Kurz in die Runde schauen: Was hat gut geklappt, wo musste man nachsteuern? Eigenes Ergebnis als .md exportieren und 1 Aufgabe für nächste Woche mitnehmen. Optional im Outro: zwei Beispiele nebeneinander vergleichen.“",
       },
     ];
   }, [groupMins]);
@@ -1503,7 +1503,7 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                         : "bg-muted/40 text-muted-foreground"
                     }`}
                   >
-                    Debrief (W³)
+                    Abschlussrunde
                   </button>
                   <button
                     type="button"
@@ -1518,18 +1518,18 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                     }`}
                   >
                     <Swords className="h-3.5 w-3.5" />
-                    <span>Showdown / Prompt-Battle</span>
+                    <span>Optional: Beispiel-Vergleich</span>
                   </button>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Private Room Disaster & Sticky-Note Triage */}
+          {/* Private Room Disaster & Troubleshooting Tips */}
           <div className="card-elevated space-y-3 rounded-2xl border border-amber-500/40 bg-card p-5">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
               <ShieldAlert className="h-4 w-4" />
-              <span>Störungs-Playbook &amp; Sticky-Note Triage (Nur hier sichtbar)</span>
+              <span>Störungs-Playbook &amp; Tipps (Nur hier sichtbar)</span>
             </div>
             <div className="space-y-2.5">
               {ROOM_TRIAGE_CARDS.map((card) => (

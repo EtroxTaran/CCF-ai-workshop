@@ -544,7 +544,7 @@ export function Step01Start({
                 entpacken (Windows: Rechtsklick → „Alle extrahieren…“) und danach z. B.{" "}
                 <code>{stageFolders.stufe2}/</code> als Ordner öffnen.{" "}
                 <strong className="text-foreground">
-                  Langdock Assistants / ChatGPT &amp; Claude Projects / Gemini Gems:
+                  ChatGPT &amp; Claude Projects / Gemini Gems:
                 </strong>{" "}
                 Lade „Alle {data.vaultArticles.length} {unitPlural} (.md)“ in den Knowledge Folder
                 hoch — die passenden Regeln zum Kopieren folgen in Schritt 02 und 03.

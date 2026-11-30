@@ -2874,7 +2874,7 @@ function BeamerAppInner({
                   }`}
                 >
                   <Hand className="h-4 w-4 text-brand-ink" />
-                  <span>Debrief (W³)</span>
+                  <span>Abschlussrunde</span>
                 </button>
                 <button
                   type="button"
@@ -2889,7 +2889,7 @@ function BeamerAppInner({
                   }`}
                 >
                   <Swords className="h-4 w-4" />
-                  <span>Showdown / Prompt-Battle</span>
+                  <span>Optional: Beispiel-Vergleich</span>
                 </button>
               </div>
             </div>
@@ -3032,14 +3032,14 @@ function BeamerAppInner({
               </div>
               <p className="text-foreground">
                 {stageMode === "warmup"
-                  ? "Empirischen Kontext-Effekt anmoderieren & Two Truths per Handzeichen abfragen."
+                  ? "Optionales Warm-Up: Kontext-Effekt kurz einordnen und die 3 Aussagen per Handzeichen abfragen (oder direkt zu Demo wechseln)."
                   : stageMode === "stage"
-                    ? `Kernaussage: „${activePhase.keyTakeaway}“ · Danach mit Space Timer starten oder mit S Lösung aufdecken.`
+                    ? `Kernaussage: „${activePhase.keyTakeaway}“ · Danach Timer starten oder Lösung einblenden.`
                     : stageMode === "demo"
-                      ? `Aktiver Tab: ${DEMO_TAB_LABELS[demoTab]} · Mit Space/N/PageDown schrittweise aufdecken, mit Shift+1..6 zwischen Demo-Tabs wechseln.`
+                      ? `Aktiver Tab: ${DEMO_TAB_LABELS[demoTab]} · Mit Klick oder Leertaste schrittweise aufdecken.`
                       : stageMode === "qr"
-                        ? "Teilnehmende öffnen den Link am Laptop (Split-Screen) und wählen zuerst Ziel + Werkzeug."
-                        : "2 Min. Peer Audit, danach Side-by-Side Showdown oder W³ + Montag 2×2."}
+                        ? "Alle öffnen den Link am Laptop (App links, eigenes KI-Tool rechts) und wählen Ziel + Werkzeug."
+                        : "Kurze Abschlussrunde: 2–3 Ergebnisse zeigen, was nehmen wir mit? (Optional: Beispiel-Vergleich oben rechts)."}
               </p>
             </div>
             <div className="flex items-center gap-2">

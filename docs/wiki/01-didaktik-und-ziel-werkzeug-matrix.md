@@ -21,8 +21,8 @@ Zwei weitere Grundgedanken prägen den Ablauf.
 
 Im Standardformat für den Customer-Cluster-Finance-Tag dauert die Session **60 Minuten** (in der Trainer-Bühne proportional skalierbar auf 30, 45, 60 oder 90 Minuten). Unabhängig vom Zeitbudget bleibt die didaktische Reihenfolge gleich:
 
-1. **Aha-Kern für den gesamten Raum (Schritte 02 und 03, ca. 15 Minuten):** Alle Teilnehmenden bearbeiten gemeinsam denselben Fall. So erleben Vertrieb, Projektleitung, Business Analyse, Betrieb und Entwicklung gleichzeitig, warum ein ungeschützter Roh-Prompt halluziniert und wie Regeln sowie verknüpfte Quellen diesen Fehler abfangen. Zu den aktiven Lernformaten gehören die *Hallucination Bounty* (wer entlarvt die erfundene Zahl zuerst), das *Faded Guardrail Template* (zwei fehlende Schutzregeln in einer defekten Anweisung ergänzen) und die erste *Compound Rule* (aus einem konkreten Modellfehler eine dauerhafte einzeilige Regel ableiten).
-2. **Praxis-Pfad und Transfer-Brücke (Schritt 04, ca. 30 Minuten):** Erst nach dem gemeinsamen Kern wechselt jede Person in ihr eigenes **Ziel-Labor** und wählt dort das Werkzeug ihres Arbeitsalltags. Auf der Raumebene wird bei Bedarf zwischen zwei **Live Focus Lanes** unterschieden (Browser-Lane für Web-Chat und Desktop-Ordner vs. IDE-/Agent-Lane für Editoren und Terminal-Agenten), während die Qualitätskriterien identisch bleiben.
+1. **Aha-Kern für den gesamten Raum (Schritte 02 und 03, ca. 15 Minuten):** Alle Teilnehmenden bearbeiten gemeinsam denselben Fall. So erleben Vertrieb, Projektleitung, Business Analyse, Betrieb und Entwicklung gleichzeitig, warum ein ungeschützter Roh-Prompt halluziniert und wie Regeln sowie verknüpfte Quellen diesen Fehler abfangen. Neben dem direkten Methodenvergleich lösen alle das *Faded Guardrail Template* (zwei fehlende Schutzregeln in einer defekten Anweisung ergänzen) und halten eine erste *Compound Rule* (aus einem erlebten Modellfehler eine dauerhafte einzeilige Regel ableiten) fest. Optional lässt sich auch die spielerische *Hallucination Bounty* zuschalten.
+2. **Praxis-Pfad und Transfer-Brücke (Schritt 04, ca. 30 Minuten):** Erst nach dem gemeinsamen Kern wechselt jede Person in ihr eigenes **Ziel-Labor** und wählt dort das Werkzeug ihres Arbeitsalltags. Auf der Raumebene arbeiten Browser-Nutzer und IDE-/Agent-Nutzer entspannt nebeneinander, während die Qualitätskriterien für alle identisch bleiben.
 
 ## Prompt-Methoden, Steuerungsebenen und Reifestufen
 
@@ -54,8 +54,8 @@ In Schritt 01 der Workshop-App kombiniert jede teilnehmende Person eines von vie
 | **KI im Alltag** | 3-Minuten-Data-Room-Anonymisierung (`[BANK_A]`, lokaler geheimer Skalierungsfaktor wie `× 0,73`), Satz-für-Satz-Redlining, Code-/Python-Regel für Tabellen statt LLM-Kopfrechnen | Geprüftes Memo und wiederverwendbares Playbook |
 
 Die vier unterstützten Werkzeuge bilden die reale Tool-Landschaft im Projektgeschäft ab.
-1. **Web-Chat:** ChatGPT, Claude.ai, Langdock, M365 Copilot und Google Gemini im Browser. Arbeitet über die kompakten Kopierpakete der App (maximal 7.500 Zeichen) oder einzelne `.md`-Uploads.
-2. **Desktop & Ordner:** Claude Desktop und Cowork, ChatGPT oder Claude Projects, Gemini Gems und Langdock Assistants. Nutzt heruntergeladene Übungsordner (`.zip`) sowie Knowledge Folder und System-Instructions.
+1. **Web-Chat:** ChatGPT, Claude.ai, M365 Copilot und Google Gemini im Browser. Arbeitet über die kompakten Kopierpakete der App (maximal 7.500 Zeichen) oder einzelne `.md`-Uploads.
+2. **Desktop & Ordner:** Claude Desktop und Cowork, ChatGPT oder Claude Projects sowie Gemini Gems. Nutzt heruntergeladene Übungsordner (`.zip`) sowie Knowledge Folder und Custom Instructions.
 3. **IDE & Editor:** Google Antigravity, Cursor, Windsurf und VS Code mit GitHub Copilot. Arbeitet direkt auf Workspace-Dateien mit `AGENTS.md` und lokalen Skills.
 4. **Code-Agent:** Claude Code, Codex CLI, Gemini CLI und OpenCode (inklusive OpenRouter-Free-Tier-Brücke für Teilnehmende ohne eigenes Abo). Steuert Dateien und den lokalen 5-Tool-MCP-Server im Terminal.
 

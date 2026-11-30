@@ -470,7 +470,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     const mdPath = await mdDownload.path();
     expect(mdPath).toBeTruthy();
     const mdContent = fs.readFileSync(mdPath!, "utf8");
-    expect(mdContent).toContain("Langdock / Projects / Gems");
+    expect(mdContent).toContain("Projects / Gems / Custom Instructions");
     expect(mdContent).toContain("(`custom-instructions`)");
     expect(mdContent).toContain("System- & Assistant-Anweisung");
     expect(mdContent).toContain(customTrap);
@@ -483,12 +483,12 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     expect(jsonPath).toBeTruthy();
     const jsonContent = JSON.parse(fs.readFileSync(jsonPath!, "utf8"));
     expect(jsonContent.rulebookFormat).toBe("custom-instructions");
-    expect(jsonContent.rulebookFormatLabel).toBe("Langdock / Projects / Gems");
+    expect(jsonContent.rulebookFormatLabel).toBe("Projects / Gems / Custom Instructions");
     expect(jsonContent.trapTestQuestion).toBe(customTrap);
     expect(jsonContent.rulebookPreview).toContain(expectedPreviewText.slice(0, 40));
   });
 
-  test("ToolTranslationMatrix (13 tools / 17 entries), HelpFaqSheet Tool-Matrix tab, Free-Help in web mode, and 9-client MCP tabs", async ({
+  test("ToolTranslationMatrix (15 tools / 15 entries), HelpFaqSheet Tool-Matrix tab, Free-Help in web mode, and 9-client MCP tabs", async ({
     page,
   }) => {
     await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));
@@ -503,7 +503,8 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(freeHelp).toContainText("Kein eigenes KI-Abo?");
     await expect(freeHelp).toContainText("Kostenlos starten");
     await freeHelp.getByRole("button").first().click();
-    await expect(freeHelp).toContainText("Langdock");
+    await expect(freeHelp).toContainText("ChatGPT");
+    await expect(freeHelp).not.toContainText(/langdock/i);
     await page.getByTestId("web-dev-toggle").click();
     await expect(freeHelp).toBeHidden();
 
@@ -514,23 +515,24 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.getByTestId("tool-card-web").click();
     await expect(freeHelp).toBeHidden();
 
-    // HelpFaqSheet: Schnellstart free box + Langdock link + 4th tab Tool-Matrix (compactCardsOnly)
+    // HelpFaqSheet: Schnellstart free box + M365/ChatGPT links (no Langdock) + 4th tab Tool-Matrix (compactCardsOnly)
     await page.getByRole("button", { name: "Hilfe, Glossar & FAQ öffnen" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Kein KI-Abo? Kostenlos starten");
-    await expect(dialog).toContainText("Langdock öffnen");
+    await expect(dialog).toContainText("M365 Copilot öffnen");
+    await expect(dialog).not.toContainText(/langdock/i);
 
     await dialog.getByRole("tab", { name: "Tool-Matrix" }).click();
     const sheetMatrix = dialog.getByTestId("tool-translation-matrix");
-    await expect(sheetMatrix).toContainText("5 von 17 Einträgen · 17 Ziel-Tools");
-    await expect(sheetMatrix.locator("article")).toHaveCount(5);
+    await expect(sheetMatrix).toContainText("4 von 15 Einträgen · 15 Ziel-Tools");
+    await expect(sheetMatrix.locator("article")).toHaveCount(4);
 
     await sheetMatrix.getByTestId("matrix-filter-all").click();
-    await expect(sheetMatrix).toContainText("17 von 17 Einträgen · 17 Ziel-Tools");
-    await expect(sheetMatrix.locator("article")).toHaveCount(17);
+    await expect(sheetMatrix).toContainText("15 von 15 Einträgen · 15 Ziel-Tools");
+    await expect(sheetMatrix.locator("article")).toHaveCount(15);
     await expect(sheetMatrix).toContainText("Google Antigravity");
-    await expect(sheetMatrix).toContainText("Langdock Assistants");
+    await expect(sheetMatrix).toContainText("ChatGPT / Claude Projects");
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
@@ -539,11 +541,11 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.getByRole("button", { name: /Übersetzungsmatrix/i }).click();
     const step2Matrix = page.getByTestId("tool-translation-matrix");
     await expect(step2Matrix).toBeVisible();
-    await expect(step2Matrix.locator("tbody tr")).toHaveCount(5);
+    await expect(step2Matrix.locator("tbody tr")).toHaveCount(4);
     await step2Matrix.getByTestId("matrix-filter-all").click();
-    await expect(step2Matrix.locator("tbody tr")).toHaveCount(17);
+    await expect(step2Matrix.locator("tbody tr")).toHaveCount(15);
     await step2Matrix.getByTestId("matrix-filter-mode").click();
-    await expect(step2Matrix.locator("tbody tr")).toHaveCount(5);
+    await expect(step2Matrix.locator("tbody tr")).toHaveCount(4);
 
     // Step 04 9-Client + Setup-CLI MCP tab (10 client tabs, gated behind toggle-web-mcp in web mode)
     await page.goto("/#/paths", { waitUntil: "networkidle" });

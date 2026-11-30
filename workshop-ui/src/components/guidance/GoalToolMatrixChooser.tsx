@@ -180,7 +180,7 @@ export function GoalToolMatrixChooser({
               >
                 Web-Chat
               </button>{" "}
-              (ChatGPT, Claude, Gemini, Langdock, M365 Copilot)
+              (ChatGPT, Claude, Gemini, M365 Copilot)
             </div>
             <div>
               <strong className="text-foreground">Ordner / Projects / Gems?</strong> →{" "}

@@ -35,7 +35,6 @@ export const REPO_ZIP_URL =
   "https://github.com/EtroxTaran/CCF-ai-workshop/archive/refs/heads/main.zip";
 
 export const WEB_CHAT_LINKS = [
-  { name: "Langdock öffnen", url: "https://app.langdock.com/", note: "Enterprise-Hub · Chat & Assistants" },
   { name: "M365 Copilot öffnen", url: "https://copilot.microsoft.com/", note: "Enterprise Web-Chat (~4.000 Z. Paste-Limit)" },
   { name: "ChatGPT öffnen", url: "https://chatgpt.com/", note: "Free-Tier & Canvas" },
   { name: "Claude.ai öffnen", url: "https://claude.ai/", note: "Free-Tier & Artifacts" },
@@ -46,35 +45,35 @@ function buildFaqItems(articleCount: number, stage2Folder: string) {
   return [
     {
       q: "Ich weiß nicht, welches Fenster ich jetzt öffnen soll!",
-      a: "Ganz einfach im Web-Chat: Lasse diese Workshop-App in Tab 1 offen und öffne in Tab 2 ChatGPT, Claude, Langdock, Gemini oder Copilot. Danach wechselst du einfach zwischen beiden Tabs hin und her.",
+      a: "Ganz einfach im Web-Chat: Lasse diese Workshop-App in Tab 1 offen und öffne in Tab 2 dein gewohntes KI-Tool (z. B. ChatGPT, Claude, Gemini oder M365 Copilot). Danach wechselst du einfach zwischen beiden Tabs hin und her.",
     },
     {
-      q: "Wie nutze ich Langdock im Workshop (Chat, Assistant, Knowledge Folder & MCP)?",
-      a: "Im Langdock Web-Chat startest du mit einem neuen Chat und unseren Kompakt-Paketen. Für dauerhafte Regeln legst du einen Langdock Assistant an, fügst deine Leitplanken in die Assistant Instructions ein und lädst die .md-Dateien in den Knowledge Folder. Wichtig: Cloud-Hubs wie Langdock, ChatGPT Web, Claude.ai Web und M365 Copilot können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder, Remote MCP (Streamable HTTP/SSE) bzw. Integrations oder unseren Browser-Faktenprüfer.",
+      q: "Wie nutze ich Web-Chat, Projects oder Gems ohne lokales MCP?",
+      a: "Im Web-Chat startest du mit einem neuen Chat und unseren Kompakt-Paketen. Für dauerhafte Regeln legst du in ChatGPT/Claude ein Project oder in Gemini ein Gem an, fügst deine Leitplanken in die Anweisungen ein und lädst die .md-Dateien in den Wissensbereich hoch. Wichtig: Cloud-Chats im Browser können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder, freigegebene Remote-Connectors oder unseren eingebauten Browser-Faktenprüfer.",
     },
     {
       q: "Was ist eigentlich eine .md-Datei — und muss ich die am PC öffnen?",
       a: "„.md“ steht für Markdown: eine ganz normale Textdatei (wie .txt) mit einfachen #-Überschriften. Wenn Windows fragt „Womit öffnen?“, einfach ignorieren! Du lädst sie über „+“ oder die Büroklammer (📎) direkt in deinen KI-Chat hoch.",
     },
     {
-      q: "ChatGPT, Langdock oder M365 Copilot sagt „Nachricht zu lang“ oder zitiert nur die Sammeldatei!",
+      q: "ChatGPT, Claude oder M365 Copilot sagt „Nachricht zu lang“ oder zitiert nur die Sammeldatei!",
       a: "Unsere Standard-Kopierpakete bleiben strikt bei <= 7.500 Zeichen (mit Prompt ganz oben). Für M365 Copilot (ca. 4.000-Zeichen-Paste-Limit bzw. ~30.000-Zeichen-Kontext je Datei-Upload) aktiviere in Schritt 02–04 den Schalter „M365-Safe (≤ 3.800 Z.)“. Bei einer großen Sammel-Upload-Datei zitiert ChatGPT teils nur den einen Dateinamen statt der inneren (datei.md)-Blöcke — lade dann Fokus-Pakete hoch oder weise explizit auf die === slug.md ===-Kopfzeilen hin.",
     },
     {
       q: "Wie zeige ich eine Web-App oder Präsentations-Vorschau in meinem Chat?",
-      a: "In Claude aktivierst du einmal „Artifacts“; in ChatGPT klickst du auf „+“ → „Canvas“; in Gemini nutzt du „Canvas“. In Google Antigravity steht direkt eine Built-in Preview bereit. Nutzt du Microsoft Copilot oder Langdock ohne Canvas, speichere den erzeugten HTML-Code als app.html und öffne ihn per Doppelklick im Browser.",
+      a: "In Claude aktivierst du einmal „Artifacts“; in ChatGPT klickst du auf „+“ → „Canvas“; in Gemini nutzt du „Canvas“. In Google Antigravity steht direkt eine Built-in Preview bereit. Nutzt du Microsoft Copilot oder ein Tool ohne Canvas, speichere den erzeugten HTML-Code als app.html und öffne ihn per Doppelklick im Browser.",
     },
     {
       q: "Wie komme ich an die Workshop-Ordner für Desktop / IDE ohne „Git“ zu kennen?",
       a: `Klicke im Tab „Schnellstart & .md“ auf „Alle Workshop-Ordner als ZIP laden“, entpacke die ZIP-Datei (Windows: Rechtsklick → „Alle extrahieren…“, Mac: Doppelklick) und öffne danach z. B. „${stage2Folder}“ in Claude Cowork, Google Antigravity, Cursor, Windsurf oder VS Code.`,
     },
     {
-      q: "Woran liegt der Unterschied zwischen Claude Cowork / IDEs und Langdock Assistants / Projects?",
-      a: `Claude Cowork und Agentic IDEs (Antigravity, Cursor, Windsurf, VS Code) lesen lokale Ordner samt AGENTS.md und .agents/skills/ direkt. In Langdock Assistants, ChatGPT/Claude Projects oder Gemini Gems lädst du stattdessen „alle-${articleCount}-dokumente-wissensbasis.md“ in den Knowledge Folder hoch und fügst die Regeln in die Assistant-/Projekt-Anweisungen ein.`,
+      q: "Woran liegt der Unterschied zwischen Claude Cowork / IDEs und Projects / Gems?",
+      a: `Claude Cowork und Agentic IDEs (Antigravity, Cursor, Windsurf, VS Code) lesen lokale Ordner samt AGENTS.md und .agents/skills/ direkt. In ChatGPT/Claude Projects oder Gemini Gems lädst du stattdessen „alle-${articleCount}-dokumente-wissensbasis.md“ in den Wissensbereich hoch und fügst die Regeln in die Projekt-Anweisungen ein.`,
     },
     {
       q: "Ich habe gar kein eigenes KI-Abo — kann ich trotzdem alles testen?",
-      a: `Ja! Kostenlose Accounts bei ChatGPT, Claude.ai, Gemini oder Copilot (sowie Langdock, falls im Unternehmen aktiv) genügen im Browser. Außerdem funktionieren der ${articleCount}-Dokumente-Faktenprüfer sowie der Output-Validator in Schritt 04 komplett lokal ohne Login.`,
+      a: `Ja! Kostenlose Accounts bei ChatGPT, Claude.ai, Gemini oder M365 Copilot genügen im Browser. Außerdem funktionieren der ${articleCount}-Dokumente-Faktenprüfer sowie der Output-Validator in Schritt 04 komplett lokal ohne Login.`,
     },
   ];
 }
@@ -249,10 +248,9 @@ export function HelpFaqSheet({
                 <p className="text-muted-foreground">
                   Du brauchst kein bezahltes Abo: Nutze kostenlose Browser-Konten bei{" "}
                   <strong>ChatGPT Free</strong>, <strong>Claude Free</strong>,{" "}
-                  <strong>Gemini</strong> oder <strong>M365 Copilot</strong> (bzw.{" "}
-                  <strong>Langdock</strong> im Unternehmens-Workspace) — und teste unseren lokalen{" "}
-                  {vaultArticles.length}-Dokumente-Faktenprüfer sowie den Output-Validator in
-                  Schritt 04 komplett ohne Login.
+                  <strong>Gemini</strong> oder <strong>M365 Copilot</strong> — und teste unseren
+                  lokalen {vaultArticles.length}-Dokumente-Faktenprüfer sowie den Output-Validator
+                  in Schritt 04 komplett ohne Login.
                 </p>
               </div>
               <div className="space-y-2 rounded-xl border bg-card p-4">

@@ -17,8 +17,8 @@ Dieses Dokument dient als verbindlicher semantischer Rahmen („Source of Truth�
 
 ## Ziel × Werkzeug (Keine Spaltung)
 Die **Werkzeug-Hilfe** passt Kopiervorlagen, Hinweise und Schritt-für-Schritt-Aufgaben an **4 Arbeitsumgebungen** an — ohne getrennte Lerninhalte:
-- **Web-Chat** (Browser-Chats ohne lokalen Ordnerzugriff, z. B. ChatGPT, Claude.ai, Langdock, M365 Copilot, Google Gemini)
-- **Desktop & Ordner** (Claude Desktop / Cowork, ChatGPT / Claude Projects, Gemini Gems, Langdock Assistants, lokale Dateiablage / Explorer)
+- **Web-Chat** (Browser-Chats ohne lokalen Ordnerzugriff, z. B. ChatGPT, Claude.ai, M365 Copilot, Google Gemini)
+- **Desktop & Ordner** (Claude Desktop / Cowork, ChatGPT / Claude Projects, Gemini Gems, lokale Dateiablage / Explorer)
 - **IDE & Editor** (Google Antigravity, Cursor, Windsurf, VS Code + GitHub Copilot mit Workspace-Kontext)
 - **Code-Agent** (Claude Code, Codex CLI, Gemini CLI, OpenCode — Terminal & **5 kanonische MCP-Tools**: `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`)
 

@@ -977,13 +977,13 @@ function enrichStagesForDeclarative(spec, corpusBundle) {
         headline: `Desktop & Projects · ${folder}`,
         steps: [
           isStage1
-            ? `Öffne **${folder}** in Claude Cowork (nur Rohdateien ohne \`AGENTS.md\`-Regeln / Skills — für echte Isolation außerhalb des Repos testen) oder lade die \`.md\`-Dateien in Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems.`
+            ? `Öffne **${folder}** in Claude Cowork (nur Rohdateien ohne \`AGENTS.md\`-Regeln / Skills — für echte Isolation außerhalb des Repos testen) oder lade die \`.md\`-Dateien in ChatGPT/Claude Projects bzw. Gemini Gems.`
             : isStage2
-              ? `Öffne den isolierten Ordner **${folder}** in Claude Cowork (enthält lokale \`corpus/\`-Dateien, \`AGENTS.md\` und 4 Skills — bewusst ohne \`_index.md\` oder MCP) — oder lade die \`.md\`-Dateien + \`AGENTS.md\` in Assistants/Projects/Gems.`
-              : `Öffne den Projekt-Vault **${folder}** in Claude Cowork (mit \`_index.md\`, \`AGENTS.md\`, 4 Skills und optionalem MCP) — oder lade die \`.md\`-Dateien in Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems.`,
+              ? `Öffne den isolierten Ordner **${folder}** in Claude Cowork (enthält lokale \`corpus/\`-Dateien, \`AGENTS.md\` und 4 Skills — bewusst ohne \`_index.md\` oder MCP) — oder lade die \`.md\`-Dateien + \`AGENTS.md\` in Projects/Gems.`
+              : `Öffne den Projekt-Vault **${folder}** in Claude Cowork (mit \`_index.md\`, \`AGENTS.md\`, 4 Skills und optionalem MCP) — oder lade die \`.md\`-Dateien in ChatGPT/Claude Projects bzw. Gemini Gems.`,
           isStage1
             ? "Nutze in Stufe 1 bewusst **keine** Projekt-Anweisungen, um die Roh-Antwort als Baseline zu sehen."
-            : "Bei **Assistants/Projects/Gems**: füge `AGENTS.md` (aus *Dateien & Pakete*) in die Projekt-Anweisungen ein.",
+            : "Bei **Projects/Gems**: füge `AGENTS.md` (aus *Dateien & Pakete*) in die Projekt-Anweisungen ein.",
           "Stelle nacheinander die Fokus-Fragen inklusive Fangfrage 3.",
         ],
         commandOrAction: `Ordner: ${folder}`,
@@ -1082,8 +1082,8 @@ function buildDeclarativeToolModes(spec, docCount, folders) {
       label: "Web-Chat",
       shortLabel: "Web-Chat",
       badge: "Kein Setup nötig",
-      summary: `Direkt im Browser (ChatGPT, Claude.ai, Langdock, Google Gemini, M365 Copilot) mit 1-Klick-Kopierpaketen zu allen ${docCount} Dokumenten.`,
-      examples: ["ChatGPT", "Claude.ai", "Langdock", "Google Gemini", "M365 Copilot"],
+      summary: `Direkt im Browser (ChatGPT, Claude.ai, Google Gemini, M365 Copilot) mit 1-Klick-Kopierpaketen zu allen ${docCount} Dokumenten.`,
+      examples: ["ChatGPT", "Claude.ai", "Google Gemini", "M365 Copilot"],
       workflowHint:
         "Nutze die 1-Klick-Kopierpakete (Prompt steht ganz oben) oder lade einzelne .md-Dateien hoch. Cloud-Hubs können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder oder unseren Browser-Faktenprüfer.",
       noInstallRequired: true,
@@ -1093,9 +1093,9 @@ function buildDeclarativeToolModes(spec, docCount, folders) {
       label: "Desktop & Projects",
       shortLabel: "Desktop & Projects",
       badge: "Ohne Terminal",
-      summary: `Öffne ${folders.stage2}/ (Stufe 2 isoliert) bzw. ${folders.stage3}/ (Stufe 3 mit _index.md) lokal in Claude Cowork — oder lade die ${docCount} .md-Dateien in Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems.`,
-      examples: ["Langdock Assistants", "Claude Cowork (Ordner)", "ChatGPT / Claude Projects", "Gemini Gems"],
-      workflowHint: `Ohne Git: ZIP laden & entpacken → in Claude Cowork für Stufe 2 ${folders.stage2}/ und für Stufe 3 ${folders.stage3}/ wählen (oder in Assistants/Projects/Gems die lokale AGENTS.md + .md-Dateien hinterlegen).`,
+      summary: `Öffne ${folders.stage2}/ (Stufe 2 isoliert) bzw. ${folders.stage3}/ (Stufe 3 mit _index.md) lokal in Claude Cowork — oder lade die ${docCount} .md-Dateien in ChatGPT/Claude Projects bzw. Gemini Gems.`,
+      examples: ["Claude Cowork (Ordner)", "ChatGPT / Claude Projects", "Gemini Gems"],
+      workflowHint: `Ohne Git: ZIP laden & entpacken → in Claude Cowork für Stufe 2 ${folders.stage2}/ und für Stufe 3 ${folders.stage3}/ wählen (oder in Projects/Gems die lokale AGENTS.md + .md-Dateien hinterlegen).`,
       noInstallRequired: false,
     },
     {
@@ -1124,9 +1124,9 @@ function buildDeclarativeToolModes(spec, docCount, folders) {
 function buildDeclarativeOpenCodeHelp(spec, docCount, complianceNote, repoUrl) {
   return {
     title: "Kein eigenes KI-Abo? Kostenlos im Browser oder lokal mit OpenCode",
-    summary: `Auch ohne bezahltes KI-Abo kannst du sofort alles mitmachen — am schnellsten über kostenlose Browser-Chats, Langdock und unseren eingebauten ${docCount}-Dokumente-Faktenprüfer.`,
+    summary: `Auch ohne bezahltes KI-Abo kannst du sofort alles mitmachen — am schnellsten über kostenlose Browser-Chats und unseren eingebauten ${docCount}-Dokumente-Faktenprüfer.`,
     steps: [
-      `Am einfachsten im Browser: ChatGPT Free, Claude Free, Langdock, Gemini oder M365 Copilot nutzen — oder unseren ${docCount}-Dokumente-Faktenprüfer in Schritt 04 direkt ohne Login testen.`,
+      `Am einfachsten im Browser: ChatGPT Free, Claude Free, Gemini oder M365 Copilot nutzen — oder unseren ${docCount}-Dokumente-Faktenprüfer in Schritt 04 direkt ohne Login testen.`,
       `Optional fürs Terminal (OpenCode + OpenRouter): Repository klonen (git clone -b main ${repoUrl}), in modules/${spec.id}/ wechseln und OpenCode starten.`,
       `Datenschutz-Hinweis: Alle ${docCount} Dokumente in ${spec.title} erfüllen: ${complianceNote}`,
     ],

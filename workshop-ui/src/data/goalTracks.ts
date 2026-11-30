@@ -123,9 +123,9 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
             agent: `Starte in ${stage3Dir}/ (oder per MCP --module ${modId}). Stelle mir zuerst 5 Rückfragen zur Schärfung der Abfrage, prüfe dann per search_vault und verify_claim zu ${s1} sowie „${trapTopic}“ und liefere 4 Bullets mit (datei.md) und „[Nicht in Quelle]“.`,
           },
           toolTips: {
-            web: "Web-Chat: Funktioniert in ChatGPT, Claude.ai, Langdock, Gemini & M365 Copilot gleichermaßen.",
+            web: "Web-Chat: Funktioniert in ChatGPT, Claude.ai, Gemini & M365 Copilot gleichermaßen.",
             desktop:
-              "Desktop & Ordner: In Claude Cowork greift AGENTS.md direkt; in Langdock Assistants, Projects & Gems Regeln ins Systemfeld einfügen.",
+              "Desktop & Ordner: In Claude Cowork greift AGENTS.md direkt; in ChatGPT / Claude Projects & Gemini Gems Regeln ins Systemfeld einfügen.",
             ide: "IDE & Editor: In Google Antigravity, Cursor, Windsurf & VS Code Copilot zuerst AGENTS.md gezielt referenzieren (@ bzw. Datei-Kontext).",
             agent:
               "Code-Agent: Prüfe über den lokalen MCP-Server, ob verify_claim bei der Fangfrage 0 Belege liefert.",
@@ -509,7 +509,7 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
           toolTips: {
             web: "Web-Chat: Erst in Tab 3 „Security & Anonymisierung“ lokal maskieren/skalieren (geheimen Faktor nie in den Prompt schreiben!), dann einfügen — und Zahlen im reinen Text-Chat immer nachrechnen (oder Code-Interpreter nutzen, falls vorhanden).",
             desktop:
-              "Desktop & Ordner: In Langdock Assistants oder Projects als feste Alltags-Vorlage speichern.",
+              "Desktop & Ordner: In ChatGPT / Claude Projects oder Gemini Gems als feste Alltags-Vorlage speichern.",
             ide: "IDE & Editor: Ideal für Runbook-, ADR- und Meeting-Protokolle direkt im Repo.",
             agent: "Code-Agent: Python-Skripte rechnen Summen, Quoten und Deltas deterministisch statt geraten.",
           },
@@ -563,7 +563,7 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
           promptsByMode: {
             web: "1) Füge dein Aktionsprotokoll in Tab 1 unten in den Output-Validator ein.\n2) Wechsle in Tab 4 „Regel-Werkbank & Montag“ und erstelle deine dauerhaften Assistant-/Custom Instructions inkl. Test-Fangfrage.\n3) Definiere deinen 72h-Montagsanker: WELCHE eine wiederkehrende Aufgabe ab Montagmorgen erledigst du zuerst mit Anonymisierung (Tab 3) + diesem Regelbuch?",
             desktop:
-              "Prüfe dein Ergebnis in Tab 1 im Output-Validator, erstelle in Tab 4 „Regel-Werkbank & Montag“ dein Takeaway-Kit für deinen Projektordner bzw. Langdock Assistant und notiere dir genau 1 konkreten 72h-Montagsanker.",
+              "Prüfe dein Ergebnis in Tab 1 im Output-Validator, erstelle in Tab 4 „Regel-Werkbank & Montag“ dein Takeaway-Kit für deinen Projektordner bzw. dein Project/Gem und notiere dir genau 1 konkreten 72h-Montagsanker.",
             ide: "Prüfe dein Ergebnis in Tab 1 im Output-Validator, sichere in Tab 4 „Regel-Werkbank & Montag“ deine getestete AGENTS.md und halte deinen 1. konkreten 72h-Anwendungsfall fest.",
             agent:
               "Prüfe dein Ergebnis in Tab 1 im Output-Validator, sichere in Tab 4 „Regel-Werkbank & Montag“ deine getestete AGENTS.md + Fangfrage als Takeaway-Kit und lege deinen 72h-Montagsanker fest.",

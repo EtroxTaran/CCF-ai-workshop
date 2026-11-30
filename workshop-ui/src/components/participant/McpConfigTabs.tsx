@@ -107,9 +107,9 @@ export function McpConfigTabs({
           Hinweis zu Cloud-Hubs vs. lokalem stdio-MCP
         </div>
         <p>
-          Cloud-Hubs wie <strong>Langdock</strong>, <strong>ChatGPT Web</strong>,{" "}
-          <strong>Claude.ai Web</strong> und <strong>M365 Copilot</strong> können keinen lokalen{" "}
-          <code>stdio</code>-MCP-Server auf deinem Rechner starten — nutze dort Assistant
+          Cloud-Hubs wie <strong>ChatGPT Web</strong>, <strong>Claude.ai Web</strong>,{" "}
+          <strong>Google Gemini</strong> und <strong>M365 Copilot</strong> können keinen lokalen{" "}
+          <code>stdio</code>-MCP-Server auf deinem Rechner starten — nutze dort Custom
           Instructions + Knowledge Folder{isSyntheticData ? "" : " (Stufe 2/3)"}, Remote MCP
           (Streamable HTTP/SSE) bzw. Integrations oder unseren Browser-Faktenprüfer.
         </p>

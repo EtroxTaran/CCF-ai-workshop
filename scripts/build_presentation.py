@@ -822,7 +822,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
             ("• L1 Tierwelt: 68 öffentliche Artikel", 22, False, V7_INK),
             ("• L2 Kernbank: 12 synth. Dok. (~30 KB)", 22, False, V7_INK),
             ("• L2 Stufe 2 isoliert: stufe-2-regeln/", 22, False, V7_INK),
-            ("• Langdock: EU-Hosting & Modellwahl", 22, True, V7_GREEN_DARK),
+            ("• Browser-Chat: freie Testdaten", 22, True, V7_GREEN_DARK),
             ("• M365 Copilot: Oversharing prüfen", 22, True, V7_GREEN_DARK),
         ],
         space_after_pt=12,
@@ -830,10 +830,10 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
     set_notes(
         s4,
         "Kanonische Matrix: 4 Ziele (Besser Prompten, App bauen, Präsentation bauen, KI im Alltag) x 4 Werkzeuge "
-        "(Web-Chat, Desktop & Ordner, IDE & Editor, Code-Agent). Im Praxis-Sprint laufen die Live Focus Lanes (Browser vs. IDE/Agent) parallel. "
+        "(Web-Chat, Desktop & Ordner, IDE & Editor, Code-Agent). Im Praxis-Sprint laufen alle Werkzeuge parallel mit identischen Qualitätskriterien. "
         "Im Hub (#/hub) stehen L1 (68 Artikel) und L2 (12 synthetische Dokumente ~30 KB inkl. isoliertem stufe-2-regeln/-Ordner). "
-        "Cloud-Hinweis: Langdock (EU-Hosting & Modell-Auswahl; Assistant Instructions + Knowledge Folder statt stdio-MCP) vs. "
-        "M365 Copilot (Enterprise Data Protection + SharePoint-Oversharing vor Projekt-Prompts prüfen). "
+        "Cloud-Hinweis: Browser-Chats (ChatGPT, Claude.ai, Gemini) und Projects/Gems nutzen Custom Instructions + Knowledge Folder statt stdio-MCP; "
+        "bei M365 Copilot vor Projekt-Prompts SharePoint-Oversharing prüfen. "
         "IDE/CLI-Hinweis: Bei Git-Root-Upward-Walk (u. a. Google Antigravity, Claude Code) für strikte Stufe 1 außerhalb des Repos testen.",
     )
 

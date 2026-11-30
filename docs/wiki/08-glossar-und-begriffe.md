@@ -18,9 +18,9 @@ Dieses Glossar fasst die verbindlichen Fachbegriffe und Eigennamen der **virtual
 | **Workshop-Hub** | Modul-Übersicht unter `#/hub` mit allen verfügbaren Live-Modulen (`L1`, `L2`), Filteroptionen und dem Themen-Backlog. |
 | **Trainer-Bühne** | Projektionsansicht unter `#/beamer` im kontrastreichen Tageslicht-Theme mit Timer, 5 Modi (`Warm-Up`, `Stage`, `Demo`, `QR Join`, `Outro`) und Live-Faktencheck. |
 | **Dual-Screen Presenter Console** | Zweitbildschirm-Steuerung unter `#/beamer-presenter` für Moderator:innen mit Sprechernotizen, nächstem Cue, Timer-Korrekturen und Test-Gong. |
-| **Aha-Kern** | Gemeinsamer 15-Minuten-Pflichtteil für alle im Raum (Schritte 02 und 03 der App) zu Prompt-Methoden, 3 Reifestufen, *Hallucination Bounty* und Fangfrage. |
+| **Aha-Kern** | Gemeinsamer 15-Minuten-Pflichtteil für alle im Raum (Schritte 02 und 03 der App) zu Prompt-Methoden, 3 Reifestufen und Fangfrage (optional mit *Hallucination Bounty*). |
 | **Praxis-Pfad / Ziel-Labor** | Der 30-minütige Vertiefungsteil in Schritt 04, in dem jede Person anhand ihres eigenen Ziels und Werkzeugs an konkreten Arbeitsaufgaben übt. |
-| **Live Focus Lanes** | Organisatorische Trennung während des Praxis-Sprints zwischen Lane A (Browser: Web-Chat und Desktop) und Lane B (IDE und Code-Agent) bei gleichen Prüfkriterien. |
+| **Live Focus Lanes (optional)** | Optionale Trennung während des Praxis-Sprints zwischen Browser-Nutzern und IDE-/Code-Agent-Nutzern bei identischen Prüfkriterien. |
 | **Werkzeug-Hilfe** | Umschaltbare Übersetzung von Prompts und Bedienhinweisen auf die vier Arbeitsumgebungen `Web-Chat`, `Desktop & Ordner`, `IDE & Editor` und `Code-Agent`. |
 | **Transfer-Brücke** | Schritt vom Workshop in den Arbeitsalltag über eigene `AGENTS.md`-Regeln, das `2×2`-Montagmorgen-Raster und das 72-Stunden-Commitment (*Hour 1 of 10*). |
 

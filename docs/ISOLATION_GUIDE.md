@@ -48,12 +48,12 @@ Remove-Item -Recurse -Force "$env:TEMP\ccf-stufe1" -ErrorAction SilentlyContinue
 
 ---
 
-## 3. Cloud-SaaS (Langdock, ChatGPT Web, Claude.ai Web, M365 Copilot) vs. lokales `stdio`-MCP
+## 3. Cloud-SaaS (ChatGPT Web, Claude.ai Web, Google Gemini, M365 Copilot) vs. lokales `stdio`-MCP
 
-- **Kein lokales `stdio`-MCP im Browser:** Cloud-SaaS-Plattformen wie **Langdock**, **ChatGPT Web**, **Claude.ai Web** und **M365 Copilot** laufen in der Cloud und können keinen lokalen Prozess (`node mcp-server/server.mjs`) per `stdio` auf dem Teilnehmenden-Laptop starten.
+- **Kein lokales `stdio`-MCP im Browser:** Cloud-SaaS-Plattformen wie **ChatGPT Web**, **Claude.ai Web**, **Google Gemini** und **M365 Copilot** laufen in der Cloud und können keinen lokalen Prozess (`node mcp-server/server.mjs`) per `stdio` auf dem Teilnehmenden-Laptop starten.
 - **Saubere Stufen-Isolation in Cloud-Hubs:**
   - **Stufe 1:** Frischer Standard-Chat, nur die Kompakt-Texte einfügen (keine System-Instructions).
-  - **Stufe 2:** Neuer Chat oder **Assistant / Project / Gem** mit den 4-Säulen-Regeln im **System-Prompt / Assistant Instructions** und hochgeladenen `.md`-Dateien im **Knowledge Folder** (bei M365 Copilot vorher SharePoint-/OneDrive-Berechtigungen gegen Oversharing prüfen; bei Langdock passendes EU-Modell wählen).
+  - **Stufe 2:** Neuer Chat oder **Project / Gem** mit den 4-Säulen-Regeln im **System-Prompt / Custom Instructions** und hochgeladenen `.md`-Dateien im **Knowledge Folder** (bei M365 Copilot vorher SharePoint-/OneDrive-Berechtigungen gegen Oversharing prüfen).
   - **Stufe 3:** `_index.md` + `wiki/`-Paket bzw. alle 68 L1- oder 12 L2-Dateien in den **Knowledge Folder** legen — oder (falls organisatorisch freigeschaltet) ein **Remote MCP (Streamable HTTP / SSE)** bzw. den eingebauten **In-Browser-Faktenprüfer** in Schritt 04 der Workshop-App nutzen.
 
 ---

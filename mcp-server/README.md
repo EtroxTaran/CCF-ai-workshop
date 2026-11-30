@@ -90,9 +90,9 @@ node mcp-server/setup-client.mjs --client all --module context-engineering-proje
 *(Hinweis: `setup-client.mjs` schützt getrackte Projektdateien im Repo inklusive `.cursor/mcp.json` und `.agents/mcp_config.json` unter `--scope project`, solange kein `--force` übergeben wird.)*
 
 ## Cloud-SaaS vs. lokales `stdio`-MCP
-Cloud-Hubs und reine Web-Chats (**Langdock**, **ChatGPT Web**, **Claude.ai Web**, **M365 Copilot**) laufen in einer Cloud-Sandbox und können **keinen** lokalen Prozess wie `node mcp-server/server.mjs` über `stdio` starten.
+Cloud-Hubs und reine Web-Chats (**ChatGPT Web**, **Claude.ai Web**, **Google Gemini**, **M365 Copilot**) laufen in einer Cloud-Sandbox und können **keinen** lokalen Prozess wie `node mcp-server/server.mjs` über `stdio` starten.
 
 In diesen Werkzeugen nutzt der Workshop stattdessen:
-1. **Assistant Instructions / Custom Instructions + Knowledge Folder** (Stufe-2-/Stufe-3-Dateien bzw. die `<= 7.500`-Zeichen-Kompaktpakete aus der Workshop-App),
+1. **Custom Instructions / Project Instructions + Knowledge Folder** (Stufe-2-/Stufe-3-Dateien bzw. die `<= 7.500`-Zeichen-Kompaktpakete aus der Workshop-App),
 2. **Remote MCP (Streamable HTTP / SSE) oder Plattform-Integrations** (sofern ein entsprechender Endpunkt im Enterprise-Tenant freigegeben ist),
 3. sowie den **eingebauten Browser-Faktenprüfer** in Schritt 04 der Workshop-App.

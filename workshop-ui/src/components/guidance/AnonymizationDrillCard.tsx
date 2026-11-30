@@ -172,7 +172,7 @@ export function AnonymizationDrillCard({ isFinance }: AnonymizationDrillCardProp
         <div className="space-y-1 rounded-xl border bg-muted/20 p-3">
           <div className="flex items-center gap-1.5 font-semibold text-foreground">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            <span>Enterprise AI (Langdock EU / M365 EDP)</span>
+            <span>Enterprise AI (M365 Copilot EDP)</span>
           </div>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
             EU-Hosting bzw. Tenant-Datenschutz ohne Modell-Training — trotzdem gilt{" "}

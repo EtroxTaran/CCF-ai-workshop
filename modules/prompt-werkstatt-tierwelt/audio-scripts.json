@@ -8,8 +8,8 @@
   "step-01": {
     "title": "Einstieg in 20 Sekunden erklärt",
     "durationLabel": "0:20",
-    "tts": "Willkommen bei Schritt eins! Öffne am besten jetzt schon ChatGPT, Claude, Langdock, Gemini oder M365 Copilot. Hier oben wählst du nur dein Ziel und genau ein Werkzeug aus: Web-Chat im Browser, Desktop und Ordner mit lokalen Dateien oder Assistants, IDE und Editor wie Antigravity, Cursor, Windsurf oder VS Code, oder den Code-Agent im Terminal. Umschalten geht jederzeit ohne Verlust.",
-    "transcript": "Öffne am besten jetzt schon ChatGPT, Claude, Langdock, Gemini oder M365 Copilot. Hier oben wählst du dein Ziel und genau ein Werkzeug aus: Web-Chat (Browser), Desktop & Ordner (Ordner/Assistants), IDE & Editor (Antigravity, Cursor, Windsurf, VS Code) oder Code-Agent (Terminal) — umschalten geht jederzeit ohne Verlust."
+    "tts": "Willkommen bei Schritt eins! Öffne am besten jetzt schon ChatGPT, Claude, Gemini oder M365 Copilot. Hier oben wählst du nur dein Ziel und genau ein Werkzeug aus: Web-Chat im Browser, Desktop und Ordner mit lokalen Dateien oder Projects, IDE und Editor wie Antigravity, Cursor, Windsurf oder VS Code, oder den Code-Agent im Terminal. Umschalten geht jederzeit ohne Verlust.",
+    "transcript": "Öffne am besten jetzt schon ChatGPT, Claude, Gemini oder M365 Copilot. Hier oben wählst du dein Ziel und genau ein Werkzeug aus: Web-Chat (Browser), Desktop & Ordner (Ordner/Projects/Gems), IDE & Editor (Antigravity, Cursor, Windsurf, VS Code) oder Code-Agent (Terminal) — umschalten geht jederzeit ohne Verlust."
   },
   "step-02": {
     "title": "Prompt-Methoden in 20 Sekunden erklärt",

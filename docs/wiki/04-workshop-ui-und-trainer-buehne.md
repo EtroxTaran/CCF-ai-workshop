@@ -41,11 +41,11 @@ Die kleine Hilfekarte `AudioGuideChip.tsx` trägt solange das ehrliche Label **�
 Die Bühne ist auf helle Seminarräume mit 10-Meter-Lesbarkeit ausgelegt (mit `T` umschaltbar auf Dunkelmodus). Über das Zahnrad-Symbol oben rechts lässt sich ein **Session-Overlay** mit Unit-Name, Dauer-Preset (`30`, `45`, `60`, `90` Minuten), Raumhinweis und Abschluss-Banner konfigurieren.
 
 Fünf Modi decken den gesamten Workshop-Ablauf ab.
-- **`0: Warm-Up`:** *Two Truths & an AI Lie* und der BCG-*Jagged-Frontier*-Aufhänger.
+- **`0: Warm-Up` (optional):** *Two Truths & an AI Lie* und der BCG-*Jagged-Frontier*-Aufhänger.
 - **`1: Stage`:** Großer Phasen-Timer mit proportionaler Skalierung (`scalePhases.ts`) und optionaler Lösungseinblendung (`S`).
 - **`2: Demo`:** Sechs Tabs (`Shift+1` bis `Shift+6`). `Stufe 1 nach 2 nach 3` (Reifegrade) startet direkt auf Fangfrage `q3` und wechselt über `q3`, `q4`, `q2`, `q1` mit automatischem Reset des Reveal-Zustands auf `0` beim Fragenwechsel. Hinzu kommen `4 Prompt-Methoden`, `5 Ebenen`, `Wissens-Graph`, `MCP-Fluss` sowie `Live-Check` (`BeamerLiveFactCheckTab` mit `verify_claim` und `lint_vault`).
 - **`3: QR Join`:** Raum-QR-Code plus Umschalter zwischen GitHub Pages und lokalem LAN-Modus.
-- **`4: Outro`:** Peer-Audit, Mini Prompt Battle (`BeamerPromptBattleView`), *What / So What / Now What* und Montagmorgen-Anker (Audio-Feintuning je nach Raumtechnik noch zu prüfen).
+- **`4: Outro`:** Abschlussrunde (*What / So What / Now What* und Montagmorgen-Anker) sowie per Button ein optionaler Beispiel-Vergleich (`BeamerPromptBattleView`; Audio-Feintuning je nach Raumtechnik noch zu prüfen).
 
 Wichtige Tastenkürzel auf `#/beamer`: `0` bis `4` für die Modi, `Space` oder `N` für Timer/Reveal, `PageUp`/`PageDown` für Funk-Presenter, `-1m`/`+1m` bzw. `R` (doppelt bei laufendem Timer) für Zeitkorrektur, `B` oder `.` für Blank Screen, `P` für Sprechernotizen, `?` für die Hilfe-Übersicht, `F` für Vollbild und `M` für den Bühnen-Gong. Neue Sessions starten aus Sicherheitsgründen stumm, danach bleibt der Zustand von `M` über Reloads hinweg erhalten. Die Dual-Screen-Ansicht `#/beamer-presenter` synchronisiert sich über `workshop-ui/src/lib/beamerSync.ts` direkt mit dem Beamer-Tab.
 

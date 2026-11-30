@@ -8,7 +8,7 @@
 
 > [!TIP]
 > **Kein Setup nötig — läuft auf jedem Windows-PC mit Browser + KI (Zero-Install):**
-> - **Repository nicht auschecken nötig:** Du brauchst **kein Node.js, kein Python, kein Git und keine Admin-Rechte**. Öffne einfach https://etroxtaran.github.io/CCF-ai-workshop/ im Browser neben deinem KI-Tool (Langdock, ChatGPT, Claude.ai, M365 Copilot oder Gemini) — oder nutze ohne KI-Abo den eingebauten Faktenprüfer & Ergebnis-Validator direkt im Browser.
+> - **Repository nicht auschecken nötig:** Du brauchst **kein Node.js, kein Python, kein Git und keine Admin-Rechte**. Öffne einfach https://etroxtaran.github.io/CCF-ai-workshop/ im Browser neben deinem KI-Tool (ChatGPT, Claude.ai, M365 Copilot oder Gemini) — oder nutze ohne KI-Abo den eingebauten Faktenprüfer & Ergebnis-Validator direkt im Browser.
 > - **Desktop & Ordner / IDE ohne Git:** Lade die Übungs-Dateien per 1-Klick-Download als **`.md`** oder **`.zip`** direkt in der Workshop-App herunter (Windows: Rechtsklick → *Alle extrahieren…*) und öffne den gewünschten Ordner.
 > - **Node.js 18+ wird NUR benötigt**, falls du optional den lokalen `stdio`-MCP-Server (`mcp-server/server.mjs` mit den 5 kanonischen Tools `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`) in einer CLI/IDE starten oder das Offline-Backup (`start-workshop.bat` / `start-beamer.bat`, inkl. `--lan`-Option für Raum-WLAN) lokal hosten möchtest.
 
@@ -27,9 +27,9 @@
 
 ## 4 Ziele × 4 Werkzeuge im Überblick
 
-| | Web-Chat (ChatGPT, Claude.ai, Langdock, M365 Copilot, Gemini) | Desktop & Ordner (Claude Desktop / Cowork, Projects, Gems, Langdock Assistants) | IDE & Editor (Google Antigravity, Cursor, Windsurf, VS Code Copilot) | Code-Agent (Claude Code, Codex CLI, Gemini CLI, OpenCode) |
+| | Web-Chat (ChatGPT, Claude.ai, M365 Copilot, Gemini) | Desktop & Ordner (Claude Desktop / Cowork, Projects, Gems) | IDE & Editor (Google Antigravity, Cursor, Windsurf, VS Code Copilot) | Code-Agent (Claude Code, Codex CLI, Gemini CLI, OpenCode) |
 |---|---|---|---|---|
-| **Besser Prompten** | Reverse Prompting (5 Rückfragen) + Skeptical Critic + `[Nicht in Quelle]` | Vergleich `stufe-1-chaos/` vs. `stufe-2-skills-guardrails/` bzw. Assistant/Project-Regeln | Editor-Chat mit `@`/Workspace-Dateien, Compound Rule & 4-Item-Eval | CLI-Prompt + `AGENTS.md` + 4-Item Binary Eval |
+| **Besser Prompten** | Reverse Prompting (5 Rückfragen) + Skeptical Critic + `[Nicht in Quelle]` | Vergleich `stufe-1-chaos/` vs. `stufe-2-skills-guardrails/` bzw. Project-/Gem-Regeln | Editor-Chat mit `@`/Workspace-Dateien, Compound Rule & 4-Item-Eval | CLI-Prompt + `AGENTS.md` + 4-Item Binary Eval |
 | **App bauen** | `/grill-me` → 1-Seiten-Spec + Single-File Pure HTML/JS + „Break It“-Test | Spezifikation + Abnahmekriterien im Projektordner + Screenshot-Check | Single-File-HTML/JS-Micro-Tool direkt im Editor mit Repo-Regeln | End-to-End-Build, Edge-Case-Tests & Screenshot-/Konsolen-Check |
 | **Präsentation bauen** | Storyline-First SCQA Ghost Deck + Anti-Slop-Liste + Vorlese-Titeltest | Folien-Briefing gegen lokale Faktenbasis prüfen & exportieren | Marp-/Slidev-/Deck-Markdown + 4-Punkte-Vorlese-Titeltest im Editor | Generator-Skripte & Fakten-/Quellen-Checks über Vault & MCP |
 | **KI im Alltag** | 3-Min. Data-Room-Anonymisierung (`[BANK_A]`, `× 0,73`) + Redlining | Knowledge Folder + Code/Python-Regel für CSV/Excel statt Kopfrechnen | Workspace-Snippets, Redlining-Check & `AGENTS.md`/Playbook-Export | Wiederkehrende Workflows + 5-Tool-MCP (`search_vault`, `lint_vault`, …) |
@@ -99,7 +99,8 @@ node workshop-ui/server.mjs [--lan]
 - `presentation/` — PowerPoint-Offline-Backup (`CCF_HandsOn_Prompt_Werkstatt.pptx`)
 - `scripts/`, `tests/` — Export-, Build-, Link-, Python-, Unit-, Integration- & Playwright-E2E-Verifikation
 - `docs/ISOLATION_GUIDE.md` — 8-Tool-Isolations-Matrix (inkl. Google Antigravity Git-Root-Upward-Walk), 1-Zeilen-Rezept für Stufe 1 & Cloud-SaaS vs. lokales `stdio`-MCP
-- `docs/wiki/` — 9-teiliges Projekt-Wiki ([Einstieg](docs/wiki/00-uebersicht.md)) für schnelles Agenten-Onboarding, Komplettübersicht und Google-NotebookLM-Upload
+- `docs/notebooklm/` — Zwei schlanke Briefings für NotebookLM & schnelle Einarbeitung: [Moderator-Leitfaden](docs/notebooklm/01-moderator-leitfaden.md) und [Teilnehmer-Ablauf](docs/notebooklm/02-teilnehmer-ablauf.md)
+- `docs/wiki/` — 9-teiliges technisches Projekt-Wiki ([Einstieg](docs/wiki/00-uebersicht.md)) für Agenten-Onboarding und Gesamtarchitektur
 - `docs/adr/` — Architecture Decision Records (`0001` bis `0006`)
 
 ---

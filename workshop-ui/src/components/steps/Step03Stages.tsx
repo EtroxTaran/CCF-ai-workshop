@@ -576,7 +576,7 @@ export function Step03Stages({
                     <div className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-semibold text-amber-900 dark:text-amber-200">
-                          Subtile Nachhak-Falle (Sycophancy-Test)
+                          Subtile Nachhak-Falle (Schmeichel-Test: KI stimmt fälschlich zu)
                         </span>
                         <CopyButton
                           text={q.subtleTrapPrompt}

@@ -148,8 +148,8 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: "Remote vs. lokales MCP",
     aliases: ["Remote MCP", "stdio", "Streamable HTTP", "SSE"],
     category: "Technik (Code-Agent)",
-    short: "Lokales stdio-MCP läuft als Prozess direkt auf deinem Rechner (Antigravity, Cursor, Windsurf, VS Code, Claude Desktop, CLIs). Cloud-Hubs (Langdock, ChatGPT Web, Claude.ai Web, M365 Copilot) können kein lokales stdio starten — dort greifen Remote MCP (Streamable HTTP/SSE), Integrations oder Knowledge Folder.",
-    everydayExample: "Im Firmen-Browser nutzt du Langdock Assistants + Knowledge Folder; lokal im Editor startet dein MCP-Server per stdio direkt auf deinen Dateien.",
+    short: "Lokales stdio-MCP läuft als Prozess direkt auf deinem Rechner (Antigravity, Cursor, Windsurf, VS Code, Claude Desktop, CLIs). Cloud-Hubs (ChatGPT Web, Claude.ai Web, Google Gemini, M365 Copilot) können kein lokales stdio starten — dort greifen Remote MCP (Streamable HTTP/SSE), Connectors oder Knowledge Folder.",
+    everydayExample: "Im Browser nutzt du Projects/Gems + Knowledge Folder; lokal im Editor startet dein MCP-Server per stdio direkt auf deinen Dateien.",
   },
   {
     id: "workspace-rules-skills",

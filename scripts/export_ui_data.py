@@ -286,9 +286,9 @@ def main() -> None:
                 "label": "Web-Chat",
                 "shortLabel": "Web-Chat",
                 "badge": "Kein Setup nötig",
-                "summary": "Direkt im Browser (ChatGPT, Claude.ai, Langdock, Google Gemini, M365 Copilot) mit 1-Klick-Kopierpaketen, .md-Download sowie Canvas / Artifacts.",
-                "examples": ["ChatGPT", "Claude.ai", "Langdock", "Google Gemini", "M365 Copilot"],
-                "workflowHint": "Nutze die 1-Klick-Kopierpakete (Prompt steht ganz oben) oder lade einzelne .md-Dateien hoch. Cloud-Hubs wie Langdock, ChatGPT Web, Claude.ai Web und M365 Copilot können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder, Remote MCP (Streamable HTTP/SSE) oder unseren Browser-Faktenprüfer.",
+                "summary": "Direkt im Browser (ChatGPT, Claude.ai, Google Gemini, M365 Copilot) mit 1-Klick-Kopierpaketen, .md-Download sowie Canvas / Artifacts.",
+                "examples": ["ChatGPT", "Claude.ai", "Google Gemini", "M365 Copilot"],
+                "workflowHint": "Nutze die 1-Klick-Kopierpakete (Prompt steht ganz oben) oder lade einzelne .md-Dateien hoch. Cloud-Hubs wie ChatGPT Web, Claude.ai Web, Google Gemini und M365 Copilot können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder, Remote MCP (Streamable HTTP/SSE) oder unseren Browser-Faktenprüfer.",
                 "noInstallRequired": True,
             },
             {
@@ -296,9 +296,9 @@ def main() -> None:
                 "label": "Desktop & Ordner",
                 "shortLabel": "Desktop & Ordner",
                 "badge": "Ohne Terminal",
-                "summary": "Öffne entpackte Workshop-Ordner lokal in Claude Desktop / Cowork (lokales stdio-MCP via claude_desktop_config.json möglich) — oder nutze Cloud-Hubs wie Langdock Assistants, ChatGPT/Claude Projects bzw. Gemini Gems mit Assistant Instructions & Knowledge Folder.",
-                "examples": ["Claude Desktop / Cowork", "Langdock Assistants", "ChatGPT / Claude Projects", "Gemini Gems"],
-                "workflowHint": "Ohne Git: Workshop als ZIP laden & entpacken → in Claude Desktop / Cowork Stufen-Ordner wählen (lokales stdio-MCP optional per claude_desktop_config.json). In Cloud-Hubs (Langdock Assistants, ChatGPT/Claude Projects, Gemini Gems) stattdessen Assistant Instructions + Knowledge Folder (.md) nutzen — dort startet kein lokales stdio-MCP (alternativ Remote MCP oder Browser-Faktenprüfer).",
+                "summary": "Öffne entpackte Workshop-Ordner lokal in Claude Desktop / Cowork (lokales stdio-MCP via claude_desktop_config.json möglich) — oder nutze Cloud-Hubs wie ChatGPT/Claude Projects bzw. Gemini Gems mit Custom Instructions & Knowledge Folder.",
+                "examples": ["Claude Desktop / Cowork", "ChatGPT / Claude Projects", "Gemini Gems"],
+                "workflowHint": "Ohne Git: Workshop als ZIP laden & entpacken → in Claude Desktop / Cowork Stufen-Ordner wählen (lokales stdio-MCP optional per claude_desktop_config.json). In Cloud-Hubs (ChatGPT/Claude Projects, Gemini Gems) stattdessen Custom Instructions + Knowledge Folder (.md) nutzen — dort startet kein lokales stdio-MCP (alternativ Remote MCP oder Browser-Faktenprüfer).",
                 "noInstallRequired": False,
             },
             {
@@ -324,9 +324,9 @@ def main() -> None:
         ],
         "openCodeHelp": {
             "title": "Kein eigenes KI-Abo? Kostenlos im Browser oder lokal mit OpenCode",
-            "summary": "Auch ohne bezahltes KI-Abo kannst du sofort alles mitmachen — am schnellsten über kostenlose Browser-Chats, Langdock (falls im Unternehmen aktiv) und unser eingebautes Prüflabor (oder optional im Terminal über OpenCode + OpenRouter).",
+            "summary": "Auch ohne bezahltes KI-Abo kannst du sofort alles mitmachen — am schnellsten über kostenlose Browser-Chats und unser eingebautes Prüflabor (oder optional im Terminal über OpenCode + OpenRouter).",
             "steps": [
-                "Am einfachsten im Browser: ChatGPT Free (chatgpt.com), Claude Free (claude.ai), Langdock (app.langdock.com), Gemini (gemini.google.com) oder M365 Copilot nutzen — oder unseren 68-Artikel-Faktenprüfer in Schritt 04 direkt ohne Login testen.",
+                "Am einfachsten im Browser: ChatGPT Free (chatgpt.com), Claude Free (claude.ai), Gemini (gemini.google.com) oder M365 Copilot nutzen — oder unseren 68-Artikel-Faktenprüfer in Schritt 04 direkt ohne Login testen.",
                 "Optional fürs Terminal (OpenCode + OpenRouter): Repository klonen (git clone -b main https://github.com/EtroxTaran/CCF-ai-workshop.git), OpenCode starten und mit /connect OpenRouter (inkl. Free-Tier-Modellen) verknüpfen.",
                 "Alle 68 Dateien sind 100 % öffentliche Wikipedia-Artikel ohne interne oder personenbezogene Daten.",
             ],

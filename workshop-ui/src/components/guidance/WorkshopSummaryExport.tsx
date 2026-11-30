@@ -10,7 +10,7 @@ import type { GoalId, ToolMode } from "@/types/workshop";
 
 const RULEBOOK_FORMAT_LABELS: Record<RulebookFormat, string> = {
   "agents-md": "AGENTS.md / CLI",
-  "custom-instructions": "Langdock / Projects / Gems",
+  "custom-instructions": "Projects / Gems / Custom Instructions",
   "ide-rules": "Antigravity / Cursor / Windsurf / VS Code",
 };
 

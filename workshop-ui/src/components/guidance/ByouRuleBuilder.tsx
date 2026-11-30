@@ -16,8 +16,8 @@ const FORMAT_OPTIONS: { id: RulebookFormat; label: string; hint: string }[] = [
   },
   {
     id: "custom-instructions",
-    label: "Langdock / Projects / Gems",
-    hint: "Für Langdock Assistants, ChatGPT / Claude Projects & Gemini Gems",
+    label: "Projects / Gems / Custom Instructions",
+    hint: "Für ChatGPT / Claude Projects, Gemini Gems & Custom Instructions",
   },
   {
     id: "ide-rules",

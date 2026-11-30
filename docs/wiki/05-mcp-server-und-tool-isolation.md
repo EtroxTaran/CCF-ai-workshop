@@ -47,10 +47,10 @@ Der Setup-Helfer `mcp-server/setup-client.mjs` richtet auf Wunsch alle neun Clie
 
 ## Cloud-SaaS-Hubs gegenüber lokalem `stdio`-MCP
 
-Plattformen wie **Langdock**, **ChatGPT Web**, **Claude.ai Web** und **Microsoft 365 Copilot** laufen in einer Cloud-Sandbox im Browser. Sie können technisch keinen lokalen Prozess wie `node mcp-server/server.mjs` per `stdio` auf dem Rechner der Teilnehmenden starten.
+Plattformen wie **ChatGPT Web**, **Claude.ai Web**, **Google Gemini** und **Microsoft 365 Copilot** laufen in einer Cloud-Sandbox im Browser. Sie können technisch keinen lokalen Prozess wie `node mcp-server/server.mjs` per `stdio` auf dem Rechner der Teilnehmenden starten.
 
-In diesen Werkzeugen ersetzt der Workshop den lokalen MCP-Server sauber durch drei andere Bausteine:
-1. Die 4-Säulen-Regeln landen in **Assistant Instructions**, **Custom Instructions** oder **Gems**.
+In diesen Werkzeugen ersetzt der Workshop den lokalen MCP-Server sauber durch drei andere Bausteine.
+1. Die 4-Säulen-Regeln landen in **Custom Instructions**, **Project Instructions** oder **Gems**.
 2. Die Quelldateien (`.md`) liegen im jeweiligen **Knowledge Folder** oder kommen über die kompakten Kopierpakete der Workshop-App in den Chat.
 3. Für Faktenprüfungen und `lint_vault`-Checks ohne lokalen Agenten steht in Schritt 04 der eingebaute **In-Browser-Faktenprüfer** bereit (oder, falls im Unternehmen freigeschaltet, ein Remote MCP über Streamable HTTP oder Server-Sent Events).
 

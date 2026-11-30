@@ -70,17 +70,6 @@ export function buildToolTranslationMatrix(stageFolders?: {
       verification: "Fangfrage + Output-Validator in Schritt 04",
     },
     {
-      id: "langdock-web",
-      toolName: "Langdock (EU/Frankfurt)",
-      groupLabel: "Web-Chats & Enterprise-Hubs",
-      toolMode: "web",
-      systemRole: "System-Prompt + Modellauswahl (EU/Frankfurt-Hosting im Firmen-Chat)",
-      rulesGuardrails: "Strikte Quellenbindung + „[Nicht in Quelle]“ in Chat-Regeln",
-      knowledgeContext: "Kompakt-Paket einfügen oder .md-Dateien im sicheren Chat anhängen",
-      toolsMcp: "Langdock Integrations & Remote MCP (Cloud SaaS — kein lokales stdio-MCP)",
-      verification: "Fangfrage + Output-Validator in Schritt 04",
-    },
-    {
       id: "m365-copilot",
       toolName: "M365 Copilot",
       groupLabel: "Web-Chats & Enterprise-Hubs",
@@ -136,17 +125,6 @@ export function buildToolTranslationMatrix(stageFolders?: {
       knowledgeContext: "Hochgeladene .md-Dateien im Gem-Wissensbereich",
       toolsMcp: "Canvas & Workspace-Tools (Cloud SaaS — kein lokales stdio-MCP)",
       verification: "Fangfrage + Output-Validator in Schritt 04",
-    },
-    {
-      id: "langdock-assistants",
-      toolName: "Langdock Assistants (EU/Frankfurt SaaS)",
-      groupLabel: "Desktop (lokal) & Cloud-Projects",
-      toolMode: "desktop",
-      systemRole: "Assistant Instructions + Modellauswahl (EU-Compliance)",
-      rulesGuardrails: "Verbindliche Leitplanken fest im Assistant gespeichert",
-      knowledgeContext: "Langdock Knowledge Folder mit kuratiertem .md-Korpus",
-      toolsMcp: "Langdock Actions & Remote MCP (Cloud SaaS — kein lokales stdio-MCP)",
-      verification: "Fangfrage gegen Knowledge Folder + Output-Validator",
     },
 
     // Gruppe 3: Agentic IDEs & Editoren — AGENTS.md Standard (4 Zeilen)

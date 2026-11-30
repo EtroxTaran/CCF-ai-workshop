@@ -390,7 +390,7 @@ export function StageArtifactsSheet({
                         Gesamte Wissensbasis ({vaultArticles.length} Dokumente · .md)
                       </div>
                       <div className="text-xs text-muted-foreground">
-                        Komplettdatei zum Hochladen in Claude Projects, ChatGPT oder Langdock
+                        Komplettdatei zum Hochladen in Claude Projects, ChatGPT oder Gemini Gems
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">

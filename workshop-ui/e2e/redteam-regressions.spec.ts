@@ -39,14 +39,13 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
 
     await page.goto("/#/m/context-engineering-projekt", { waitUntil: "networkidle" });
 
-    // Enterprise AI hubs appear before Consumer AI links
+    // Enterprise AI hub appears before Consumer AI links (no Langdock)
     const mainText = await page.locator("main").innerText();
-    const langdockPos = mainText.indexOf("Langdock öffnen");
+    expect(mainText).not.toContain("Langdock öffnen");
     const m365Pos = mainText.indexOf("M365 Copilot öffnen");
     const chatgptPos = mainText.indexOf("ChatGPT öffnen");
     const claudePos = mainText.indexOf("Claude.ai öffnen");
-    expect(langdockPos).toBeGreaterThan(-1);
-    expect(m365Pos).toBeGreaterThan(langdockPos);
+    expect(m365Pos).toBeGreaterThan(-1);
     expect(chatgptPos).toBeGreaterThan(m365Pos);
     expect(claudePos).toBeGreaterThan(chatgptPos);
 
@@ -550,8 +549,8 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
       await expect(page.getByText(/^1\/\d+$/).first()).toBeVisible();
     }
 
-    // Mode 4 Prompt-Battle: clearing textarea exits green badge
-    await page.getByRole("button", { name: /Showdown \/ Prompt-Battle/i }).click();
+    // Mode 4 Optional Example Comparison (Prompt-Battle): clearing textarea exits green badge
+    await page.getByRole("button", { name: /Optional: Beispiel-Vergleich/i }).click();
     const boxA = page.getByLabel("Output Tisch A · Browser (Web-Chat)");
     await expect(boxA).toBeVisible();
     await boxA.fill("");

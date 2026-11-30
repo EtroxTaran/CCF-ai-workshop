@@ -112,7 +112,7 @@ Optionen:
 Client-Hinweise:
   - Google Antigravity: --scope user -> ~/.gemini/config/mcp_config.json | --scope project -> .agents/mcp_config.json (UI: Additional Options (...) > MCP Servers)
   - Claude Desktop (Windows): erkennt automatisch MSIX/Store-Pfad (%LOCALAPPDATA%\\Packages\\Claude_*\\LocalCache\\Roaming\\Claude\\claude_desktop_config.json) und Standard-Installer (%APPDATA%\\Claude\\claude_desktop_config.json)
-  - Cloud-SaaS (Langdock, ChatGPT Web, Claude.ai Web, M365 Copilot): kein lokales stdio-MCP; nutze Knowledge Folder / Remote MCP
+  - Cloud-SaaS (ChatGPT Web, Claude.ai Web, Google Gemini, M365 Copilot): kein lokales stdio-MCP; nutze Knowledge Folder / Remote MCP
 
 Absoluter Server-Pfad:
   ${ABS_SERVER_PATH}

@@ -17,8 +17,8 @@ Wähle **1 Ziel** und **1 Werkzeug** für deinen Durchlauf:
   3. **Präsentation bauen** — Storyline-First SCQA Ghost Deck, Anti-Slop-Verbotsliste und 4-Punkte-Vorlese-Titeltest
   4. **KI im Alltag** — Data-Room-Anonymisierung, Redlining/Pushback-Check, Code/Python-Regel für CSV/Excel & `AGENTS.md`-Export
 - **Werkzeuge (`Werkzeug-Hilfe`):**
-  - **Web-Chat** (ChatGPT, Claude.ai, Langdock, M365 Copilot, Google Gemini im Browser): Arbeite mit den Download-/Kopierpaketen (`<= 7.500` Zeichen) aus der App oder lade `.md`-Dateien aus `stufe-1-chaos/docs/` bzw. `modules/context-engineering-projekt/corpus/` hoch *(Cloud-SaaS startet kein lokales `stdio`-MCP)*.
-  - **Desktop & Ordner** (Claude Desktop / Cowork, ChatGPT / Claude Projects, Gemini Gems, Langdock Assistants): Öffne den jeweiligen Ordner lokal (ohne Git einfach per 1-Klick-`.zip`-Download direkt aus der Workshop-App laden & entpacken) oder hinterlege Regeln + `.md`-Dateien im Assistant/Project/Knowledge Folder.
+  - **Web-Chat** (ChatGPT, Claude.ai, M365 Copilot, Google Gemini im Browser): Arbeite mit den Download-/Kopierpaketen (`<= 7.500` Zeichen) aus der App oder lade `.md`-Dateien aus `stufe-1-chaos/docs/` bzw. `modules/context-engineering-projekt/corpus/` hoch *(Cloud-SaaS startet kein lokales `stdio`-MCP)*.
+  - **Desktop & Ordner** (Claude Desktop / Cowork, ChatGPT / Claude Projects, Gemini Gems): Öffne den jeweiligen Ordner lokal (ohne Git einfach per 1-Klick-`.zip`-Download direkt aus der Workshop-App laden & entpacken) oder hinterlege Regeln + `.md`-Dateien im Project/Knowledge Folder.
   - **IDE & Editor** (Google Antigravity, Cursor, Windsurf, VS Code + GitHub Copilot): Lade die Übungsordner ohne Git als ZIP direkt aus der Workshop-App herunter (oder nutze das geklonte Repo), öffne den jeweiligen Übungsordner als separates Workspace-Fenster und nutze `.vscode/mcp.json` bzw. `.cursor/mcp.json` (erst ab Stufe 3).
   - **Code-Agent** (Claude Code, Codex CLI, Gemini CLI, OpenCode): Starte dein CLI-Tool direkt im jeweiligen Übungs- oder Modul-Unterordner. Hinweise zur sauberen Stufen-Isolation stehen in [docs/ISOLATION_GUIDE.md](docs/ISOLATION_GUIDE.md).
 

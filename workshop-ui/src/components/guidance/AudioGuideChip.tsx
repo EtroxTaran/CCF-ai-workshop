@@ -19,7 +19,7 @@ const AUDIO_SCRIPTS: Record<AudioGuideId, AudioGuideScriptSpec> = {
     title: "Einstieg in 20 Sekunden erklärt",
     durationLabel: "0:20",
     transcript:
-      "Wähle hier Ziel und Werkzeug: Web-Chat (ChatGPT, Claude, Langdock, Gemini, M365 Copilot — am besten im zweiten Browser-Tab), Desktop & Ordner (Claude Cowork, Projects, Gems, Langdock Assistants), IDE & Editor (Antigravity, Cursor, Windsurf, VS Code Copilot) oder CLI Code-Agent (Claude Code, Codex, Gemini CLI, OpenCode) — umschalten geht jederzeit ohne Verlust.",
+      "Wähle hier Ziel und Werkzeug: Web-Chat (ChatGPT, Claude, Gemini, M365 Copilot — am besten im zweiten Browser-Tab), Desktop & Ordner (Claude Cowork, Projects, Gems), IDE & Editor (Antigravity, Cursor, Windsurf, VS Code Copilot) oder CLI Code-Agent (Claude Code, Codex, Gemini CLI, OpenCode) — umschalten geht jederzeit ohne Verlust.",
   },
   "step-02": {
     title: "Prompt-Methoden in 20 Sekunden erklärt",
@@ -43,7 +43,7 @@ const AUDIO_SCRIPTS: Record<AudioGuideId, AudioGuideScriptSpec> = {
 
 const MODE_TRANSCRIPT_HINTS: Partial<Record<AudioGuideId, Record<ToolMode, string>>> = {
   "step-01": {
-    web: "Web-Chat-Modus: Lasse diese Seite in Tab 1 offen und starte Langdock, M365 Copilot, ChatGPT, Claude oder Gemini in Tab 2.",
+    web: "Web-Chat-Modus: Lasse diese Seite in Tab 1 offen und starte M365 Copilot, ChatGPT, Claude oder Gemini in Tab 2.",
     desktop:
       "Desktop & Ordner: Lade das reine Wissens-Paket oder öffne den entpackten Ordner lokal in Claude Cowork / Projects / Gems.",
     ide: "IDE & Editor: Öffne direkt den jeweiligen Stufen-Ordner als Workspace, damit AGENTS.md und @-Dateireferenzen sauber greifen.",

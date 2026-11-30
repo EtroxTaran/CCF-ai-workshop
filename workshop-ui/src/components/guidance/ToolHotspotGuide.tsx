@@ -35,7 +35,7 @@ function buildModeGuides(
     web: {
       webpFilename: "web-chat.webp",
       title: "Web-Chat · Klick-Anleitung in 3 Schritten",
-      subtitle: "Langdock, M365 Copilot, ChatGPT, Claude.ai oder Gemini direkt im Browser — keine Installation.",
+      subtitle: "M365 Copilot, ChatGPT, Claude.ai oder Gemini direkt im Browser — keine Installation.",
       hotspots: [
         {
           id: 1,
@@ -62,26 +62,26 @@ function buildModeGuides(
     },
     desktop: {
       webpFilename: "desktop-folder.webp",
-      title: "Desktop & Projects · Langdock Assistants, Cowork, Projects & Gems",
-      subtitle: "Entpackte Ordner lokal in Claude Cowork — oder Langdock Assistants (Knowledge Folder), ChatGPT/Claude Projects & Gemini Gems.",
+      title: "Desktop & Projects · Claude Cowork, Projects & Gems",
+      subtitle: "Entpackte Ordner lokal in Claude Cowork — oder ChatGPT/Claude Projects & Gemini Gems.",
       hotspots: [
         {
           id: 1,
           label: "Ordner wählen oder Knowledge Folder füllen",
-          detail: `In Claude Cowork den entpackten Ordner (${folders.stufe2}/) öffnen — in Langdock Assistants, Projects oder Gems die .md-Dateien in den Knowledge Folder laden.`,
+          detail: `In Claude Cowork den entpackten Ordner (${folders.stufe2}/) öffnen — in ChatGPT/Claude Projects oder Gemini Gems die .md-Dateien in den Wissensbereich laden.`,
           xPct: 20,
           yPct: 30,
         },
         {
           id: 2,
-          label: "Assistant Instructions / AGENTS.md aktivieren",
-          detail: "Claude Cowork lädt AGENTS.md direkt aus dem Ordner; in Langdock Assistants, Projects oder Gems fügst du die Leitplanken einmal in die Assistant Instructions ein.",
+          label: "Projekt-Anweisungen / AGENTS.md aktivieren",
+          detail: "Claude Cowork lädt AGENTS.md direkt aus dem Ordner; in Projects oder Gems fügst du die Leitplanken einmal in die Custom Instructions ein.",
           xPct: 55,
           yPct: 25,
         },
         {
           id: 3,
-          label: "Testfrage im Assistant-/Projekt-Chat stellen",
+          label: "Testfrage im Projekt-Chat stellen",
           detail: "Stelle Fragen 1–4 aus Schritt 03 und prüfe, ob Fangfrage 3 sauber mit [Nicht in Quelle] gestoppt wird.",
           xPct: 64,
           yPct: 72,

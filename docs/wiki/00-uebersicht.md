@@ -49,12 +49,14 @@ Wer als KI-Agent in diesem Repository arbeitet, sollte sechs Regeln beachten, be
 
 ## Arbeitspaket für Google NotebookLM
 
-Alle neun Dateien in `docs/wiki/` sind flach in einem Ordner abgelegt und bewusst ohne Verweise auf nicht mitgelieferte Code-Interna formuliert, damit sie als eigenständige Wissensquelle in Google NotebookLM funktionieren. Laden Sie alle neun `.md`-Dateien aus `docs/wiki/` gemeinsam als Quellen in ein neues Notebook hoch.
+Für zwei schlanke, direkt einsetzbare Podcast- oder Lese-Briefings ohne Technik-Ballast liegen unter `docs/notebooklm/` zwei eigene Dokumente bereit: [01-moderator-leitfaden.md](../notebooklm/01-moderator-leitfaden.md) für die 60-Minuten-Moderation im Modul L1 und [02-teilnehmer-ablauf.md](../notebooklm/02-teilnehmer-ablauf.md) aus Sicht der Teilnehmenden.
 
-Für die ersten Abfragen in NotebookLM eignen sich vier Ausgaben besonders gut:
+Wenn Sie stattdessen das gesamte technische Projekt inklusive Architektur, Modulen, MCP-Tools und CI abdecken möchten, laden Sie alle neun `.md`-Dateien aus `docs/wiki/` gemeinsam in ein NotebookLM-Projekt hoch.
+
+Für die ersten Abfragen über das Gesamt-Wiki eignen sich vier Ausgaben besonders gut:
 - **Audio-Übersicht oder Briefing-Dokument:** Fasst Didaktik, L1/L2-Beispiele und technische Architektur für neue Kolleg:innen in fünf Minuten zusammen.
 - **Mindmap oder Konzeptkarte:** Macht sichtbar, wie die 4 Ziele, 4 Werkzeuge, 3 Reifestufen, 5 MCP-Tools und 6 Qualitäts-Nachweise ineinandergreifen.
-- **Teilnehmer-FAQ:** Nutzt `01-didaktik-und-ziel-werkzeug-matrix.md`, `05-mcp-server-und-tool-isolation.md` und `08-glossar-und-begriffe.md` für Fragen zu Langdock, M365 Copilot, Zero-Install und Browser-Faktenprüfer.
+- **Teilnehmer-FAQ:** Nutzt `01-didaktik-und-ziel-werkzeug-matrix.md`, `05-mcp-server-und-tool-isolation.md` und `08-glossar-und-begriffe.md` für Fragen zu M365 Copilot, ChatGPT, Zero-Install und Browser-Faktenprüfer.
 - **Moderations-Spickzettel:** Kombiniert `02-module-und-uebungswelten.md` mit `06-moderation-und-durchfuehrung.md` zu Zeitplan, Lösungen und Störungsreaktionen.
 
 Zur Abgrenzung liegt im Ordner `stufe-3-obsidian-vault/wiki/` das Übungsmaterial mit 68 Tierwelt-Artikeln. Diese Übungsartikel gehören nicht zum Projekt-Wiki und sollten beim Hochladen nach NotebookLM getrennt bleiben, sofern Sie gezielt eine Übersicht über das Workshop-Projekt selbst erstellen wollen.

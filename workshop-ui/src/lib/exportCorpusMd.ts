@@ -55,7 +55,7 @@ export function buildStarterBundleMarkdown(
   const header = [
     `# ${moduleTitle} (${starterArticles.length} Fokus-Dokumente)`,
     "",
-    "> Ideal für den schnellen Upload in Claude.ai, ChatGPT, Langdock oder Microsoft Copilot.",
+    "> Ideal für den schnellen Upload in Claude.ai, ChatGPT, Google Gemini oder Microsoft Copilot.",
     "",
   ].join("\n");
 
@@ -94,7 +94,7 @@ export function buildCleanCorpusBundleMarkdown(opts: CleanCorpusBundleOptions): 
   const parts: string[] = [
     `# ${moduleTitle} (${vaultArticles.length} Dokumente · Reines Text-Paket)`,
     "",
-    "> 100 % script-freies Klartext-Paket (ohne .bat/.sh/.ps1 oder CLI-Befehle) für Web-Chat, Langdock, M365 Copilot & Knowledge Folders.",
+    "> 100 % script-freies Klartext-Paket (ohne .bat/.sh/.ps1 oder CLI-Befehle) für Web-Chat, M365 Copilot & Knowledge Folders.",
     "",
   ];
 
