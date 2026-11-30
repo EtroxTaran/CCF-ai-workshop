@@ -6,12 +6,26 @@ export type BeamerMode = "stage" | "demo" | "qr" | "outro";
 export type BeamerStageMode = BeamerMode | "warmup";
 export type ModuleLevel = "L1" | "L2" | "L3";
 
+export interface GoalScenarioPreset {
+  id: string;
+  label: string;
+  promptContext: string;
+}
+
+export interface GoalCustomizerConfig {
+  heading: string;
+  placeholder: string;
+  helperText: string;
+  presets: GoalScenarioPreset[];
+}
+
 export interface GoalTrackStepSpec {
   id: string;
   num: string;
   title: string;
   durationMin: number;
   instruction: string;
+  dumbModeContrast?: string;
   promptsByMode: Record<ToolMode, string>;
   toolTips: Record<ToolMode, string>;
   expectedGoodSignals: string[];
@@ -41,6 +55,7 @@ export interface GoalTrackSpec {
   steps: GoalTrackStepSpec[];
   rubric: GoalRubricItem[];
   validatorPreset: GoalId;
+  customizer?: GoalCustomizerConfig;
 }
 
 export interface CategoryTaxonomyItem {

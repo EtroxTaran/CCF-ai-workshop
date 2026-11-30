@@ -30,6 +30,7 @@ import {
 import { Virtual7Logo } from "@/components/Virtual7Logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import {
   clearPersistedBeamerState,
   createBeamerChannel,
@@ -802,76 +803,102 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5">
-          <Button
-            type="button"
-            size="sm"
-            variant={effectiveState.audioMuted ? "outline" : "accent"}
-            aria-pressed={!effectiveState.audioMuted}
-            onClick={(e) => {
-              e.currentTarget.blur();
-              sendCommand("TOGGLE_MUTE");
-            }}
-            className="gap-1 font-semibold"
+          <HintTooltip
+            side="bottom"
+            content="Schaltet den akustischen Phasen-Gong auf der Trainer-Bühne stumm oder aktiv (Tastenkürzel: M)."
           >
-            {effectiveState.audioMuted ? (
-              <VolumeX className="h-4 w-4" />
-            ) : (
-              <Volume2 className="h-4 w-4" />
-            )}
-            <span>{effectiveState.audioMuted ? "Stumm (M)" : "Gong aktiv (M)"}</span>
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              sendCommand("TEST_GONG");
-            }}
-            className="gap-1 font-semibold"
+            <Button
+              type="button"
+              size="sm"
+              variant={effectiveState.audioMuted ? "outline" : "accent"}
+              aria-pressed={!effectiveState.audioMuted}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                sendCommand("TOGGLE_MUTE");
+              }}
+              className="gap-1 font-semibold"
+            >
+              {effectiveState.audioMuted ? (
+                <VolumeX className="h-4 w-4" />
+              ) : (
+                <Volume2 className="h-4 w-4" />
+              )}
+              <span>{effectiveState.audioMuted ? "Stumm (M)" : "Gong aktiv (M)"}</span>
+            </Button>
+          </HintTooltip>
+          <HintTooltip
+            side="bottom"
+            content="Spielt den Phasen-Gong einmalig zum Lautstärke-Check auf dem verbundenen Beamer ab."
           >
-            <Volume2 className="h-4 w-4 text-brand-ink" />
-            <span>Gong testen</span>
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              sendCommand("TOGGLE_THEME");
-            }}
-            className="gap-1 font-semibold"
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                sendCommand("TEST_GONG");
+              }}
+              className="gap-1 font-semibold"
+            >
+              <Volume2 className="h-4 w-4 text-brand-ink" />
+              <span>Gong testen</span>
+            </Button>
+          </HintTooltip>
+          <HintTooltip
+            side="bottom"
+            content="Wechselt das Farbschema der Trainer-Bühne zwischen hellem Tageslicht-Modus und dunklem Raum-Modus."
           >
-            {effectiveState.darkBeamer ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            <span>{effectiveState.darkBeamer ? "Tageslicht" : "Dunkel"}</span>
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              sendCommand("RESET_SESSION");
-            }}
-            className="gap-1 font-semibold text-rose-700 hover:bg-rose-500/10 dark:text-rose-400"
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              aria-pressed={effectiveState.darkBeamer}
+              onClick={(e) => {
+                e.currentTarget.blur();
+                sendCommand("TOGGLE_THEME");
+              }}
+              className="gap-1 font-semibold"
+            >
+              {effectiveState.darkBeamer ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+              <span>{effectiveState.darkBeamer ? "Tageslicht" : "Dunkel"}</span>
+            </Button>
+          </HintTooltip>
+          <HintTooltip
+            side="bottom"
+            content="Setzt Timer, aktive Phase und Demo-Stand auf der Trainer-Bühne komplett auf Anfang zurück."
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Session neu starten</span>
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant="accent"
-            onClick={(e) => {
-              e.currentTarget.blur();
-              openBeamerStageWindow(beamerHash);
-            }}
-            className="gap-1 font-bold"
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                sendCommand("RESET_SESSION");
+              }}
+              className="gap-1 font-semibold text-rose-700 hover:bg-rose-500/10 dark:text-rose-400"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Session neu starten</span>
+            </Button>
+          </HintTooltip>
+          <HintTooltip
+            side="bottom"
+            content="Öffnet die synchronisierte Publikums-Ansicht (#/beamer) in einem eigenen Fenster für den Projektor."
           >
-            <ExternalLink className="h-4 w-4" />
-            <span>Beamer öffnen</span>
-          </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="accent"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                openBeamerStageWindow(beamerHash);
+              }}
+              className="gap-1 font-bold"
+            >
+              <ExternalLink className="h-4 w-4" />
+              <span>Beamer öffnen</span>
+            </Button>
+          </HintTooltip>
           <a
             href="#/hub"
             className="inline-flex h-8 items-center gap-1 rounded-lg border bg-card px-2.5 text-xs font-semibold hover:bg-muted"
@@ -1585,7 +1612,7 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 )}
               </div>
               <h2 className="font-display text-lg font-bold text-foreground">
-                {nextPhase ? nextPhase.title : "Peer Audit, Prompt Battle & Monday Lock-In"}
+                {nextPhase ? nextPhase.title : "Abschluss, Prompt-Vergleich & Montagmorgen-Plan"}
               </h2>
               <p className="text-sm text-muted-foreground">
                 {nextPhase

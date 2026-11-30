@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Download, FileText } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
+import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -123,7 +124,7 @@ export function StageArtifactsSheet({
           <SheetTitle>{stage.title}</SheetTitle>
           <SheetDescription>
             {isWeb ? (
-              "Kompakte Text-Pakete zum Kopieren sowie optional die zugehörigen KI-Regeln."
+              "Weg A (Standard): .md-Dateien einmal hochladen. Weg B (Fallback ohne Upload): Kompakte Text-Pakete & Regeln kopieren."
             ) : (
               <>
                 Direkter Blick in <code>{stage.folder}/</code> inklusive Kopier-Paketen mit{" "}
@@ -264,19 +265,12 @@ export function StageArtifactsSheet({
                 versehen oder lassen sich direkt als <code>.md</code>-Datei herunterladen.
               </p>
               {isWeb && (
-                <button
-                  type="button"
-                  data-testid="sheet-m365-compact-toggle"
-                  aria-pressed={m365Compact}
-                  onClick={() => setM365Compact(!m365Compact)}
-                  className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                    m365Compact
-                      ? "border-brand-lime bg-brand-lime text-brand-obsidian"
-                      : "bg-card text-foreground hover:bg-muted"
-                  }`}
-                >
-                  {m365Compact ? "✓ M365-Safe (≤ 3.800 Z.)" : "M365-Safe (≤ 3.800 Z.)"}
-                </button>
+                <M365SafeToggle
+                  active={m365Compact}
+                  onToggle={() => setM365Compact(!m365Compact)}
+                  testId="sheet-m365-compact-toggle"
+                  className="py-1"
+                />
               )}
             </div>
             <div className="space-y-2.5">

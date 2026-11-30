@@ -1,8 +1,6 @@
 import { useState } from "react";
 import {
   ArrowRight,
-  Building2,
-  Clock,
   Code2,
   Compass,
   Download,
@@ -10,13 +8,13 @@ import {
   FileText,
   FolderArchive,
   HelpCircle,
-  LayoutGrid,
+  Network,
   ShieldCheck,
-  Sparkles,
   Terminal,
   X,
 } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
+import { ObsidianKnowledgeGraph } from "@/components/ObsidianKnowledgeGraph";
 import { StageBackdrop } from "@/components/StageBackdrop";
 import { AudioGuideChip } from "@/components/guidance/AudioGuideChip";
 import { GlossaryTip } from "@/components/guidance/GlossaryTip";
@@ -32,7 +30,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { GOAL_LABELS } from "@/data/goalTracks";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import {
   buildAllArticlesMarkdown,
   buildStarterBundleMarkdown,
@@ -43,7 +41,6 @@ import type {
   CorpusSearchIndex,
   GoalId,
   GoalTrackSpec,
-  PhaseItem,
   ToolMode,
   WorkshopDataset,
 } from "@/types/workshop";
@@ -78,13 +75,6 @@ export interface Step01StartProps {
   goalTracks: GoalTrackSpec[];
   goalId: GoalId;
   toolMode: ToolMode;
-  durationPreset: "self" | number;
-  setDurationPreset: (p: "self" | number) => void;
-  durationLabel: string;
-  isSelfPaced: boolean;
-  scaledPhases: PhaseItem[];
-  ahaMinutesTotal: number;
-  praxisMinutesTotal: number;
   stageFolders: { stufe1: string; stufe2: string; stufe3: string };
   unitPlural: string;
   unitSlug: string;
@@ -97,6 +87,7 @@ export interface Step01StartProps {
   onSelectGoal: (id: GoalId) => void;
   onSelectToolMode: (m: ToolMode) => void;
   onContinueToMethods: () => void;
+  onJumpToGoalLab: () => void;
   onOpenHelp: () => void;
   ensureCorpusIndex: () => Promise<CorpusSearchIndex>;
 }
@@ -107,13 +98,6 @@ export function Step01Start({
   goalTracks,
   goalId,
   toolMode,
-  durationPreset,
-  setDurationPreset,
-  durationLabel,
-  isSelfPaced,
-  scaledPhases,
-  ahaMinutesTotal,
-  praxisMinutesTotal,
   stageFolders,
   unitPlural,
   unitSlug,
@@ -126,12 +110,13 @@ export function Step01Start({
   onSelectGoal,
   onSelectToolMode,
   onContinueToMethods,
+  onJumpToGoalLab,
   onOpenHelp,
   ensureCorpusIndex,
 }: Step01StartProps) {
-  const [matrixViewMode, setMatrixViewMode] = useState<"focus" | "all">("focus");
   const [showWebCliHelp, setShowWebCliHelp] = useState(false);
   const isL1 = data.level !== "L2" && data.level !== "L3";
+  const isLargeCorpus = data.vaultArticles.length > 20;
   const activeToolSpec = data.toolModes.find((m) => m.id === toolMode) || data.toolModes[0];
   const activeGoalTrack = goalTracks.find((g) => g.id === goalId) || goalTracks[0];
 
@@ -145,14 +130,27 @@ export function Step01Start({
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#A9C23F]/35 bg-[#A9C23F]/15 px-3 py-1 text-xs font-semibold text-[#A9C23F]">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
               <span>
-                {data.meta.level || "L1"} · {durationLabel} ·{" "}
+                {data.meta.level || "L1"} · Eigenes Tempo ·{" "}
                 <span className="whitespace-nowrap">{dataBadgeLabel}</span>
               </span>
             </div>
 
             <h1 className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl lg:text-4xl">
-              Vom ungefilterten Chat zum{" "}
-              <span className="text-[#A9C23F]">verlässlichen KI-System.</span>
+              {isL1 ? (
+                <>
+                  Tierwelt &amp; Ökosysteme:{" "}
+                  <span className="text-[#A9C23F]">
+                    Vom ungefilterten Chat zum verlässlichen KI-System.
+                  </span>
+                </>
+              ) : (
+                <>
+                  {data.meta.title}:{" "}
+                  <span className="text-[#A9C23F]">
+                    Kontext, Leitplanken &amp; Belege in der Praxis.
+                  </span>
+                </>
+              )}
             </h1>
 
             <p className="editorial-measure line-clamp-2 text-xs leading-relaxed text-[#D3DACD] sm:text-sm lg:line-clamp-none lg:text-base">
@@ -164,8 +162,8 @@ export function Step01Start({
             <div className="grid grid-cols-4 gap-1.5 pt-0.5 sm:gap-2.5 lg:pt-1">
               {[
                 {
-                  val: durationLabel,
-                  lbl: isSelfPaced ? "Eigenes Tempo" : "Zeit-Format",
+                  val: "4 Schritte",
+                  lbl: "Eigenes Tempo",
                 },
                 {
                   val: `${data.starterArticles.length}`,
@@ -201,6 +199,31 @@ export function Step01Start({
         </div>
       </section>
 
+      {/* FB-006: Crystal-clear Step 01 Orientation Box */}
+      <section
+        data-testid="step01-orientation"
+        className="space-y-2 rounded-2xl border border-brand-lime/55 bg-secondary/35 p-4"
+      >
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+          <span>Schritt 01 von 4 · Vorbereitung (hier noch kein Prompt nötig)</span>
+          <GlossaryTip id="workshop-levels" label="L1 / L2?" />
+        </div>
+        <ol className="grid gap-2 text-xs text-foreground sm:grid-cols-3">
+          <li className="rounded-xl border bg-card/85 px-3 py-2">
+            <strong className="font-mono text-brand-ink">1.</strong>{" "}
+            <strong>Ziel wählen</strong> — passt deinen Praxis-Pfad in Schritt 04 an.
+          </li>
+          <li className="rounded-xl border bg-card/85 px-3 py-2">
+            <strong className="font-mono text-brand-ink">2.</strong>{" "}
+            <strong>Werkzeug wählen</strong> — im Web-Chat einfach deinen Chat im 2. Tab öffnen.
+          </li>
+          <li className="rounded-xl border bg-card/85 px-3 py-2">
+            <strong className="font-mono text-brand-ink">3.</strong>{" "}
+            <strong>Weiter zu Schritt 02</strong> — dort startet deine erste echte Übung.
+          </li>
+        </ol>
+      </section>
+
       {/* Non-ambushing explicit Orientation Tour trigger + AudioGuide */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <AudioGuideChip
@@ -232,109 +255,8 @@ export function Step01Start({
         )}
       </div>
 
-      {/* 1-Click Quick-Switch to Finance-Praxis L2 when viewing L1, and back to L1 when viewing L2 */}
-      {isL1 ? (
-        <div
-          data-testid="l2-quick-switch"
-          className="flex flex-col justify-between gap-3 rounded-2xl border border-brand-lime/55 bg-secondary/30 p-4 sm:flex-row sm:items-center"
-        >
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="lime" className="gap-1 font-mono text-[11px]">
-                <Building2 className="h-3 w-3" />
-                <span>L2 · Finance-Praxis</span>
-              </Badge>
-              <span className="font-display text-sm font-bold text-foreground">
-                Finance-Praxis: Kernbank 2026 (L2)
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Direkt in die 12 synthetischen Projekt-, SLA-, Budget- &amp; Runbook-Dokumente
-              wechseln (SEPA, RTO/RPO, Anonymisierung &amp; Vault-Lint).
-            </p>
-          </div>
-          <a
-            href={`#/m/context-engineering-projekt?goal=${encodeURIComponent(goalId)}`}
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
-          >
-            <span>Zu Kernbank 2026 (L2)</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </a>
-        </div>
-      ) : (
-        <div
-          data-testid="l1-quick-switch"
-          className="flex flex-col justify-between gap-3 rounded-2xl border border-brand-lime/45 bg-secondary/25 p-4 sm:flex-row sm:items-center"
-        >
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className="gap-1 font-mono text-[11px]">
-                <span>L1 · Grundlagen-Modul</span>
-              </Badge>
-              <span className="font-display text-sm font-bold text-foreground">
-                Tierwelt &amp; Ökosysteme (L1)
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Zurück zum kompakten Einstiegsmodul mit 68 öffentlichen Wissensartikeln — gewähltes
-              Werkzeug und Zeit-Format bleiben erhalten.
-            </p>
-          </div>
-          <a
-            href={`#/?goal=${encodeURIComponent(goalId)}`}
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border bg-card px-3.5 text-xs font-semibold text-foreground shadow-sm hover:bg-muted"
-          >
-            <span>Zurück zu Tierwelt (L1)</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </a>
-        </div>
-      )}
-
-      {/* Live-Workshop Focus vs All 4x4 Paths Toggle + Dual-Axis Goal x Tool Matrix */}
+      {/* Dual-Axis Goal x Tool Matrix + Plain-Language Confirmation Strip + FB-017 Direct Goal Jump */}
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-2.5 text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <Sparkles className="h-3.5 w-3.5 text-brand-ink" />
-            <span className="font-semibold text-foreground">Ansicht:</span>
-            <span className="text-muted-foreground">
-              {matrixViewMode === "focus"
-                ? `Live-Fokus auf ${GOAL_LABELS[goalId]} × ${activeToolSpec.shortLabel}`
-                : "Alle 16 Ziel × Werkzeug-Kombinationen im Überblick"}
-            </span>
-          </div>
-          <div
-            role="group"
-            aria-label="Matrix-Ansicht wählen"
-            className="inline-flex rounded-lg border bg-muted p-0.5"
-          >
-            <button
-              type="button"
-              aria-pressed={matrixViewMode === "focus"}
-              onClick={() => setMatrixViewMode("focus")}
-              className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                matrixViewMode === "focus"
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Live-Workshop (Fokus)
-            </button>
-            <button
-              type="button"
-              aria-pressed={matrixViewMode === "all"}
-              onClick={() => setMatrixViewMode("all")}
-              className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-colors ${
-                matrixViewMode === "all"
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <LayoutGrid className="h-3 w-3" />
-              <span>Alle 4×4 Pfade</span>
-            </button>
-          </div>
-        </div>
-
         <GoalToolMatrixChooser
           goalTracks={goalTracks}
           selectedGoalId={goalId}
@@ -346,10 +268,10 @@ export function Step01Start({
           moduleTitle={data.meta.title}
         />
 
-        {matrixViewMode === "focus" ? (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/40 bg-secondary/25 px-4 py-2.5 text-xs">
+        <div className="space-y-2.5 rounded-2xl border border-brand-lime/45 bg-secondary/25 px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="min-w-0">
-              <strong className="text-foreground">Aktiver Fokus-Pfad: </strong>
+              <strong className="text-foreground">Deine aktuelle Auswahl: </strong>
               <span className="text-muted-foreground">
                 {activeGoalTrack.shortLabel} ({activeGoalTrack.badge}) mit{" "}
                 <strong className="text-foreground">{activeToolSpec.label}</strong> —{" "}
@@ -360,47 +282,27 @@ export function Step01Start({
               {activeGoalTrack.steps.length} Schritte in Schritt 04
             </Badge>
           </div>
-        ) : (
-          <div className="overflow-x-auto rounded-2xl border bg-card p-4 text-xs">
-            <div className="mb-2.5 font-display text-sm font-bold text-foreground">
-              Alle 4 × 4 Ziel-Werkzeug-Pfade (1 Klick zum Auswählen)
-            </div>
-            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-              {goalTracks.map((g) => (
-                <div key={g.id} className="space-y-1.5 rounded-xl border bg-muted/20 p-3">
-                  <div className="font-display text-xs font-bold text-foreground">
-                    {g.shortLabel}
-                  </div>
-                  <div className="space-y-1">
-                    {data.toolModes.map((tm) => {
-                      const isCurrent = g.id === goalId && tm.id === toolMode;
-                      return (
-                        <button
-                          key={`${g.id}-${tm.id}`}
-                          type="button"
-                          onClick={() => {
-                            onSelectGoal(g.id);
-                            onSelectToolMode(tm.id);
-                          }}
-                          className={`flex w-full items-center justify-between rounded-lg border px-2 py-1 text-left text-[11px] transition-colors ${
-                            isCurrent
-                              ? "border-brand-lime bg-secondary/70 font-semibold text-foreground"
-                              : "bg-card text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          <span>{tm.shortLabel}</span>
-                          <span className="font-mono text-[10px] text-brand-ink">
-                            {isCurrent ? "Aktiv" : "Wählen"}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-brand-lime/25 pt-2.5">
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Erst 2 kurze Grundlagen-Übungen (Schritt 02 &amp; 03) — danach startet dein
+              Praxis-Pfad „<strong className="text-foreground">{activeGoalTrack.shortLabel}</strong>
+              “ in Schritt 04.
+            </p>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="btn-jump-goal-lab"
+              onClick={onJumpToGoalLab}
+              className="shrink-0 text-xs"
+            >
+              <span>
+                Grundlagen schon bekannt? Direkt zu „{activeGoalTrack.shortLabel}“ (Schritt 04)
+              </span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
           </div>
-        )}
+        </div>
       </div>
 
       {/* Compact Before/After Animatic on mobile/tablet (<lg) below Matrix so Matrix stays near fold */}
@@ -420,98 +322,86 @@ export function Step01Start({
         </Accordion>
       </div>
 
-      {/* Visibly Surfaced Zeit-Format Preset Selector + Scaled Schedule */}
-      <section className="space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-            <Clock className="h-3.5 w-3.5" />
-            <span>Zeit-Format wählen</span>
-          </div>
-          <span className="text-xs text-muted-foreground">
-            {isSelfPaced
-              ? "Eigenes Tempo (alle Schritte ohne Zeitdruck)"
-              : `${durationLabel} · ${ahaMinutesTotal} Min. Aha-Kern + ${praxisMinutesTotal} Min. Ziel-Labor`}
-          </span>
-        </div>
-
-        <div
-          role="group"
-          aria-label="Zeit-Format"
-          data-testid="duration-preset-bar"
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          {([...(data.durationPresets || [30, 45, 60, 90]), "self"] as const).map((preset) => {
-            const active = preset === durationPreset;
-            const label = preset === "self" ? "Selbstlernen" : `${preset} Min.`;
-            return (
-              <button
-                key={String(preset)}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setDurationPreset(preset)}
-                className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? "border-brand-lime bg-secondary/70 font-semibold text-foreground shadow-sm"
-                    : "bg-muted/40 text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-
-        <Accordion type="single" collapsible className="border-t pt-2">
-          <AccordionItem value="schedule" className="border-none">
-            <AccordionTrigger className="py-1.5 font-display text-xs font-semibold text-foreground">
-              Ablaufplan ansehen ({scaledPhases.length} Phasen · {durationLabel})
-            </AccordionTrigger>
-            <AccordionContent className="pt-2">
-              <div className="divide-y">
-                {scaledPhases.map((p) => (
-                  <div
-                    key={p.id}
-                    className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:justify-between"
-                  >
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-3">
-                        {!isSelfPaced && (
-                          <span className="num-tabular font-mono text-xs font-semibold text-brand-ink">
-                            {p.timeRange}
-                          </span>
-                        )}
-                        <span className="text-sm font-semibold">
-                          {p.number}. {p.title}
-                        </span>
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {p.modeCues[toolMode] || p.modeCues.agent}
-                      </div>
-                    </div>
-                    <Badge variant="outline" className="w-fit shrink-0 text-[11px]">
-                      {p.durationMin} Min.
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
-      </section>
-
-      {/* Mode-Specific Quick Start */}
+      {/* Mode-Specific Quick Start: Open Numbered 1-2-3 Workflows */}
       {toolMode === "web" && (
-        <section className="space-y-3 rounded-2xl border border-brand-lime/40 bg-secondary/25 p-4 sm:p-5">
-          <div className="space-y-0.5">
-            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-              Schritt 1b · Kostenlosen KI-Chat im 2. Browser-Tab öffnen
+        <section className="space-y-4 rounded-2xl border border-brand-lime/40 bg-secondary/25 p-4 sm:p-5">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+              <FileText className="h-3.5 w-3.5" />
+              <span>Weg A (Standard im Web-Chat) · 1 → 2 → 3</span>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Lasse diese Workshop-Seite offen und öffne genau einen Chat im zweiten Tab
-              (kostenloser Account genügt):
-            </p>
+            <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+              <li>
+                Lasse diese Workshop-Seite im <strong className="text-foreground">1. Tab</strong>{" "}
+                offen und öffne genau einen Chat unten im{" "}
+                <strong className="text-foreground">2. Browser-Tab</strong> (kostenloser Account
+                genügt).
+              </li>
+              <li>
+                Lade einmal die <strong className="text-foreground">.md-Wissensdatei</strong>{" "}
+                herunter und hänge sie im Web-Chat über <strong>„+“</strong> / Büroklammer (📎) an.
+                Ab Schritt 02 kopierst du dann immer nur noch den klaren, reinen Prompt!
+              </li>
+              <li>
+                Klicke anschließend auf{" "}
+                <strong className="text-foreground">„Weiter: Prompt-Methoden“</strong> — hier in
+                Schritt 01 brauchst du noch keinen Prompt.
+              </li>
+            </ol>
           </div>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card/85 p-3">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              data-testid="download-clean-corpus-btn"
+              onClick={async () => {
+                const idx = await ensureCorpusIndex();
+                downloadCorpusBundle({
+                  vaultArticles: data.vaultArticles,
+                  corpusIndex: idx,
+                  moduleTitle: data.meta.title,
+                  indexMd: data.stages[2]?.indexMd,
+                  chatRulesTemplate: data.chatRulesTemplate,
+                  filename: `alle-${data.vaultArticles.length}-${unitSlug}-wissensbasis.md`,
+                });
+              }}
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>
+                {isLargeCorpus
+                  ? `Alle ${data.vaultArticles.length} Artikel laden (~205 KB .md)`
+                  : `Alle ${data.vaultArticles.length} Projekt-Dokumente laden (~35 KB .md)`}
+              </span>
+            </Button>
+            {isLargeCorpus && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="download-compact-corpus-btn"
+                onClick={() =>
+                  downloadMarkdownFile(
+                    `kompakt-paket-${data.starterArticles.length}-${unitSlug}.md`,
+                    buildStarterBundleMarkdown(data.starterArticles, data.meta.title),
+                    `Kompakt-Paket (${data.starterArticles.length} ${unitPlural}, .md) heruntergeladen — ideal für M365 Copilot!`
+                  )
+                }
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>
+                  Kompakt-Paket ({data.starterArticles.length} Artikel · ideal für M365 Copilot)
+                </span>
+              </Button>
+            )}
+            <Button type="button" size="sm" variant="outline" onClick={onOpenHelp}>
+              <HelpCircle className="h-3.5 w-3.5" />
+              <span>Begriffe &amp; FAQ</span>
+            </Button>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {WEB_CHAT_LINKS.map((chat) => (
               <a
                 key={chat.name}
@@ -528,34 +418,83 @@ export function Step01Start({
               </a>
             ))}
           </div>
+
+          <Accordion type="single" collapsible className="rounded-xl border bg-card px-4">
+            <AccordionItem value="md-background" className="border-none">
+              <AccordionTrigger className="py-2.5 text-xs font-semibold text-foreground">
+                Weg B (Fallback ohne Datei-Upload) &amp; Hintergrund: Was ist eine .md-Datei?
+              </AccordionTrigger>
+              <AccordionContent className="space-y-3 pb-3 text-xs leading-relaxed text-muted-foreground">
+                <p>
+                  <strong className="text-foreground">
+                    Weg B (Fallback ohne Datei-Upload, z. B. manche Firmen-Chats):
+                  </strong>{" "}
+                  Wenn dein Browser-Chat keine Dateien hochladen darf, findest du ab Schritt 02
+                  direkt neben jedem <strong>„Prompt kopieren“</strong>-Button den Zweit-Button{" "}
+                  <strong className="text-foreground">„Ohne Upload: Kompakt-Paket“</strong> —
+                  damit kopierst du Prompt und kompakte Quelltexte in einem Rutsch.
+                </p>
+                <p>
+                  <code>.md</code> steht für <strong className="text-foreground">Markdown</strong>{" "}
+                  — ganz normaler Text mit <code>#</code>-Überschriften. Du musst die Datei auf
+                  deinem PC <strong className="text-foreground">nicht öffnen</strong>: Klicke in
+                  ChatGPT, Claude, Gemini oder Copilot auf <strong>„+“</strong> / Büroklammer (📎)
+                  und lade sie direkt hoch.
+                </p>
+                <p className="text-[11px]">
+                  <strong className="text-foreground">Hinweis für Firmen-Chats:</strong> M365
+                  Copilot begrenzt direkte Chat-Eingaben oft auf ca. <strong>4.000 Zeichen</strong>{" "}
+                  (nutze bei Weg B unseren <strong>M365-Safe ≤ 3.800 Z.</strong>-Modus in Schritt
+                  02–04) und Datei-Uploads je nach Kontext auf ca. <strong>30.000 Zeichen</strong>.
+                  ChatGPT zitiert bei einer einzigen großen Sammeldatei oft nur den Dateinamen —
+                  hier helfen Fokus-Pakete oder getrennte <code>=== slug.md ===</code>-Köpfe. Das
+                  reine Wissens-Paket enthält keinerlei <code>.bat</code>/<code>.sh</code>-Skripte.
+                </p>
+                <AudioGuideChip
+                  clipId="what-is-markdown"
+                  moduleId={moduleId}
+                  audioGuides={data.audioGuides}
+                  toolMode={toolMode}
+                />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </section>
       )}
 
       {toolMode === "desktop" && (
         <section className="space-y-3 rounded-2xl border border-brand-lime/40 bg-secondary/25 p-4 sm:p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-                <span>Ohne Terminal starten · Ordner, Projects &amp; Gems</span>
+                <span>Desktop &amp; Ordner vorbereiten · 1 → 2 → 3</span>
                 <GlossaryTip id="git-zip" label="Git vs. ZIP?" />
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                <strong className="text-foreground">Claude Cowork:</strong> ZIP herunterladen,
-                entpacken (Windows: Rechtsklick → „Alle extrahieren…“) und danach z. B.{" "}
-                <code>{stageFolders.stufe2}/</code> als Ordner öffnen.{" "}
-                <strong className="text-foreground">
-                  ChatGPT &amp; Claude Projects / Gemini Gems:
-                </strong>{" "}
-                Lade „Alle {data.vaultArticles.length} {unitPlural} (.md)“ in den Knowledge Folder
-                hoch — die passenden Regeln zum Kopieren folgen in Schritt 02 und 03.
-              </p>
+              <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+                <li>
+                  <strong className="text-foreground">Weg A (Claude Cowork / lokaler Ordner):</strong>{" "}
+                  „Alle Ordner (.zip)“ laden, entpacken (Windows: Rechtsklick → „Alle
+                  extrahieren…“) und z. B. <code>{stageFolders.stufe2}/</code> als Ordner öffnen.
+                </li>
+                <li>
+                  <strong className="text-foreground">
+                    Weg B (ChatGPT / Claude Projects oder Gemini Gems):
+                  </strong>{" "}
+                  „Alle {data.vaultArticles.length} {unitPlural} (.md)“ laden und in den Knowledge
+                  Folder hochladen.
+                </li>
+                <li>
+                  Weiter zu <strong className="text-foreground">Schritt 02 &amp; 03</strong> — dort
+                  kopierst du bei Bedarf die passenden Projekt-Regeln und startest die Testfragen.
+                </li>
+              </ol>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <a
                 href={data.meta.zipUrl || REPO_ZIP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground shadow-sm hover:opacity-90"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border bg-secondary px-3 text-xs font-semibold text-secondary-foreground shadow-sm hover:bg-secondary/80"
               >
                 <FolderArchive className="h-3.5 w-3.5" />
                 <span>Alle Ordner (.zip)</span>
@@ -585,44 +524,43 @@ export function Step01Start({
 
       {toolMode === "ide" && (
         <section className="space-y-3 rounded-2xl border border-brand-lime/40 bg-secondary/25 p-4 sm:p-5">
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
               <Code2 className="h-3.5 w-3.5" />
-              <span>
-                IDE &amp; Editor · Google Antigravity / Cursor / Windsurf / VS Code Copilot
-              </span>
+              <span>IDE &amp; Editor vorbereiten · 1 → 2 → 3</span>
+              <GlossaryTip id="workspace-rules-skills" label="Workspace-Regeln?" />
             </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              {stageFolders.stufe2 === stageFolders.stufe3 ? (
-                <>
-                  Öffne direkt den Modul-Ordner <code>{stageFolders.stufe2}/</code> als eigenes
-                  Workspace-Fenster,
-                </>
-              ) : (
-                <>
-                  Öffne immer einen einzelnen Stufen-Ordner (z. B.{" "}
-                  <code>{stageFolders.stufe2}/</code> oder <code>{stageFolders.stufe3}/</code>)
-                  direkt als Workspace-Fenster,
-                </>
-              )}{" "}
-              damit lokale <code>AGENTS.md</code>, <code>.agents/skills/</code> und lokale
-              MCP-Konfigs sauber isoliert greifen. Im Chat referenzierst du Dateien gezielt (
-              <code>@</code> in Antigravity/Cursor/Windsurf, <code>#file:</code> in VS Code
-              Copilot).
-            </p>
+            <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+              <li>
+                Repository klonen oder als ZIP entpacken (über „Hilfe → Schnellstart &amp; .md“).
+              </li>
+              <li>
+                {stageFolders.stufe2 === stageFolders.stufe3 ? (
+                  <>
+                    Öffne direkt den Modul-Ordner <code>{stageFolders.stufe2}/</code> als eigenes
+                    Workspace-Fenster,
+                  </>
+                ) : (
+                  <>
+                    Öffne immer einen einzelnen Stufen-Ordner (z. B.{" "}
+                    <code>{stageFolders.stufe2}/</code> oder <code>{stageFolders.stufe3}/</code>)
+                    direkt als Workspace-Fenster,
+                  </>
+                )}{" "}
+                damit lokale <code>AGENTS.md</code>, <code>.agents/skills/</code> und MCP sauber
+                isoliert greifen.
+              </li>
+              <li>
+                Weiter zu <strong className="text-foreground">Schritt 02</strong> — im Editor-Chat
+                referenzierst du Dateien gezielt per <code>@</code> (Antigravity/Cursor/Windsurf)
+                bzw. <code>#file:</code> (VS Code Copilot).
+              </li>
+            </ol>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card/80 px-3 py-2">
-            <div className="min-w-0 space-y-0.5 text-xs">
-              <div>
-                <code className="font-mono font-semibold text-foreground">
-                  code {stageFolders.stufe3}
-                </code>
-              </div>
-              <p className="text-[11px] text-muted-foreground">
-                Voraussetzung: Repository geklont oder als ZIP entpackt (über „Alle Ordner
-                (.zip)“ bzw. Hilfe → Schnellstart).
-              </p>
-            </div>
+            <code className="font-mono text-xs font-semibold text-foreground">
+              code {stageFolders.stufe3}
+            </code>
             <CopyButton
               text={`code ${stageFolders.stufe3}`}
               label="code-Befehl kopieren"
@@ -634,22 +572,34 @@ export function Step01Start({
 
       {toolMode === "agent" && (
         <section className="space-y-3 rounded-2xl border border-brand-lime/40 bg-secondary/25 p-4 sm:p-5">
-          <div className="min-w-0 space-y-1">
+          <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
               <Terminal className="h-3.5 w-3.5" />
-              <span>Code-Agent · Claude Code / Codex CLI / Gemini CLI / OpenCode</span>
+              <span>Code-Agent im Terminal vorbereiten · 1 → 2 → 3</span>
+              <GlossaryTip id="workspace-rules-skills" label="AGENTS.md & Skills?" />
+              <GlossaryTip id="opencode" label="OpenCode?" />
             </div>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Klone das Repository, wechsle direkt in <code>{stageFolders.stufe3}/</code>
-              {stageFolders.stufe2 !== stageFolders.stufe3 && (
-                <>
-                  {" "}
-                  (bzw. für Stufe 2 in <code>{stageFolders.stufe2}/</code>)
-                </>
-              )}{" "}
-              und prüfe bei Bedarf die lokalen MCP-Tools (<code>search_vault</code>,{" "}
-              <code>verify_claim</code>).
-            </p>
+            <ol className="list-decimal space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">
+              <li>
+                Klone das Repository und wechsle direkt in <code>{stageFolders.stufe3}/</code>
+                {stageFolders.stufe2 !== stageFolders.stufe3 && (
+                  <>
+                    {" "}
+                    (bzw. für Stufe 2 ohne MCP in <code>{stageFolders.stufe2}/</code>)
+                  </>
+                )}
+                .
+              </li>
+              <li>
+                Starte deinen CLI-Agenten (z. B. <code>claude</code>, <code>codex</code>,{" "}
+                <code>gemini</code> oder kostenlos per <code>opencode</code> + OpenRouter).
+              </li>
+              <li>
+                Weiter zu <strong className="text-foreground">Schritt 02 &amp; 03</strong> —
+                prüfe im Terminal die geladenen Regeln sowie in Stufe 3 die MCP-Tools{" "}
+                <code>search_vault</code> und <code>verify_claim</code>.
+              </li>
+            </ol>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card/80 px-3 py-2">
             <code className="wrap-safe font-mono text-xs text-foreground">
@@ -661,37 +611,48 @@ export function Step01Start({
               variant="outline"
             />
           </div>
-          <p className="text-[11px] text-muted-foreground">
-            MCP-Tipp: Im Root oder in <code>{stageFolders.stufe3}/</code> sind{" "}
-            <code>.mcp.json</code>, <code>opencode.json</code>, <code>.gemini/settings.json</code>{" "}
-            und <code>.codex/config.toml</code> bereits vorkonfiguriert (global via{" "}
-            <code>{data.mcpConfigs.setupCommand}</code>).
-          </p>
+          <Accordion type="single" collapsible className="rounded-xl border bg-card px-4">
+            <AccordionItem value="mcp-tip" className="border-none">
+              <AccordionTrigger className="py-2.5 text-xs font-semibold text-foreground">
+                Hintergrund: Vorkonfigurierte MCP-Dateien &amp; globales Setup
+              </AccordionTrigger>
+              <AccordionContent className="space-y-2 pb-3 text-xs leading-relaxed text-muted-foreground">
+                <p>
+                  Im Root oder in <code>{stageFolders.stufe3}/</code> sind <code>.mcp.json</code>,{" "}
+                  <code>opencode.json</code>, <code>.gemini/settings.json</code> und{" "}
+                  <code>.codex/config.toml</code> bereits vorkonfiguriert.
+                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 p-2.5">
+                  <code className="wrap-safe font-mono text-[11px] text-foreground">
+                    {data.mcpConfigs.setupCommand}
+                  </code>
+                  <CopyButton text={data.mcpConfigs.setupCommand} label="MCP-Setup kopieren" />
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </section>
       )}
 
-      {toolMode !== "agent" && toolMode !== "ide" && (
+      {/* Desktop .md Download + Expandable Background Accordion (Web already has Weg A .md downloads above) */}
+      {toolMode === "desktop" && (
         <section className="space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="min-w-0 space-y-1">
+            <div className="min-w-0 space-y-0.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
                 <FileText className="h-3.5 w-3.5" />
-                <span>Was ist eigentlich eine .md-Datei?</span>
+                <span>Wissensdateien direkt als .md laden (Projects / Gems)</span>
               </div>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                <code>.md</code> steht für <strong className="text-foreground">Markdown</strong> —
-                ganz normaler Text mit <code>#</code>-Überschriften. Du musst die Datei auf deinem
-                PC <strong className="text-foreground">nicht öffnen</strong>: Klicke in ChatGPT,
-                Claude, Gemini oder Copilot auf <strong>„+“</strong> / Büroklammer (📎) und lade
-                sie direkt hoch — oder nutze einfach unsere{" "}
-                <strong className="text-foreground">„Kompakt-Paket kopieren“</strong>-Buttons.
+              <p className="text-xs text-muted-foreground">
+                Lade die fertigen Markdown-Pakete direkt in den Knowledge Folder deiner Desktop-
+                oder Projekt-App.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 type="button"
                 size="sm"
-                variant="default"
+                variant="outline"
                 onClick={() =>
                   downloadMarkdownFile(
                     `fokus-korpus-${data.starterArticles.length}-${unitSlug}.md`,
@@ -730,38 +691,85 @@ export function Step01Start({
               </Button>
             </div>
           </div>
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            <strong>Hinweis für Firmen-Chats:</strong> M365 Copilot begrenzt direkte Chat-Eingaben
-            oft auf ca. <strong>4.000 Zeichen</strong> (nutze dafür unseren{" "}
-            <strong>M365-Safe ≤ 3.800 Z.</strong>-Modus in Schritt 02–04) und Datei-Uploads je nach
-            Kontext auf ca. <strong>30.000 Zeichen</strong>. ChatGPT zitiert bei einer einzigen
-            großen Sammeldatei oft nur den Dateinamen — hier helfen Fokus-Pakete oder getrennte{" "}
-            <code>=== slug.md ===</code>-Köpfe. Das reine Wissens-Paket enthält keinerlei{" "}
-            <code>.bat</code>/<code>.sh</code>-Skripte.
-          </p>
-          <AudioGuideChip
-            clipId="what-is-markdown"
-            moduleId={moduleId}
-            audioGuides={data.audioGuides}
-            toolMode={toolMode}
-          />
+
+          <Accordion type="single" collapsible className="border-t pt-1">
+            <AccordionItem value="md-background" className="border-none">
+              <AccordionTrigger className="py-2 text-xs font-semibold text-foreground">
+                Hintergrund: Was ist eine .md-Datei? &amp; Hinweise für Firmen-Chats
+              </AccordionTrigger>
+              <AccordionContent className="space-y-3 pb-1 text-xs leading-relaxed text-muted-foreground">
+                <p>
+                  <code>.md</code> steht für <strong className="text-foreground">Markdown</strong>{" "}
+                  — ganz normaler Text mit <code>#</code>-Überschriften. Du musst die Datei auf
+                  deinem PC <strong className="text-foreground">nicht öffnen</strong>: Lade sie
+                  einfach in den Knowledge Folder oder per <strong>„+“</strong> / Büroklammer (📎)
+                  in deinen Chat hoch.
+                </p>
+                <AudioGuideChip
+                  clipId="what-is-markdown"
+                  moduleId={moduleId}
+                  audioGuides={data.audioGuides}
+                  toolMode={toolMode}
+                />
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
         </section>
+      )}
+
+      {/* FB-026: Expandable MD-Wiki & Knowledge Graph Preview for every module */}
+      {data.vaultArticles.length > 0 && (
+        <Accordion
+          type="single"
+          collapsible
+          data-testid="step1-wiki-preview"
+          className="rounded-2xl border border-brand-lime/40 bg-card px-4 sm:px-5"
+        >
+          <AccordionItem value="wiki-preview" className="border-none">
+            <AccordionTrigger className="py-3.5 text-left hover:no-underline">
+              <div className="space-y-0.5 pr-3">
+                <div className="flex flex-wrap items-center gap-2 font-display text-sm font-bold text-foreground">
+                  <Network className="h-4 w-4 shrink-0 text-brand-ink" />
+                  <span>Deine Datenbasis auf einen Blick (MD-Wiki &amp; Wissens-Graph)</span>
+                  <Badge variant="lime" className="text-[10px]">
+                    {data.vaultArticles.length} {unitPlural}
+                  </Badge>
+                </div>
+                <p className="text-xs font-normal text-muted-foreground">
+                  Schau dir in 5 Sekunden an, welche Themen und Verknüpfungen in deiner{" "}
+                  <code>.md</code>-Datei stecken — ohne rohes Markdown durchlesen zu müssen.
+                </p>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="pb-4 pt-1">
+              <ObsidianKnowledgeGraph
+                articles={data.vaultArticles}
+                vaultIndexMarkdown={data.stages[2]?.indexMd}
+                taxonomy={data.taxonomy}
+                unitLabel={unitPlural}
+              />
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       )}
 
       {toolMode === "web" && !showWebCliHelp && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-card px-4 py-3 text-xs">
           <span className="text-muted-foreground">
-            Kein eigenes KI-Abo? Alle 4 Web-Chat-Hubs oben bieten kostenlose Einstiege — und der
-            Faktenprüfer in Schritt 04 läuft komplett lokal im Browser.
+            Kein eigenes KI-Abo? Alle 4 Web-Chat-Links im Abschnitt „Web-Chat vorbereiten“ bieten
+            kostenlose Einstiege — und der Faktenprüfer in Schritt 04 läuft komplett lokal im
+            Browser.
           </span>
-          <button
-            type="button"
-            data-testid="web-dev-toggle"
-            onClick={() => setShowWebCliHelp(true)}
-            className="shrink-0 rounded-lg border bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted"
-          >
-            Entwickler- &amp; CLI-Optionen (OpenCode/Git/MCP) anzeigen
-          </button>
+          <HintTooltip content="Nur für Entwickler mit Terminal/Git gedacht. Wenn du im Web-Chat (ChatGPT, Claude, Gemini, Copilot) arbeitest, brauchst du diesen Bereich nicht.">
+            <button
+              type="button"
+              data-testid="web-dev-toggle"
+              onClick={() => setShowWebCliHelp(true)}
+              className="shrink-0 rounded-lg border bg-muted/40 px-2.5 py-1 text-[11px] font-medium text-foreground hover:bg-muted"
+            >
+              Entwickler- &amp; CLI-Optionen (OpenCode/Git/MCP) anzeigen
+            </button>
+          </HintTooltip>
         </div>
       )}
 

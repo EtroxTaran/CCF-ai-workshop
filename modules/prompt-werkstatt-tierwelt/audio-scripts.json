@@ -2,20 +2,20 @@
   "what-is-markdown": {
     "title": "Was ist eigentlich eine .md-Datei?",
     "durationLabel": "0:22",
-    "tts": "Kurz erklärt: Punkt M D steht für Markdown. Das ist einfach eine ganz normale, leicht lesbare Textdatei mit Überschriften. Du musst sie am PC gar nicht selbst öffnen. Lade sie entweder über das Plus- oder Büroklammer-Symbol direkt in Claude oder ChatGPT hoch — oder klicke einfach auf unseren Button Paket kopieren, dann ist alles fertig in deiner Zwischenablage.",
-    "transcript": "„.md“ steht für Markdown — eine ganz normale, schlichte Textdatei (wie .txt) mit einfachen #-Überschriften. Du musst sie am PC gar nicht öffnen: Lade sie entweder über „+“ oder die Büroklammer (📎) direkt in Claude oder ChatGPT hoch — oder klicke auf unseren Button „Kompakt-Paket kopieren“, dann liegt schon alles fertig in deiner Zwischenablage."
+    "tts": "Kurz erklärt: Punkt M D steht für Markdown. Das ist einfach eine ganz normale, leicht lesbare Textdatei mit Überschriften. Du musst sie am PC gar nicht selbst öffnen. Als Weg A lädst du sie einmal über das Plus- oder Büroklammer-Symbol direkt in deinen Web-Chat hoch und kopierst ab Schritt zwei nur noch den reinen Prompt. Falls dein Firmen-Chat keine Uploads erlaubt, nutzt du als Weg B das Kompakt-Paket.",
+    "transcript": "„.md“ steht für Markdown — eine ganz normale, schlichte Textdatei (wie .txt) mit einfachen #-Überschriften. Du musst sie am PC gar nicht öffnen: Als Weg A (Standard) lädst du sie einmal über „+“ / 📎 im Web-Chat hoch und kopierst ab Schritt 02 nur noch den reinen Prompt. Weg B (Fallback ohne Upload): „Ohne Upload: Kompakt-Paket“."
   },
   "step-01": {
     "title": "Einstieg in 20 Sekunden erklärt",
     "durationLabel": "0:20",
-    "tts": "Willkommen bei Schritt eins! Öffne am besten jetzt schon ChatGPT, Claude, Gemini oder M365 Copilot. Hier oben wählst du nur dein Ziel und genau ein Werkzeug aus: Web-Chat im Browser, Desktop und Ordner mit lokalen Dateien oder Projects, IDE und Editor wie Antigravity, Cursor, Windsurf oder VS Code, oder den Code-Agent im Terminal. Umschalten geht jederzeit ohne Verlust.",
-    "transcript": "Öffne am besten jetzt schon ChatGPT, Claude, Gemini oder M365 Copilot. Hier oben wählst du dein Ziel und genau ein Werkzeug aus: Web-Chat (Browser), Desktop & Ordner (Ordner/Projects/Gems), IDE & Editor (Antigravity, Cursor, Windsurf, VS Code) oder Code-Agent (Terminal) — umschalten geht jederzeit ohne Verlust."
+    "tts": "Willkommen bei Schritt eins! Wähle dein Ziel und dein Werkzeug. Im Web-Chat lädst du als Weg A einmal die Markdown-Wissensdatei herunter und hängst sie per Plus oder Büroklammer an — ab Schritt zwei kopierst du dann immer nur noch den reinen Prompt. Umschalten geht jederzeit ohne Verlust.",
+    "transcript": "Wähle dein Ziel und Werkzeug: Im Web-Chat (Weg A · Standard) lädst du einmal die .md-Wissensdatei herunter und hängst sie per „+“ / 📎 an — ab Schritt 02 kopierst du dann nur noch den reinen Prompt. Weg B (Fallback ohne Upload): Kompakt-Paket."
   },
   "step-02": {
     "title": "Prompt-Methoden in 20 Sekunden erklärt",
     "durationLabel": "0:20",
-    "tts": "In Schritt zwei vergleichen wir verschiedene Arten zu fragen. Oben drückst du einmal auf Kompakt-Paket kopieren und fügst alles direkt in einen neuen Chat ein. Sieh selbst, wie eine klare Struktur wie CO-STAR sofort saubere Listen mit Dateiquellen erzeugt — statt nur vagem Fließtext.",
-    "transcript": "Klicke zuerst auf „Kompakt-Paket kopieren“ — unsere App packt deine Frage automatisch ganz nach oben und die passenden Quelltexte direkt darunter. Vergleiche in deinem Chat, wie viel sauberer eine klare Struktur (CO-STAR) gegenüber einem einzelnen Satz antwortet."
+    "tts": "In Schritt zwei vergleichen wir verschiedene Arten zu fragen. Klicke auf Prompt kopieren und füge den reinen Prompt in deinen Chat mit hochgeladener Markdown-Datei ein. Falls kein Upload möglich ist, nutze daneben das Kompakt-Paket. Sieh selbst, wie eine klare Struktur wie CO-STAR sofort saubere Listen mit Dateiquellen erzeugt.",
+    "transcript": "Weg A (Standard): Klicke auf „Prompt kopieren“ und füge den reinen Prompt in deinen Chat mit angehängter .md-Datei ein. Weg B (Fallback ohne Upload): Nutze „Ohne Upload: Kompakt-Paket“. Vergleiche, wie viel sauberer CO-STAR gegenüber Zero-Shot antwortet."
   },
   "step-03": {
     "title": "Das 3-Stufen-Experiment in 25 Sekunden",
@@ -27,6 +27,6 @@
     "title": "Ziel-Labor, Output-Validator & Playbook in 25 Sekunden",
     "durationLabel": "0:25",
     "tts": "Schritt vier ist dein dreißigminütiges Ziel-Labor! Wähle genau eines der vier Ziele: Besseres Prompting, Anwendung bauen, Präsentationen bauen oder KI im Arbeitsalltag. Arbeite deinen Dreischritt-Fahrplan durch, prüfe das fertige Ergebnis im Output-Validator auf echte Quellen und Lücken, und exportiere dein persönliches Montagmorgen-Playbook samt Regelwerk.",
-    "transcript": "Wähle dein konkretes Ziel aus den 4 Tracks: Besseres Prompting, Anwendung bauen, Präsentationen bauen oder KI im Arbeitsalltag. Prüfe dein fertiges KI-Ergebnis anschließend im Output-Validator auf echte Quellenbelege und „[Nicht in Quelle]“, hake die Ziel-Rubrik ab und exportiere dein Montagmorgen-Playbook (inkl. 4-Säulen-Regelwerk & Takeaway-Kit)."
+    "transcript": "Wähle dein konkretes Ziel aus den 4 Tracks: Besser Prompten, App bauen, Präsentation bauen oder KI im Alltag. Prüfe dein fertiges KI-Ergebnis anschließend im 3-Schritt-Qualitäts-Check auf echte Quellenbelege und „[Nicht in Quelle]“ und speichere deinen persönlichen Spickzettel samt Hausregel und Montagmorgen-Plan."
   }
 }

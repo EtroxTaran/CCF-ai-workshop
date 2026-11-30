@@ -13,19 +13,19 @@ const AUDIO_SCRIPTS: Record<AudioGuideId, AudioGuideScriptSpec> = {
     title: "Was ist eigentlich eine .md-Datei?",
     durationLabel: "0:22",
     transcript:
-      "„.md“ steht für Markdown — eine ganz normale, schlichte Textdatei (wie .txt) mit einfachen #-Überschriften. Du musst sie am PC gar nicht öffnen: Lade sie entweder über „+“ oder die Büroklammer (📎) direkt in Claude oder ChatGPT hoch — oder klicke auf unseren Button „Kompakt-Paket kopieren“, dann liegt schon alles fertig in deiner Zwischenablage.",
+      "„.md“ steht für Markdown — eine ganz normale, schlichte Textdatei (wie .txt) mit einfachen #-Überschriften. Du musst sie am PC gar nicht öffnen: Als Weg A (Standard im Web-Chat) lädst du sie einmal über „+“ oder die Büroklammer (📎) hoch und kopierst ab Schritt 02 nur noch den reinen Prompt. Falls dein Firmen-Chat keine Uploads erlaubt, gibt es als Weg B den Button „Ohne Upload: Kompakt-Paket“.",
   },
   "step-01": {
     title: "Einstieg in 20 Sekunden erklärt",
     durationLabel: "0:20",
     transcript:
-      "Wähle hier Ziel und Werkzeug: Web-Chat (ChatGPT, Claude, Gemini, M365 Copilot — am besten im zweiten Browser-Tab), Desktop & Ordner (Claude Cowork, Projects, Gems), IDE & Editor (Antigravity, Cursor, Windsurf, VS Code Copilot) oder CLI Code-Agent (Claude Code, Codex, Gemini CLI, OpenCode) — umschalten geht jederzeit ohne Verlust.",
+      "Wähle hier Ziel und Werkzeug: Im Web-Chat (Weg A) lädst du einmal die .md-Wissensdatei herunter und hängst sie per „+“ / 📎 an — ab Schritt 02 kopierst du dann nur noch den reinen Prompt. Alternativ wählst du Desktop & Ordner, IDE & Editor oder CLI Code-Agent — umschalten geht jederzeit ohne Verlust.",
   },
   "step-02": {
     title: "Prompt-Methoden in 20 Sekunden erklärt",
     durationLabel: "0:20",
     transcript:
-      "Klicke zuerst auf „Kompakt-Paket kopieren“ — unsere App packt deine Frage automatisch ganz nach oben und die passenden Quelltexte direkt darunter. Vergleiche in deinem Chat, wie viel sauberer eine klare Struktur (CO-STAR) gegenüber einem einzelnen Satz antwortet.",
+      "Klicke auf „Prompt kopieren“ und füge den reinen Prompt in deinen Chat mit hochgeladener .md-Datei ein (Weg A). Falls kein Datei-Upload möglich ist, nutze direkt daneben „Ohne Upload: Kompakt-Paket“ (Weg B). Vergleiche, wie viel sauberer eine klare Struktur (CO-STAR) gegenüber Zero-Shot antwortet.",
   },
   "step-03": {
     title: "Das 3-Stufen-Experiment in 25 Sekunden",
@@ -34,16 +34,16 @@ const AUDIO_SCRIPTS: Record<AudioGuideId, AudioGuideScriptSpec> = {
       "Schalte nacheinander durch Stufe 1, 2 und 3 und starte pro Stufe immer einen frischen Chat. Stelle zuerst die Fangfrage: Ohne Regeln (Stufe 1) rät die KI oft Zahlen dazu. Ab Stufe 2 greifen feste Hausregeln — sie lehnt ehrlich ab.",
   },
   "step-04": {
-    title: "Ziel-Labor, Output-Validator & Playbook in 25 Sekunden",
+    title: "Praxis-Übung, Qualitäts-Check & Spickzettel in 25 Sekunden",
     durationLabel: "0:25",
     transcript:
-      "Wähle dein Ziel im Ziel-Labor (Prompting, App bauen, Präsentation oder KI im Alltag). Prüfe deine KI-Antwort anschließend im Output-Validator (Tab 1), nutze bei Bedarf Faktenprüfer (Tab 2) und Security-Drills (Tab 3) und baue dir in Tab 4 deine eigene Hausregel samt Takeaway-Kit.",
+      "Wähle dein Ziel in Kapitel 4.1 (Prompting, App bauen, Präsentation oder KI im Alltag) und prüfe deine KI-Antwort direkt im 3-Schritt-Qualitäts-Check. Danach warten 4.2 Sicherheit & Anonymisierung, 4.3 Hausregel & Spickzettel sowie optional 4.4 Faktenprüfer-Labor.",
   },
 };
 
 const MODE_TRANSCRIPT_HINTS: Partial<Record<AudioGuideId, Record<ToolMode, string>>> = {
   "step-01": {
-    web: "Web-Chat-Modus: Lasse diese Seite in Tab 1 offen und starte M365 Copilot, ChatGPT, Claude oder Gemini in Tab 2.",
+    web: "Web-Chat (Weg A): Lasse diese Seite in Tab 1 offen, starte deinen Chat in Tab 2 und hänge einmal die .md-Wissensdatei per + / 📎 an. Weg B (Fallback ohne Upload): Kompakt-Paket ab Schritt 02.",
     desktop:
       "Desktop & Ordner: Lade das reine Wissens-Paket oder öffne den entpackten Ordner lokal in Claude Cowork / Projects / Gems.",
     ide: "IDE & Editor: Öffne direkt den jeweiligen Stufen-Ordner als Workspace, damit AGENTS.md und @-Dateireferenzen sauber greifen.",

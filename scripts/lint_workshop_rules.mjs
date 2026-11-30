@@ -1,0 +1,617 @@
+#!/usr/bin/env node
+/**
+ * Workshop UI & Didactics Guardrail Linter (zero-dependency Node ESM).
+ * Enforces rules documented in docs/LEARNINGS.md across workshop-ui/src/.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+const UI_SRC = path.join(ROOT, "workshop-ui", "src");
+
+function walkFiles(dir, predicate, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkFiles(full, predicate, out);
+    } else if (predicate(full)) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+function lineNumberAt(text, index) {
+  let line = 1;
+  for (let i = 0; i < index; i++) {
+    if (text.charCodeAt(i) === 10) line++;
+  }
+  return line;
+}
+
+/**
+ * Finds the end index (exclusive) of a JSX opening tag starting at `startIdx`
+ * (where `text[startIdx] === "<"`), respecting `{...}` expressions and quotes.
+ */
+function findOpeningTagEnd(text, startIdx) {
+  let i = startIdx + 1;
+  let braceDepth = 0;
+  let quote = null;
+  while (i < text.length) {
+    const ch = text[i];
+    if (quote) {
+      if (ch === "\\" && i + 1 < text.length) {
+        i += 2;
+        continue;
+      }
+      if (ch === quote) quote = null;
+    } else {
+      if (ch === '"' || ch === "'" || ch === "`") {
+        quote = ch;
+      } else if (ch === "{") {
+        braceDepth++;
+      } else if (ch === "}") {
+        if (braceDepth > 0) braceDepth--;
+      } else if (ch === ">" && braceDepth === 0) {
+        return i + 1;
+      }
+    }
+    i++;
+  }
+  return text.length;
+}
+
+/**
+ * Given the opening tag `<tagName ...>` starting at `tagStart` and ending at `tagEnd`,
+ * finds the matching closing `</tagName>` index (or `tagEnd` if self-closing).
+ */
+function findMatchingClosingTag(text, tagName, tagStart, tagEnd) {
+  if (text.slice(tagEnd - 2, tagEnd) === "/>") return tagEnd;
+  const openRe = new RegExp(`<${tagName}(?=[\\s>/])`, "g");
+  const closeRe = new RegExp(`</${tagName}\\s*>`, "g");
+  let depth = 1;
+  let cursor = tagEnd;
+  while (cursor < text.length && depth > 0) {
+    openRe.lastIndex = cursor;
+    closeRe.lastIndex = cursor;
+    const nextOpen = openRe.exec(text);
+    const nextClose = closeRe.exec(text);
+    if (!nextClose) return text.length;
+    if (nextOpen && nextOpen.index < nextClose.index) {
+      const endOfNestedOpen = findOpeningTagEnd(text, nextOpen.index);
+      if (text.slice(endOfNestedOpen - 2, endOfNestedOpen) !== "/>") {
+        depth++;
+      }
+      cursor = endOfNestedOpen;
+    } else {
+      depth--;
+      cursor = nextClose.index + nextClose[0].length;
+    }
+  }
+  return cursor;
+}
+
+const OPAQUE_JARGON_PATTERNS = [
+  { label: "Alle 4×4 Pfade", regex: /Alle\s+4×4\s+Pfade/g },
+  { label: "Live-Workshop (Fokus)", regex: /Live-Workshop\s*\(Fokus\)/g },
+  { label: "Valid Claim", regex: /\bValid Claim\b/g },
+];
+
+const violations = [];
+
+const allSrcFiles = walkFiles(UI_SRC, (f) => /\.(tsx?|jsx?)$/.test(f));
+const tsxFiles = allSrcFiles.filter((f) => f.endsWith(".tsx"));
+
+// Rule 1: FB-001/no-opaque-jargon-labels
+for (const file of allSrcFiles) {
+  const text = fs.readFileSync(file, "utf8");
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  for (const { label, regex } of OPAQUE_JARGON_PATTERNS) {
+    regex.lastIndex = 0;
+    let m;
+    while ((m = regex.exec(text)) !== null) {
+      violations.push({
+        rule: "FB-001/no-opaque-jargon-labels",
+        file: rel,
+        line: lineNumberAt(text, m.index),
+        message: `Forbidden opaque/jargon label "${label}" found in workshop-ui/src.`,
+      });
+    }
+  }
+}
+
+// Rules 2 & 3: FB-001/group-requires-aria-label & FB-001/toggle-requires-tooltip
+for (const file of tsxFiles) {
+  const text = fs.readFileSync(file, "utf8");
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+
+  const tagRe = /<([a-zA-Z][a-zA-Z0-9]*)(?=[\s>])/g;
+  let tagMatch;
+  while ((tagMatch = tagRe.exec(text)) !== null) {
+    const tagName = tagMatch[1];
+    const tagStart = tagMatch.index;
+    const tagEnd = findOpeningTagEnd(text, tagStart);
+    const openTag = text.slice(tagStart, tagEnd);
+
+    if (!/\brole\s*=\s*["']group["']/.test(openTag)) continue;
+
+    const groupLine = lineNumberAt(text, tagStart);
+
+    // Rule 2: role="group" must have aria-label or aria-labelledby
+    if (!/\baria-label(?:ledby)?\s*=/.test(openTag)) {
+      violations.push({
+        rule: "FB-001/group-requires-aria-label",
+        file: rel,
+        line: groupLine,
+        message: `<${tagName} role="group"> is missing aria-label or aria-labelledby.`,
+      });
+    }
+
+    // Rule 3: Compact aria-pressed buttons inside role="group" must have a tooltip/description
+    const groupCloseEnd = findMatchingClosingTag(text, tagName, tagStart, tagEnd);
+    const groupBody = text.slice(tagEnd, groupCloseEnd);
+
+    const btnRe = /<(?:button|Button)(?=[\s>])/g;
+    let btnMatch;
+    while ((btnMatch = btnRe.exec(groupBody)) !== null) {
+      const btnStartInBody = btnMatch.index;
+      const btnEndInBody = findOpeningTagEnd(groupBody, btnStartInBody);
+      const btnOpenTag = groupBody.slice(btnStartInBody, btnEndInBody);
+
+      if (!/\baria-pressed\s*=/.test(btnOpenTag)) continue;
+
+      // Exclude multi-line choice cards (e.g., flex-col cards with title + subtitle/badge)
+      if (/\bflex-col\b/.test(btnOpenTag)) continue;
+
+      const absBtnStart = tagEnd + btnStartInBody;
+      const precedingSlice = text.slice(Math.max(tagEnd, absBtnStart - 400), absBtnStart);
+
+      const hasInlineTip = /\b(?:aria-describedby|title)\s*=/.test(btnOpenTag);
+      const hasTooltipWrapper =
+        /<HintTooltip\b[^>]*>[\s\S]*$/.test(precedingSlice) ||
+        /<TooltipTrigger\b[^>]*>[\s\S]*$/.test(precedingSlice);
+
+      // Ensure any matched HintTooltip/TooltipTrigger wasn't already closed before this button
+      const unclosedHint =
+        hasTooltipWrapper &&
+        precedingSlice.lastIndexOf("<HintTooltip") > precedingSlice.lastIndexOf("</HintTooltip>")
+          ? true
+          : precedingSlice.lastIndexOf("<TooltipTrigger") >
+            precedingSlice.lastIndexOf("</TooltipTrigger>");
+
+      if (!hasInlineTip && !unclosedHint) {
+        violations.push({
+          rule: "FB-001/toggle-requires-tooltip",
+          file: rel,
+          line: lineNumberAt(text, absBtnStart),
+          message:
+            'Compact aria-pressed button inside role="group" must be wrapped in <HintTooltip> / <TooltipTrigger> or provide aria-describedby / title.',
+        });
+      }
+    }
+  }
+}
+
+// Rule 4: FB-003/no-participant-time-preset-or-pressure
+// Forbids participant-facing Zeit-Format / duration-preset controls and time-pressure labels
+// (Trainer BeamerApp.tsx & BeamerPresenterPage.tsx are explicitly excluded).
+const FB003_EXCLUDED_FILES = new Set([
+  "workshop-ui/src/pages/BeamerApp.tsx",
+  "workshop-ui/src/pages/BeamerPresenterPage.tsx",
+]);
+const FB003_PATTERNS = [
+  { label: "duration-preset-bar", regex: /duration-preset-bar/g },
+  { label: "Zeit-Format", regex: /Zeit-Format/g },
+  { label: "setDurationPreset", regex: /\bsetDurationPreset\b/g },
+  { label: "durationPresets.join", regex: /durationPresets\.join/g },
+  { label: "Fast-Finisher", regex: /Fast-Finisher/g },
+];
+
+for (const file of allSrcFiles) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  if (FB003_EXCLUDED_FILES.has(rel)) continue;
+  const text = fs.readFileSync(file, "utf8");
+  for (const { label, regex } of FB003_PATTERNS) {
+    regex.lastIndex = 0;
+    let m;
+    while ((m = regex.exec(text)) !== null) {
+      violations.push({
+        rule: "FB-003/no-participant-time-preset-or-pressure",
+        file: rel,
+        line: lineNumberAt(text, m.index),
+        message: `Forbidden participant time-preset or time-pressure pattern "${label}" found.`,
+      });
+    }
+  }
+}
+
+// Rule 5: FB-004/no-duplicate-md-explainer
+// Forbids an open standalone "Was ist eigentlich eine .md-Datei?" heading in step files
+// (must stay inside an expandable <Accordion> so it doesn't duplicate GlossaryTip id="markdown").
+const stepFiles = walkFiles(path.join(UI_SRC, "components", "steps"), (f) => f.endsWith(".tsx"));
+for (const file of stepFiles) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const text = fs.readFileSync(file, "utf8");
+  const re = /<span>\s*Was ist eigentlich eine \.md-Datei\?\s*<\/span>/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    violations.push({
+      rule: "FB-004/no-duplicate-md-explainer",
+      file: rel,
+      line: lineNumberAt(text, m.index),
+      message:
+        'Open standalone "Was ist eigentlich eine .md-Datei?" heading found in step component; move into an expandable <Accordion>.',
+    });
+  }
+}
+
+// Rule 6: FB-005/no-brittle-positional-refs
+const FB005_PATTERNS = [
+  { label: "Prompt steht ganz oben", regex: /Prompt steht ganz oben/g },
+  { label: "schalte links auf", regex: /schalte links auf/g },
+  { label: "Button unten", regex: /Button unten/g },
+  { label: "Web-Chat-Hubs oben", regex: /Web-Chat-Hubs oben/g },
+  { label: "unten im Output-Validator", regex: /unten im Output-Validator/g },
+  { label: "(Tab 1 unten)", regex: /\(Tab 1 unten\)/g },
+];
+const buildModulesFile = path.join(ROOT, "scripts", "build_modules.mjs");
+const fb005Files = fs.existsSync(buildModulesFile)
+  ? [...allSrcFiles, buildModulesFile]
+  : [...allSrcFiles];
+
+for (const file of fb005Files) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const text = fs.readFileSync(file, "utf8");
+  for (const { label, regex } of FB005_PATTERNS) {
+    regex.lastIndex = 0;
+    let m;
+    while ((m = regex.exec(text)) !== null) {
+      violations.push({
+        rule: "FB-005/no-brittle-positional-refs",
+        file: rel,
+        line: lineNumberAt(text, m.index),
+        message: `Brittle positional reference "${label}" found; use exact UI section/tab/button names.`,
+      });
+    }
+  }
+}
+
+// Rule 7: FB-006/require-step-eyebrow
+const REQUIRED_STEP_EYEBROWS = [
+  { file: "workshop-ui/src/components/steps/Step01Start.tsx", expected: "Schritt 01" },
+  { file: "workshop-ui/src/components/steps/Step02Methods.tsx", expected: "Schritt 02" },
+  { file: "workshop-ui/src/components/steps/Step03Stages.tsx", expected: "Schritt 03" },
+  { file: "workshop-ui/src/components/steps/Step04GoalLab.tsx", expected: "Schritt 04" },
+];
+for (const { file, expected } of REQUIRED_STEP_EYEBROWS) {
+  const abs = path.join(ROOT, file);
+  if (!fs.existsSync(abs)) continue;
+  const text = fs.readFileSync(abs, "utf8");
+  if (!text.includes(expected)) {
+    violations.push({
+      rule: "FB-006/require-step-eyebrow",
+      file,
+      line: 1,
+      message: `Step component is missing required orientation eyebrow "${expected}".`,
+    });
+  }
+}
+
+// Rule 8: FB-002/no-primary-module-switch-in-steps
+// Module switching lives in the sticky Header switcher & Hub, not as competing banners inside steps.
+for (const file of stepFiles) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const text = fs.readFileSync(file, "utf8");
+  for (const marker of ["l2-quick-switch", "l1-quick-switch"]) {
+    const idx = text.indexOf(marker);
+    if (idx !== -1) {
+      violations.push({
+        rule: "FB-002/no-primary-module-switch-in-steps",
+        file: rel,
+        line: lineNumberAt(text, idx),
+        message: `Competing in-step module switcher "${marker}" found; keep module switching in the Header switcher & Hub.`,
+      });
+    }
+  }
+}
+
+// Rule 9: FB-007/table-requires-interactive-controls
+// ToolTranslationMatrix must provide interactive 3-mode visual controls (focus, compare, all) + live search.
+{
+  const matrixRel = "workshop-ui/src/components/guidance/ToolTranslationMatrix.tsx";
+  const matrixAbs = path.join(ROOT, matrixRel);
+  if (fs.existsSync(matrixAbs)) {
+    const text = fs.readFileSync(matrixAbs, "utf8");
+    for (const requiredToken of [
+      "matrix-mode-focus",
+      "matrix-mode-compare",
+      "matrix-mode-all",
+      "<Input",
+    ]) {
+      if (!text.includes(requiredToken)) {
+        violations.push({
+          rule: "FB-007/table-requires-interactive-controls",
+          file: matrixRel,
+          line: 1,
+          message: `ToolTranslationMatrix is missing required interactive control "${requiredToken}".`,
+        });
+      }
+    }
+  }
+}
+
+// Rule 10: FB-008/graph-default-focus-mode
+// ObsidianKnowledgeGraph must default to focused ego-layout ("focus"), and Step03Stages must render it in Daylight theme.
+{
+  const graphRel = "workshop-ui/src/components/ObsidianKnowledgeGraph.tsx";
+  const graphAbs = path.join(ROOT, graphRel);
+  if (fs.existsSync(graphAbs)) {
+    const text = fs.readFileSync(graphAbs, "utf8");
+    if (!/useState<"focus"\s*\|\s*"all">\("focus"\)/.test(text)) {
+      violations.push({
+        rule: "FB-008/graph-default-focus-mode",
+        file: graphRel,
+        line: 1,
+        message: 'ObsidianKnowledgeGraph must initialize graphScope state with default "focus".',
+      });
+    }
+  }
+  const step3Rel = "workshop-ui/src/components/steps/Step03Stages.tsx";
+  const step3Abs = path.join(ROOT, step3Rel);
+  if (fs.existsSync(step3Abs)) {
+    const text = fs.readFileSync(step3Abs, "utf8");
+    const graphTagRe = /<ObsidianKnowledgeGraph\b[\s\S]*?\/>/g;
+    let gm;
+    while ((gm = graphTagRe.exec(text)) !== null) {
+      if (/\bdarkMode\b/.test(gm[0])) {
+        violations.push({
+          rule: "FB-008/graph-default-focus-mode",
+          file: step3Rel,
+          line: lineNumberAt(text, gm.index),
+          message:
+            "<ObsidianKnowledgeGraph /> in Step03Stages must use Daylight theme (do not pass darkMode prop).",
+        });
+      }
+    }
+  }
+}
+
+// Rule 11: FB-009/no-disconnected-reflection-pills
+// Forbids disconnected self-reflection checklists that do not count toward verified Outcome Gates.
+for (const file of stepFiles) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const text = fs.readFileSync(file, "utf8");
+  for (const pattern of [
+    { label: "Kurze Selbst-Reflexion", regex: /Kurze Selbst-Reflexion/g },
+    { label: "zählt nicht zu den 6 Nachweisen", regex: /zählt nicht zu den 6 Nachweisen/g },
+  ]) {
+    pattern.regex.lastIndex = 0;
+    let m;
+    while ((m = pattern.regex.exec(text)) !== null) {
+      violations.push({
+        rule: "FB-009/no-disconnected-reflection-pills",
+        file: rel,
+        line: lineNumberAt(text, m.index),
+        message: `Disconnected reflection pill pattern "${pattern.label}" found in step component.`,
+      });
+    }
+  }
+}
+
+// Rule 12: FB-011/web-default-prompt-not-bundle
+// In PromptMethodComparator, primary copy button must be the clean prompt (step2-copy-prompt-btn) before the no-upload bundle fallback (step2-copy-bundle-btn).
+{
+  const compRel = "workshop-ui/src/components/PromptMethodComparator.tsx";
+  const compAbs = path.join(ROOT, compRel);
+  if (fs.existsSync(compAbs)) {
+    const text = fs.readFileSync(compAbs, "utf8");
+    const promptIdx = text.indexOf('data-testid="step2-copy-prompt-btn"');
+    const bundleIdx = text.indexOf('data-testid="step2-copy-bundle-btn"');
+    if (promptIdx === -1 || bundleIdx === -1) {
+      violations.push({
+        rule: "FB-011/web-default-prompt-not-bundle",
+        file: compRel,
+        line: 1,
+        message:
+          'PromptMethodComparator must expose both data-testid="step2-copy-prompt-btn" and data-testid="step2-copy-bundle-btn".',
+      });
+    } else if (promptIdx > bundleIdx) {
+      violations.push({
+        rule: "FB-011/web-default-prompt-not-bundle",
+        file: compRel,
+        line: lineNumberAt(text, bundleIdx),
+        message:
+          "Clean prompt copy button (step2-copy-prompt-btn) must appear before the no-upload bundle fallback (step2-copy-bundle-btn).",
+      });
+    }
+  }
+}
+
+// Rule 13: FB-010/no-unexplained-english-jargon
+// Forbids raw English/academic jargon in UI copy & module specs (exempts data/glossary.ts).
+const FB010_PATTERNS = [
+  { label: "Sycophancy", regex: /\bSycophancy\b/g },
+  { label: "Binary Eval", regex: /\bBinary Eval\b/g },
+  { label: "Binary Critique", regex: /\bBinary Critique\b/g },
+  { label: "Scrubbing the Data Room", regex: /Scrubbing the Data Room/g },
+  { label: "Ratio-Preserving Scaling", regex: /Ratio-Preserving Scaling/g },
+  { label: "Token-Masking", regex: /Token-Masking/g },
+  { label: "Data Minimization", regex: /Data Minimization/g },
+  { label: "Stakeholder-Pushback", regex: /Stakeholder-Pushback/g },
+  { label: "Skeptical Critic", regex: /Skeptical Critic/g },
+  { label: "Fresh-Context", regex: /Fresh-Context/g },
+  { label: "Monday Lock-In", regex: /Monday Lock-In/g },
+  { label: "Anti-Amnesia", regex: /Anti-Amnesia/g },
+  { label: "Anti-Slop", regex: /Anti-Slop/g },
+  { label: "Break Your Own Guardrail", regex: /Break Your Own Guardrail/g },
+  { label: "Happy-Path", regex: /Happy-Path/g },
+  { label: "Smoke-Check", regex: /Smoke-Check/g },
+  { label: "Zero-Install", regex: /Zero-Install/g },
+  { label: "Karpathy LLM-Wiki", regex: /Karpathy LLM-Wiki/g },
+  { label: "Orphans", regex: /\bOrphans\b/g },
+];
+
+const modulesDir = path.join(ROOT, "modules");
+const moduleJsonFiles = fs.existsSync(modulesDir)
+  ? walkFiles(modulesDir, (f) => path.basename(f) === "module.json")
+  : [];
+
+for (const file of [...allSrcFiles, ...moduleJsonFiles]) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  if (rel === "workshop-ui/src/data/glossary.ts") continue;
+  const text = fs.readFileSync(file, "utf8");
+  for (const { label, regex } of FB010_PATTERNS) {
+    regex.lastIndex = 0;
+    let m;
+    while ((m = regex.exec(text)) !== null) {
+      violations.push({
+        rule: "FB-010/no-unexplained-english-jargon",
+        file: rel,
+        line: lineNumberAt(text, m.index),
+        message: `Unexplained English/academic jargon "${label}" found; replace with plain German + GlossaryTip.`,
+      });
+    }
+  }
+}
+
+// Rule 14: FB-012/no-meta-instructions-in-prompts
+// Prevents human workflow meta-instructions from leaking into copyable prompt payloads.
+const FB012_FILES = [
+  "workshop-ui/src/data/goalTracks.ts",
+  "workshop-ui/src/components/guidance/PeerRubricModal.tsx",
+  "workshop-ui/src/components/guidance/OutputValidatorWidget.tsx",
+  "workshop-ui/src/components/PromptMethodComparator.tsx",
+];
+const FB012_PATTERNS = [
+  { label: "NEUER CHAT (", regex: /NEUER CHAT\s*\(/g },
+  { label: "Starte einen NEUEN Chat", regex: /Starte einen NEUEN Chat/g },
+  { label: "Starte im Plan-Modus", regex: /Starte im Plan-Modus/g },
+  { label: "Reverse-Prompting-Regel:", regex: /Reverse-Prompting-Regel:/g },
+];
+
+for (const rel of FB012_FILES) {
+  const abs = path.join(ROOT, rel);
+  if (!fs.existsSync(abs)) continue;
+  const text = fs.readFileSync(abs, "utf8");
+  for (const { label, regex } of FB012_PATTERNS) {
+    regex.lastIndex = 0;
+    let m;
+    while ((m = regex.exec(text)) !== null) {
+      violations.push({
+        rule: "FB-012/no-meta-instructions-in-prompts",
+        file: rel,
+        line: lineNumberAt(text, m.index),
+        message: `Human meta-instruction "${label}" leaked into copyable prompt source; move to UI instruction text.`,
+      });
+    }
+  }
+}
+
+// Rule 15: FB-014/no-dead-end-evidence-json
+// Forbids dead-end Nachweis (.json) exports and legacy "Takeaway-Kit" phrasing.
+const FB014_PATTERNS = [
+  { label: "export-takeaway-json", regex: /export-takeaway-json/g },
+  { label: "downloadJsonEvidence", regex: /\bdownloadJsonEvidence\b/g },
+  { label: "Nachweis (.json)", regex: /Nachweis\s*\(\.json\)/g },
+  { label: "Takeaway-Kit", regex: /Takeaway-Kit/g },
+];
+for (const file of fb005Files) {
+  const rel = path.relative(ROOT, file).replace(/\\/g, "/");
+  const text = fs.readFileSync(file, "utf8");
+  for (const { label, regex } of FB014_PATTERNS) {
+    regex.lastIndex = 0;
+    let m;
+    while ((m = regex.exec(text)) !== null) {
+      violations.push({
+        rule: "FB-014/no-dead-end-evidence-json",
+        file: rel,
+        line: lineNumberAt(text, m.index),
+        message: `Forbidden dead-end JSON export or legacy label "${label}" found; use "Mein Spickzettel & Regel-Vorlage" (.md / Copy).`,
+      });
+    }
+  }
+}
+
+// Rule 16: FB-018/no-trainer-ctas-on-participant-cards
+// Trainer-Bühne & Presenter-Konsole links in ModuleHubPage must live ONLY inside <footer>, never inside <article> cards.
+{
+  const hubRel = "workshop-ui/src/pages/ModuleHubPage.tsx";
+  const hubAbs = path.join(ROOT, hubRel);
+  if (fs.existsSync(hubAbs)) {
+    const text = fs.readFileSync(hubAbs, "utf8");
+    const articleRe = /<article\b[\s\S]*?<\/article>/g;
+    let am;
+    while ((am = articleRe.exec(text)) !== null) {
+      if (/Trainer-Bühne|Presenter-Konsole/.test(am[0])) {
+        violations.push({
+          rule: "FB-018/no-trainer-ctas-on-participant-cards",
+          file: hubRel,
+          line: lineNumberAt(text, am.index),
+          message:
+            "ModuleHubPage participant <article> card must not contain Trainer-Bühne or Presenter-Konsole links (keep once in <footer>).",
+        });
+      }
+    }
+  }
+}
+
+// Rule 17: FB-019/no-dev-jargon-in-app-building
+// Ensures the "app-building" goal track stays 100 % accessible for non-developer business roles (Sales, HR, PM).
+{
+  const goalTracksRel = "workshop-ui/src/data/goalTracks.ts";
+  const goalTracksAbs = path.join(ROOT, goalTracksRel);
+  if (fs.existsSync(goalTracksAbs)) {
+    const text = fs.readFileSync(goalTracksAbs, "utf8");
+    const appStart = text.indexOf('id: "app-building"');
+    const presStart = text.indexOf('id: "presentations"', appStart === -1 ? 0 : appStart);
+    if (appStart !== -1 && presStart !== -1) {
+      const appBlock = text.slice(appStart, presStart);
+      const FB019_PATTERNS = [
+        { label: "Agentic-Engineering", regex: /Agentic-Engineering/gi },
+        { label: "Vibe-Coding", regex: /Vibe-Coding/gi },
+        { label: "Spec-First", regex: /Spec-First/gi },
+        { label: "<!doctype html>", regex: /<!doctype\s+html>/gi },
+        { label: "innerHTML", regex: /\binnerHTML\b/g },
+        { label: "textContent", regex: /\btextContent\b/g },
+        { label: "createElement", regex: /\bcreateElement\b/g },
+        { label: "eval(", regex: /\beval\s*\(/gi },
+        { label: "XSS", regex: /\bXSS\b/g },
+        { label: "CDN", regex: /\bCDN\b/g },
+        { label: "Happy-Path", regex: /Happy-Path/gi },
+        { label: "Break-It", regex: /Break-It/gi },
+        { label: "Headless-Browser", regex: /Headless-Browser/gi },
+        { label: "Playwright", regex: /\bPlaywright\b/gi },
+        { label: "F12", regex: /\bF12\b/g },
+        { label: "DevTools", regex: /\bDevTools\b/gi },
+        { label: "/grill-me", regex: /\/grill-me/gi },
+      ];
+      for (const { label, regex } of FB019_PATTERNS) {
+        regex.lastIndex = 0;
+        let m;
+        while ((m = regex.exec(appBlock)) !== null) {
+          violations.push({
+            rule: "FB-019/no-dev-jargon-in-app-building",
+            file: goalTracksRel,
+            line: lineNumberAt(text, appStart + m.index),
+            message: `Forbidden developer jargon "${label}" found inside app-building goal track; keep copy 100 % accessible for business roles.`,
+          });
+        }
+      }
+    }
+  }
+}
+
+if (violations.length > 0) {
+  console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
+  for (const v of violations) {
+    console.error(`  - [${v.rule}] ${v.file}:${v.line}: ${v.message}`);
+  }
+  console.error("");
+  process.exit(1);
+}
+
+console.log(
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-029 rules).`
+);

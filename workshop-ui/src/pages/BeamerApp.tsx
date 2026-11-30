@@ -63,6 +63,7 @@ import { StageBackdrop } from "@/components/StageBackdrop";
 import { Virtual7Logo } from "@/components/Virtual7Logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import {
   Dialog,
   DialogContent,
@@ -1593,31 +1594,58 @@ function BeamerAppInner({
         >
           {(
             [
-              { id: "warmup", num: "0", label: "Warm-Up" },
-              { id: "stage", num: "1", label: "Stage" },
-              { id: "demo", num: "2", label: "Demo" },
-              { id: "qr", num: "3", label: "QR Join" },
-              { id: "outro", num: "4", label: "Outro" },
-            ] as { id: BeamerStageMode; num: string; label: string }[]
+              {
+                id: "warmup",
+                num: "0",
+                label: "Warm-Up",
+                tip: "Ankommens-Folie mit Einstiegsfrage und Raum-Timer (Taste 0).",
+              },
+              {
+                id: "stage",
+                num: "1",
+                label: "Stage",
+                tip: "Großer Phasen-Countdown mit aktuellem Auftrag für die Teilnehmenden (Taste 1).",
+              },
+              {
+                id: "demo",
+                num: "2",
+                label: "Demo",
+                tip: "Interaktive Keynote-Demo: Stufen 1–3, Prompt-Methoden, Wissens-Graph & Live-Check (Taste 2).",
+              },
+              {
+                id: "qr",
+                num: "3",
+                label: "QR Join",
+                tip: "Großer QR-Code und Direkt-URL zum sofortigen Mitmachen auf Laptop oder Smartphone (Taste 3).",
+              },
+              {
+                id: "outro",
+                num: "4",
+                label: "Outro",
+                tip: "Abschlussrunde für den Montagmorgen-Transfer und optionaler Beispiel-Vergleich (Taste 4).",
+              },
+            ] as { id: BeamerStageMode; num: string; label: string; tip: string }[]
           ).map((m) => {
             const active = stageMode === m.id;
             return (
-              <button
-                key={m.id}
-                type="button"
-                onClick={(e) => {
-                  e.currentTarget.blur();
-                  setStageMode(m.id);
-                }}
-                className={`whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold transition-colors 2xl:px-3 2xl:text-sm ${
-                  active
-                    ? "bg-brand-lime text-brand-obsidian shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                <span className="num-tabular mr-1 font-mono opacity-75">{m.num}</span>
-                {m.label}
-              </button>
+              <HintTooltip key={m.id} content={m.tip} side="bottom">
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={(e) => {
+                    e.currentTarget.blur();
+                    setStageMode(m.id);
+                  }}
+                  className={`whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold transition-colors 2xl:px-3 2xl:text-sm ${
+                    active
+                      ? "bg-brand-lime text-brand-obsidian shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  <span className="num-tabular mr-1 font-mono opacity-75">{m.num}</span>
+                  {m.label}
+                </button>
+              </HintTooltip>
             );
           })}
         </nav>
@@ -2240,33 +2268,58 @@ function BeamerAppInner({
               >
                 {(
                   [
-                    { id: "stages", label: "Stufe 1 → 2 → 3" },
-                    { id: "methods", label: "4 Prompt-Methoden" },
-                    { id: "layers", label: "5 Ebenen" },
-                    { id: "graph", label: "Wissens-Graph" },
-                    { id: "mcp", label: "MCP-Fluss" },
-                    { id: "live", label: "Live-Check" },
-                  ] as { id: DemoSubTab; label: string }[]
+                    {
+                      id: "stages",
+                      label: "Stufe 1 → 2 → 3",
+                      tip: "Vergleicht dieselbe Frage über alle 3 Ausbaustufen: Chaos → Regeln → Vernetzte Wissensbasis.",
+                    },
+                    {
+                      id: "methods",
+                      label: "4 Prompt-Methoden",
+                      tip: "Zeigt Zero-Shot, CO-STAR, Few-Shot und RISEN im direkten Vorher/Nachher-Vergleich.",
+                    },
+                    {
+                      id: "layers",
+                      label: "5 Ebenen",
+                      tip: "Architektur-Überblick: Modell, Prompt, Regeln/Skills, Wissensbasis und Werkzeug-Anbindung.",
+                    },
+                    {
+                      id: "graph",
+                      label: "Wissens-Graph",
+                      tip: "Interaktives Netz aller Artikel und [[Querverweise]] in Großbild-Ansicht.",
+                    },
+                    {
+                      id: "mcp",
+                      label: "MCP-Fluss",
+                      tip: "Animierter Datenfluss zwischen KI-Client und lokalem Wissens-Werkzeug (Suche, Faktencheck, Lint).",
+                    },
+                    {
+                      id: "live",
+                      label: "Live-Check",
+                      tip: "Echter Faktenprüfer für Fragen direkt aus dem Publikum — markiert Belege und Lücken live.",
+                    },
+                  ] as { id: DemoSubTab; label: string; tip: string }[]
                 ).map((tab) => {
                   const active = demoTab === tab.id;
                   return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={(e) => {
-                        e.currentTarget.blur();
-                        setDemoTab(tab.id);
-                      }}
-                      className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm ${
-                        active
-                          ? "bg-card text-foreground shadow-sm"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
+                    <HintTooltip key={tab.id} content={tab.tip} side="bottom">
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={(e) => {
+                          e.currentTarget.blur();
+                          setDemoTab(tab.id);
+                        }}
+                        className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm ${
+                          active
+                            ? "bg-card text-foreground shadow-sm"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    </HintTooltip>
                   );
                 })}
               </div>
@@ -2699,39 +2752,47 @@ function BeamerAppInner({
               </div>
 
               <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                <div className="inline-flex rounded-xl border bg-muted p-1 text-xs sm:text-sm">
-                  <button
-                    type="button"
-                    aria-pressed={qrMode === "online"}
-                    onClick={(e) => {
-                      e.currentTarget.blur();
-                      setQrMode("online");
-                      setQrModeExplicit(true);
-                    }}
-                    className={`rounded-lg px-3 py-1 font-bold ${
-                      qrMode === "online"
-                        ? "bg-card text-foreground shadow-sm"
-                        : "text-muted-foreground"
-                    }`}
-                  >
-                    GitHub Pages
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={qrMode === "local"}
-                    onClick={(e) => {
-                      e.currentTarget.blur();
-                      setQrMode("local");
-                      setQrModeExplicit(true);
-                    }}
-                    className={`rounded-lg px-3 py-1 font-bold ${
-                      qrMode === "local"
-                        ? "bg-card text-foreground shadow-sm"
-                        : "text-muted-foreground"
-                    }`}
-                  >
-                    Lokal / Offline-LAN
-                  </button>
+                <div
+                  role="group"
+                  aria-label="QR-Verbindungsmodus wählen"
+                  className="inline-flex rounded-xl border bg-muted p-1 text-xs sm:text-sm"
+                >
+                  <HintTooltip content="Erzeugt den QR-Code für die öffentliche Online-App auf GitHub Pages — funktioniert in jedem WLAN und Mobilfunknetz.">
+                    <button
+                      type="button"
+                      aria-pressed={qrMode === "online"}
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        setQrMode("online");
+                        setQrModeExplicit(true);
+                      }}
+                      className={`rounded-lg px-3 py-1 font-bold ${
+                        qrMode === "online"
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      GitHub Pages
+                    </button>
+                  </HintTooltip>
+                  <HintTooltip content="Erzeugt den QR-Code für den lokalen Backup-Server im Raum-WLAN (erfordert Start mit --lan).">
+                    <button
+                      type="button"
+                      aria-pressed={qrMode === "local"}
+                      onClick={(e) => {
+                        e.currentTarget.blur();
+                        setQrMode("local");
+                        setQrModeExplicit(true);
+                      }}
+                      className={`rounded-lg px-3 py-1 font-bold ${
+                        qrMode === "local"
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground"
+                      }`}
+                    >
+                      Lokal / Offline-LAN
+                    </button>
+                  </HintTooltip>
                 </div>
               </div>
 
@@ -2860,37 +2921,47 @@ function BeamerAppInner({
               </div>
 
               {/* Showdown Toggle */}
-              <div className="inline-flex rounded-xl border bg-muted p-1">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.currentTarget.blur();
-                    setOutroView("debrief");
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
-                    outroView === "debrief"
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Hand className="h-4 w-4 text-brand-ink" />
-                  <span>Abschlussrunde</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.currentTarget.blur();
-                    setOutroView("battle");
-                  }}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
-                    outroView === "battle"
-                      ? "bg-brand-lime text-brand-obsidian shadow-sm"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  <Swords className="h-4 w-4" />
-                  <span>Optional: Beispiel-Vergleich</span>
-                </button>
+              <div
+                role="group"
+                aria-label="Outro-Ansicht wählen"
+                className="inline-flex rounded-xl border bg-muted p-1"
+              >
+                <HintTooltip content="Zeigt die gemeinsamen Leitfragen für die Abschlussrunde und den Transfer in den Montagmorgen.">
+                  <button
+                    type="button"
+                    aria-pressed={outroView === "debrief"}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      setOutroView("debrief");
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                      outroView === "debrief"
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Hand className="h-4 w-4 text-brand-ink" />
+                    <span>Abschlussrunde</span>
+                  </button>
+                </HintTooltip>
+                <HintTooltip content="Optionaler Side-by-Side-Vergleich zweier KI-Antworten aus dem Publikum inkl. Halluzinations-Check.">
+                  <button
+                    type="button"
+                    aria-pressed={outroView === "battle"}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      setOutroView("battle");
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-bold transition-colors ${
+                      outroView === "battle"
+                        ? "bg-brand-lime text-brand-obsidian shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    <Swords className="h-4 w-4" />
+                    <span>Optional: Beispiel-Vergleich</span>
+                  </button>
+                </HintTooltip>
               </div>
             </div>
 

@@ -18,7 +18,6 @@ import {
   writeGlobalWorkshopPrefs,
 } from "@/lib/moduleLoader";
 import type { ModuleValidationContext, OutputValidationResult, RulebookFormat } from "@/lib/outputValidator";
-import { scaleDurationsExact, scalePhasesExact } from "@/lib/scalePhases";
 import { ONBOARDING_STORAGE_KEY } from "@/components/guidance/OnboardingTour";
 import type { OutcomeGateStatus } from "@/components/guidance/WorkshopSummaryExport";
 import type {
@@ -48,7 +47,6 @@ interface PersistedUiState {
   step: WorkshopStepId;
   toolMode: ToolMode;
   goalId: GoalId;
-  durationPreset: "self" | number;
   setupConfirmed: boolean;
   methodsExplored: boolean;
   debugSolved: boolean;
@@ -146,15 +144,13 @@ export function parseHashStep(moduleId: string): WorkshopStepId | null {
 
 function readInitialUiState(
   moduleId: string,
-  stagesCount: number,
-  defaultDuration: "self" | number = 60
+  stagesCount: number
 ): PersistedUiState {
   const { storageKey, sessionKey } = moduleStorageKeys(moduleId);
   const defaults: PersistedUiState = {
     step: "start",
     toolMode: "web",
     goalId: "prompting",
-    durationPreset: defaultDuration,
     setupConfirmed: false,
     methodsExplored: false,
     debugSolved: false,
@@ -174,9 +170,6 @@ function readInitialUiState(
       const parsed = JSON.parse(saved);
       if (VALID_MODES.has(parsed.toolMode)) defaults.toolMode = parsed.toolMode;
       if (VALID_GOALS.has(parsed.goalId)) defaults.goalId = parsed.goalId;
-      if (parsed.durationPreset === "self" || typeof parsed.durationPreset === "number") {
-        defaults.durationPreset = parsed.durationPreset;
-      }
       if (typeof parsed.setupConfirmed === "boolean") defaults.setupConfirmed = parsed.setupConfirmed;
       if (typeof parsed.methodsExplored === "boolean") defaults.methodsExplored = parsed.methodsExplored;
       if (typeof parsed.debugSolved === "boolean") defaults.debugSolved = parsed.debugSolved;
@@ -221,12 +214,6 @@ function readInitialUiState(
     const globalPrefs = readGlobalWorkshopPrefs();
     if (globalPrefs.toolMode && VALID_MODES.has(globalPrefs.toolMode)) {
       defaults.toolMode = globalPrefs.toolMode;
-    }
-    if (
-      globalPrefs.durationPreset === "self" ||
-      typeof globalPrefs.durationPreset === "number"
-    ) {
-      defaults.durationPreset = globalPrefs.durationPreset;
     }
   } catch {
     // ignore global prefs errors
@@ -290,25 +277,14 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     [data.reflectionPills]
   );
   const goalTracks = useMemo(() => buildGoalTracksForModule(data), [data]);
-  const baseTotalDuration = useMemo(
-    () => data.phases.reduce((sum, p) => sum + p.durationMin, 0) || 60,
-    [data.phases]
-  );
-  const defaultDuration = useMemo(() => {
-    const presets = data.durationPresets || [];
-    return presets.find((p) => p === baseTotalDuration) ?? presets[0] ?? baseTotalDuration;
-  }, [data.durationPresets, baseTotalDuration]);
 
   const [initialState] = useState<PersistedUiState>(() =>
-    readInitialUiState(moduleId, data.stages.length, defaultDuration)
+    readInitialUiState(moduleId, data.stages.length)
   );
 
   const [step, setStep] = useState<WorkshopStepId>(initialState.step);
   const [toolMode, setToolModeState] = useState<ToolMode>(initialState.toolMode);
   const [goalId, setGoalId] = useState<GoalId>(initialState.goalId);
-  const [durationPreset, setDurationPresetState] = useState<"self" | number>(
-    initialState.durationPreset
-  );
   const [m365Compact, setM365Compact] = useM365CompactMode();
   const [setupConfirmed, setSetupConfirmed] = useState<boolean>(initialState.setupConfirmed);
   const [methodsExplored, setMethodsExplored] = useState<boolean>(initialState.methodsExplored);
@@ -329,11 +305,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
   const setToolMode = useCallback((next: ToolMode) => {
     setToolModeState(next);
     writeGlobalWorkshopPrefs({ toolMode: next });
-  }, []);
-
-  const setDurationPreset = useCallback((next: "self" | number) => {
-    setDurationPresetState(next);
-    writeGlobalWorkshopPrefs({ durationPreset: next });
   }, []);
   const [reflections, setReflections] = useState<Record<string, boolean>>(initialState.reflections);
   const [showAllQuestions, setShowAllQuestions] = useState<boolean>(
@@ -417,13 +388,16 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
       },
       {
         id: "gate-rubric",
-        label: "5. Ziel-Rubrik (DoD) erfüllt",
-        passed: anyGoalRubricPassed,
-        detail: reqRubricDone
-          ? `Alle Pflicht-Abnahmekriterien für ${activeGoalTrack.shortLabel} abgehakt`
-          : anyGoalRubricPassed && passedRubricTrack
-            ? `Bestanden für ${passedRubricTrack.shortLabel} (Vorschau: ${activeGoalTrack.shortLabel} noch offen)`
-            : "Pflichtkriterien in Schritt 04 prüfen & abhaken",
+        label: "5. Qualitäts- & Mensch-Check erfüllt",
+        passed: anyGoalRubricPassed || anyValPassed,
+        detail:
+          anyValPassed && activeValRes?.passed
+            ? `Automatischer Qualitäts-Check für ${activeGoalTrack.shortLabel} bestanden`
+            : reqRubricDone
+              ? `Mensch-Check für ${activeGoalTrack.shortLabel} bestätigt`
+              : anyGoalRubricPassed || anyValPassed
+                ? `Für ein Ziel erfüllt (${activeGoalTrack.shortLabel} noch offen)`
+                : "In 4.1 KI-Ergebnis prüfen oder 2 Mensch-Check-Fragen bestätigen",
       },
       {
         id: "gate-rulebook",
@@ -460,9 +434,9 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
       localStorage.setItem(
         storageKey,
         JSON.stringify({
+          lastStep: step,
           toolMode,
           goalId,
-          durationPreset,
           setupConfirmed,
           methodsExplored,
           debugSolved,
@@ -489,7 +463,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     sessionKey,
     toolMode,
     goalId,
-    durationPreset,
     setupConfirmed,
     methodsExplored,
     debugSolved,
@@ -733,7 +706,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     setConfirmReset(false);
     setToolModeState("web");
     setGoalId("prompting");
-    setDurationPresetState(defaultDuration);
     setSetupConfirmed(false);
     setMethodsExplored(false);
     setDebugSolved(false);
@@ -758,7 +730,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
       window.location.hash = moduleId === DEFAULT_MODULE_ID ? "#/" : `#/m/${moduleId}`;
     }
     window.scrollTo({ top: 0, behavior: prefersReduced ? "auto" : "smooth" });
-  }, [defaultDuration, moduleId, prefersReduced, sessionKey, setM365Compact, storageKey]);
+  }, [moduleId, prefersReduced, sessionKey, setM365Compact, storageKey]);
 
   const currentStage = data.stages[activeStageIdx] || data.stages[0];
   const currentModeNote = currentStage.modeNotes[toolMode] || currentStage.modeNotes.agent;
@@ -767,39 +739,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
   const stepIndex = data.steps.findIndex((s) => s.id === step);
   const prevStep = stepIndex > 0 ? data.steps[stepIndex - 1] : null;
   const nextStep = stepIndex < data.steps.length - 1 ? data.steps[stepIndex + 1] : null;
-
-  const isSelfPaced = durationPreset === "self";
-  const durationLabel = isSelfPaced ? "Selbstlernen" : `${durationPreset} Min.`;
-
-  const scaledPhases = useMemo(
-    () => scalePhasesExact(data.phases, isSelfPaced ? baseTotalDuration : durationPreset),
-    [data.phases, durationPreset, isSelfPaced, baseTotalDuration]
-  );
-
-  const ahaMinutesTotal = useMemo(
-    () =>
-      scaledPhases
-        .filter((p) => p.phaseGroup === "aha-kern")
-        .reduce((s, p) => s + p.durationMin, 0),
-    [scaledPhases]
-  );
-  const praxisMinutesTotal = useMemo(
-    () =>
-      scaledPhases
-        .filter((p) => p.phaseGroup === "praxis-pfad")
-        .reduce((s, p) => s + p.durationMin, 0),
-    [scaledPhases]
-  );
-
-  const scaledGoalStepDurations = useMemo(
-    () =>
-      scaleDurationsExact(
-        activeGoalTrack.steps.map((s) => s.durationMin),
-        praxisMinutesTotal,
-        3
-      ),
-    [activeGoalTrack.steps, praxisMinutesTotal]
-  );
 
   const stageFolders = useMemo(
     () => ({
@@ -879,8 +818,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     setToolMode,
     goalId,
     selectGoal,
-    durationPreset,
-    setDurationPreset,
     m365Compact,
     setM365Compact,
     setupConfirmed,
@@ -941,12 +878,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     currentToolModeSpec,
     prevStep,
     nextStep,
-    isSelfPaced,
-    durationLabel,
-    scaledPhases,
-    ahaMinutesTotal,
-    praxisMinutesTotal,
-    scaledGoalStepDurations,
     stageFolders,
     isSyntheticData,
     unitPlural,

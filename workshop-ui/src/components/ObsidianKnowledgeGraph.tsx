@@ -13,9 +13,12 @@ import {
 } from "d3-force";
 import {
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
+  Compass,
   FileText,
+  Focus,
   Link2,
   List,
   Minus,
@@ -25,10 +28,13 @@ import {
   Plus,
   RotateCcw,
   Search,
+  ShieldAlert,
   Square,
   X,
 } from "lucide-react";
+import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { Badge } from "@/components/ui/badge";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Input } from "@/components/ui/input";
 import type { CategoryTaxonomyItem, ModuleTaxonomy, VaultArticle } from "@/types/workshop";
 
@@ -160,6 +166,7 @@ export function ObsidianKnowledgeGraph({
 
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
+  const [graphScope, setGraphScope] = useState<"focus" | "all">("focus");
   const [viewMode, setViewMode] = useState<"graph" | "list" | "index">("graph");
   const [selectedSlug, setSelectedSlug] = useState<string>(defaultSlug);
   const [rovingSlug, setRovingSlug] = useState<string>(defaultSlug);
@@ -168,6 +175,7 @@ export function ObsidianKnowledgeGraph({
   const [zoom, setZoom] = useState<number>(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isPanning, setIsPanning] = useState<boolean>(false);
+  const [showMeta, setShowMeta] = useState<boolean>(false);
   const [showRawYaml, setShowRawYaml] = useState<boolean>(false);
   const [ragWalkIdx, setRagWalkIdx] = useState<number | null>(null);
   const [ragWalkPlaying, setRagWalkPlaying] = useState<boolean>(false);
@@ -400,9 +408,62 @@ export function ObsidianKnowledgeGraph({
   const selected = bySlug.get(selectedSlug) ?? articles[0];
   const focusSlug = hoveredSlug || selectedSlug;
   const focusNeighbors = neighborsMap.get(focusSlug) || new Set<string>();
+  const selectedNeighbors = neighborsMap.get(selectedSlug) || new Set<string>();
   const isFiltering = query.trim().length > 0 || category !== "all";
 
+  // Deterministic radial ego-layout for "focus" mode (~5-8 uncluttered nodes, 0 label overlap)
+  const { activeNodes, activeLinks } = useMemo(() => {
+    if (graphScope === "all") {
+      return { activeNodes: layoutNodes, activeLinks: layoutLinks };
+    }
+    const nodeBySlug = new Map(layoutNodes.map((n) => [n.slug, n]));
+    const centerBase = nodeBySlug.get(selectedSlug) || layoutNodes[0];
+    if (!centerBase) {
+      return { activeNodes: [] as GraphNode[], activeLinks: [] as GraphLink[] };
+    }
+
+    const neighborSlugs = Array.from(selectedNeighbors).filter((s) => nodeBySlug.has(s));
+    const egoNodes: GraphNode[] = [
+      { ...centerBase, x: WIDTH / 2, y: HEIGHT / 2 },
+    ];
+    const count = neighborSlugs.length;
+    const rx = count > 8 ? 245 : 215;
+    const ry = count > 8 ? 178 : 160;
+    neighborSlugs.forEach((slug, idx) => {
+      const base = nodeBySlug.get(slug)!;
+      const angle = -Math.PI / 2 + (idx / Math.max(count, 1)) * Math.PI * 2;
+      egoNodes.push({
+        ...base,
+        x: WIDTH / 2 + Math.cos(angle) * rx,
+        y: HEIGHT / 2 + Math.sin(angle) * ry,
+      });
+    });
+
+    const egoMap = new Map(egoNodes.map((n) => [n.slug, n]));
+    const egoLinks: GraphLink[] = [];
+    for (const link of layoutLinks) {
+      const sSlug = getSlug(link.source);
+      const tSlug = getSlug(link.target);
+      const sNode = egoMap.get(sSlug);
+      const tNode = egoMap.get(tSlug);
+      if (sNode && tNode) {
+        egoLinks.push({ source: sNode, target: tNode });
+      }
+    }
+    return { activeNodes: egoNodes, activeLinks: egoLinks };
+  }, [graphScope, layoutNodes, layoutLinks, selectedSlug, selectedNeighbors]);
+
+  const trapSampleTerm = useMemo(() => {
+    const isL2 = articles.some(
+      (a) => a.slug === "sla-betriebsmodell" || a.slug === "budget-kennzahlen-2026"
+    );
+    return isL2 ? "Krypto-Wallet" : "Schneeleopard";
+  }, [articles]);
+
   const visibleLabelSlugs = useMemo(() => {
+    if (graphScope === "focus") {
+      return new Set(activeNodes.map((n) => n.slug));
+    }
     const placed: { x1: number; y1: number; x2: number; y2: number }[] = [];
     const visible = new Set<string>();
 
@@ -416,7 +477,7 @@ export function ObsidianKnowledgeGraph({
       return 0;
     };
 
-    const candidates = layoutNodes
+    const candidates = activeNodes
       .map((n) => ({ n, prio: priorityScore(n) }))
       .filter((c) => c.prio > 0)
       .sort((a, b) => b.prio - a.prio);
@@ -436,7 +497,18 @@ export function ObsidianKnowledgeGraph({
       }
     }
     return visible;
-  }, [layoutNodes, dragPositions, selectedSlug, hoveredSlug, walkedSlugs, focusNeighbors, isFiltering, matchingSlugs]);
+  }, [
+    graphScope,
+    activeNodes,
+    dragPositions,
+    selectedSlug,
+    hoveredSlug,
+    walkedSlugs,
+    focusNeighbors,
+    isFiltering,
+    matchingSlugs,
+    primaryCategoryId,
+  ]);
 
   function resetFilters() {
     setQuery("");
@@ -448,6 +520,7 @@ export function ObsidianKnowledgeGraph({
     if (!art) return;
     setSelectedSlug(slug);
     setRovingSlug(slug);
+    setDragPositions({});
     setTrail((prev) => (prev[prev.length - 1] === slug ? prev : [...prev.slice(-4), slug]));
     onSelectArticle?.(art);
   }
@@ -467,7 +540,7 @@ export function ObsidianKnowledgeGraph({
   }
 
   function focusNeighborByArrow(currentSlug: string, key: string) {
-    const ordered = layoutNodes;
+    const ordered = activeNodes;
     if (!ordered.length) return;
     const idx = ordered.findIndex((n) => n.slug === currentSlug);
     if (idx < 0) return;
@@ -519,9 +592,9 @@ export function ObsidianKnowledgeGraph({
     : "h-[360px] sm:h-[460px] lg:h-[510px]";
 
   const walkTotalJumps = Math.max(1, ragWalkSteps.length - 1);
-  const activeRovingSlug = layoutNodes.some((n) => n.slug === rovingSlug)
+  const activeRovingSlug = activeNodes.some((n) => n.slug === rovingSlug)
     ? rovingSlug
-    : layoutNodes[0]?.slug || selectedSlug;
+    : activeNodes[0]?.slug || selectedSlug;
 
   // Theme tokens (Daylight default vs Obsidian Dark)
   const theme = darkMode
@@ -614,97 +687,197 @@ export function ObsidianKnowledgeGraph({
 
   return (
     <div className={`overflow-hidden rounded-2xl border ${theme.root}`}>
-      {/* Top Graph Toolbar */}
-      <div
-        className={`flex flex-col gap-3 border-b p-4 lg:flex-row lg:items-center lg:justify-between ${theme.toolbar}`}
-      >
-        <div className="flex items-center gap-2.5">
-          <div
-            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.iconTile}`}
-          >
-            <Network className="h-4 w-4" />
-          </div>
-          <div className="min-w-0">
+      {/* Clean 2-Row Graph Toolbar */}
+      <div className={`space-y-3 border-b p-4 ${theme.toolbar}`}>
+        {/* Row 1: 1-Sentence Purpose + Fokus/Alle Toggle + Graph/Liste/Index Toggle */}
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-2.5">
             <div
-              className={`font-display font-bold ${theme.titleText} ${
-                projectorMode ? "text-lg sm:text-xl" : "text-sm sm:text-base"
-              }`}
+              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${theme.iconTile}`}
             >
-              Interaktive Wissenskarte · {articles.length} {unitLabel} &amp; {layoutLinks.length} Querverweise
+              <Network className="h-4 w-4" />
             </div>
-            <div className={`text-xs ${theme.mutedText}`}>
-              Klick folgt Verknüpfungen · Ziehen bewegt Knoten/Ausschnitt · Pfeiltasten wechseln Knoten
+            <div className="min-w-0">
+              <div
+                className={`font-display font-bold ${theme.titleText} ${
+                  projectorMode ? "text-lg sm:text-xl" : "text-sm sm:text-base"
+                }`}
+              >
+                Interaktive Wissenskarte · {articles.length} {unitLabel} &amp; {layoutLinks.length}{" "}
+                Querverweise
+              </div>
+              <div className={`text-xs ${theme.mutedText}`}>
+                So folgt eine KI gezielt <code>[[Wikilinks]]</code> statt alle {articles.length}{" "}
+                {unitLabel} blind zu durchsuchen.
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {viewMode === "graph" && (
+              <div
+                role="group"
+                aria-label="Graph-Ausschnitt wählen"
+                className={`inline-flex items-center rounded-lg border p-1 ${theme.controlBox}`}
+              >
+                <HintTooltip content="Zeigt nur den gewählten Artikel und seine direkten [[Wikilink]]-Nachbarn im klaren Stern-Layout ohne Text-Überlagerung.">
+                  <button
+                    type="button"
+                    data-testid="graph-scope-focus"
+                    aria-pressed={graphScope === "focus"}
+                    onClick={() => {
+                      setGraphScope("focus");
+                      setDragPositions({});
+                      resetView();
+                    }}
+                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                      graphScope === "focus" ? theme.tabActive : theme.tabIdle
+                    }`}
+                  >
+                    <Focus className="h-3.5 w-3.5" />
+                    <span>Fokus-Netz</span>
+                  </button>
+                </HintTooltip>
+                <HintTooltip content={`Zeigt alle ${articles.length} Artikel gleichzeitig im Gesamtnetz — der aktive Artikel und seine Nachbarn bleiben im Spotlight.`}>
+                  <button
+                    type="button"
+                    data-testid="graph-scope-all"
+                    aria-pressed={graphScope === "all"}
+                    onClick={() => {
+                      setGraphScope("all");
+                      setDragPositions({});
+                      resetView();
+                    }}
+                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                      graphScope === "all" ? theme.tabActive : theme.tabIdle
+                    }`}
+                  >
+                    <Network className="h-3.5 w-3.5" />
+                    <span>Alle {articles.length}</span>
+                  </button>
+                </HintTooltip>
+              </div>
+            )}
+
+            <div
+              role="group"
+              aria-label="Darstellung der Wissensbasis wählen"
+              className={`flex items-center rounded-lg border p-1 ${theme.controlBox}`}
+            >
+              <HintTooltip content="Interaktives Wissensnetz: Zeigt Artikel als Knoten und ihre [[Querverweise]] als Verbindungslinien.">
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "graph"}
+                  onClick={() => setViewMode("graph")}
+                  className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                    viewMode === "graph" ? theme.tabActive : theme.tabIdle
+                  }`}
+                >
+                  <Network className="h-3.5 w-3.5" />
+                  <span>Graph</span>
+                </button>
+              </HintTooltip>
+              <HintTooltip content="Durchsuchbare Kartenliste aller Artikel mit Kategorie, Kurzfassung und Anzahl der Verknüpfungen.">
+                <button
+                  type="button"
+                  aria-pressed={viewMode === "list"}
+                  onClick={() => setViewMode("list")}
+                  className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                    viewMode === "list" ? theme.tabActive : theme.tabIdle
+                  }`}
+                >
+                  <List className="h-3.5 w-3.5" />
+                  <span>Liste</span>
+                </button>
+              </HintTooltip>
+              {vaultIndexMarkdown && (
+                <HintTooltip content="Zentrales Inhaltsverzeichnis (_index.md) der Wissensbasis — dient Mensch und KI als Wegweiser zu den passenden Quellen.">
+                  <button
+                    type="button"
+                    aria-pressed={viewMode === "index"}
+                    onClick={() => setViewMode("index")}
+                    className={`inline-flex min-h-[34px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
+                      viewMode === "index" ? theme.tabActive : theme.tabIdle
+                    }`}
+                  >
+                    <FileText className="h-3.5 w-3.5" />
+                    <span>Übersicht (_index.md)</span>
+                  </button>
+                </HintTooltip>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* RAG Walk Controls */}
-          <div className={`inline-flex items-center gap-1 rounded-lg border p-1 ${theme.controlBox}`}>
+        {/* Row 2: 3 Clickable Example Path Pills + Compact Search */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className={`text-[11px] font-semibold ${theme.mutedText}`}>Beispiel-Pfade:</span>
             <button
               type="button"
-              onClick={handlePlayPause}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors ${
-                ragWalkPlaying ? "bg-[#A9C23F] text-[#0B0F0A]" : theme.playIdle
+              onClick={() => {
+                setQuery("");
+                setCategory("all");
+                handlePlayPause();
+              }}
+              className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                ragWalkIdx !== null
+                  ? "border-[#A9C23F] bg-[#A9C23F] text-[#0B0F0A]"
+                  : theme.playIdle
               }`}
             >
-              {ragWalkPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              <span>
-                {ragWalkPlaying ? "Pause" : ragWalkIdx !== null ? "Weiter" : "Suchpfad"}
-              </span>
+              {ragWalkPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+              <span>Suchpfad ({walkTotalJumps} Sprünge)</span>
             </button>
             <button
               type="button"
-              onClick={handlePrevStep}
-              disabled={ragWalkIdx === 0}
-              aria-label="Vorheriger Schritt"
-              title="Vorheriger Schritt"
-              className={`inline-flex h-9 w-8 items-center justify-center rounded-md disabled:opacity-40 ${theme.navBtn}`}
+              onClick={() => {
+                setQuery("");
+                setCategory("all");
+                setRagWalkPlaying(false);
+                setRagWalkIdx(null);
+                setViewMode("graph");
+                selectNode(defaultSlug);
+              }}
+              className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${theme.controlBox} ${theme.navBtn}`}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <Compass className="h-3 w-3 text-[#6E8A12]" />
+              <span>Fokus-Artikel</span>
             </button>
             <button
               type="button"
-              onClick={handleNextStep}
-              disabled={ragWalkIdx !== null && ragWalkIdx >= ragWalkSteps.length - 1}
-              aria-label="Nächster Schritt"
-              title="Nächster Schritt"
-              className={`inline-flex h-9 w-8 items-center justify-center rounded-md disabled:opacity-40 ${theme.navBtn}`}
+              onClick={() => {
+                setRagWalkPlaying(false);
+                setRagWalkIdx(null);
+                setCategory("all");
+                setViewMode("graph");
+                setQuery(trapSampleTerm);
+              }}
+              className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                query === trapSampleTerm
+                  ? "border-rose-500/60 bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                  : `${theme.controlBox} ${theme.navBtn}`
+              }`}
             >
-              <ChevronRight className="h-4 w-4" />
+              <ShieldAlert className="h-3 w-3 text-rose-500" />
+              <span>Fangfrage ({trapSampleTerm})</span>
             </button>
-            {ragWalkIdx !== null && (
-              <button
-                type="button"
-                onClick={() => {
-                  setRagWalkPlaying(false);
-                  setRagWalkIdx(null);
-                }}
-                aria-label="Suchpfad zurücksetzen"
-                title="Suchpfad zurücksetzen"
-                className={`inline-flex h-9 w-8 items-center justify-center rounded-md ${theme.navBtn}`}
-              >
-                <Square className="h-3 w-3" />
-              </button>
-            )}
           </div>
 
-          <span
-            className={`num-tabular shrink-0 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] font-semibold ${theme.accentBadge}`}
-          >
-            {articles.length} {unitLabel} vs. {walkTotalJumps} Sprünge
-            {ragWalkIdx !== null ? ` · ${ragWalkIdx}/${walkTotalJumps}` : ""}
-          </span>
-
-          <div className="relative min-w-[190px] flex-1 sm:w-52 sm:flex-none">
+          <div className="relative min-w-[190px] flex-1 sm:w-56 sm:flex-none">
             <Search
               className={`pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 ${theme.mutedText}`}
             />
             <Input
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                if (e.target.value.trim() && graphScope === "focus") {
+                  setGraphScope("all");
+                }
+              }}
               placeholder={`Dokument / ${groupFieldLabel} suchen…`}
-              className={`h-9 pl-8 pr-16 text-xs ${theme.input}`}
+              className={`h-8 pl-8 pr-14 text-xs ${theme.input}`}
             />
             <span
               className={`pointer-events-none absolute right-7 top-1/2 -translate-y-1/2 font-mono text-[10px] ${theme.mutedText}`}
@@ -722,69 +895,45 @@ export function ObsidianKnowledgeGraph({
               </button>
             )}
           </div>
+        </div>
 
+        {/* Category Filters: shown ONLY in "all" scope or "list" view to avoid clutter */}
+        {(graphScope === "all" || viewMode === "list") && viewMode !== "index" && (
           <div
+            role="group"
+            aria-label="Kategorie filtern"
             className={`no-scrollbar flex max-w-full items-center gap-1 overflow-x-auto rounded-lg border p-1 ${theme.controlBox}`}
           >
             {[
-              { id: "all", label: `Alle ${articles.length}` },
-              ...categoryDefs.map((c) => ({
-                id: c.id,
-                label: `${c.plural} ${articles.filter((a) => a.category === c.id).length}`,
-              })),
+              {
+                id: "all",
+                label: `Alle ${articles.length}`,
+                tip: `Zeigt alle ${articles.length} Artikel der Wissensbasis ohne Kategorie-Filter an.`,
+              },
+              ...categoryDefs.map((c) => {
+                const count = articles.filter((a) => a.category === c.id).length;
+                return {
+                  id: c.id,
+                  label: `${c.plural} ${count}`,
+                  tip: `Filtert Graph und Liste auf die ${count} Artikel der Kategorie „${c.plural}“.`,
+                };
+              }),
             ].map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                aria-pressed={category === f.id}
-                onClick={() => setCategory(f.id)}
-                className={`min-h-[36px] shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                  category === f.id ? "bg-[#A9C23F] text-[#0B0F0A]" : theme.tabIdle
-                }`}
-              >
-                {f.label}
-              </button>
+              <HintTooltip key={f.id} content={f.tip}>
+                <button
+                  type="button"
+                  aria-pressed={category === f.id}
+                  onClick={() => setCategory(f.id)}
+                  className={`min-h-[32px] shrink-0 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                    category === f.id ? "bg-[#A9C23F] text-[#0B0F0A]" : theme.tabIdle
+                  }`}
+                >
+                  {f.label}
+                </button>
+              </HintTooltip>
             ))}
           </div>
-
-          <div className={`flex items-center rounded-lg border p-1 ${theme.controlBox}`}>
-            <button
-              type="button"
-              aria-pressed={viewMode === "graph"}
-              onClick={() => setViewMode("graph")}
-              className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                viewMode === "graph" ? theme.tabActive : theme.tabIdle
-              }`}
-            >
-              <Network className="h-3.5 w-3.5" />
-              <span>Graph</span>
-            </button>
-            <button
-              type="button"
-              aria-pressed={viewMode === "list"}
-              onClick={() => setViewMode("list")}
-              className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium ${
-                viewMode === "list" ? theme.tabActive : theme.tabIdle
-              }`}
-            >
-              <List className="h-3.5 w-3.5" />
-              <span>Liste</span>
-            </button>
-            {vaultIndexMarkdown && (
-              <button
-                type="button"
-                aria-pressed={viewMode === "index"}
-                onClick={() => setViewMode("index")}
-                className={`inline-flex min-h-[36px] items-center gap-1 rounded-md px-2.5 py-1 font-mono text-xs font-medium ${
-                  viewMode === "index" ? theme.tabActive : theme.tabIdle
-                }`}
-              >
-                <FileText className="h-3.5 w-3.5" />
-                <span>_index.md</span>
-              </button>
-            )}
-          </div>
-        </div>
+        )}
       </div>
 
       {/* Main Split: 8-col Interactive Graph/List/Index + 4-col Inspector */}
@@ -1023,7 +1172,7 @@ export function ObsidianKnowledgeGraph({
               </defs>
               {/* Edges */}
               <g>
-                {layoutLinks.map((link, idx) => {
+                {activeLinks.map((link, idx) => {
                   const s = link.source as GraphNode;
                   const t = link.target as GraphNode;
                   const sx = dragPositions[s.slug]?.x ?? s.x;
@@ -1034,18 +1183,21 @@ export function ObsidianKnowledgeGraph({
                   const inRagWalk =
                     walkedSlugs !== null && walkedSlugs.has(s.slug) && walkedSlugs.has(t.slug);
                   const touchesFocus = s.slug === focusSlug || t.slug === focusSlug;
+                  const touchesSelected = s.slug === selectedSlug || t.slug === selectedSlug;
                   const matchesFilter =
                     !isFiltering || (matchingSlugs.has(s.slug) && matchingSlugs.has(t.slug));
                   let stroke = theme.edgeDefault;
                   let strokeWidth = 0.9;
-                  let opacity = matchesFilter ? 0.85 : 0.08;
+                  let opacity = graphScope === "all" ? 0.1 : 0.25;
 
-                  if (inRagWalk || touchesFocus) {
+                  if (!matchesFilter) {
+                    opacity = 0.06;
+                  } else if (inRagWalk || touchesFocus || (graphScope === "focus" && touchesSelected)) {
                     stroke = theme.edgeActive;
                     strokeWidth = inRagWalk ? 2.2 : 1.8;
-                    opacity = 0.95;
-                  } else if (hoveredSlug || ragWalkIdx !== null) {
-                    opacity = 0.08;
+                    opacity = 0.92;
+                  } else if (graphScope === "all") {
+                    opacity = 0.1;
                   }
 
                   return (
@@ -1067,7 +1219,7 @@ export function ObsidianKnowledgeGraph({
 
               {/* Nodes (Roving tabIndex: only 1 active tab stop in the SVG!) */}
               <g>
-                {layoutNodes.map((node) => {
+                {activeNodes.map((node) => {
                   const nx = dragPositions[node.slug]?.x ?? node.x;
                   const ny = dragPositions[node.slug]?.y ?? node.y;
                   const isWalked = walkedSlugs !== null && walkedSlugs.has(node.slug);
@@ -1079,12 +1231,35 @@ export function ObsidianKnowledgeGraph({
                   const dimByWalk = ragWalkIdx !== null && !isWalked && !isNeighbor;
                   const dimByHover = hoveredSlug !== null && !isHovered && !isNeighbor;
                   const dimByFilter = isFiltering && !matchesFilter;
-                  const opacity = dimByFilter ? 0.12 : dimByWalk ? 0.16 : dimByHover ? 0.18 : 1;
+                  const dimBySpotlightAll =
+                    graphScope === "all" && !isSelected && !isHovered && !isNeighbor && !isWalked;
+                  const opacity = dimByFilter
+                    ? 0.12
+                    : dimByWalk
+                      ? 0.16
+                      : dimByHover
+                        ? 0.18
+                        : dimBySpotlightAll
+                          ? 0.22
+                          : 1;
 
-                  const r = nodeBaseRadius(node) + (isSelected || isHovered ? 2 : 0);
+                  const r =
+                    nodeBaseRadius(node) +
+                    (graphScope === "focus" ? (isSelected ? 4 : 2) : isSelected || isHovered ? 2 : 0);
                   const showLabel = visibleLabelSlugs.has(node.slug);
-                  const baseFontSize = node.category === primaryCategoryId ? 11.5 : 10;
+                  const baseFontSize =
+                    graphScope === "focus"
+                      ? isSelected
+                        ? 13
+                        : 11.5
+                      : node.category === primaryCategoryId
+                        ? 11.5
+                        : 10;
                   const isRovingFocus = node.slug === activeRovingSlug;
+                  const placeLeftInFocus =
+                    graphScope === "focus" && !isSelected && nx < WIDTH / 2 - 40;
+                  const placeBelowInFocus =
+                    graphScope === "focus" && isSelected;
 
                   return (
                     <g
@@ -1161,8 +1336,11 @@ export function ObsidianKnowledgeGraph({
                       />
                       {showLabel && (
                         <text
-                          x={r + 5}
-                          y={3.5}
+                          x={placeBelowInFocus ? 0 : placeLeftInFocus ? -(r + 7) : r + 6}
+                          y={placeBelowInFocus ? r + 18 : 4}
+                          textAnchor={
+                            placeBelowInFocus ? "middle" : placeLeftInFocus ? "end" : "start"
+                          }
                           fill={
                             isSelected || isHovered || isWalked
                               ? theme.labelActive
@@ -1199,7 +1377,8 @@ export function ObsidianKnowledgeGraph({
                     0 Treffer im Wissens-Graph
                   </div>
                   <p className={`mt-1 text-xs ${theme.mutedText}`}>
-                    Keine Dateien für „{query || category}“ gefunden (mögliche Fangfrage!).
+                    Keine Dateien für „{query || category}“ gefunden — genau hier greift{" "}
+                    <strong>[Nicht in Quelle]</strong> statt Raten!
                   </p>
                   <button
                     type="button"
@@ -1212,11 +1391,55 @@ export function ObsidianKnowledgeGraph({
               </div>
             )}
 
+            {/* Contextual RAG Walk Bar (ONLY visible when a walk is active) */}
             {ragWalkIdx !== null && ragWalkSteps[ragWalkIdx] && (
               <div
-                className={`pointer-events-none absolute bottom-3 left-3 z-10 max-w-[calc(100%-9.5rem)] rounded-xl border border-[#A9C23F]/60 px-3 py-2 text-xs font-medium shadow-lg ${theme.emptyCard}`}
+                className={`absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-10.5rem)] flex-wrap items-center gap-2 rounded-xl border border-[#A9C23F]/60 px-3 py-2 text-xs shadow-lg ${theme.emptyCard}`}
               >
-                {ragWalkSteps[ragWalkIdx].note}
+                <div className="inline-flex items-center gap-0.5">
+                  <button
+                    type="button"
+                    onClick={handlePlayPause}
+                    aria-label={ragWalkPlaying ? "Pause" : "Weiter"}
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-md ${
+                      ragWalkPlaying ? "bg-[#A9C23F] text-[#0B0F0A]" : theme.playIdle
+                    }`}
+                  >
+                    {ragWalkPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePrevStep}
+                    disabled={ragWalkIdx === 0}
+                    aria-label="Vorheriger Schritt"
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-md disabled:opacity-40 ${theme.navBtn}`}
+                  >
+                    <ChevronLeft className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleNextStep}
+                    disabled={ragWalkIdx >= ragWalkSteps.length - 1}
+                    aria-label="Nächster Schritt"
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-md disabled:opacity-40 ${theme.navBtn}`}
+                  >
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRagWalkPlaying(false);
+                      setRagWalkIdx(null);
+                    }}
+                    aria-label="Suchpfad beenden"
+                    className={`inline-flex h-7 w-7 items-center justify-center rounded-md ${theme.navBtn}`}
+                  >
+                    <Square className="h-3 w-3" />
+                  </button>
+                </div>
+                <span className="min-w-0 flex-1 font-medium leading-snug">
+                  {ragWalkSteps[ragWalkIdx].note}
+                </span>
               </div>
             )}
           </div>
@@ -1296,40 +1519,13 @@ export function ObsidianKnowledgeGraph({
           )}
         </div>
 
-        {/* Right 4-col Obsidian Article Inspector */}
+        {/* Right 4-col Didactic Article Inspector (h4.font-display FIRST for E2E!) */}
         <div
           className={`flex min-w-0 flex-col justify-between gap-4 border-t p-5 lg:col-span-4 lg:border-l lg:border-t-0 ${theme.inspector}`}
         >
-          <div className="space-y-4">
-            {/* Breadcrumb Trail */}
-            <div className={`flex flex-wrap items-center gap-1 text-[11px] ${theme.mutedText}`}>
-              <span className="shrink-0 uppercase tracking-wider">Pfad:</span>
-              {trail.map((step, i) => {
-                const n = bySlug.get(step);
-                return (
-                  <span key={`${step}-${i}`} className="inline-flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => selectNode(step)}
-                      className={`rounded px-1.5 py-0.5 font-mono ${theme.trailChip}`}
-                    >
-                      {n?.title || step}
-                    </button>
-                    {i < trail.length - 1 && (
-                      <ArrowRight className={`h-3 w-3 ${theme.linkAccent}`} />
-                    )}
-                  </span>
-                );
-              })}
-            </div>
-
+          <div className="space-y-3.5">
+            {/* Title First */}
             <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="lime" className="text-[11px]">
-                  {selected.category}
-                </Badge>
-                <span className={`text-xs ${theme.mutedText}`}>{selected.habitat}</span>
-              </div>
               <h4
                 className={`wrap-safe font-display font-bold ${theme.titleText} ${
                   projectorMode ? "text-2xl" : "text-xl"
@@ -1337,84 +1533,140 @@ export function ObsidianKnowledgeGraph({
               >
                 {selected.title}
               </h4>
-            </div>
-
-            {/* Clean Structured Frontmatter Grid */}
-            <div className={`rounded-xl border p-3 text-xs ${theme.metaBox}`}>
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-                <span
-                  className={`shrink-0 font-mono text-[10px] uppercase tracking-wider ${theme.mutedText}`}
-                >
-                  Steckbrief (Metadaten)
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowRawYaml((s) => !s)}
-                  className={`shrink-0 font-mono text-[10px] hover:underline ${theme.linkAccent}`}
-                >
-                  {showRawYaml ? "Übersicht" : "Quelltext (YAML)"}
-                </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="lime" className="text-[11px]">
+                  {selected.category}
+                </Badge>
+                <span className={`text-xs ${theme.mutedText}`}>{selected.habitat}</span>
               </div>
-              {showRawYaml ? (
-                <pre
-                  className={`overflow-x-auto whitespace-pre font-mono text-[11px] ${theme.metaPre}`}
-                >
-                  {[
-                    "---",
-                    `title: "${selected.title}"`,
-                    `category: ${selected.category}`,
-                    `${groupFieldLabel.toLowerCase()}: "${selected.habitat}"`,
-                    `status: "${selected.status}"`,
-                    `source_file: "${selected.source_file}"`,
-                    `tags: [${selected.tags.join(", ")}]`,
-                    "---",
-                  ].join("\n")}
-                </pre>
-              ) : (
-                <div className="grid grid-cols-[54px_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 text-[11px]">
-                  <div className={theme.mutedText}>Status</div>
-                  <div className={`font-medium ${theme.titleText}`}>{selected.status}</div>
-                  <div className={theme.mutedText}>Quelle</div>
-                  <div className={`break-all font-mono ${theme.linkAccent}`}>
-                    {selected.source_file}
-                  </div>
-                  <div className={theme.mutedText}>Tags</div>
-                  <div className={`font-mono ${theme.metaPre}`}>{selected.tags.join(" · ")}</div>
-                </div>
-              )}
             </div>
 
+            {/* 1-Line "So liest die KI diesen Artikel" Box */}
+            <div className={`rounded-xl border px-3 py-2 text-[11px] leading-snug ${theme.accentBadge}`}>
+              <strong>So liest die KI diesen Artikel:</strong> Erst <code>_index.md</code> → dann{" "}
+              <code>{selected.source_file}</code> → bei Bedarf gezielt{" "}
+              <strong>{selected.related.length} Querverweise</strong>.
+            </div>
+
+            {/* Summary */}
             <p className={`leading-relaxed ${theme.summaryText} ${projectorMode ? "text-sm" : "text-xs"}`}>
               {String(selected.summary || "").replace(/\*\*/g, "")}
             </p>
+
+            {/* Clickable [[Wikilinks]] Directly Below Summary */}
+            <div className="space-y-2 pt-1">
+              <div
+                className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${theme.mutedText}`}
+              >
+                <Link2 className={`h-3.5 w-3.5 ${theme.linkAccent}`} />
+                Verknüpfte {unitLabel} ({selected.related.length})
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {selected.related.map((relSlug) => {
+                  const target = bySlug.get(relSlug);
+                  if (!target) return null;
+                  return (
+                    <button
+                      key={relSlug}
+                      type="button"
+                      onClick={() => selectNode(relSlug)}
+                      className={`wrap-safe rounded-lg border px-2.5 py-1 text-left font-mono text-[11px] font-medium transition-colors ${theme.linkChip}`}
+                    >
+                      [[{target.title}]]
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Breadcrumb Trail */}
+            {trail.length > 1 && (
+              <div className={`flex flex-wrap items-center gap-1 text-[11px] ${theme.mutedText}`}>
+                <span className="shrink-0 uppercase tracking-wider">Pfad:</span>
+                {trail.map((step, i) => {
+                  const n = bySlug.get(step);
+                  return (
+                    <span key={`${step}-${i}`} className="inline-flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => selectNode(step)}
+                        className={`rounded px-1.5 py-0.5 font-mono ${theme.trailChip}`}
+                      >
+                        {n?.title || step}
+                      </button>
+                      {i < trail.length - 1 && (
+                        <ArrowRight className={`h-3 w-3 ${theme.linkAccent}`} />
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
-          {/* Concise Clickable Links */}
-          <div
-            className={`space-y-2 border-t pt-3 ${darkMode ? "border-[#232B20]" : "border-border"}`}
-          >
-            <div
-              className={`flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider ${theme.mutedText}`}
+          {/* Collapsed YAML / Metadata (showMeta default false) */}
+          <div className={`rounded-xl border p-2.5 text-xs ${theme.metaBox}`}>
+            <button
+              type="button"
+              aria-expanded={showMeta}
+              onClick={() => setShowMeta((v) => !v)}
+              className="flex w-full items-center justify-between gap-2 text-left"
             >
-              <Link2 className={`h-3.5 w-3.5 ${theme.linkAccent}`} />
-              Verknüpfte {unitLabel} (Querverweise)
-            </div>
-            <div className="flex flex-wrap gap-1.5">
-              {selected.related.map((relSlug) => {
-                const target = bySlug.get(relSlug);
-                if (!target) return null;
-                return (
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className={`font-mono text-[10px] font-semibold uppercase tracking-wider ${theme.mutedText}`}
+                >
+                  Steckbrief &amp; YAML-Metadaten
+                </span>
+              </span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${theme.mutedText} ${
+                  showMeta ? "rotate-180" : ""
+                }`}
+              />
+            </button>
+
+            {showMeta && (
+              <div className="mt-2.5 space-y-2 border-t pt-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <GlossaryTip id="yaml" label="YAML?" />
                   <button
-                    key={relSlug}
                     type="button"
-                    onClick={() => selectNode(relSlug)}
-                    className={`wrap-safe rounded-lg border px-2.5 py-1 text-left font-mono text-[11px] font-medium transition-colors ${theme.linkChip}`}
+                    onClick={() => setShowRawYaml((s) => !s)}
+                    className={`shrink-0 font-mono text-[10px] hover:underline ${theme.linkAccent}`}
                   >
-                    [[{target.title}]]
+                    {showRawYaml ? "Übersicht" : "Quelltext (YAML)"}
                   </button>
-                );
-              })}
-            </div>
+                </div>
+                {showRawYaml ? (
+                  <pre
+                    className={`overflow-x-auto whitespace-pre font-mono text-[11px] ${theme.metaPre}`}
+                  >
+                    {[
+                      "---",
+                      `title: "${selected.title}"`,
+                      `category: ${selected.category}`,
+                      `${groupFieldLabel.toLowerCase()}: "${selected.habitat}"`,
+                      `status: "${selected.status}"`,
+                      `source_file: "${selected.source_file}"`,
+                      `tags: [${selected.tags.join(", ")}]`,
+                      "---",
+                    ].join("\n")}
+                  </pre>
+                ) : (
+                  <div className="grid grid-cols-[54px_minmax(0,1fr)] gap-x-2.5 gap-y-1.5 text-[11px]">
+                    <div className={theme.mutedText}>Status</div>
+                    <div className={`font-medium ${theme.titleText}`}>{selected.status}</div>
+                    <div className={theme.mutedText}>Quelle</div>
+                    <div className={`break-all font-mono ${theme.linkAccent}`}>
+                      {selected.source_file}
+                    </div>
+                    <div className={theme.mutedText}>Tags</div>
+                    <div className={`font-mono ${theme.metaPre}`}>{selected.tags.join(" · ")}</div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </div>

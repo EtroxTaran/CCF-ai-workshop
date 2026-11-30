@@ -34,27 +34,31 @@ function buildModeGuides(
   return {
     web: {
       webpFilename: "web-chat.webp",
-      title: "Web-Chat · Klick-Anleitung in 3 Schritten",
-      subtitle: "M365 Copilot, ChatGPT, Claude.ai oder Gemini direkt im Browser — keine Installation.",
+      title: "Vorschau ab Schritt 02 · Web-Chat in 3 Schritten",
+      subtitle:
+        "So arbeitest du gleich ab Schritt 02 — jetzt in Schritt 01 brauchst du noch keinen Prompt, öffne nur deinen Web-Chat im 2. Tab.",
       hotspots: [
         {
           id: 1,
-          label: "Neuen Chat öffnen",
-          detail: "Starte immer mit „+ Neuer Chat“, damit vorherige Nachrichten deine Regeln nicht verwässern.",
+          label: "Neuen Chat öffnen (+ Neuer Chat)",
+          detail:
+            "Starte ab Schritt 02 für jede Übung einen frischen Chat („+ Neuer Chat“), damit vorherige Nachrichten deine Regeln nicht verwässern.",
           xPct: 16,
           yPct: 24,
         },
         {
           id: 2,
-          label: "Kompakt-Paket einfügen (Strg+V)",
-          detail: "Der Prompt steht ganz oben, alle benötigten Texte mit (datei.md)-Tag direkt darunter.",
+          label: "Weg A: .md-Datei per + / 📎 hochladen · dann reinen Prompt kopieren",
+          detail:
+            "Weg A (Standard): Lade die .md-Wissensdatei einmal über „+“ / 📎 hoch und füge ab Schritt 02 nur noch den reinen Prompt per Strg+V ein. Weg B (Fallback ohne Datei-Upload): Nutze den Zweit-Button „Ohne Upload: Kompakt-Paket“.",
           xPct: 54,
           yPct: 72,
         },
         {
           id: 3,
-          label: "Quellen (datei.md) prüfen",
-          detail: "Jede Aussage braucht einen Dateinamen in Klammern oder den Hinweis [Nicht in Quelle].",
+          label: "Quellen (datei.md) & Lücken prüfen",
+          detail:
+            "Prüfe in der KI-Antwort, ob jede Aussage einen Dateinamen in Klammern (datei.md) oder ehrlich den Hinweis [Nicht in Quelle] trägt.",
           xPct: 68,
           yPct: 40,
         },
@@ -62,27 +66,30 @@ function buildModeGuides(
     },
     desktop: {
       webpFilename: "desktop-folder.webp",
-      title: "Desktop & Projects · Claude Cowork, Projects & Gems",
-      subtitle: "Entpackte Ordner lokal in Claude Cowork — oder ChatGPT/Claude Projects & Gemini Gems.",
+      title: "Vorschau ab Schritt 02 · Desktop & Projects in 3 Schritten",
+      subtitle:
+        "So arbeitest du gleich ab Schritt 02 — Weg A lokal im Ordner (Claude Cowork) oder Weg B in ChatGPT/Claude Projects & Gemini Gems.",
       hotspots: [
         {
           id: 1,
-          label: "Ordner wählen oder Knowledge Folder füllen",
-          detail: `In Claude Cowork den entpackten Ordner (${folders.stufe2}/) öffnen — in ChatGPT/Claude Projects oder Gemini Gems die .md-Dateien in den Wissensbereich laden.`,
+          label: "Weg A: Ordner wählen · Weg B: Knowledge Folder füllen",
+          detail: `Weg A (Claude Cowork): Entpackten Ordner (${folders.stufe2}/) direkt öffnen. Weg B (Projects / Gems): Die .md-Dateien einmal in den Wissensbereich (Knowledge Folder) hochladen.`,
           xPct: 20,
           yPct: 30,
         },
         {
           id: 2,
-          label: "Projekt-Anweisungen / AGENTS.md aktivieren",
-          detail: "Claude Cowork lädt AGENTS.md direkt aus dem Ordner; in Projects oder Gems fügst du die Leitplanken einmal in die Custom Instructions ein.",
+          label: "Regeln aktivieren (AGENTS.md / Custom Instructions)",
+          detail:
+            "Weg A (Claude Cowork): AGENTS.md lädt automatisch aus dem Ordner. Weg B (Projects / Gems): Füge die Leitplanken aus Schritt 02/03 einmal in die Projekt-Anweisungen ein.",
           xPct: 55,
           yPct: 25,
         },
         {
           id: 3,
-          label: "Testfrage im Projekt-Chat stellen",
-          detail: "Stelle Fragen 1–4 aus Schritt 03 und prüfe, ob Fangfrage 3 sauber mit [Nicht in Quelle] gestoppt wird.",
+          label: "Testfragen im Projekt-Chat stellen",
+          detail:
+            "Stelle ab Schritt 02/03 die Aufgaben und prüfe, ob Fangfragen sauber mit [Nicht in Quelle] gestoppt werden.",
           xPct: 64,
           yPct: 72,
         },
@@ -90,8 +97,9 @@ function buildModeGuides(
     },
     ide: {
       webpFilename: "ide-editor.webp",
-      title: "IDE & Editor · Google Antigravity, Cursor, Windsurf & VS Code",
-      subtitle: "Workspace-Regeln (AGENTS.md / GEMINI.md / .agents/skills/), @-Dateireferenz und Built-in Preview im Editor.",
+      title: "Vorschau ab Schritt 02 · IDE & Editor in 3 Schritten",
+      subtitle:
+        "So arbeitest du gleich ab Schritt 02 in Google Antigravity, Cursor, Windsurf oder VS Code Copilot.",
       hotspots: [
         {
           id: 1,
@@ -105,14 +113,16 @@ function buildModeGuides(
         {
           id: 2,
           label: "Dateien gezielt per @ (bzw. #file: in VS Code) anhängen",
-          detail: "Referenziere zuerst AGENTS.md oder _index.md (in Antigravity stehen zudem Plan/Execute-Modus und .agents/skills/ bereit).",
+          detail:
+            "Referenziere zuerst AGENTS.md oder _index.md im Editor-Chat, damit Regeln und Quellen gezielt im Fokus bleiben.",
           xPct: 58,
           yPct: 30,
         },
         {
           id: 3,
-          label: "Built-in Preview & Fangfrage im Editor prüfen",
-          detail: "Nutze Built-in Preview (z. B. in Antigravity) für sandbox/app.html (wird in Schritt 04 erzeugt/getestet) und prüfe Antworten direkt im Output-Validator.",
+          label: "Ergebnis direkt im Editor & Output-Validator prüfen",
+          detail:
+            "Prüfe Antworten, generierte Dateien oder Vorschauen direkt im Editor (z. B. Built-in Preview / Terminal) und kontrolliere dein finales Ergebnis in Schritt 04 im Output-Validator.",
           xPct: 60,
           yPct: 72,
         },
@@ -120,8 +130,9 @@ function buildModeGuides(
     },
     agent: {
       webpFilename: "code-agent.webp",
-      title: "CLI Code-Agent · Terminal & MCP Setup",
-      subtitle: "Claude Code, OpenCode, Codex oder Gemini CLI mit AGENTS.md, Skills & lokalem MCP.",
+      title: "Vorschau ab Schritt 02 · CLI Code-Agent in 3 Schritten",
+      subtitle:
+        "So arbeitest du gleich ab Schritt 02 mit Claude Code, OpenCode, Codex oder Gemini CLI im Terminal.",
       hotspots: [
         {
           id: 1,
@@ -134,16 +145,16 @@ function buildModeGuides(
         },
         {
           id: 2,
-          label: "AGENTS.md & Multi-CLI aktiv",
+          label: "CLI starten & geladene Regeln prüfen",
           detail: isUnifiedFolder
-            ? "CLIs laden AGENTS.md / CLAUDE.md / GEMINI.md sowie .mcp.json automatisch im Modul-Ordner."
-            : "CLIs laden AGENTS.md / CLAUDE.md / GEMINI.md automatisch. Stufe 3 startet zusätzlich .mcp.json.",
+            ? "Starte deine CLI (z. B. claude, codex, gemini, opencode) und prüfe kurz, dass AGENTS.md sowie .mcp.json im Modul-Ordner aktiv sind."
+            : "Starte deine CLI im Stufen-Ordner und prüfe, dass AGENTS.md (Stufe 2/3) bzw. zusätzlich .mcp.json (Stufe 3) aktiv geladen wurden.",
           xPct: 62,
           yPct: 32,
         },
         {
           id: 3,
-          label: "MCP-Tool verify_claim prüfen",
+          label: "Testfragen & MCP-Tool verify_claim prüfen",
           detail: `Teste direkte Tool-Aufrufe gegen alle ${articleCount} Dokumente (inkl. Zahlen- & Fangfragen-Check).`,
           xPct: 56,
           yPct: 70,
@@ -168,6 +179,12 @@ function ModeSchematic({
   articleCount?: number;
   folders: { stufe1: string; stufe2: string; stufe3: string };
 }) {
+  const badgeCls = (id: number) =>
+    cn(
+      "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold",
+      activeId === id ? "bg-[#A9C23F] text-[#0B0F0A]" : "bg-muted text-foreground"
+    );
+
   if (toolMode === "web") {
     return (
       <div className="relative overflow-hidden rounded-xl border bg-[#FAFAF8] p-4 text-[#1C1F1A] dark:bg-[#0B0F0A] dark:text-[#F2F4EE]">
@@ -181,11 +198,12 @@ function ModeSchematic({
               type="button"
               onClick={() => onSelect(1)}
               className={cn(
-                "w-full rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors",
+                "flex w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left text-xs font-semibold transition-colors",
                 activeId === 1 ? "border-[#A9C23F] bg-[#EEF3D8] text-[#0B0F0A]" : "bg-muted/40"
               )}
             >
-              + Neuer Chat
+              <span className={badgeCls(1)}>1</span>
+              <span>+ Neuer Chat</span>
             </button>
             <div className="space-y-1 pt-1 text-[10px] text-muted-foreground">
               <div className="h-2 w-4/5 rounded bg-muted" />
@@ -202,8 +220,11 @@ function ModeSchematic({
                 activeId === 3 ? "border-[#A9C23F] bg-[#EEF3D8]/70 text-[#0B0F0A]" : "bg-muted/30"
               )}
             >
-              <div className="font-semibold">KI-Antwort mit Quellenprüfung</div>
-              <div className="mt-1 font-mono text-[11px] text-brand-ink">
+              <div className="flex items-center gap-2 font-semibold">
+                <span className={badgeCls(3)}>3</span>
+                <span>KI-Antwort mit Quellenprüfung</span>
+              </div>
+              <div className="mt-1 pl-7 font-mono text-[11px] text-brand-ink">
                 {hotspotSpec?.webExampleAnswer ||
                   "• Eisbär: 42 Zähne (eisbaer.md) · Schneeleopard: [Nicht in Quelle]"}
               </div>
@@ -213,12 +234,13 @@ function ModeSchematic({
               type="button"
               onClick={() => onSelect(2)}
               className={cn(
-                "rounded-lg border border-dashed p-2.5 text-left text-xs transition-colors",
+                "flex items-center gap-2 rounded-lg border border-dashed p-2.5 text-left text-xs transition-colors",
                 activeId === 2 ? "border-[#A9C23F] bg-[#EEF3D8] text-[#0B0F0A]" : "bg-muted/25"
               )}
             >
+              <span className={badgeCls(2)}>2</span>
               <span className="font-mono text-[11px] font-semibold">
-                Strg+V → Prompt oben + Kompakt-Texte darunter
+                Weg A: + / 📎 .md-Upload → reinen Prompt kopieren (Strg+V) · Weg B: Kompakt-Paket
               </span>
             </button>
           </div>
@@ -240,8 +262,9 @@ function ModeSchematic({
             )}
           >
             <div className="flex items-center gap-1.5 font-semibold">
+              <span className={badgeCls(1)}>1</span>
               <FolderOpen className="h-3.5 w-3.5 text-brand-ink" />
-              <span>Ordner gewählt</span>
+              <span>Ordner / Knowledge Folder</span>
             </div>
             <div className="font-mono text-[11px]">
               {hotspotSpec?.desktopFolderExample || `📁 ${folders.stufe2}/`}
@@ -260,10 +283,11 @@ function ModeSchematic({
                 activeId === 2 ? "border-[#A9C23F] bg-[#EEF3D8] text-[#0B0F0A]" : "bg-card"
               )}
             >
-              <div className="font-semibold">
-                Assistant Instructions / AGENTS.md &amp; Knowledge Folder
+              <div className="flex items-center gap-2 font-semibold">
+                <span className={badgeCls(2)}>2</span>
+                <span>Assistant Instructions / AGENTS.md aktivieren</span>
               </div>
-              <div className="font-mono text-[10px] opacity-80">
+              <div className="pl-7 font-mono text-[10px] opacity-80">
                 {hotspotSpec?.desktopSkillsLabel || "Skills: quellen-recherche · fakten-pruefer"}
               </div>
             </button>
@@ -271,11 +295,12 @@ function ModeSchematic({
               type="button"
               onClick={() => onSelect(3)}
               className={cn(
-                "w-full rounded-lg border p-2.5 text-left text-xs",
+                "flex w-full items-center gap-2 rounded-lg border p-2.5 text-left text-xs",
                 activeId === 3 ? "border-[#A9C23F] bg-[#EEF3D8] text-[#0B0F0A]" : "bg-card"
               )}
             >
-              <div className="font-semibold">Testfrage direkt im Projekt-Chat stellen</div>
+              <span className={badgeCls(3)}>3</span>
+              <span className="font-semibold">Testfrage direkt im Projekt-Chat stellen</span>
             </button>
           </div>
         </div>
@@ -295,37 +320,40 @@ function ModeSchematic({
             type="button"
             onClick={() => onSelect(1)}
             className={cn(
-              "block w-full rounded-lg border px-3 py-2 text-left transition-colors",
+              "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors",
               activeId === 1
                 ? "border-[#A9C23F] bg-[#1B2419] text-[#A9C23F]"
                 : "border-[#232B20] bg-[#111610] text-[#D3DACD]"
             )}
           >
-            Workspace: {folders.stufe3}/ (AGENTS.md, .agents/skills/ &amp; MCP aktiv)
+            <span className={badgeCls(1)}>1</span>
+            <span>Workspace: {folders.stufe3}/ (AGENTS.md, .agents/skills/ &amp; MCP aktiv)</span>
           </button>
           <button
             type="button"
             onClick={() => onSelect(2)}
             className={cn(
-              "block w-full rounded-lg border px-3 py-2 text-left transition-colors",
+              "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors",
               activeId === 2
                 ? "border-[#A9C23F] bg-[#1B2419] text-[#A9C23F]"
                 : "border-[#232B20] bg-[#111610] text-[#D3DACD]"
             )}
           >
-            Chat-Kontext: @AGENTS.md @_index.md (Dateireferenz im Editor)
+            <span className={badgeCls(2)}>2</span>
+            <span>Chat-Kontext: @AGENTS.md @_index.md (Dateireferenz im Editor)</span>
           </button>
           <button
             type="button"
             onClick={() => onSelect(3)}
             className={cn(
-              "block w-full rounded-lg border px-3 py-2 text-left transition-colors",
+              "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors",
               activeId === 3
                 ? "border-[#A9C23F] bg-[#1B2419] text-[#A9C23F]"
                 : "border-[#232B20] bg-[#111610] text-[#D3DACD]"
             )}
           >
-            Built-in Preview für sandbox/app.html (wird in Schritt 04 erzeugt/getestet)
+            <span className={badgeCls(3)}>3</span>
+            <span>Ergebnis im Editor prüfen &amp; in Schritt 04 im Output-Validator abnehmen</span>
           </button>
         </div>
       </div>
@@ -343,38 +371,43 @@ function ModeSchematic({
           type="button"
           onClick={() => onSelect(1)}
           className={cn(
-            "block w-full rounded-lg border px-3 py-2 text-left transition-colors",
+            "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors",
             activeId === 1
               ? "border-[#A9C23F] bg-[#1B2419] text-[#A9C23F]"
               : "border-[#232B20] bg-[#111610] text-[#D3DACD]"
           )}
         >
-          $ cd {folders.stufe3}
+          <span className={badgeCls(1)}>1</span>
+          <span>$ cd {folders.stufe3}</span>
         </button>
         <button
           type="button"
           onClick={() => onSelect(2)}
           className={cn(
-            "block w-full rounded-lg border px-3 py-2 text-left transition-colors",
+            "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors",
             activeId === 2
               ? "border-[#A9C23F] bg-[#1B2419] text-[#A9C23F]"
               : "border-[#232B20] bg-[#111610] text-[#D3DACD]"
           )}
         >
-          ✓ AGENTS.md / CLAUDE.md / GEMINI.md + .mcp.json geladen
+          <span className={badgeCls(2)}>2</span>
+          <span>CLI starten &amp; prüfen: AGENTS.md + .mcp.json aktiv</span>
         </button>
         <button
           type="button"
           onClick={() => onSelect(3)}
           className={cn(
-            "block w-full rounded-lg border px-3 py-2 text-left transition-colors",
+            "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-left transition-colors",
             activeId === 3
               ? "border-[#A9C23F] bg-[#1B2419] text-[#A9C23F]"
               : "border-[#232B20] bg-[#111610] text-[#D3DACD]"
           )}
         >
-          {hotspotSpec?.agentTrapSample ||
-            '→ MCP Tool: verify_claim("Schneeleopard...") → nicht_belegt'}
+          <span className={badgeCls(3)}>3</span>
+          <span>
+            {hotspotSpec?.agentTrapSample ||
+              '→ MCP Tool: verify_claim("Schneeleopard...") → nicht_belegt'}
+          </span>
         </button>
       </div>
     </div>
@@ -402,7 +435,6 @@ export function ToolHotspotGuide({
 
   const availableWebps = typeof __GUIDE_WEBP_FILES__ !== "undefined" ? __GUIDE_WEBP_FILES__ : [];
   const hasWebp = availableWebps.includes(spec.webpFilename);
-  const activeHotspot = spec.hotspots.find((h) => h.id === activeId) || spec.hotspots[0];
 
   return (
     <div className={cn("rounded-2xl border bg-card p-5 space-y-4", className)}>
@@ -418,35 +450,40 @@ export function ToolHotspotGuide({
         </span>
       </div>
 
-      {/* Hotspot Pills 1 -> 2 -> 3 */}
-      <div className="grid gap-2 sm:grid-cols-3">
+      {/* All 3 Steps Permanently OPEN (clicking highlights the schematic region without hiding other steps) */}
+      <ol className="grid gap-2.5 sm:grid-cols-3">
         {spec.hotspots.map((h) => {
           const isCurrent = h.id === activeId;
           return (
-            <button
-              key={h.id}
-              type="button"
-              onClick={() => setActiveId(h.id)}
-              className={cn(
-                "flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs transition-colors",
-                isCurrent
-                  ? "border-brand-lime bg-secondary/70 font-semibold text-foreground"
-                  : "bg-muted/25 text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <span
+            <li key={h.id}>
+              <button
+                type="button"
+                aria-pressed={isCurrent}
+                onClick={() => setActiveId(h.id)}
                 className={cn(
-                  "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold",
-                  isCurrent ? "bg-[#A9C23F] text-[#0B0F0A]" : "bg-muted text-foreground"
+                  "flex h-full w-full flex-col gap-1.5 rounded-xl border p-3 text-left text-xs transition-colors",
+                  isCurrent
+                    ? "border-brand-lime bg-secondary/70 text-foreground shadow-sm"
+                    : "bg-muted/25 text-foreground hover:bg-muted/45"
                 )}
               >
-                {h.id}
-              </span>
-              <span className="truncate">{h.label}</span>
-            </button>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={cn(
+                      "inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-bold",
+                      isCurrent ? "bg-[#A9C23F] text-[#0B0F0A]" : "bg-muted text-foreground"
+                    )}
+                  >
+                    {h.id}
+                  </span>
+                  <span className="font-semibold leading-snug">{h.label}</span>
+                </div>
+                <p className="text-[11px] leading-relaxed text-muted-foreground">{h.detail}</p>
+              </button>
+            </li>
           );
         })}
-      </div>
+      </ol>
 
       {/* Visual Frame: Drop-in .webp (ONLY if present on disk) OR zero-404 SVG/HTML schematic */}
       {hasWebp ? (
@@ -484,14 +521,6 @@ export function ToolHotspotGuide({
           folders={stageFolders}
         />
       )}
-
-      {/* Active Hotspot Detail */}
-      <div className="rounded-xl border border-brand-lime/40 bg-secondary/35 px-3.5 py-2.5 text-xs">
-        <span className="font-semibold text-foreground">
-          Punkt {activeHotspot.id} · {activeHotspot.label}:{" "}
-        </span>
-        <span className="text-muted-foreground">{activeHotspot.detail}</span>
-      </div>
     </div>
   );
 }

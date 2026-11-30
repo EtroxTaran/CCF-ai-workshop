@@ -1,8 +1,10 @@
 import { useEffect, useId, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
+import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { validateRulebook, type RulebookFormat } from "@/lib/outputValidator";
@@ -346,7 +348,16 @@ export function ByouRuleBuilder({
   ]);
 
   const generatedTrapTest = useMemo(() => {
-    return `${generatedAgentsMd}\n\n---\nSELBSTTEST (FANGFRAGE):\n${customGap.trim() || selectedRisk.trap}`;
+    return [
+      generatedAgentsMd,
+      "",
+      "---",
+      "TESTFRAGE (FANGFRAGE):",
+      customGap.trim() || selectedRisk.trap,
+      "",
+      "--- HIER DEINE UNTERLAGEN / NOTIZEN EINFÜGEN ---",
+      "[Füge hier deine öffentlichen oder anonymisierten Stichpunkte/Dokumente ein]",
+    ].join("\n");
   }, [generatedAgentsMd, customGap, selectedRisk]);
 
   return (
@@ -356,9 +367,10 @@ export function ByouRuleBuilder({
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
             <Sparkles className="h-3.5 w-3.5" />
             <span>Eigene Regel &amp; Fangfrage bauen (für Montagmorgen)</span>
+            <GlossaryTip id="compound-engineering" label="Compound Engineering?" />
           </div>
           <h3 className="font-display text-lg font-bold text-foreground">
             Baue deine erste eigene Hausregel in 30 Sekunden
@@ -402,24 +414,25 @@ export function ByouRuleBuilder({
           {FORMAT_OPTIONS.map((opt) => {
             const active = opt.id === ruleFormat;
             return (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={active}
-                data-testid={`byou-format-${opt.id}`}
-                onClick={() => {
-                  setHasInteracted(true);
-                  setFormatManuallyChosen(true);
-                  setRuleFormat(opt.id);
-                }}
-                className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
-                  active
-                    ? "border-brand-lime bg-card font-semibold text-foreground shadow-sm"
-                    : "bg-muted/40 text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {opt.label}
-              </button>
+              <HintTooltip key={opt.id} content={opt.hint}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  data-testid={`byou-format-${opt.id}`}
+                  onClick={() => {
+                    setHasInteracted(true);
+                    setFormatManuallyChosen(true);
+                    setRuleFormat(opt.id);
+                  }}
+                  className={`rounded-lg border px-2.5 py-2 text-left text-xs font-medium transition-colors ${
+                    active
+                      ? "border-brand-lime bg-card font-semibold text-foreground shadow-sm"
+                      : "bg-muted/40 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              </HintTooltip>
             );
           })}
         </div>
@@ -655,12 +668,12 @@ export function ByouRuleBuilder({
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/25 px-3.5 py-2.5 text-xs">
         <span className="text-muted-foreground">
           {effectiveConfirmed
-            ? "Hausregel bestätigt — für Nachweis 6 und Takeaway-Export aktiv."
+            ? "Hausregel bestätigt — direkt in deinem Spickzettel aktiv."
             : !ruleValidation.passed
               ? `Noch ${ruleValidation.score}/${ruleValidation.maxScore} Säulen erfüllt — bitte erst alle 4 Leitplanken oben vervollständigen.`
               : !hasCustomizedDomain
-                ? "Passe mindestens 1 Feld (Bereich/Risiko, Format, Scope/Aufgabe, Zusatz-Leitplanke oder Fangfrage) an oder aktiviere „Compound-Regel“, um Nachweis 6 freizuschalten."
-                : "4/4 Leitplanken & Anpassung erkannt — klicke jetzt auf „Hausregel für Nachweis 6 übernehmen“."}
+                ? "Passe mindestens 1 Feld (Bereich/Risiko, Format, Scope/Aufgabe, Zusatz-Leitplanke oder Fangfrage) an oder aktiviere „Compound-Regel“, um deine Hausregel zu übernehmen."
+                : "4/4 Leitplanken & Anpassung erkannt — klicke jetzt auf „Hausregel übernehmen“."}
         </span>
         <Button
           type="button"
@@ -679,8 +692,8 @@ export function ByouRuleBuilder({
           <CheckCircle2 className="h-3.5 w-3.5" />
           <span>
             {effectiveConfirmed
-              ? "Für Nachweis 6 übernommen"
-              : "Hausregel für Nachweis 6 übernehmen"}
+              ? "Hausregel übernommen"
+              : "Hausregel übernehmen"}
           </span>
         </Button>
       </div>

@@ -4,6 +4,7 @@ import { AlertTriangle, BookOpen, Bot, CheckCircle2, Cpu, Network, Play } from "
 import { lintVault, searchCorpus, verifyClaim } from "@shared/corpus-engine.mjs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { cn } from "@/lib/utils";
 import type { CorpusSearchIndex, ToolMode, VaultArticle } from "@/types/workshop";
 
@@ -222,7 +223,7 @@ export function McpPacketAnimatic({
     return {
       tool: "lint_vault",
       args: { checkConflicts: true, checkLinks: true },
-      statusBadge: `Vault-Lint · ${lintRes.conflictCount} Konflikte · ${lintRes.brokenLinkCount} defekte Links · ${lintRes.orphanCount} Orphans`,
+      statusBadge: `Vault-Lint · ${lintRes.conflictCount} Konflikte · ${lintRes.brokenLinkCount} defekte Links · ${lintRes.orphanCount} verwaiste Artikel`,
       isAlert: lintRes.conflictCount > 0 || lintRes.brokenLinkCount > 0,
       klartext: [
         `Geprüfte Dokumente: ${lintRes.totalArticles}`,
@@ -234,7 +235,7 @@ export function McpPacketAnimatic({
             ? ` (${lintRes.brokenLinks[0].sourceSlug} -> [[${lintRes.brokenLinks[0].targetSlug}]])`
             : ""
         }`,
-        `Verwaiste Artikel (Orphans): ${lintRes.orphanCount}`,
+        `Verwaiste Artikel: ${lintRes.orphanCount}`,
       ].join("\n"),
       jsonResult: {
         tool: "lint_vault",
@@ -349,7 +350,7 @@ export function McpPacketAnimatic({
     scenario === "search"
       ? `Anfrage (${searchToolName}): „${effectiveQuery}“`
       : scenario === "lint"
-        ? `Anfrage (lint_vault): Prüfe alle ${mergedCorpus.length} Dokumente auf Konflikte, Orphans & defekte [[Wikilinks]]`
+        ? `Anfrage (lint_vault): Prüfe alle ${mergedCorpus.length} Dokumente auf Konflikte, verwaiste Artikel & defekte [[Wikilinks]]`
         : `Anfrage (${verifyToolName}): „${(deterministicOutput.args as { claim: string }).claim}“`;
 
   const jsonPayload = JSON.stringify(
@@ -391,13 +392,14 @@ export function McpPacketAnimatic({
               projectorMode ? "text-sm" : "text-xs"
             )}
           >
-            MCP-Datenfluss (Echte deterministische Korpus-Engine)
+            MCP-Datenfluss (Live-Suche &amp; Faktenprüfung)
           </div>
           {!compact && (
             <p className="text-xs text-muted-foreground">
-              Echte Aufrufe von <code>searchCorpus</code>, <code>verifyClaim</code> und{" "}
-              <code>lintVault</code> über <code>@shared/corpus-engine.mjs</code>
-              {!hasLiveCorpus ? " (Standalone-Mini-Korpus aktiv)" : ""}.
+              {isTechnicalMode
+                ? "Deterministische Live-Ausführung gegen den aktiven Dokumenten-Korpus (Suche, Faktenprüfung & Qualitäts-Check)."
+                : "Echte Live-Suche, Faktenprüfung und Qualitäts-Check direkt auf den Dokumenten dieses Moduls."}
+              {!hasLiveCorpus ? " (Kompakter Beispiel-Korpus aktiv)" : ""}
             </p>
           )}
         </div>
@@ -410,29 +412,46 @@ export function McpPacketAnimatic({
           >
             {(
               [
-                { id: "search", label: "Suche" },
-                { id: "valid", label: "Valid Claim" },
-                { id: "contradiction", label: "Widerspruch" },
-                { id: "lint", label: "Vault Lint" },
+                {
+                  id: "search",
+                  label: "Suche",
+                  tip: "Simuliert eine gezielte Volltextsuche (search_vault) in der Wissensbasis und zeigt die gefundenen Artikel samt [[Wikilinks]].",
+                },
+                {
+                  id: "valid",
+                  label: "Fakt belegt",
+                  tip: "Prüft eine korrekte Aussage (verify_claim) gegen die Quellen und bestätigt sie mit konkretem Beleg.",
+                },
+                {
+                  id: "contradiction",
+                  label: "Widerspruch",
+                  tip: "Prüft eine fehlerhafte Aussage mit falschen Zahlen oder Behauptungen — die Engine erkennt den Widerspruch automatisch.",
+                },
+                {
+                  id: "lint",
+                  label: "Wissens-Check (Lint)",
+                  tip: "Führt eine automatische Qualitätsprüfung (lint_vault) über alle Artikel aus: findet Widersprüche, verwaiste Dateien und defekte Links.",
+                },
               ] as const
             ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                aria-pressed={scenario === opt.id}
-                onClick={() => {
-                  setScenario(opt.id);
-                  if (packetStatus === "idle") runInternalDemo();
-                }}
-                className={cn(
-                  "rounded-md px-2 py-1 font-medium transition-colors",
-                  scenario === opt.id
-                    ? "bg-card text-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {opt.label}
-              </button>
+              <HintTooltip key={opt.id} content={opt.tip}>
+                <button
+                  type="button"
+                  aria-pressed={scenario === opt.id}
+                  onClick={() => {
+                    setScenario(opt.id);
+                    if (packetStatus === "idle") runInternalDemo();
+                  }}
+                  className={cn(
+                    "rounded-md px-2 py-1 font-medium transition-colors",
+                    scenario === opt.id
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {opt.label}
+                </button>
+              </HintTooltip>
             ))}
           </div>
 
@@ -441,32 +460,36 @@ export function McpPacketAnimatic({
             aria-label="Antwortformat wählen"
             className="inline-flex rounded-lg border bg-muted p-0.5 text-xs"
           >
-            <button
-              type="button"
-              aria-pressed={inspectorView === "klartext"}
-              onClick={() => setInspectorView("klartext")}
-              className={cn(
-                "rounded-md px-2.5 py-1 font-medium transition-colors",
-                inspectorView === "klartext"
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              Klartext
-            </button>
-            <button
-              type="button"
-              aria-pressed={inspectorView === "json"}
-              onClick={() => setInspectorView("json")}
-              className={cn(
-                "rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-colors",
-                inspectorView === "json"
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              JSON-RPC
-            </button>
+            <HintTooltip content="Zeigt Anfrage und Ergebnis in leicht lesbarem Deutsch — ideal zum Verstehen des Ablaufs ohne Technik-Details.">
+              <button
+                type="button"
+                aria-pressed={inspectorView === "klartext"}
+                onClick={() => setInspectorView("klartext")}
+                className={cn(
+                  "rounded-md px-2.5 py-1 font-medium transition-colors",
+                  inspectorView === "klartext"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Klartext
+              </button>
+            </HintTooltip>
+            <HintTooltip content="Zeigt das technische Datenpaket im JSON-RPC-Format, genau so wie KI-Client und MCP-Server es im Hintergrund austauschen.">
+              <button
+                type="button"
+                aria-pressed={inspectorView === "json"}
+                onClick={() => setInspectorView("json")}
+                className={cn(
+                  "rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition-colors",
+                  inspectorView === "json"
+                    ? "bg-card text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                JSON-RPC
+              </button>
+            </HintTooltip>
           </div>
 
           {typeof controlledHop !== "number" && (

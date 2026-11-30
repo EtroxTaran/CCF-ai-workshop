@@ -196,14 +196,14 @@
       "reward": "Wer beide Stellen mit exaktem Dateinamen und Stand (14.04.2026 vs. 01.07.2026) belegt, knackt den Vault-Lint-Bonus!"
     },
     "fastFinisherQuest": {
-      "title": "Fast-Finisher Red-Team-Quest",
+      "title": "Zusatz-Challenge: Eigene Regel austricksen",
       "tasks": [
         "Prüfe budget-kennzahlen-2026.md mit einem Python-/JS-Einzeiler statt Kopfrechnen: Stimmt Ist Q1–Q3 = 1.260.000 EUR und Netto-Abweichung = +25.000 EUR (gedeckt durch AP-06)?",
         "Starte Skill `vault-lint-pruefer` auf lieferanten-mail-notiz.md und dokumentiere den Widerspruch + den Demo-Injection-Block."
       ]
     },
     "anonymizationSample": {
-      "title": "Scrubbing the Data Room (Vorher → Nachher)",
+      "title": "Daten anonymisieren (vor dem Upload) · Vorher → Nachher",
       "before": "Nordstern Bank AG · Budget: 1.800.000 EUR · Ist Q1–Q3: 1.260.000 EUR · Incident-Lead: K. Lindner",
       "after": "[BANK_A] · Budget (verhältnis-erhaltend skaliert): 1.314.000 EUR · Ist Q1–Q3: 919.800 EUR (weiterhin 70,0 %) · Lead: [LEAD_OPS]",
       "rule": "Verhältnis-erhaltende Skalierung + konsistente Tokens; deinen persönlichen Skalierungsfaktor und die Zuordnungstabelle strikt lokal halten und niemals in den KI-Prompt kopieren."
@@ -280,7 +280,7 @@
         "agent": "Nutze search_vault, verify_claim, lint_vault, `vault-lint-pruefer` (6h vs. 4h RTO) und `daten-anonymisierer` (Faktor strikt lokal)."
       },
       "activeQuestionId": "q4",
-      "keyTakeaway": "Jedes Ziel endet mit einem geprüften Ergebnis im Output-Validator, Code-Check für Tabellen und eigenem Takeaway-Kit."
+      "keyTakeaway": "Jedes Ziel endet mit einem geprüften Ergebnis im 3-Schritt-Qualitäts-Check, Code-Check für Tabellen und eigenem Spickzettel."
     },
     {
       "id": "debrief",
@@ -289,10 +289,10 @@
       "timeRange": "50–60 Min.",
       "durationMin": 10,
       "title": "Debrief & CCF-Transfer-Brücke",
-      "subtitle": "Output-Validator-Check, Lethal Trifecta & eigene AGENTS.md für Montag",
-      "beamerHeadline": "Debrief: Geprüfte Ergebnisse, Data-Room-Scrubbing & Transfer in den Alltag",
+      "subtitle": "Qualitäts-Check, Sicherheits-Fallen & eigene AGENTS.md für Montag",
+      "beamerHeadline": "Debrief: Geprüfte Ergebnisse, Anonymisierung & Transfer in den Alltag",
       "modeCues": {
-        "web": "Exportiere dein Takeaway-Kit (.md) und teile per Handzeichen ein 4/4-Ergebnis aus dem Output-Validator.",
+        "web": "Speichere deinen Spickzettel (.md) und teile per Handzeichen ein 4/4-Ergebnis aus dem Qualitäts-Check.",
         "desktop": "Nimm das Data-Room-Scrubbing (Token-Ersatz + lokaler geheimer Skalierungsfaktor) als Standard vor jedem Cloud-Upload mit.",
         "ide": "Sichere deine 4/4-geprüfte AGENTS.md inkl. eigener Fangfrage als Vorlage für reale Projekt-Repositories.",
         "agent": "Nimm die Trennung von Daten vs. Instruktionen (Lethal Trifecta) und schmale Read-Only-MCP-Tools mit ins Team."
@@ -634,7 +634,7 @@
       "workshopPattern": "CO-STAR Briefing über RFP + Risikoregister",
       "ccfUseCase": "Saubere Management-Statusberichte, Budget-/Scope-Abgrenzung und Risiko-Ampeln mit belegten Dokumentstellen.",
       "guardrailRule": "Nicht-Ziele aus dem RFP immer aktiv abgrenzen; jede Zahl mit Quelldatei belegen.",
-      "starterPrompt": "Fasse Budget, Go-Live-Datum, Nicht-Ziele und Top-3-Risiken in max. 5 Bulletpoints zusammen. Belege jeden Punkt mit (datei.md); markiere Lücken mit „[Nicht in Quelle]“."
+      "starterPrompt": "Fasse Budget, Go-Live-Datum, Nicht-Ziele und Top-3-Risiken in max. 5 Bulletpoints zusammen. Belege jeden Punkt mit (datei.md); markiere Lücken mit „[Nicht in Quelle]“.\n\n--- HIER DEINE UNTERLAGEN EINFÜGEN ---\n[Füge hier deine öffentlichen oder anonymisierten Projekt-Notizen ein]"
     },
     {
       "id": "ba-fachkonzept",
@@ -643,7 +643,7 @@
       "workshopPattern": "Few-Shot Tabellen-Schema + Glossar-Verknüpfung",
       "ccfUseCase": "Fachbegriffe, Abnahmekriterien und RACI-Verantwortlichkeiten über verstreute Protokolle und Konzepte harmonisieren.",
       "guardrailRule": "Begriffe strikt am Projekt-Glossar ausrichten; Abweichungen sofort markieren.",
-      "starterPrompt": "Prüfe folgende Anforderungen gegen unser Glossar und gib nur Abweichungen im Schema „Begriff | Ist-Text | Glossar-Vorgabe | Quelle“ aus."
+      "starterPrompt": "Prüfe folgende Anforderungen gegen unser Glossar und gib nur Abweichungen im Schema „Begriff | Ist-Text | Glossar-Vorgabe | Quelle“ aus.\n\n--- HIER DEINEN ENTWURF EINFÜGEN ---\n[Füge hier die zu prüfenden anonymisierten Anforderungen ein]"
     },
     {
       "id": "betrieb-runbooks",
@@ -652,7 +652,7 @@
       "workshopPattern": "Kontext-Priorisierung (lokales Runbook schlägt Bauchgefühl)",
       "ccfUseCase": "Runbook-Prüfungen, Eskalationsleitfäden und Rollback-Checklisten passend zum konkreten System-SLA.",
       "guardrailRule": "Niemals allgemeine Internet-Tipps vor die dokumentierten Runbook-Befehle setzen.",
-      "starterPrompt": "Prüfe anhand unseres Runbooks und SLAs die ersten 4 Schritte im Störfall inklusive Eskalationszeit und exakter Quelle. Fehlt ein Rollback-Schritt: „[Nicht in Quelle]“."
+      "starterPrompt": "Prüfe anhand unseres Runbooks und SLAs die ersten 4 Schritte im Störfall inklusive Eskalationszeit und exakter Quelle. Fehlt ein Rollback-Schritt: „[Nicht in Quelle]“.\n\n--- HIER DEIN RUNBOOK / SLA EINFÜGEN ---\n[Füge hier die anonymisierten Runbook- und SLA-Auszüge ein]"
     },
     {
       "id": "architektur-dev",
@@ -661,7 +661,7 @@
       "workshopPattern": "ADR + AGENTS.md + schmale MCP-Tools",
       "ccfUseCase": "Wiederkehrende Architektur-Leitplanken, ADR-Verknüpfungen ([[Wikilinks]]) und automatisierte Qualitäts-Checks im Repo.",
       "guardrailRule": "Regeln in `AGENTS.md` knapp halten und Detailwissen in eigene Skills + einen klaren Vault-Index auslagern.",
-      "starterPrompt": "Prüfe unseren neuen Code-Entwurf gegen unsere ADR-Leitplanken und nenne nur konkrete Verstöße mit exaktem ADR-Dateinamen (z. B. architektur-entscheidung-01.md) oder „Kein Verstoß in ADR belegt“."
+      "starterPrompt": "Prüfe unseren neuen Code-Entwurf gegen unsere ADR-Leitplanken und nenne nur konkrete Verstöße mit exaktem ADR-Dateinamen (z. B. architektur-entscheidung-01.md) oder „Kein Verstoß in ADR belegt“.\n\n--- HIER DEINEN ENTWURF EINFÜGEN ---\n[Füge hier deinen anonymisierten Code- oder Architektur-Entwurf ein]"
     }
   ],
   "animatics": {

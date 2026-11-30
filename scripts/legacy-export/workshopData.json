@@ -57,7 +57,7 @@
         "Google Gemini",
         "M365 Copilot"
       ],
-      "workflowHint": "Nutze die 1-Klick-Kopierpakete (Prompt steht ganz oben) oder lade einzelne .md-Dateien hoch. Cloud-Hubs wie ChatGPT Web, Claude.ai Web, Google Gemini und M365 Copilot können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder, Remote MCP (Streamable HTTP/SSE) oder unseren Browser-Faktenprüfer.",
+      "workflowHint": "Nutze die 1-Klick-Kopierpakete (Prompt am Anfang des kopierten Texts) oder lade einzelne .md-Dateien hoch. Cloud-Hubs wie ChatGPT Web, Claude.ai Web, Google Gemini und M365 Copilot können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder, Remote MCP (Streamable HTTP/SSE) oder unseren Browser-Faktenprüfer.",
       "noInstallRequired": true
     },
     {
@@ -145,7 +145,7 @@
       "subtitle": "Ziel & Werkzeug wählen, 4 Prompt-Methoden testen & 3 Stufen erleben",
       "beamerHeadline": "15 Min. Aha-Kern: Erst Prompt-Struktur, dann 3 Stufen inkl. Fangfrage",
       "modeCues": {
-        "web": "Kopiere Express-Paket 1 & 2 (Prompt steht ganz oben!) in deinen Browser-Chat und teste Q1–Q4.",
+        "web": "Kopiere Express-Paket 1 & 2 (Prompt am Anfang des kopierten Texts!) in deinen Browser-Chat und teste Q1–Q4.",
         "desktop": "Öffne stufe-1-chaos → stufe-2-skills-guardrails → stufe-3-obsidian-vault als Ordner-Projekt.",
         "ide": "Öffne stufe-1-chaos → stufe-2 → stufe-3 im Editor und prüfe mit Datei-Referenz (@ in Antigravity/Cursor/Windsurf, #file: in VS Code Copilot) Q3 (Schneeleopard) + Q4 (38 Zähne).",
         "agent": "Wandere im Terminal durch stufe-1-chaos → stufe-2 → stufe-3 und prüfe Q3 (Schneeleopard) + Q4 (38 Zähne)."

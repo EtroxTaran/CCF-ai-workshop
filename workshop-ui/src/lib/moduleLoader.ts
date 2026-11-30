@@ -14,7 +14,6 @@ export const GLOBAL_WORKSHOP_PREFS_KEY = "v7-ccf-workshop-global-prefs-v1";
 
 export interface GlobalWorkshopPrefs {
   toolMode?: ToolMode;
-  durationPreset?: "self" | number;
 }
 
 const VALID_TOOL_MODES = new Set<ToolMode>(["web", "desktop", "ide", "agent"]);
@@ -29,14 +28,6 @@ export function readGlobalWorkshopPrefs(): GlobalWorkshopPrefs {
     if (typeof parsed.toolMode === "string" && VALID_TOOL_MODES.has(parsed.toolMode as ToolMode)) {
       prefs.toolMode = parsed.toolMode as ToolMode;
     }
-    if (
-      parsed.durationPreset === "self" ||
-      (typeof parsed.durationPreset === "number" &&
-        Number.isFinite(parsed.durationPreset) &&
-        parsed.durationPreset > 0)
-    ) {
-      prefs.durationPreset = parsed.durationPreset;
-    }
     return prefs;
   } catch {
     return {};
@@ -50,14 +41,6 @@ export function writeGlobalWorkshopPrefs(patch: GlobalWorkshopPrefs): void {
     const next: GlobalWorkshopPrefs = { ...current };
     if (patch.toolMode && VALID_TOOL_MODES.has(patch.toolMode)) {
       next.toolMode = patch.toolMode;
-    }
-    if (
-      patch.durationPreset === "self" ||
-      (typeof patch.durationPreset === "number" &&
-        Number.isFinite(patch.durationPreset) &&
-        patch.durationPreset > 0)
-    ) {
-      next.durationPreset = patch.durationPreset;
     }
     window.localStorage.setItem(GLOBAL_WORKSHOP_PREFS_KEY, JSON.stringify(next));
   } catch {
@@ -121,6 +104,12 @@ export function moduleStorageKeys(moduleId: string) {
   };
 }
 
+export interface ModuleProgressSummary {
+  statusLabel: string;
+  progressValue: number;
+  started: boolean;
+}
+
 export function readModuleProgressPct(moduleId: string, totalChecklist = 6): number {
   if (typeof window === "undefined") return 0;
   try {
@@ -136,5 +125,66 @@ export function readModuleProgressPct(moduleId: string, totalChecklist = 6): num
     return Math.min(100, Math.round((doneCount / Math.max(totalChecklist, 1)) * 100));
   } catch {
     return 0;
+  }
+}
+
+export function readModuleProgressSummary(
+  moduleId: string,
+  totalChecklist = 6
+): ModuleProgressSummary {
+  if (typeof window === "undefined") {
+    return { statusLabel: "Noch nicht gestartet", progressValue: 0, started: false };
+  }
+  try {
+    const { storageKey } = moduleStorageKeys(moduleId);
+    const raw = localStorage.getItem(storageKey);
+    if (!raw) {
+      return { statusLabel: "Noch nicht gestartet", progressValue: 0, started: false };
+    }
+    const parsed = JSON.parse(raw) as {
+      lastStep?: string;
+      setupConfirmed?: boolean;
+      checked?: Record<string, boolean>;
+      gates?: Record<string, boolean>;
+    };
+    const gateMap = parsed?.gates || parsed?.checked || {};
+    const doneCount = Object.values(gateMap).filter(Boolean).length;
+    const allDone = doneCount >= Math.max(totalChecklist, 1);
+    const lastStep = parsed?.lastStep;
+
+    if (allDone) {
+      return { statusLabel: "Abgeschlossen", progressValue: 100, started: true };
+    }
+    if (lastStep === "paths") {
+      return {
+        statusLabel: "In Arbeit · Schritt 04 erreicht",
+        progressValue: Math.max(80, Math.round((doneCount / Math.max(totalChecklist, 1)) * 100)),
+        started: true,
+      };
+    }
+    if (lastStep === "stages") {
+      return {
+        statusLabel: "In Arbeit · Schritt 03 erreicht",
+        progressValue: Math.max(60, Math.round((doneCount / Math.max(totalChecklist, 1)) * 100)),
+        started: true,
+      };
+    }
+    if (lastStep === "methods") {
+      return {
+        statusLabel: "In Arbeit · Schritt 02 erreicht",
+        progressValue: Math.max(35, Math.round((doneCount / Math.max(totalChecklist, 1)) * 100)),
+        started: true,
+      };
+    }
+    if (doneCount > 0 || parsed?.setupConfirmed || lastStep === "start") {
+      return {
+        statusLabel: "Gestartet · Schritt 01",
+        progressValue: Math.max(15, Math.round((doneCount / Math.max(totalChecklist, 1)) * 100)),
+        started: true,
+      };
+    }
+    return { statusLabel: "Noch nicht gestartet", progressValue: 0, started: false };
+  } catch {
+    return { statusLabel: "Noch nicht gestartet", progressValue: 0, started: false };
   }
 }

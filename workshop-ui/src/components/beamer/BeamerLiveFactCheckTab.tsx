@@ -180,7 +180,7 @@ export function BeamerLiveFactCheckTab({
             <div className="font-display text-lg font-extrabold text-foreground sm:text-xl">
               {activeSubMode === "verify"
                 ? "Publikums-Behauptung live prüfen (verify_claim)"
-                : "Karpathy LLM-Wiki Audit (lint_vault)"}
+                : "Wissensbasis-Prüfung (Vault-Lint)"}
             </div>
           </div>
         </div>
@@ -362,7 +362,7 @@ export function BeamerLiveFactCheckTab({
                 <div className="card-elevated rounded-2xl border border-t-4 border-t-amber-500 bg-card p-5">
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                      Verwaiste Artikel (Orphans)
+                      Verwaiste Artikel
                     </span>
                     <Unlink className="h-5 w-5 text-amber-600 dark:text-amber-400" />
                   </div>
@@ -415,12 +415,12 @@ export function BeamerLiveFactCheckTab({
 
                 <div className="rounded-2xl border bg-card p-5">
                   <h3 className="font-display text-lg font-extrabold text-foreground sm:text-xl">
-                    Orphans &amp; Defekte Links
+                    Verwaiste Artikel &amp; Defekte Links
                   </h3>
                   <div className="mt-3 space-y-3 text-base">
                     {lintResult.orphans.length === 0 && lintResult.brokenLinks.length === 0 ? (
                       <p className="font-medium text-emerald-700 dark:text-emerald-400">
-                        Alle {lintResult.totalArticles} Dokumente sind sauber verlinkt — 0 Orphans, 0 defekte Links!
+                        Alle {lintResult.totalArticles} Dokumente sind sauber verlinkt — 0 verwaiste Artikel, 0 defekte Links!
                       </p>
                     ) : (
                       <>

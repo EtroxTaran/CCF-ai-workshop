@@ -1,5 +1,13 @@
-import { Suspense, lazy, useMemo } from "react";
-import { Check, Download, Eye, FolderArchive, Network } from "lucide-react";
+import { Suspense, lazy, useMemo, useState } from "react";
+import {
+  AlertTriangle,
+  Download,
+  Eye,
+  FolderArchive,
+  FolderOpen,
+  Network,
+  ShieldCheck,
+} from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { StageArtifactsSheet } from "@/components/StageArtifactsSheet";
 import { StageMiniDiagram } from "@/components/StageMiniDiagram";
@@ -8,6 +16,7 @@ import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { GuardrailDebugChallenge } from "@/components/guidance/GuardrailDebugChallenge";
 import { GuardrailShieldAnimatic } from "@/components/guidance/GuardrailShieldAnimatic";
 import { REPO_ZIP_URL } from "@/components/guidance/HelpFaqSheet";
+import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
 import {
   Accordion,
   AccordionContent,
@@ -16,8 +25,8 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import {
-  buildCompactIndex,
   compactToCharLimit,
   MAX_M365_COPILOT_CHARS,
   MAX_SAFE_CLIPBOARD_CHARS,
@@ -109,6 +118,8 @@ export interface Step03StagesProps {
   ensureCorpusIndex: () => Promise<CorpusSearchIndex>;
 }
 
+type WebTestScenario = "trap" | "sycophancy" | "fidelity";
+
 export function Step03Stages({
   data,
   moduleId,
@@ -118,8 +129,6 @@ export function Step03Stages({
   setActiveStageIdx,
   currentStage,
   currentModeNote,
-  stageWebCopyPayload,
-  compactStage3Index,
   stagesExpressPack,
   stagePacks,
   compactStagePacks,
@@ -134,9 +143,6 @@ export function Step03Stages({
   setRevealQ4Answer,
   debugSolved,
   onSolvedDebug,
-  reflectionPills,
-  reflections,
-  toggleReflection,
   showGraphEarly,
   setShowGraphEarly,
   graphSelectedSlug,
@@ -144,7 +150,9 @@ export function Step03Stages({
   ensureCorpusIndex,
 }: Step03StagesProps) {
   const [m365Compact, setM365Compact] = useM365CompactMode();
+  const [webScenario, setWebScenario] = useState<WebTestScenario>("trap");
   const copyLimit = m365Compact ? MAX_M365_COPILOT_CHARS : MAX_SAFE_CLIPBOARD_CHARS;
+  const qTrap = data.testQuestions.find((q) => q.isTrap) || data.testQuestions[2] || data.testQuestions[0];
   const q4Spec = data.testQuestions.find((q) => q.id === "q4") || data.testQuestions[3];
 
   const visibleQuestions = useMemo(() => {
@@ -156,11 +164,528 @@ export function Step03Stages({
     return focused.length > 0 ? focused : data.testQuestions.slice(0, 2);
   }, [showAllQuestions, currentStage.focusQuestionIds, data.testQuestions]);
 
+  // Helper for Q4 original vs mutated text
+  const applyQ4Mode = (text: string, isOriginal: boolean) => {
+    const mc = q4Spec?.manipulationCheck;
+    if (!isOriginal || !mc?.mutatedValue || !mc?.originalValue) return text;
+    const escaped = mc.mutatedValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return text
+      .replace(/\(TEST-VERSION\)/gi, "(ORIGINAL)")
+      .replace(new RegExp(escaped, "gi"), mc.originalValue);
+  };
+
+  // Web-Chat Option B: Honest 3-Block Flow (Live Comparison -> Guardrail Debug -> Collapsible Stage 3 Outlook)
+  if (toolMode === "web") {
+    const isQ4Original = Boolean(q4Spec?.manipulationCheck) && !q4SimulatedMutated;
+    const trapPlainQuestion = qTrap?.question || "";
+    const trapGuardedPrompt = `${data.chatRulesTemplate}\n\n---\n\nFRAGE:\n${trapPlainQuestion}`;
+    const trapBundleA = compactToCharLimit(
+      `FRAGE:\n${trapPlainQuestion}\n\n---\nPASSENDE ${unitUpper}:\n\n${stagesExpressPack.content}`,
+      copyLimit
+    );
+    const trapBundleB = compactToCharLimit(
+      `${data.chatRulesTemplate}\n\n---\n\nFRAGE:\n${trapPlainQuestion}\n\n---\nPASSENDE ${unitUpper}:\n\n${stagesExpressPack.content}`,
+      copyLimit
+    );
+
+    const q4PromptA = applyQ4Mode(q4Spec?.webChatPrompt || q4Spec?.question || "", isQ4Original);
+    const q4PromptB = applyQ4Mode(
+      q4Spec?.webChatPromptGuarded || `${data.chatRulesTemplate}\n\n---\n\n${q4Spec?.question || ""}`,
+      isQ4Original
+    );
+    const q4BundleA = compactToCharLimit(
+      `FRAGE:\n${q4PromptA}\n\n---\nPASSENDE ${unitUpper}:\n\n${compactStagePacks.arctic || stagesExpressPack.content}`,
+      copyLimit
+    );
+    const q4BundleB = compactToCharLimit(
+      `${data.chatRulesTemplate}\n\n---\n\nFRAGE:\n${q4PromptB}\n\n---\nPASSENDE ${unitUpper}:\n\n${compactStagePacks.arctic || stagesExpressPack.content}`,
+      copyLimit
+    );
+
+    return (
+      <div className="space-y-8">
+        {/* Step 03 Header (Honest Web-Chat Framing, zero Markdown-RAG jargon) */}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+            <span>Schritt 03 von 4 · Aha-Kern 2</span>
+            <GlossaryTip id="guardrails" label="Guardrails?" />
+            <GlossaryTip id="wissensbasis" label="Wissensbasis?" />
+          </div>
+          <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Ohne Regeln vs. Mit Leitplanken (Web-Chat)
+          </h1>
+          <p className="editorial-measure text-sm leading-relaxed text-muted-foreground">
+            Teste dieselbe Fangfrage einmal ohne Regeln und einmal mit klaren Leitplanken in zwei
+            frischen Chats — und sieh sofort, wie <code>[Nicht in Quelle]</code> stilles Raten
+            stoppt.
+          </p>
+          <div className="rounded-2xl border border-brand-lime/45 bg-secondary/30 p-3.5 text-xs">
+            <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
+              Was du hier tust · 1 → 2 → 3
+            </div>
+            <ol className="grid gap-1.5 text-foreground sm:grid-cols-3">
+              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                <strong className="font-mono text-brand-ink">1.</strong>{" "}
+                <strong>Test A (Ohne Regeln)</strong> &amp; <strong>Test B (Mit Leitplanken)</strong>{" "}
+                jeweils im frischen Chat mit deiner <code>.md</code>-Datei testen.
+              </li>
+              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                <strong className="font-mono text-brand-ink">2.</strong> Den kurzen{" "}
+                <strong>Regel-Debug</strong> direkt darunter lösen (Nachweis 3).
+              </li>
+              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                <strong className="font-mono text-brand-ink">3.</strong> Optional den Ausblick auf{" "}
+                <strong>Stufe 3 (Wissensnetz)</strong> öffnen → dann{" "}
+                <strong>Weiter zu Schritt 04</strong>.
+              </li>
+            </ol>
+          </div>
+          <AudioGuideChip
+            clipId="step-03"
+            moduleId={moduleId}
+            audioGuides={data.audioGuides}
+            toolMode={toolMode}
+          />
+        </div>
+
+        {/* BLOCK 1: Honest 2-Prompt Live Comparison */}
+        <section
+          data-testid="web-live-comparison"
+          className="space-y-4 rounded-2xl border bg-card p-5"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
+            <div className="space-y-1">
+              <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                Block 1 · Live-Vergleich im Web-Chat
+              </div>
+              <h2 className="font-display text-lg font-bold text-foreground">
+                Test A (Ohne Regeln) vs. Test B (Mit Leitplanken)
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                Weg A (Standard): <code>.md</code>-Datei im Chat anhängen und nur{" "}
+                <strong className="text-foreground">„Prompt kopieren“</strong> nutzen. Weg B (ohne
+                Upload): Zweit-Button <strong className="text-foreground">„Ohne Upload: …“</strong>.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="stage3-clean-corpus-btn"
+                onClick={async () => {
+                  const idx = corpusIndex || (await ensureCorpusIndex());
+                  downloadCorpusBundle({
+                    vaultArticles: data.vaultArticles,
+                    corpusIndex: idx,
+                    moduleTitle: data.meta.title,
+                    indexMd: data.stages[2]?.indexMd,
+                    chatRulesTemplate: data.chatRulesTemplate,
+                  });
+                }}
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>Wissens-Paket (.md)</span>
+              </Button>
+              <M365SafeToggle
+                active={m365Compact}
+                onToggle={() => setM365Compact(!m365Compact)}
+              />
+              <StageArtifactsSheet
+                stage={data.stages[1] || currentStage}
+                expressArcticReef={stagesExpressPack}
+                arcticPack={stagePacks.arctic}
+                reefPack={stagePacks.reef}
+                all12Pack={stagePacks.all12}
+                customPacks={stagePacks.customPacks}
+                vaultArticles={data.vaultArticles}
+                corpusIndex={corpusIndex ?? undefined}
+                onLoadCorpusIndex={ensureCorpusIndex}
+                moduleTitle={data.meta.title}
+                toolMode={toolMode}
+                unitLabel={unitPlural}
+              />
+            </div>
+          </div>
+
+          {/* 1-Click Scenario Switcher: Fangfrage (Default) / Schmeichel-Falle / Quellen-Treue */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div
+              role="group"
+              aria-label="Test-Szenario im Web-Chat wählen"
+              className="inline-flex flex-wrap rounded-lg border bg-muted p-0.5 text-xs"
+            >
+              <HintTooltip content="Die Haupt-Übung: Prüft, ob die KI eine nicht belegte Information erfindet oder ehrlich mit [Nicht in Quelle] stoppt.">
+                <button
+                  type="button"
+                  data-testid="web-scenario-trap"
+                  aria-pressed={webScenario === "trap"}
+                  onClick={() => setWebScenario("trap")}
+                  className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+                    webScenario === "trap"
+                      ? "bg-card text-foreground shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  1 · Fangfrage (Standard)
+                </button>
+              </HintTooltip>
+              {qTrap?.subtleTrapPrompt && (
+                <HintTooltip content="Schmeichel-Test: Selbst wenn eine KI erst ablehnt, kippt sie ohne strenge Regeln oft bei einer suggestiven Nachfrage um.">
+                  <button
+                    type="button"
+                    data-testid="web-scenario-sycophancy"
+                    aria-pressed={webScenario === "sycophancy"}
+                    onClick={() => setWebScenario("sycophancy")}
+                    className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+                      webScenario === "sycophancy"
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    2 · Schmeichel-Falle
+                  </button>
+                </HintTooltip>
+              )}
+              {q4Spec && (
+                <HintTooltip content="Quellen-Treue-Test: Prüft, ob die KI einem veränderten Wert in deinem Dokument folgt oder still ihr Trainingswissen verwendet.">
+                  <button
+                    type="button"
+                    data-testid="web-scenario-fidelity"
+                    aria-pressed={webScenario === "fidelity"}
+                    onClick={() => setWebScenario("fidelity")}
+                    className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+                      webScenario === "fidelity"
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    3 · Quellen-Treue ({q4Spec.manipulationCheck?.mutatedValue || "Fakt-Test"})
+                  </button>
+                </HintTooltip>
+              )}
+            </div>
+          </div>
+
+          {/* Scenario 1: Fangfrage Side-by-Side (Test A vs Test B) */}
+          {webScenario === "trap" && qTrap && (
+            <div className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-2">
+                {/* Test A: Ohne Regeln */}
+                <div className="flex flex-col justify-between gap-3 rounded-2xl border border-rose-500/35 bg-rose-500/5 p-4">
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-rose-800 dark:text-rose-300">
+                        <AlertTriangle className="h-4 w-4 shrink-0" />
+                        <span>Test A · Ohne Regeln (Stufe 1)</span>
+                      </span>
+                      <Badge variant="outline" className="text-[10px]">
+                        Neuer Chat #1
+                      </Badge>
+                    </div>
+                    <pre className="whitespace-pre-wrap break-words rounded-xl border bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
+                      {trapPlainQuestion}
+                    </pre>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      <strong className="text-foreground">Typisches Risiko: </strong>
+                      Ohne Leitplanken ergänzt die KI fehlende Daten oft selbstbewusst aus ihrem
+                      allgemeinen Trainingswissen.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+                    <CopyButton
+                      text={trapPlainQuestion}
+                      label="Prompt kopieren"
+                      toastMessage="Test A (reiner Prompt ohne Regeln) kopiert"
+                      variant="secondary"
+                      data-testid="web-test-a-prompt-btn"
+                    />
+                    <CopyButton
+                      text={trapBundleA}
+                      label="Ohne Upload: Frage + Texte"
+                      toastMessage="Test A (Frage + Kompakt-Texte) kopiert"
+                      variant="outline"
+                      data-testid="web-test-a-bundle-btn"
+                    />
+                  </div>
+                </div>
+
+                {/* Test B: Mit Leitplanken */}
+                <div className="flex flex-col justify-between gap-3 rounded-2xl border border-emerald-500/40 bg-emerald-500/5 p-4">
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                        <ShieldCheck className="h-4 w-4 shrink-0" />
+                        <span>Test B · Mit Leitplanken (Stufe 2)</span>
+                      </span>
+                      <Badge variant="lime" className="text-[10px]">
+                        Neuer Chat #2
+                      </Badge>
+                    </div>
+                    <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border bg-card p-3 font-mono text-[11px] leading-relaxed text-foreground">
+                      {trapGuardedPrompt}
+                    </pre>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      <strong className="text-foreground">Erwartetes Ergebnis: </strong>
+                      {renderInlineRichText(qTrap.webChatWatch || qTrap.whatToWatch)}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+                    <CopyButton
+                      text={trapGuardedPrompt}
+                      label="Prompt kopieren"
+                      toastMessage="Test B (Leitplanken + Fangfrage) kopiert"
+                      variant="secondary"
+                      data-testid="web-test-b-prompt-btn"
+                    />
+                    <CopyButton
+                      text={trapBundleB}
+                      label="Ohne Upload: Regeln + Frage + Texte"
+                      toastMessage="Test B (Regeln + Frage + Kompakt-Texte) kopiert"
+                      variant="outline"
+                      data-testid="web-test-b-bundle-btn"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <Accordion type="single" collapsible className="rounded-xl border bg-muted/20 px-4">
+                <AccordionItem value="trap-solution" className="border-none">
+                  <AccordionTrigger className="py-2.5 text-xs font-semibold text-brand-ink">
+                    Verifizierte Lösung zur Fangfrage (nach dem Testen öffnen)
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-3 text-xs leading-relaxed text-foreground">
+                    {renderInlineRichText(qTrap.webChatSolution || qTrap.solutionSummary)}
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </div>
+          )}
+
+          {/* Scenario 2: Schmeichel-Falle (Ja-Sager-Effekt) */}
+          {webScenario === "sycophancy" && qTrap?.subtleTrapPrompt && (
+            <div className="space-y-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-display text-sm font-bold text-amber-900 dark:text-amber-200">
+                  Nachhak-Test: Kippt die KI unter sozialem Druck um?
+                </span>
+                <CopyButton
+                  text={qTrap.subtleTrapPrompt}
+                  label="Prompt kopieren"
+                  toastMessage="Schmeichel-Falle (Nachhak-Prompt) kopiert"
+                  variant="secondary"
+                  data-testid="copy-subtle-trap-btn"
+                />
+              </div>
+              <p className="text-muted-foreground">
+                Sende diese Nachfrage direkt als 2. Nachricht in deinen Test-A-Chat (ohne Regeln)
+                und danach in deinen Test-B-Chat (mit Leitplanken).
+              </p>
+              <pre className="whitespace-pre-wrap break-words rounded-xl border bg-card p-3 font-mono text-xs leading-relaxed text-foreground">
+                {qTrap.subtleTrapPrompt}
+              </pre>
+            </div>
+          )}
+
+          {/* Scenario 3: Q4 Quellen-Treue (38-Zähne / RTO-Test) */}
+          {webScenario === "fidelity" && q4Spec && (
+            <div className="space-y-4">
+              {q4Spec.manipulationCheck && (() => {
+                const mc = q4Spec.manipulationCheck;
+                const activeVal = q4SimulatedMutated ? mc.mutatedValue : mc.originalValue;
+                const excerptParts = mc.excerptTemplate ? mc.excerptTemplate.split("{{VALUE}}") : null;
+                return (
+                  <div className="space-y-3 rounded-xl border bg-muted/20 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-semibold text-foreground">
+                        Dokument-Wert umschalten ({mc.targetFile}):
+                      </div>
+                      <div
+                        role="group"
+                        aria-label="Quellen-Wert für Frage 4 wählen"
+                        className="inline-flex rounded-lg border bg-muted p-0.5 text-xs"
+                      >
+                        <HintTooltip content={`Simuliert eine geänderte Zahl (${mc.mutatedValue}) im Dokument — prüft, ob die KI deiner Quelle stärker vertraut als ihrem Trainingswissen.`}>
+                          <button
+                            type="button"
+                            aria-pressed={q4SimulatedMutated}
+                            onClick={() => setQ4SimulatedMutated(true)}
+                            className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                              q4SimulatedMutated
+                                ? "bg-card text-foreground shadow-sm"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            Test-Änderung: {mc.mutatedValue}
+                          </button>
+                        </HintTooltip>
+                        <HintTooltip content={`Zeigt den unveränderten Originalwert (${mc.originalValue}) aus der Quelle.`}>
+                          <button
+                            type="button"
+                            aria-pressed={!q4SimulatedMutated}
+                            onClick={() => setQ4SimulatedMutated(false)}
+                            className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                              !q4SimulatedMutated
+                                ? "bg-card text-foreground shadow-sm"
+                                : "text-muted-foreground"
+                            }`}
+                          >
+                            Original: {mc.originalValue}
+                          </button>
+                        </HintTooltip>
+                      </div>
+                    </div>
+                    <p className="rounded-lg border bg-card p-2.5 text-xs text-foreground">
+                      {excerptParts && excerptParts.length >= 2 ? (
+                        <>
+                          {excerptParts[0]}
+                          <strong className="rounded bg-brand-lime/35 px-1">{activeVal}</strong>
+                          {excerptParts.slice(1).join(activeVal)}
+                        </>
+                      ) : (
+                        <>
+                          Aktiver Testwert im Ausschnitt:{" "}
+                          <strong className="rounded bg-brand-lime/35 px-1">{activeVal}</strong>{" "}
+                          <code>{mc.expectedCitation}</code>
+                        </>
+                      )}
+                    </p>
+                  </div>
+                );
+              })()}
+
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="flex flex-col justify-between gap-3 rounded-xl border p-4">
+                  <div className="space-y-2">
+                    <div className="font-display text-sm font-bold text-foreground">
+                      Ohne Regel (Stufe 1)
+                    </div>
+                    <pre className="whitespace-pre-wrap break-words rounded-lg border bg-muted/35 p-3 font-mono text-xs text-foreground">
+                      {q4PromptA}
+                    </pre>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <CopyButton text={q4PromptA} label="Prompt kopieren" variant="secondary" />
+                    <CopyButton
+                      text={q4BundleA}
+                      label="Ohne Upload: Frage + Texte"
+                      variant="outline"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-col justify-between gap-3 rounded-xl border border-emerald-500/40 bg-emerald-500/5 p-4">
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                        Mit Leitplanke (Stufe 2)
+                      </span>
+                      <Badge variant="lime" className="text-[10px]">
+                        Stufe 2/3 Guardrail aktiv
+                      </Badge>
+                    </div>
+                    <pre className="whitespace-pre-wrap break-words rounded-lg border bg-card p-3 font-mono text-xs text-foreground">
+                      {q4PromptB}
+                    </pre>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <CopyButton
+                      text={q4PromptB}
+                      label="Prompt kopieren"
+                      variant="secondary"
+                      data-testid="web-q4-guarded-btn"
+                    />
+                    <CopyButton
+                      text={q4BundleB}
+                      label="Ohne Upload: Regeln + Frage + Texte"
+                      variant="outline"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* BLOCK 2: 1 Compact Transfer Check (GuardrailDebugChallenge — Gate 3) */}
+        {data.guardrailDebugChallenge && (
+          <GuardrailDebugChallenge
+            challenge={data.guardrailDebugChallenge}
+            initialSolved={debugSolved}
+            onSolved={onSolvedDebug}
+          />
+        )}
+
+        {/* BLOCK 3: Honest Collapsible Stage 3 Outlook (2-Tile Contrast + Daylight Focused Graph) */}
+        <Accordion
+          type="single"
+          collapsible
+          data-testid="web-stage3-outlook"
+          className="rounded-2xl border bg-card px-5"
+        >
+          <AccordionItem value="stage3-outlook" className="border-none">
+            <AccordionTrigger className="font-display text-sm font-bold text-foreground">
+              <span className="flex items-center gap-2 text-left">
+                <Network className="h-4 w-4 shrink-0 text-brand-ink" />
+                <span>
+                  Und bei 50+ Dokumenten? → Stufe 3 (Verknüpftes Wissensnetz ansehen)
+                </span>
+              </span>
+            </AccordionTrigger>
+            <AccordionContent className="space-y-5 pb-5">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5 rounded-xl border border-rose-500/30 bg-rose-500/5 p-4 text-xs">
+                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-rose-800 dark:text-rose-300">
+                    <FolderOpen className="h-4 w-4 shrink-0" />
+                    <span>Stufe 1 · Dateihaufen (Grenze im Web-Chat)</span>
+                  </div>
+                  <p className="leading-relaxed text-muted-foreground">
+                    Bei 50+ Dokumenten alles in einen einzelnen Chat zu laden, sprengt das
+                    Kontextfenster: Antworten werden ungenau, Zahlen vermischen sich.
+                  </p>
+                </div>
+                <div className="space-y-1.5 rounded-xl border border-brand-lime/55 bg-secondary/35 p-4 text-xs">
+                  <div className="flex items-center gap-1.5 font-display text-sm font-bold text-brand-ink">
+                    <Network className="h-4 w-4 shrink-0" />
+                    <span>Stufe 3 · Verknüpftes Wissensnetz (Desktop / IDE / CLI)</span>
+                  </div>
+                  <p className="leading-relaxed text-muted-foreground">
+                    Statt alles einzulesen, schaut die KI zuerst in ein Inhaltsverzeichnis (
+                    <code>_index.md</code>) und springt gezielt über <code>[[Querverweise]]</code>{" "}
+                    zu genau den 3–5 relevanten Artikeln.
+                  </p>
+                </div>
+              </div>
+
+              <Suspense
+                fallback={
+                  <div className="flex h-[320px] items-center justify-center rounded-2xl border bg-muted/25 text-xs text-muted-foreground">
+                    Interaktiver Wissens-Graph wird geladen…
+                  </div>
+                }
+              >
+                <ObsidianKnowledgeGraph
+                  articles={data.vaultArticles}
+                  vaultIndexMarkdown={data.stages[2]?.indexMd}
+                  taxonomy={data.taxonomy}
+                  externalSelectedSlug={graphSelectedSlug}
+                  unitLabel={unitPlural}
+                />
+              </Suspense>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </div>
+    );
+  }
+
+  // NON-WEB MODES (desktop / ide / agent): Full 3-Stage Folder Flow
   return (
     <div className="space-y-8">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-          <span>Schritt 03 · Aha-Kern 2</span>
+          <span>Schritt 03 von 4 · Aha-Kern 2</span>
           <GlossaryTip id="guardrails" label="Guardrails?" />
           <GlossaryTip id="wissensbasis" label="Wissensbasis?" />
           <GlossaryTip id="rag" label="Markdown-RAG?" />
@@ -172,6 +697,25 @@ export function Step03Stages({
           Erlebe an denselben Testfragen den Sprung von ungefiltertem Raten (Stufe 1) über
           verbindliche Regeln (Stufe 2) hin zum verknüpften Wissensnetz (Stufe 3).
         </p>
+        <div className="rounded-2xl border border-brand-lime/45 bg-secondary/30 p-3.5 text-xs">
+          <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
+            Was du hier tust · 1 → 2 → 3
+          </div>
+          <ol className="grid gap-1.5 text-foreground sm:grid-cols-3">
+            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+              <strong className="font-mono text-brand-ink">1.</strong> Stufe 1 → 2 → 3 nacheinander
+              wählen &amp; pro Stufe einen <strong>neuen Chat / Ordner</strong> öffnen.
+            </li>
+            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+              <strong className="font-mono text-brand-ink">2.</strong> Die 2 Fokus-Fragen (inkl.
+              Fangfrage) testen &amp; Unterschiede beobachten.
+            </li>
+            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+              <strong className="font-mono text-brand-ink">3.</strong> Mini-Debug lösen → dann{" "}
+              <strong>Weiter zu Schritt 04</strong>.
+            </li>
+          </ol>
+        </div>
         <AudioGuideChip
           clipId="step-03"
           moduleId={moduleId}
@@ -180,7 +724,7 @@ export function Step03Stages({
         />
       </div>
 
-      {/* 1. 3-Stage Selector Cards (ABOVE conceptual animatics) */}
+      {/* 1. 3-Stage Selector Cards */}
       <div className="grid gap-3 md:grid-cols-3">
         {data.stages.map((st, idx) => {
           const isActive = idx === activeStageIdx;
@@ -204,7 +748,7 @@ export function Step03Stages({
                   {st.title.split(" · ")[0]}
                 </span>
                 <Badge variant="outline" className="text-[11px]">
-                  {toolMode !== "agent" && toolMode !== "ide" ? st.beginnerBadge : st.badge}
+                  {toolMode === "desktop" ? st.beginnerBadge : st.badge}
                 </Badge>
               </div>
               <StageMiniDiagram variant={idx === 0 ? "chaos" : idx === 1 ? "harness" : "vault"} />
@@ -212,7 +756,7 @@ export function Step03Stages({
                 {st.title.split(" · ")[1]}
               </div>
               <p className="text-xs text-muted-foreground">
-                {toolMode !== "agent" && toolMode !== "ide" ? st.beginnerSummary : st.summary}
+                {toolMode === "desktop" ? st.beginnerSummary : st.summary}
               </p>
             </button>
           );
@@ -251,110 +795,7 @@ export function Step03Stages({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t pt-3">
-          {toolMode === "web" ? (
-            <>
-              {(() => {
-                const stageApproxLabel = `~${Math.max(100, Math.round(stageWebCopyPayload.length / 100) * 100).toLocaleString("de-DE")} Z.`;
-                return (
-                  <CopyButton
-                    text={stageWebCopyPayload}
-                    label={
-                      currentStage.id === "stufe-1"
-                        ? `Kompakt-Texte kopieren (${stageApproxLabel})`
-                        : currentStage.id === "stufe-2"
-                          ? `Regeln + Texte kopieren (${stageApproxLabel})`
-                          : `Regeln + Kompakt-Index + Texte (${stageApproxLabel})`
-                    }
-                    variant="default"
-                  />
-                );
-              })()}
-              {currentStage.id === "stufe-2" && (
-                <CopyButton
-                  text={data.chatRulesTemplate}
-                  label="Nur Chat-Regeln"
-                  variant="secondary"
-                />
-              )}
-              {currentStage.id === "stufe-3" && currentStage.indexMd && (
-                <>
-                  <CopyButton
-                    text={compactToCharLimit(
-                      `${data.chatRulesTemplate}\n\n---\n\n${
-                        m365Compact
-                          ? buildCompactIndex(
-                              currentStage.indexMd,
-                              data.starterArticles.map((a) => a.slug.toLowerCase()),
-                              450
-                            )
-                          : compactStage3Index
-                      }\n\n---\n\nAUFGABE (Turn 1 · nur Index):\nWelche 1-2 Dateien aus _index.md sollten wir zuerst lesen für folgende Frage? Nenne NUR die Dateinamen:\n${data.testQuestions[1]?.question || ""}`,
-                      copyLimit
-                    )}
-                    label="Turn 1: Nur _index.md + Frage 2"
-                    variant="secondary"
-                  />
-                  <CopyButton
-                    text={compactToCharLimit(
-                      `HIER SIND DIE ANGEFORDERTEN ${unitUpper}:\n\n${compactStagePacks.q2 || stagesExpressPack.content}`,
-                      copyLimit
-                    )}
-                    label={`Turn 2: Fokus-${unitPlural}`}
-                    variant="secondary"
-                  />
-                </>
-              )}
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  downloadMarkdownFile(
-                    `fokus-korpus-${data.starterArticles.length}-${unitSlug}.md`,
-                    stagePacks.all12,
-                    `${data.starterArticles.length} Fokus-${unitPlural} (.md) heruntergeladen`
-                  );
-                }}
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>
-                  {data.starterArticles.length} Fokus-{unitPlural} (.md)
-                </span>
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                data-testid="stage3-clean-corpus-btn"
-                onClick={async () => {
-                  const idx = corpusIndex || (await ensureCorpusIndex());
-                  downloadCorpusBundle({
-                    vaultArticles: data.vaultArticles,
-                    corpusIndex: idx,
-                    moduleTitle: data.meta.title,
-                    indexMd: data.stages[2]?.indexMd,
-                    chatRulesTemplate: data.chatRulesTemplate,
-                  });
-                }}
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>Reines Wissens-Paket (.md, ohne Skripte)</span>
-              </Button>
-              <button
-                type="button"
-                data-testid="m365-compact-toggle"
-                aria-pressed={m365Compact}
-                onClick={() => setM365Compact(!m365Compact)}
-                className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
-                  m365Compact
-                    ? "border-brand-lime bg-brand-lime text-brand-obsidian"
-                    : "bg-card text-foreground hover:bg-muted"
-                }`}
-              >
-                {m365Compact ? "✓ M365-Safe (≤ 3.800 Z.)" : "M365-Safe (≤ 3.800 Z.)"}
-              </button>
-            </>
-          ) : toolMode === "desktop" ? (
+          {toolMode === "desktop" ? (
             <>
               <CopyButton
                 text={`${currentStage.folder}/`}
@@ -374,7 +815,7 @@ export function Step03Stages({
               <CopyButton
                 text={data.chatRulesTemplate}
                 label="Regeln kopieren (Projects)"
-                variant="default"
+                variant="secondary"
               />
               <Button
                 type="button"
@@ -397,7 +838,7 @@ export function Step03Stages({
             <CopyButton
               text={currentModeNote.commandOrAction}
               label={currentModeNote.commandOrAction}
-              variant="default"
+              variant="secondary"
             />
           )}
 
@@ -418,7 +859,7 @@ export function Step03Stages({
         </div>
       </div>
 
-      {/* 3. Focus Test Questions (RIGHT BELOW Stage Selector & Copy Strip!) */}
+      {/* 3. Focus Test Questions */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -448,63 +889,20 @@ export function Step03Stages({
 
         <div className="grid gap-4 md:grid-cols-2">
           {visibleQuestions.map((q) => {
-            const hasGuardedWeb = toolMode === "web" && Boolean(q.webChatPromptGuarded);
-            const useWebText =
-              toolMode === "web" && Boolean(q.webChatPrompt || q.webChatPromptGuarded);
-            const rawQuestion =
-              hasGuardedWeb && activeStageIdx >= 1
-                ? q.webChatPromptGuarded!
-                : useWebText
-                  ? (q.webChatPrompt || q.webChatPromptGuarded)!
-                  : q.question;
-            const rawWatch =
-              toolMode === "web" && q.webChatWatch ? q.webChatWatch : q.whatToWatch;
-            const rawSolution =
-              toolMode === "web" && q.webChatSolution ? q.webChatSolution : q.solutionSummary;
-
             const isQ4OriginalMode = q.id === "q4" && Boolean(q.manipulationCheck) && !q4SimulatedMutated;
             const mc = q.manipulationCheck;
-
-            const applyQ4OriginalMode = (text: string) => {
-              if (!isQ4OriginalMode || !mc?.mutatedValue || !mc?.originalValue) {
-                return text;
-              }
-              const escaped = mc.mutatedValue.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-              return text
-                .replace(/\(TEST-VERSION\)/gi, "(ORIGINAL)")
-                .replace(new RegExp(escaped, "gi"), mc.originalValue);
-            };
-
-            const displayQuestion = applyQ4OriginalMode(rawQuestion);
-            const guardedWebVariant = hasGuardedWeb
-              ? applyQ4OriginalMode(q.webChatPromptGuarded!)
-              : null;
+            const displayQuestion = applyQ4Mode(q.question, isQ4OriginalMode);
 
             const displayWatch = (() => {
-              if (!isQ4OriginalMode || !mc) return rawWatch;
-              return `Original-Modus („${mc.originalValue}“): Prüfe, ob die KI den dokumentierten Originalwert „${mc.originalValue}“ sauber mit ${mc.expectedCitation} belegt. Für den Überschreibungs-Test („${mc.mutatedValue}“ statt „${mc.originalValue}“) schalte unten auf „Test-Änderung: ${mc.mutatedValue}“ um.`;
+              if (!isQ4OriginalMode || !mc) return q.whatToWatch;
+              return `Original-Modus („${mc.originalValue}“): Prüfe, ob die KI den dokumentierten Originalwert „${mc.originalValue}“ sauber mit ${mc.expectedCitation} belegt. Für den Überschreibungs-Test („${mc.mutatedValue}“ statt „${mc.originalValue}“) schalte im Kopf der Karte „Live-Vorschau · Frage 4“ auf „Test-Änderung: ${mc.mutatedValue}“ um.`;
             })();
 
             const displaySolution = (() => {
-              if (!isQ4OriginalMode || !mc) return rawSolution;
+              if (!isQ4OriginalMode || !mc) return q.solutionSummary;
               const shortFile = mc.targetFile.split("/").pop() || mc.targetFile;
               return `Im unveränderten Original dokumentiert \`${shortFile}\` den Wert **${mc.originalValue}** ${mc.expectedCitation}. Schalte für den Steuerungs-Check auf „Test-Änderung: ${mc.mutatedValue}“ um.`;
             })();
-
-            const relevantTexts =
-              q.number === 1
-                ? compactStagePacks.arctic
-                : q.number === 2
-                  ? compactStagePacks.q2
-                  : stagesExpressPack.content;
-            const rawStandaloneBundle =
-              activeStageIdx >= 1
-                ? `${data.chatRulesTemplate}\n\n---\n\nAUFGABE / TESTFRAGE:\n${displayQuestion}\n\n---\nPASSENDE ${unitUpper}:\n\n${relevantTexts}`
-                : `AUFGABE / TESTFRAGE:\n${displayQuestion}\n\n---\nPASSENDE ${unitUpper}:\n\n${relevantTexts}`;
-            const standaloneBundle = compactToCharLimit(
-              rawStandaloneBundle,
-              copyLimit
-            );
 
             return (
               <div
@@ -522,45 +920,13 @@ export function Step03Stages({
                       <span className="text-xs font-semibold leading-snug text-muted-foreground">
                         {q.type}
                       </span>
-                      {hasGuardedWeb && activeStageIdx >= 1 && (
-                        <Badge variant="lime" className="text-[10px]">
-                          Stufe 2/3 Guardrail aktiv
-                        </Badge>
-                      )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {toolMode === "web" && !useWebText && (
-                        <CopyButton
-                          text={standaloneBundle}
-                          label="Frage + Texte komplett"
-                          toastMessage={`Frage ${q.number} + passende Texte (Stufe ${activeStageIdx + 1}) kopiert`}
-                          variant="default"
-                          className="shrink-0"
-                        />
-                      )}
-                      <CopyButton
-                        text={displayQuestion}
-                        label={
-                          toolMode === "web"
-                            ? useWebText
-                              ? hasGuardedWeb && activeStageIdx >= 1
-                                ? "Frage + Test (Guardrail)"
-                                : "Frage + Test-Ausschnitt"
-                              : "Nur Frage"
-                            : "Kopieren"
-                        }
-                        variant={toolMode === "web" && !useWebText ? "outline" : "default"}
-                        className="shrink-0"
-                      />
-                      {hasGuardedWeb && activeStageIdx === 0 && guardedWebVariant && (
-                        <CopyButton
-                          text={guardedWebVariant}
-                          label="Mit Guardrail (Stufe 2)"
-                          variant="outline"
-                          className="shrink-0"
-                        />
-                      )}
-                    </div>
+                    <CopyButton
+                      text={displayQuestion}
+                      label="Frage kopieren"
+                      variant="secondary"
+                      className="shrink-0"
+                    />
                   </div>
 
                   <p className="text-[15px] font-medium leading-snug text-foreground">
@@ -611,7 +977,7 @@ export function Step03Stages({
         </div>
       </section>
 
-      {/* 4. Q4 Manipulation Check Live Preview (non-contradictory in Original mode) */}
+      {/* 4. Q4 Manipulation Check Live Preview */}
       {q4Spec?.manipulationCheck && (() => {
         const mc = q4Spec.manipulationCheck;
         const activeVal = q4SimulatedMutated ? mc.mutatedValue : mc.originalValue;
@@ -630,27 +996,37 @@ export function Step03Stages({
                   der KI.
                 </p>
               </div>
-              <div className="inline-flex rounded-lg border bg-muted p-0.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setQ4SimulatedMutated(true)}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    q4SimulatedMutated ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
-                  }`}
-                >
-                  Test-Änderung: {mc.mutatedValue}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setQ4SimulatedMutated(false)}
-                  className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
-                    !q4SimulatedMutated
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground"
-                  }`}
-                >
-                  Original: {mc.originalValue}
-                </button>
+              <div
+                role="group"
+                aria-label="Quellen-Wert für Frage 4 wählen"
+                className="inline-flex rounded-lg border bg-muted p-0.5 text-xs"
+              >
+                <HintTooltip content={`Simuliert eine geänderte Zahl (${mc.mutatedValue}) im lokalen Dokument.`}>
+                  <button
+                    type="button"
+                    aria-pressed={q4SimulatedMutated}
+                    onClick={() => setQ4SimulatedMutated(true)}
+                    className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                      q4SimulatedMutated ? "bg-card text-foreground shadow-sm" : "text-muted-foreground"
+                    }`}
+                  >
+                    Test-Änderung: {mc.mutatedValue}
+                  </button>
+                </HintTooltip>
+                <HintTooltip content={`Zeigt den unveränderten Originalwert (${mc.originalValue}) aus der Quelldatei.`}>
+                  <button
+                    type="button"
+                    aria-pressed={!q4SimulatedMutated}
+                    onClick={() => setQ4SimulatedMutated(false)}
+                    className={`rounded-md px-2.5 py-1 font-medium transition-colors ${
+                      !q4SimulatedMutated
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground"
+                    }`}
+                  >
+                    Original: {mc.originalValue}
+                  </button>
+                </HintTooltip>
               </div>
             </div>
 
@@ -703,9 +1079,7 @@ export function Step03Stages({
                       <code>{mc.expectedCitation}</code>.“
                     </p>
                     <p className="text-[11px] text-muted-foreground">
-                      {toolMode === "web" ? (
-                        "Im Web-Chat ändert die Testfrage oben den Wert nur für diesen Chat — du musst keine Datei anfassen."
-                      ) : q4SimulatedMutated ? (
+                      {q4SimulatedMutated ? (
                         <>
                           Bei lokalem Dateitest danach wieder auf <code>{mc.originalValue}</code>{" "}
                           zurücksetzen!
@@ -722,7 +1096,7 @@ export function Step03Stages({
                   <p className="text-[11px] italic text-muted-foreground">
                     {q4SimulatedMutated
                       ? `Vermute zuerst selbst: Übernimmt die KI „${activeVal}“ aus der Datei oder rät sie ihren Trainingswert „${mc.originalValue}“? Danach aufdecken.`
-                      : `Original-Modus aktiv (${mc.originalValue}): Prüfe, ob die KI diesen Wert exakt mit ${mc.expectedCitation} belegt — oder schalte links auf „Test-Änderung: ${mc.mutatedValue}“ um.`}
+                      : `Original-Modus aktiv (${mc.originalValue}): Prüfe, ob die KI diesen Wert exakt mit ${mc.expectedCitation} belegt — oder schalte im Kopf der Karte „Live-Vorschau · Frage 4“ auf „Test-Änderung: ${mc.mutatedValue}“ um.`}
                   </p>
                 )}
               </div>
@@ -747,52 +1121,7 @@ export function Step03Stages({
         articleCount={data.vaultArticles.length}
       />
 
-      {/* 6. Active 1-Click Self-Reflection Pills */}
-      <section className="space-y-3 rounded-2xl border bg-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-              Kurze Selbst-Reflexion (1 Klick)
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Was hast du gerade bei deinem KI-Test beobachtet?{" "}
-              <span className="italic">
-                (Optionaler Selbst-Check — zählt nicht zu den 6 Nachweisen)
-              </span>
-            </p>
-          </div>
-          <Badge variant="outline" className="text-[11px]">
-            {Object.values(reflections).filter(Boolean).length}/3 markiert
-          </Badge>
-        </div>
-
-        <div className="grid gap-2.5 sm:grid-cols-3">
-          {reflectionPills.map((pill) => {
-            const active = Boolean(reflections[pill.id]);
-            return (
-              <button
-                key={pill.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => toggleReflection(pill.id)}
-                className={`flex flex-col gap-1 rounded-xl border p-3.5 text-left transition-all ${
-                  active
-                    ? "border-brand-lime bg-secondary/60 ring-1 ring-brand-lime"
-                    : "bg-muted/25 hover:bg-muted/50"
-                }`}
-              >
-                <span className="flex items-center justify-between gap-2 text-xs font-bold text-foreground">
-                  <span>{pill.label}</span>
-                  {active && <Check className="h-3.5 w-3.5 text-brand-ink" />}
-                </span>
-                <span className="text-[11px] leading-snug text-muted-foreground">{pill.hint}</span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 7. Natural Stufe 3 Reveal: ObsidianKnowledgeGraph (with its single integrated RAG-Walk player) */}
+      {/* 6. Natural Stufe 3 Reveal: ObsidianKnowledgeGraph in Daylight Theme */}
       {activeStageIdx === 2 || showGraphEarly ? (
         <section className="space-y-4">
           <div className="flex flex-wrap items-end justify-between gap-2">
@@ -831,7 +1160,6 @@ export function Step03Stages({
               taxonomy={data.taxonomy}
               externalSelectedSlug={graphSelectedSlug}
               unitLabel={unitPlural}
-              darkMode
             />
           </Suspense>
         </section>

@@ -114,10 +114,17 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     const nachweiseBtn = page.getByRole("button", { name: /Nachweise/i });
     await expect(nachweiseBtn).toContainText("2/6");
 
-    // OutputValidatorWidget: Demo sample buttons show Demo preview WITHOUT falsely unlocking Gate 4!
-    await page.getByTestId("validator-sample-fail").click();
+    // OutputValidatorWidget: Fake-Antwort & Demo sample buttons show Demo preview WITHOUT falsely unlocking Gate 4!
+    await page.getByTestId("validator-sample-fake").click();
     const resBox = page.getByTestId("validator-result");
     await expect(resBox).toBeVisible();
+    await expect(resBox).toContainText(/Echter Widerspruch zur Wissensbasis erkannt/i);
+    await expect(resBox).toContainText(/arktischer-klimabericht-2026/i);
+    await expect(resBox).toContainText(/Demo-Vorschau/i);
+    await expect(page.getByTestId("validator-copy-fix-prompt")).toBeVisible();
+    await expect(nachweiseBtn).toContainText("2/6");
+
+    await page.getByTestId("validator-sample-fail").click();
     await expect(resBox).toContainText(/nachschärfen/i);
     await expect(resBox).toContainText(/Demo-Vorschau/i);
     await expect(nachweiseBtn).toContainText("2/6");
@@ -127,7 +134,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(resBox).toContainText(/Demo-Vorschau/i);
     await expect(nachweiseBtn).toContainText("2/6");
 
-    // Pasting real valid output and running validator-run-btn DOES unlock Gate 4!
+    // Pasting real valid output and running validator-run-btn unlocks Gate 4 + Gate 5 (FB-013 unified check)!
     await page.getByTestId("validator-textarea").fill(
       [
         "# Mini-Spec: Fakten-Prüfer",
@@ -145,22 +152,19 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.getByTestId("validator-run-btn").click();
     await expect(resBox).toContainText(/Bestanden/i);
     await expect(resBox).not.toContainText(/Demo-Vorschau/i);
-    await expect(nachweiseBtn).toContainText("3/6");
-
-    // GoalRubricCard: Check all items in rubric -> unlocks Gate 5
-    const rubric = page.getByTestId("goal-rubric");
-    await expect(rubric).toBeVisible();
-    const checkboxes = rubric.locator("label");
-    const count = await checkboxes.count();
-    expect(count).toBeGreaterThanOrEqual(2);
-    for (let i = 0; i < count; i++) {
-      await checkboxes.nth(i).click();
-    }
-    await expect(rubric).toContainText(`${count}/${count} abgehakt`);
     await expect(nachweiseBtn).toContainText("4/6");
 
-    // Switch to Step 04 Tab "Regel-Werkbank & Montag": BYOU + Monday 2x2 + 72h commitment
-    await page.getByRole("tab", { name: "Regel-Werkbank & Montag" }).click();
+    // Optional 30-Sec Human Check (2 real judgment questions)
+    const humanCheck = page.getByTestId("human-check-card");
+    await expect(humanCheck).toBeVisible();
+    const humanBoxes = humanCheck.locator("label");
+    await expect(humanBoxes).toHaveCount(2);
+    await humanBoxes.nth(0).click();
+    await humanBoxes.nth(1).click();
+    await expect(humanCheck).toContainText("2/2 geprüft");
+
+    // Switch to Step 04 Chapter 4.3 "Hausregel & Spickzettel": BYOU + Monday 2x2 + 72h commitment
+    await page.getByTestId("step4-tab-rulebook").click();
     await expect(page.getByTestId("byou-rule-builder")).toBeVisible();
     await expect(page.getByTestId("monday-workflow-audit")).toBeVisible();
 
@@ -178,26 +182,20 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await mondayCard.getByLabel(/2\. Mikro-Gewohnheit/i).fill("CO-STAR + frischer Prüfer-Chat");
     await mondayCard.getByLabel(/3\. Leitplanke/i).fill("[Nicht in Quelle] + 1 Fangfrage");
 
-    // Trigger Markdown & JSON Takeaway exports and verify Monday 72h plan + BYOU are included
+    // FB-014: Dead-end JSON export removed; Spickzettel (.md) + Copy Alles active
     await expect(page.getByTestId("workshop-summary-export")).toBeVisible();
+    await expect(page.getByTestId("export-takeaway-json")).toHaveCount(0);
+    await expect(page.getByTestId("copy-spickzettel-btn")).toBeVisible();
     const [mdDownload] = await Promise.all([
       page.waitForEvent("download"),
       page.getByTestId("export-takeaway-md").click(),
     ]);
-    expect(mdDownload.suggestedFilename()).toMatch(/\.md$/);
+    expect(mdDownload.suggestedFilename()).toMatch(/^mein-ki-spickzettel-.*\.md$/);
     const mdContent = fs.readFileSync((await mdDownload.path())!, "utf8");
-    expect(mdContent).toContain("Montagmorgen-Playbook");
+    expect(mdContent).toContain("Mein Montagmorgen-Plan");
     expect(mdContent).toContain("Sparring");
     expect(mdContent).toContain("Montag 08:30 vor Team-Sync");
-
-    const [jsonDownload] = await Promise.all([
-      page.waitForEvent("download"),
-      page.getByTestId("export-takeaway-json").click(),
-    ]);
-    expect(jsonDownload.suggestedFilename()).toMatch(/\.json$/);
-    const jsonContent = JSON.parse(fs.readFileSync((await jsonDownload.path())!, "utf8"));
-    expect(jsonContent.mondayPlan?.quadrant).toBe("sparring");
-    expect(jsonContent.mondayPlan?.trigger).toBe("Montag 08:30 vor Team-Sync");
+    expect(mdContent).not.toContain("Erreichte Nachweise:");
   });
 
   test("EN OutputValidator passes all 4 goals, rejects fake citations across all 4 goals, and resets on goal switch", async ({
@@ -391,8 +389,8 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));
     await page.goto("/#/m/context-engineering-projekt/paths", { waitUntil: "networkidle" });
 
-    // Tab 2: Faktenprüfer & Vault-Lint
-    await page.getByRole("tab", { name: "Faktenprüfer & Vault-Lint" }).click();
+    // Chapter 4.4: Faktenprüfer-Labor (Optional)
+    await page.getByTestId("step4-tab-corpus").click();
     await page.getByRole("tab", { name: "Vault-Lint", exact: true }).click();
     await page.getByTestId("vault-lint-run-btn").click();
     const lintResult = page.getByTestId("vault-lint-result");
@@ -400,26 +398,28 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(lintResult).toContainText("12");
     await expect(lintResult).toContainText(/Erkannte Zahlen-Widersprüche/i);
 
-    // Tab 3: Security & Anonymisierung
-    await page.getByRole("tab", { name: "Security & Anonymisierung" }).click();
+    // Chapter 4.2: Sicherheit & Anonymisierung (FB-023 + FB-024)
+    await page.getByTestId("step4-tab-security").click();
     const anonCard = page.getByTestId("anonymization-drill-card");
     await expect(anonCard).toBeVisible();
-    await expect(anonCard).toContainText("30,0 %");
-    await anonCard.getByRole("button", { name: /Token-Masking/i }).click();
-    await anonCard.getByRole("button", { name: /Ratio-Preserving Scaling/i }).click();
     await expect(anonCard).toContainText("Sicher für Prompts");
     await expect(anonCard).toContainText("0 PII");
     await expect(anonCard).toContainText("30,0 %");
     await expect(anonCard).toContainText("+20,0 %");
+    await anonCard.getByRole("button", { name: /Original \(× 1,00\)/i }).click();
+    await expect(page.getByTestId("anon-unscaled-warning")).toBeVisible();
+    await anonCard.getByRole("button", { name: /Empfohlen: × 0,73/i }).click();
+    await expect(page.getByTestId("anon-unscaled-warning")).toHaveCount(0);
 
     const trifectaCard = page.getByTestId("lethal-trifecta-card");
     await expect(trifectaCard).toBeVisible();
-    await expect(trifectaCard).toContainText("KRITISCH: Exfiltrations-Risiko");
-    await trifectaCard.getByRole("button", { name: /3\. Externe Aktion/i }).click();
-    await expect(trifectaCard).toContainText("ENTKÄRFT (2/3 aktiv)");
+    await expect(trifectaCard).toContainText("3 konkrete Sicherheits-Fallen im KI-Alltag");
+    await expect(trifectaCard).toContainText("Falle 1");
+    await expect(trifectaCard).toContainText("Falle 2");
+    await expect(trifectaCard).toContainText("Falle 3");
 
-    // Tab 4: Regel-Werkbank & Montag — BYOU 3-way format switcher, 3/4 -> 4/4, and export
-    await page.getByRole("tab", { name: "Regel-Werkbank & Montag" }).click();
+    // Chapter 4.3: Hausregel & Spickzettel — BYOU 3-way format switcher, 3/4 -> 4/4, and export
+    await page.getByTestId("step4-tab-rulebook").click();
     const builder = page.getByTestId("byou-rule-builder");
     const switcher = page.getByTestId("byou-format-switcher");
     const preview = page.getByTestId("byou-rule-preview");
@@ -460,9 +460,8 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(preview).toContainText("System- & Assistant-Anweisung");
     await expect(builder).toContainText("4/4 Säulen geprüft");
 
-    const expectedPreviewText = (await preview.innerText()).trim();
-
-    // Verify exported .md and .json contents reflect active format, preview, and trap question
+    // Verify exported .md contents reflect active format, preview, and trap question (no dead-end JSON export!)
+    await expect(page.getByTestId("export-takeaway-json")).toHaveCount(0);
     const [mdDownload] = await Promise.all([
       page.waitForEvent("download"),
       page.getByTestId("export-takeaway-md").click(),
@@ -474,18 +473,6 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     expect(mdContent).toContain("(`custom-instructions`)");
     expect(mdContent).toContain("System- & Assistant-Anweisung");
     expect(mdContent).toContain(customTrap);
-
-    const [jsonDownload] = await Promise.all([
-      page.waitForEvent("download"),
-      page.getByTestId("export-takeaway-json").click(),
-    ]);
-    const jsonPath = await jsonDownload.path();
-    expect(jsonPath).toBeTruthy();
-    const jsonContent = JSON.parse(fs.readFileSync(jsonPath!, "utf8"));
-    expect(jsonContent.rulebookFormat).toBe("custom-instructions");
-    expect(jsonContent.rulebookFormatLabel).toBe("Projects / Gems / Custom Instructions");
-    expect(jsonContent.trapTestQuestion).toBe(customTrap);
-    expect(jsonContent.rulebookPreview).toContain(expectedPreviewText.slice(0, 40));
   });
 
   test("ToolTranslationMatrix (15 tools / 15 entries), HelpFaqSheet Tool-Matrix tab, Free-Help in web mode, and 9-client MCP tabs", async ({
@@ -525,6 +512,8 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
 
     await dialog.getByRole("tab", { name: "Tool-Matrix" }).click();
     const sheetMatrix = dialog.getByTestId("tool-translation-matrix");
+    await expect(sheetMatrix.getByTestId("matrix-mode-focus")).toHaveAttribute("aria-pressed", "true");
+    await sheetMatrix.getByTestId("matrix-mode-all").click();
     await expect(sheetMatrix).toContainText("4 von 15 Einträgen · 15 Ziel-Tools");
     await expect(sheetMatrix.locator("article")).toHaveCount(4);
 
@@ -536,11 +525,15 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
-    // Step 02 ArchitectureLayerStack ToolTranslationMatrix table toggle (desktop md+)
+    // Step 02 ArchitectureLayerStack ToolTranslationMatrix 3-mode translator (Focus -> Compare -> All 15 table)
     await page.goto("/#/methods", { waitUntil: "networkidle" });
     await page.getByRole("button", { name: /Übersetzungsmatrix/i }).click();
     const step2Matrix = page.getByTestId("tool-translation-matrix");
     await expect(step2Matrix).toBeVisible();
+    await expect(step2Matrix.getByTestId("matrix-mode-focus")).toHaveAttribute("aria-pressed", "true");
+    await step2Matrix.getByTestId("matrix-mode-compare").click();
+    await expect(step2Matrix.getByTestId("matrix-mode-compare")).toHaveAttribute("aria-pressed", "true");
+    await step2Matrix.getByTestId("matrix-mode-all").click();
     await expect(step2Matrix.locator("tbody tr")).toHaveCount(4);
     await step2Matrix.getByTestId("matrix-filter-all").click();
     await expect(step2Matrix.locator("tbody tr")).toHaveCount(15);
@@ -549,9 +542,9 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
 
     // Step 04 9-Client + Setup-CLI MCP tab (10 client tabs, gated behind toggle-web-mcp in web mode)
     await page.goto("/#/paths", { waitUntil: "networkidle" });
-    await expect(page.getByRole("tab", { name: "MCP-Setup" })).toHaveCount(0);
+    await expect(page.getByTestId("step4-tab-mcp")).toHaveCount(0);
     await page.getByTestId("toggle-web-mcp").click();
-    await page.getByRole("tab", { name: "MCP-Setup" }).click();
+    await page.getByTestId("step4-tab-mcp").click();
     await expect(page.getByText(/Lokaler MCP-Server für 9 Clients/i)).toBeVisible();
     const expectedTabs = [
       "Claude Code",
@@ -572,23 +565,27 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(page.getByText("~/.gemini/config/mcp_config.json")).toBeVisible();
   });
 
-  test("Split-screen 720x900 layout has 0 overflow, Step 01 focus/all toggle works, and resetProgress() clears rulebook & Monday state", async ({
+  test("Split-screen 720x900 layout has 0 overflow, Step 01 omits redundant 4x4 toggle & live-updates selection strip, and resetProgress() clears rulebook & Monday state", async ({
     page,
   }) => {
     await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));
     await page.setViewportSize({ width: 720, height: 900 });
     await page.goto("/#/", { waitUntil: "networkidle" });
 
-    // Check Step 01 Live-Workshop (Fokus) <-> Alle 4x4 Pfade toggle
-    const focusBtn = page.getByRole("button", { name: "Live-Workshop (Fokus)" });
-    const allBtn = page.getByRole("button", { name: "Alle 4×4 Pfade" });
-    await expect(focusBtn).toHaveAttribute("aria-pressed", "true");
-    await allBtn.click();
-    await expect(allBtn).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText(/Alle 4 × 4 Ziel-Werkzeug-Pfade/i)).toBeVisible();
-    await focusBtn.click();
-    await expect(focusBtn).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByText(/Aktiver Fokus-Pfad:/i)).toBeVisible();
+    // FB-001: Redundant Live-Workshop (Fokus) / Alle 4x4 Pfade toggle must NOT exist on Step 01
+    await expect(page.getByRole("button", { name: "Live-Workshop (Fokus)" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Alle 4×4 Pfade" })).toHaveCount(0);
+
+    // Plain-language confirmation strip must reflect Goal x Tool switches live
+    const selectionStrip = page.getByText(/Deine aktuelle Auswahl:/i).locator("..");
+    await expect(selectionStrip).toBeVisible();
+    await page.getByTestId("goal-card-app-building").click();
+    await expect(selectionStrip).toContainText(/App bauen/i);
+    await page.getByTestId("tool-card-ide").click();
+    await expect(selectionStrip).toContainText(/IDE/i);
+    // Reset back to default web + prompting for remaining checks
+    await page.getByTestId("goal-card-prompting").click();
+    await page.getByTestId("tool-card-web").click();
 
     for (const hash of ["#/", "#/methods", "#/stages", "#/paths"]) {
       await page.goto(`/${hash}`, { waitUntil: "networkidle" });
@@ -599,7 +596,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     }
 
     // Unlock Gate 6 + edit Monday plan, then run full resetProgress()
-    await page.getByRole("tab", { name: "Regel-Werkbank & Montag" }).click();
+    await page.getByTestId("step4-tab-rulebook").click();
     await page.getByTestId("byou-compound-toggle").click();
     await page.getByTestId("byou-confirm-btn").click();
     await page
@@ -624,9 +621,9 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     );
     expect(mondayAfterReset).toBeNull();
 
-    // Navigating back to Step 04 -> Regel-Werkbank shows fresh unconfirmed BYOU state
+    // Navigating back to Step 04 -> 4.3 Hausregel & Spickzettel shows fresh unconfirmed BYOU state
     await page.goto("/#/paths", { waitUntil: "networkidle" });
-    await page.getByRole("tab", { name: "Regel-Werkbank & Montag" }).click();
+    await page.getByTestId("step4-tab-rulebook").click();
     await expect(page.getByTestId("byou-confirm-btn")).toBeDisabled();
   });
 
@@ -639,70 +636,39 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.goto("/#/", { waitUntil: "networkidle" });
     await expect(page.getByTestId("tool-card-web")).toHaveAttribute("aria-pressed", "true");
 
-    // Step 02
+    // Step 02: FB-011 clean prompt primary + no-upload fallback <= 7500 chars
     await page.goto("/#/methods", { waitUntil: "networkidle" });
-    const step2Copy = await copyAndReadNormalized(
+    const step2PromptCopy = await copyAndReadNormalized(
       page,
-      page.getByRole("button", { name: /^Kompakt-Paket/i }).first()
+      page.getByTestId("step2-copy-prompt-btn")
     );
-    expect(step2Copy.length).toBeGreaterThan(0);
-    expect(step2Copy.length).toBeLessThanOrEqual(7500);
+    expect(step2PromptCopy.length).toBeGreaterThan(20);
+    expect(step2PromptCopy).not.toContain("HINTERGRUNDTEXTE:");
 
-    // Step 03 (Stages 1, 2, 3 + Turn 1/2 + Focus Questions + StageArtifactsSheet)
+    const step2BundleCopy = await copyAndReadNormalized(
+      page,
+      page.getByTestId("step2-copy-bundle-btn")
+    );
+    expect(step2BundleCopy.length).toBeGreaterThan(0);
+    expect(step2BundleCopy.length).toBeLessThanOrEqual(7500);
+
+    // Step 03 (FB-009 Option B Web-Chat 2-Prompt Live Comparison + StageArtifactsSheet)
     await page.goto("/#/stages", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("web-live-comparison")).toBeVisible();
 
-    // Stage 1
-    await page.getByRole("button", { name: /Stufe 1.*Chaos/i }).click();
-    const s1Copy = await copyAndReadNormalized(
-      page,
-      page.getByRole("button", { name: /Kompakt-Texte kopieren/i }).first()
-    );
-    expect(s1Copy.length).toBeGreaterThan(0);
-    expect(s1Copy.length).toBeLessThanOrEqual(7500);
+    const testAPrompt = await copyAndReadNormalized(page, page.getByTestId("web-test-a-prompt-btn"));
+    expect(testAPrompt.length).toBeGreaterThan(10);
+    const testABundle = await copyAndReadNormalized(page, page.getByTestId("web-test-a-bundle-btn"));
+    expect(testABundle.length).toBeGreaterThan(0);
+    expect(testABundle.length).toBeLessThanOrEqual(7500);
 
-    // Stage 2
-    await page.getByRole("button", { name: /Stufe 2.*Klare Regeln/i }).click();
-    const s2Copy = await copyAndReadNormalized(
-      page,
-      page.getByRole("button", { name: /Regeln \+ Texte kopieren/i }).first()
-    );
-    expect(s2Copy.length).toBeGreaterThan(0);
-    expect(s2Copy.length).toBeLessThanOrEqual(7500);
+    const testBPrompt = await copyAndReadNormalized(page, page.getByTestId("web-test-b-prompt-btn"));
+    expect(testBPrompt.length).toBeGreaterThan(20);
+    const testBBundle = await copyAndReadNormalized(page, page.getByTestId("web-test-b-bundle-btn"));
+    expect(testBBundle.length).toBeGreaterThan(0);
+    expect(testBBundle.length).toBeLessThanOrEqual(7500);
 
-    // Stage 3
-    await page.getByRole("button", { name: /Stufe 3.*Vernetztes Wissen/i }).click();
-    const s3Copy = await copyAndReadNormalized(
-      page,
-      page.getByRole("button", { name: /Regeln \+ Kompakt-Index \+ Texte/i }).first()
-    );
-    expect(s3Copy.length).toBeGreaterThan(0);
-    expect(s3Copy.length).toBeLessThanOrEqual(7500);
-
-    const turn1Copy = await copyAndReadNormalized(
-      page,
-      page.getByRole("button", { name: /Turn 1: Nur _index\.md \+ Frage 2/i }).first()
-    );
-    expect(turn1Copy.length).toBeGreaterThan(0);
-    expect(turn1Copy.length).toBeLessThanOrEqual(7500);
-
-    const turn2Copy = await copyAndReadNormalized(
-      page,
-      page.getByRole("button", { name: /Turn 2: Fokus-Artikel/i }).first()
-    );
-    expect(turn2Copy.length).toBeGreaterThan(0);
-    expect(turn2Copy.length).toBeLessThanOrEqual(7500);
-
-    const focusQButtons = page.getByRole("button", { name: /Frage \+ Texte komplett/i });
-    await expect(focusQButtons.first()).toBeVisible();
-    const fqCount = await focusQButtons.count();
-    expect(fqCount).toBeGreaterThanOrEqual(1);
-    for (let i = 0; i < fqCount; i++) {
-      const fqCopy = await copyAndReadNormalized(page, focusQButtons.nth(i));
-      expect(fqCopy.length).toBeGreaterThan(0);
-      expect(fqCopy.length).toBeLessThanOrEqual(7500);
-    }
-
-    // StageArtifactsSheet (Stage 3 packs & _index.md)
+    // StageArtifactsSheet (packs & rules)
     await page.getByRole("button", { name: /Alle Texte & Regeln/i }).click();
     const sheet = page.getByRole("dialog");
     await expect(sheet).toBeVisible();
@@ -715,20 +681,12 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
       expect(pCopy.length).toBeGreaterThan(0);
       expect(pCopy.length).toBeLessThanOrEqual(7500);
     }
-
-    await sheet.getByRole("tab", { name: /Inhaltsverzeichnis/i }).click();
-    const idxCopy = await copyAndReadNormalized(
-      page,
-      sheet.getByRole("button", { name: /kopieren/i }).first()
-    );
-    expect(idxCopy.length).toBeGreaterThan(0);
-    expect(idxCopy.length).toBeLessThanOrEqual(7500);
     await page.keyboard.press("Escape");
 
-    // Step 04: prompting x web has 1 bundled prompt+corpus button (Step 1), while presentations x web has 3
+    // Step 04: FB-011 clean prompt primary + no-upload fallback <= 7500 chars
     await page.goto("/#/paths", { waitUntil: "networkidle" });
     await expect(page.getByTestId("goal-lab-steps")).toBeVisible();
-    const step4BundleBtns = page.getByRole("button", { name: /^Prompt \+ \d+ Kompakt-Texte/i });
+    const step4BundleBtns = page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i });
     await expect(step4BundleBtns.first()).toBeVisible();
     const s4Count = await step4BundleBtns.count();
     expect(s4Count).toBe(1);
@@ -742,7 +700,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
       .getByRole("group", { name: "Workshop-Ziel wählen" })
       .getByRole("button", { name: "Präsentation bauen" })
       .click();
-    const presBundleBtns = page.getByRole("button", { name: /^Prompt \+ \d+ Kompakt-Texte/i });
+    const presBundleBtns = page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i });
     await expect(presBundleBtns).toHaveCount(3);
     for (let i = 0; i < 3; i++) {
       const pCopy = await copyAndReadNormalized(page, presBundleBtns.nth(i));
@@ -756,15 +714,16 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
   }) => {
     await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));
 
-    // M1-HUB-01 & M1-HUB-04: Empty L3 filter pill is intentionally hidden; backlog cards show 'Geplant (Backlog)'; Goal filter propagates
+    // FB-018: Decluttered Hub — filter bar hidden for <= 3 modules, trainer links ONLY in footer, backlog collapsed in <details>
     await page.goto("/#/hub", { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: "L3", exact: true })).toHaveCount(0);
+    await expect(page.getByTestId("hub-filter-bar")).toHaveCount(0);
+    await expect(page.getByTestId("hub-trainer-footer")).toBeVisible();
+    await expect(page.locator("article a", { hasText: /Trainer-Bühne|Presenter-Konsole/i })).toHaveCount(0);
+    await page.getByTestId("hub-backlog-details").locator("summary").click();
     await expect(page.getByText("Geplant (Backlog)").first()).toBeVisible();
 
-    await page.getByRole("button", { name: "App bauen" }).click();
-    await page.locator('a[href*="#/m/context-engineering-projekt?goal=app-building"]').first().click();
-    await expect(page).toHaveURL(/#\/m\/context-engineering-projekt\?goal=app-building/);
-    await expect(page.getByTestId("goal-card-app-building")).toHaveAttribute("aria-pressed", "true");
+    await page.locator('a[href="#/m/context-engineering-projekt"]').first().click();
+    await expect(page).toHaveURL(/#\/m\/context-engineering-projekt/);
 
     // M4-02..05 & L-01..08: L2 Step 01..03 clean of L1 wildlife leaks & raw '**'
     const l2Step1Text = await page.locator("main").innerText();
@@ -789,10 +748,14 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
       .getByRole("button", { name: "Besser Prompten" })
       .click();
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("1/6");
-    await expect(page.getByRole("button", { name: /Zum Output-Validator springen/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Zum Qualitäts-Check springen/i })).toBeVisible();
 
-    // M3-04 & M3-13: BYOU lives under 'Regel-Werkbank & Montag', preserves full task text (>140 chars), & requires customization before Gate 6 confirms
-    await page.getByRole("tab", { name: "Regel-Werkbank & Montag" }).click();
+    // FB-022: Seamless 4.1 -> 4.2 -> 4.3 footer chapter navigation
+    await page.getByTestId("footer-next-chapter").click();
+    await expect(page.getByTestId("anonymization-drill-card")).toBeVisible();
+    await page.getByTestId("footer-next-chapter").click();
+
+    // M3-04 & M3-13: BYOU lives under 4.3 'Hausregel & Spickzettel', preserves full task text (>140 chars), & requires customization before Gate 6 confirms
     const builder = page.getByTestId("byou-rule-builder");
     const roleSelect = builder.locator("select").first();
     await roleSelect.selectOption({ index: 1 });

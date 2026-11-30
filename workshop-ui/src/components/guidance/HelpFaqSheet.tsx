@@ -49,15 +49,15 @@ function buildFaqItems(articleCount: number, stage2Folder: string) {
     },
     {
       q: "Wie nutze ich Web-Chat, Projects oder Gems ohne lokales MCP?",
-      a: "Im Web-Chat startest du mit einem neuen Chat und unseren Kompakt-Paketen. Für dauerhafte Regeln legst du in ChatGPT/Claude ein Project oder in Gemini ein Gem an, fügst deine Leitplanken in die Anweisungen ein und lädst die .md-Dateien in den Wissensbereich hoch. Wichtig: Cloud-Chats im Browser können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder, freigegebene Remote-Connectors oder unseren eingebauten Browser-Faktenprüfer.",
+      a: "Weg A (Standard im Web-Chat): Lade die .md-Wissensdatei einmal über „+“ / 📎 hoch und kopiere ab Schritt 02 immer nur noch den reinen Prompt (Strg+V). Weg B (Fallback ohne Datei-Upload): Nutze die „Ohne Upload: Kompakt-Paket“-Buttons. Für dauerhafte Regeln legst du in ChatGPT/Claude ein Project oder in Gemini ein Gem an, fügst deine Leitplanken in die Anweisungen ein und lädst die .md-Dateien in den Wissensbereich hoch. Wichtig: Cloud-Chats im Browser können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder, freigegebene Remote-Connectors oder unseren eingebauten Browser-Faktenprüfer.",
     },
     {
       q: "Was ist eigentlich eine .md-Datei — und muss ich die am PC öffnen?",
-      a: "„.md“ steht für Markdown: eine ganz normale Textdatei (wie .txt) mit einfachen #-Überschriften. Wenn Windows fragt „Womit öffnen?“, einfach ignorieren! Du lädst sie über „+“ oder die Büroklammer (📎) direkt in deinen KI-Chat hoch.",
+      a: "„.md“ steht für Markdown: eine ganz normale Textdatei (wie .txt) mit einfachen #-Überschriften. Wenn Windows fragt „Womit öffnen?“, einfach ignorieren! Du lädst sie als Weg A (Standard) über „+“ oder die Büroklammer (📎) direkt in deinen KI-Chat hoch.",
     },
     {
       q: "ChatGPT, Claude oder M365 Copilot sagt „Nachricht zu lang“ oder zitiert nur die Sammeldatei!",
-      a: "Unsere Standard-Kopierpakete bleiben strikt bei <= 7.500 Zeichen (mit Prompt ganz oben). Für M365 Copilot (ca. 4.000-Zeichen-Paste-Limit bzw. ~30.000-Zeichen-Kontext je Datei-Upload) aktiviere in Schritt 02–04 den Schalter „M365-Safe (≤ 3.800 Z.)“. Bei einer großen Sammel-Upload-Datei zitiert ChatGPT teils nur den einen Dateinamen statt der inneren (datei.md)-Blöcke — lade dann Fokus-Pakete hoch oder weise explizit auf die === slug.md ===-Kopfzeilen hin.",
+      a: "Unsere Standard-Kopierpakete bleiben strikt bei <= 7.500 Zeichen (mit Prompt am Anfang des kopierten Texts). Für M365 Copilot (ca. 4.000-Zeichen-Paste-Limit bzw. ~30.000-Zeichen-Kontext je Datei-Upload) aktiviere in Schritt 02–04 den Schalter „M365-Safe (≤ 3.800 Z.)“. Bei einer großen Sammel-Upload-Datei zitiert ChatGPT teils nur den einen Dateinamen statt der inneren (datei.md)-Blöcke — lade dann Fokus-Pakete hoch oder weise explizit auf die === slug.md ===-Kopfzeilen hin.",
     },
     {
       q: "Wie zeige ich eine Web-App oder Präsentations-Vorschau in meinem Chat?",
@@ -357,7 +357,7 @@ export function HelpFaqSheet({
                   <span>Workshop-Ordner ohne Git herunterladen (für Claude Cowork)</span>
                 </div>
                 <ol className="list-decimal space-y-1 pl-4 text-muted-foreground">
-                  <li>ZIP-Archiv über den Button unten herunterladen.</li>
+                  <li>ZIP-Archiv über „Alle Workshop-Ordner als ZIP laden“ herunterladen.</li>
                   <li>
                     Entpacken (Windows: Rechtsklick → <em>„Alle extrahieren…“</em>, Mac: Doppelklick).
                   </li>

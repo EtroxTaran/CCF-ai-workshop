@@ -156,6 +156,67 @@ export function ArchitectureLayerStack({
         </div>
       </div>
 
+      {/* Visible 1-2-3 Doing Strip (pulled out of Sheet so instructions are never hidden) */}
+      <div className="rounded-xl border border-brand-lime/40 bg-secondary/25 px-4 py-3 text-xs">
+        <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
+          So wendest du die Hausregeln an · 1 → 2 → 3
+        </div>
+        <ol className="grid gap-1.5 text-muted-foreground sm:grid-cols-3">
+          {usesRepoAgents ? (
+            toolMode === "desktop" ? (
+              <>
+                <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                  <strong className="font-mono text-brand-ink">1.</strong>{" "}
+                  <strong className="text-foreground">Claude Cowork:</strong> Öffne{" "}
+                  <code>{resolvedStage2Folder}/</code> (Regel lädt automatisch).
+                </li>
+                <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                  <strong className="font-mono text-brand-ink">2.</strong>{" "}
+                  <strong className="text-foreground">Projects / Gems:</strong> Kopiere{" "}
+                  <code>AGENTS.md</code> einmal in die Projekt-Anweisungen.
+                </li>
+                <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                  <strong className="font-mono text-brand-ink">3.</strong>{" "}
+                  <strong className="text-foreground">Prüfen:</strong> Stelle danach deine Fragen in
+                  Schritt 03.
+                </li>
+              </>
+            ) : (
+              <>
+                <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                  <strong className="font-mono text-brand-ink">1.</strong> Öffne{" "}
+                  <code>{resolvedStage2Folder}/</code> als eigenen Workspace bzw. im Terminal.
+                </li>
+                <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                  <strong className="font-mono text-brand-ink">2.</strong> Die lokale{" "}
+                  <code>AGENTS.md</code> lädt automatisch bei jedem Chat-Start.
+                </li>
+                <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                  <strong className="font-mono text-brand-ink">3.</strong> Prüfe die Wirkung direkt
+                  an den Fangfragen in Schritt 03.
+                </li>
+              </>
+            )
+          ) : (
+            <>
+              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                <strong className="font-mono text-brand-ink">1.</strong> Klicke auf{" "}
+                <strong className="text-foreground">„Chat-Basis-Regeln kopieren“</strong>.
+              </li>
+              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                <strong className="font-mono text-brand-ink">2.</strong> Öffne im 2. Tab{" "}
+                <strong className="text-foreground">„+ Neuer Chat“</strong> und sende zuerst die
+                Regeln.
+              </li>
+              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+                <strong className="font-mono text-brand-ink">3.</strong> Sende danach deine
+                Quelltexte &amp; Fragen (oder nutze die Fertig-Pakete in Schritt 03).
+              </li>
+            </>
+          )}
+        </ol>
+      </div>
+
       {/* Interactive Split: Left Stack / Right Inspector */}
       <div className="grid gap-5 lg:grid-cols-12">
         <div className="space-y-2 lg:col-span-6">
@@ -244,46 +305,60 @@ export function ArchitectureLayerStack({
         </div>
       </div>
 
-      {/* 2026 Engineering Callout Cards */}
-      <div className="grid gap-3 md:grid-cols-3">
-        <div className="rounded-2xl border bg-card p-4 space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
-            <span>ETH Zürich `AGENTS.md`-Paradox</span>
-            <GlossaryTip id="progressive-disclosure" label="Details" />
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Aufgeblähte Regeldateien (&gt; 100 Zeilen) verschlechtern die Trefferquote und kosten
-            Tokens. Halte Regeln schlank (&lt; 100 Zeilen) und nutze{" "}
-            <strong className="text-foreground">Progressive Disclosure</strong> (<code>_index.md</code>{" "}
-            &amp; Skills erst bei Bedarf laden).
-          </p>
-        </div>
+      {/* Consolidated 2026 Engineering Principles in ONE expandable Accordion */}
+      <Accordion type="single" collapsible className="rounded-2xl border bg-card px-5">
+        <AccordionItem value="arch-principles" className="border-none">
+          <AccordionTrigger className="font-display text-sm font-semibold">
+            Hintergrundwissen: 3 Architektur-Prinzipien (AGENTS.md-Paradox · Smart Zone · Hard Gates)
+          </AccordionTrigger>
+          <AccordionContent className="pb-4">
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="space-y-1.5 rounded-xl border bg-muted/20 p-4">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                  <span>ETH Zürich AGENTS.md-Paradox</span>
+                  <GlossaryTip id="progressive-disclosure" label="Details" />
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Aufgeblähte Regeldateien (&gt; 100 Zeilen) verschlechtern die Trefferquote und
+                  kosten Tokens. Halte Regeln schlank (&lt; 100 Zeilen) und nutze{" "}
+                  <strong className="text-foreground">Progressive Disclosure</strong> (
+                  <code>_index.md</code> &amp; Skills erst bei Bedarf laden).
+                </p>
+              </div>
 
-        <div className="rounded-2xl border bg-card p-4 space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
-            <span>Smart Zone vs. Dumb Zone</span>
-            <GlossaryTip id="context-rot-smart-zone" label="Context Rot" />
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Ab ~40 % Kontext-Füllstand setzt <strong className="text-foreground">Context Rot</strong>{" "}
-            ein. Trenne lange Aufgaben per <strong className="text-foreground">RPI</strong>{" "}
-            (<em>Research → Plan → Implement</em>) und sichere Ergebnisse in einen frischen Chat.
-          </p>
-        </div>
+              <div className="space-y-1.5 rounded-xl border bg-muted/20 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                  <span>Smart Zone vs. Dumb Zone</span>
+                  <span className="inline-flex items-center gap-1">
+                    <GlossaryTip id="context-rot-smart-zone" label="Context Rot" />
+                    <GlossaryTip id="rpi-workflow" label="RPI?" />
+                  </span>
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Ab ~40 % Kontext-Füllstand setzt{" "}
+                  <strong className="text-foreground">Context Rot</strong> ein. Trenne lange
+                  Aufgaben per <strong className="text-foreground">RPI</strong> (
+                  <em>Research → Plan → Implement</em>) und sichere Ergebnisse in einen frischen
+                  Chat.
+                </p>
+              </div>
 
-        <div className="rounded-2xl border bg-card p-4 space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
-            <span>Soft Rules vs. Hard Gates</span>
-            <GlossaryTip id="stop-hook" label="Stop-Hook" />
-          </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Prompt- und <code>AGENTS.md</code>-Regeln bleiben probabilistisch. Verlässliche Qualität
-            entsteht erst durch{" "}
-            <strong className="text-foreground">deterministische Gates</strong>: Stop-Hooks,
-            Typcheck/Tests &amp; MCP (<code>verify_claim</code>).
-          </p>
-        </div>
-      </div>
+              <div className="space-y-1.5 rounded-xl border bg-muted/20 p-4">
+                <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                  <span>Soft Rules vs. Hard Gates</span>
+                  <GlossaryTip id="stop-hook" label="Stop-Hook" />
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Prompt- und <code>AGENTS.md</code>-Regeln bleiben probabilistisch. Verlässliche
+                  Qualität entsteht erst durch{" "}
+                  <strong className="text-foreground">deterministische Gates</strong>: Stop-Hooks,
+                  Typcheck/Tests &amp; MCP (<code>verify_claim</code>).
+                </p>
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
 
       {/* Embedded Context Window Animatic (decoupled from Gate 2 unlock) */}
       <ContextWindowAnimatic spec={contextWindowSpec} />

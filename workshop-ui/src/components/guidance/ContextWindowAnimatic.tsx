@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, MessageSquarePlus, RotateCcw, ShieldCheck } from "lucide-react";
+import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -77,8 +78,9 @@ export function ContextWindowAnimatic({ className, spec, onResetChat }: ContextW
     <div className={cn("rounded-2xl border bg-card p-5 space-y-4", className)}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-            Kontext-Tank · Warum lange Chats Regeln vergessen
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+            <span>Kontext-Tank · Warum lange Chats Regeln vergessen</span>
+            <GlossaryTip id="kontext-fenster" label="Kontext-Fenster?" />
           </div>
           <p className="text-xs text-muted-foreground">
             Klicke auf <strong>„+ Nachricht senden“</strong> und beobachte, wie große Textmengen

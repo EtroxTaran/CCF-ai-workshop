@@ -962,9 +962,9 @@ function enrichStagesForDeclarative(spec, corpusBundle) {
       web: {
         headline: `Web-Chat · ${stageId.toUpperCase()} testen`,
         steps: [
-          "Öffne einen **neuen Chat** im Browser (+ Neuer Chat).",
-          `Klicke auf **${webButtonLabel}** und füge es ein (warte auf die Bestätigung).`,
-          "Stelle danach die Testfragen unten oder klicke auf **Frage + Texte komplett**.",
+          "Öffne einen **neuen Chat** im Browser (+ Neuer Chat) und hänge die `.md`-Wissensdatei per `+` / 📎 an (Weg A · Standard).",
+          "Kopiere danach jeweils nur den reinen Prompt per **Prompt kopieren** (`Strg+V`).",
+          "Weg B (Fallback ohne Datei-Upload): Nutze den Zweit-Button **Ohne Upload: Frage + Texte** bzw. **Ohne Upload: Kompakt-Paket**.",
           ...(isStage1
             ? [
                 "**Isolations-Hinweis:** Teste Stufe 1 im Web-Chat oder kopiere `corpus/` außerhalb des Repos, damit Root-`AGENTS.md` / `.github/copilot-instructions.md` nicht unbemerkt greifen.",
@@ -1082,10 +1082,10 @@ function buildDeclarativeToolModes(spec, docCount, folders) {
       label: "Web-Chat",
       shortLabel: "Web-Chat",
       badge: "Kein Setup nötig",
-      summary: `Direkt im Browser (ChatGPT, Claude.ai, Google Gemini, M365 Copilot) mit 1-Klick-Kopierpaketen zu allen ${docCount} Dokumenten.`,
+      summary: `Direkt im Browser (ChatGPT, Claude.ai, Google Gemini, M365 Copilot): .md-Datei einmal per + / 📎 hochladen und ab Schritt 02 nur noch den reinen Prompt kopieren.`,
       examples: ["ChatGPT", "Claude.ai", "Google Gemini", "M365 Copilot"],
       workflowHint:
-        "Nutze die 1-Klick-Kopierpakete (Prompt steht ganz oben) oder lade einzelne .md-Dateien hoch. Cloud-Hubs können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder oder unseren Browser-Faktenprüfer.",
+        "Weg A (Standard): .md-Wissensdatei einmal über „+“ / 📎 hochladen → ab Schritt 02 reinen Prompt kopieren (Strg+V). Weg B (Fallback ohne Upload): Kompakt-Paket kopieren. Cloud-Hubs können keinen lokalen stdio-MCP-Server starten — nutze dort Knowledge Folder oder unseren Browser-Faktenprüfer.",
       noInstallRequired: true,
     },
     {
@@ -1148,7 +1148,7 @@ function buildDeclarativePhases(spec, docCount, folders, skillNames) {
       subtitle: `${docCount} Dokumente · Prompt-Methoden & Stufe 1 → 2 → 3`,
       beamerHeadline: `${spec.title} · Live-Demo & Kontext-Design`,
       modeCues: {
-        web: `Öffne einen sauberen Browser-Chat und nutze die Kompakt-Pakete zu ${spec.title} (${docCount} Dokumente).`,
+        web: `Öffne einen sauberen Browser-Chat, hänge die .md-Wissensdatei (${docCount} Dokumente) per + / 📎 an (Weg A) oder nutze ohne Upload die Kompakt-Pakete (Weg B).`,
         desktop: `Öffne ${folders.stage2}/ (Stufe 2) bzw. ${folders.stage3}/ (Stufe 3) in Claude Cowork oder lade die ${docCount} .md-Dateien in Projects/Assistants.`,
         ide: `Öffne ${folders.stage3}/ als Editor-Workspace und referenziere Dateien per @ bzw. Datei-Referenz.`,
         agent: `Starte in ${folders.stage3}/ — AGENTS.md, Skills (${skillSummary}) und MCP (search_vault, verify_claim, read_article, list_modules, lint_vault) greifen dort lokal.`,
@@ -1190,7 +1190,7 @@ function buildDeclarativePhases(spec, docCount, folders, skillNames) {
         agent: "Nutze search_vault, verify_claim, read_article und lint_vault für dein Audit und teste deine eigene Regel gegen eine Fangfrage.",
       },
       activeQuestionId: "q4",
-      keyTakeaway: "Jedes Ziel endet mit einem geprüften Ergebnis im Output-Validator und eigenem Takeaway-Kit.",
+      keyTakeaway: "Jedes Ziel endet mit einem geprüften Ergebnis im 3-Schritt-Qualitäts-Check und eigenem Spickzettel.",
     },
     {
       id: "debrief",
@@ -1199,10 +1199,10 @@ function buildDeclarativePhases(spec, docCount, folders, skillNames) {
       timeRange: "50–60 Min.",
       durationMin: 10,
       title: "Debrief & CCF-Transfer-Brücke",
-      subtitle: "Output-Validator-Check & eigene AGENTS.md für Montag",
+      subtitle: "Qualitäts-Check & eigene AGENTS.md für Montag",
       beamerHeadline: "Debrief: Geprüfte Ergebnisse & Transfer in den Montagmorgen",
       modeCues: {
-        web: "Exportiere dein Takeaway-Kit (.md) und teile per Handzeichen ein 4/4-Ergebnis aus dem Output-Validator.",
+        web: "Speichere deinen Spickzettel (.md) und teile per Handzeichen ein 4/4-Ergebnis aus dem Qualitäts-Check.",
         desktop: "Nimm anonymisierte Daten-Regeln und deine Fangfrage direkt in den Alltag mit.",
         ide: "Sichere deine geprüfte AGENTS.md inkl. Fangfrage als Vorlage für reale Repositories.",
         agent: "Nimm schmale Read-Only-MCP-Tools und Trennung von Daten vs. Instruktionen mit ins Team.",

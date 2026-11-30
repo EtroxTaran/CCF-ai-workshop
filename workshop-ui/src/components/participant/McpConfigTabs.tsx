@@ -1,5 +1,12 @@
 import { FileCode2 } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
+import { GlossaryTip } from "@/components/guidance/GlossaryTip";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { McpConfigSet, ToolMode } from "@/types/workshop";
@@ -94,6 +101,7 @@ export function McpConfigTabs({
           <h3 className="font-display text-base font-bold text-foreground">
             Lokaler MCP-Server für 9 Clients
           </h3>
+          <GlossaryTip id="remote-vs-local-mcp" label="Remote vs. lokal?" />
         </div>
         {toolMode !== "agent" && toolMode !== "ide" && (
           <Badge variant="outline" className="text-[10px]">
@@ -102,22 +110,45 @@ export function McpConfigTabs({
         )}
       </div>
 
-      <div className="space-y-1 rounded-xl border border-brand-lime/40 bg-secondary/25 p-3 text-xs text-muted-foreground">
-        <div className="font-semibold text-foreground">
-          Hinweis zu Cloud-Hubs vs. lokalem stdio-MCP
+      {/* Open 1-2-3 Setup Strip */}
+      <div className="rounded-xl border border-brand-lime/40 bg-secondary/25 px-4 py-3 text-xs">
+        <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
+          MCP in 3 Schritten einrichten · 1 → 2 → 3
         </div>
-        <p>
-          Cloud-Hubs wie <strong>ChatGPT Web</strong>, <strong>Claude.ai Web</strong>,{" "}
-          <strong>Google Gemini</strong> und <strong>M365 Copilot</strong> können keinen lokalen{" "}
-          <code>stdio</code>-MCP-Server auf deinem Rechner starten — nutze dort Custom
-          Instructions + Knowledge Folder{isSyntheticData ? "" : " (Stufe 2/3)"}, Remote MCP
-          (Streamable HTTP/SSE) bzw. Integrations oder unseren Browser-Faktenprüfer.
-        </p>
+        <ol className="grid gap-1.5 text-muted-foreground sm:grid-cols-3">
+          <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+            <strong className="font-mono text-brand-ink">1.</strong> Unten deinen Client (z. B.{" "}
+            <strong className="text-foreground">Claude Code</strong>,{" "}
+            <strong className="text-foreground">VS Code</strong> oder{" "}
+            <strong className="text-foreground">Setup-CLI</strong>) auswählen.
+          </li>
+          <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+            <strong className="font-mono text-brand-ink">2.</strong> Konfiguration kopieren oder
+            per <strong>Setup-CLI</strong> automatisch schreiben lassen.
+          </li>
+          <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+            <strong className="font-mono text-brand-ink">3.</strong> Client in{" "}
+            <code>{stageFolders.stufe3}/</code> neu öffnen &amp; <code>verify_claim</code> testen.
+          </li>
+        </ol>
       </div>
 
-      <p className="text-xs text-muted-foreground">
-        Für Desktop, Agentic IDEs &amp; CLI-Agents wähle einen der 9 vorkonfigurierten Clients:
-      </p>
+      <Accordion type="single" collapsible className="rounded-xl border bg-muted/20 px-4">
+        <AccordionItem value="cloud-vs-stdio" className="border-none">
+          <AccordionTrigger className="py-2.5 text-xs font-semibold text-foreground">
+            Hintergrund: Cloud-Hubs (ChatGPT/Claude Web, Gemini, Copilot) vs. lokales stdio-MCP
+          </AccordionTrigger>
+          <AccordionContent className="pb-3 text-xs leading-relaxed text-muted-foreground">
+            Cloud-Hubs wie <strong className="text-foreground">ChatGPT Web</strong>,{" "}
+            <strong className="text-foreground">Claude.ai Web</strong>,{" "}
+            <strong className="text-foreground">Google Gemini</strong> und{" "}
+            <strong className="text-foreground">M365 Copilot</strong> können keinen lokalen{" "}
+            <code>stdio</code>-MCP-Server auf deinem Rechner starten — nutze dort Custom
+            Instructions + Knowledge Folder{isSyntheticData ? "" : " (Stufe 2/3)"}, Remote MCP
+            (Streamable HTTP/SSE) bzw. Integrations oder unseren Browser-Faktenprüfer.
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
 
       <Tabs defaultValue={defaultClient} key={defaultClient} className="min-w-0">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 overflow-visible bg-muted p-1.5">
@@ -165,22 +196,37 @@ export function McpConfigTabs({
               />
             </div>
             {cfg.kind === "user-placeholder" && (
-              <p className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
-                Hinweis: <code>/ABSOLUTE/PATH/TO/...</code> ist ein Platzhalter. Am schnellsten
-                erzeugt der Tab <strong>Setup-CLI</strong> diese User-Konfig automatisch (auf
-                macOS für GUI-Apps wie Claude Desktop, Antigravity, Windsurf &amp; Cursor am besten
-                mit <code>--node-bin execPath</code>, da GUI-Apps oft kein Homebrew-<code>$PATH</code>{" "}
-                erben; unter Windows inkl. automatischer MSIX/Store-Erkennung für Claude Desktop;
-                zum Entfernen <code>--remove</code> / <code>--uninstall</code> nutzen).
-              </p>
+              <Accordion type="single" collapsible className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3">
+                <AccordionItem value="msix-macos-note" className="border-none">
+                  <AccordionTrigger className="py-2 text-[11px] font-semibold text-amber-900 dark:text-amber-200">
+                    Pfad- &amp; Plattform-Hinweis (Platzhalter, macOS GUI-Apps &amp; Windows MSIX)
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-2.5 text-[11px] text-amber-900 dark:text-amber-200">
+                    <code>/ABSOLUTE/PATH/TO/...</code> ist ein Platzhalter. Am schnellsten erzeugt
+                    der Tab <strong>Setup-CLI</strong> diese User-Konfig automatisch (auf macOS für
+                    GUI-Apps wie Claude Desktop, Antigravity, Windsurf &amp; Cursor am besten mit{" "}
+                    <code>--node-bin execPath</code>, da GUI-Apps oft kein Homebrew-
+                    <code>$PATH</code> erben; unter Windows inkl. automatischer MSIX/Store-Erkennung
+                    für Claude Desktop; zum Entfernen <code>--remove</code> /{" "}
+                    <code>--uninstall</code> nutzen).
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             )}
             {cfg.kind === "repo" && (
-              <p className="rounded-lg border bg-muted/30 px-3 py-2 text-[11px] text-muted-foreground">
-                Pfad-Hinweis: Das Snippet unten zeigt die <strong>Repository-Root</strong>-Konfig (
-                <code>./mcp-server/server.mjs</code>). Die eingecheckte Unterordner-Konfig in{" "}
-                <code>{stageFolders.stufe3}/</code> zeigt automatisch mit dem relativen Pfad{" "}
-                <code>{stufe3RelPrefix}mcp-server/server.mjs</code> auf den Root.
-              </p>
+              <Accordion type="single" collapsible className="rounded-lg border bg-muted/30 px-3">
+                <AccordionItem value="repo-path-note" className="border-none">
+                  <AccordionTrigger className="py-2 text-[11px] font-semibold text-muted-foreground">
+                    Pfad-Hinweis: Repository-Root vs. Unterordner ({stageFolders.stufe3}/)
+                  </AccordionTrigger>
+                  <AccordionContent className="pb-2.5 text-[11px] text-muted-foreground">
+                    Das Snippet zeigt die <strong>Repository-Root</strong>-Konfig (
+                    <code>./mcp-server/server.mjs</code>). Die eingecheckte Unterordner-Konfig in{" "}
+                    <code>{stageFolders.stufe3}/</code> zeigt automatisch mit dem relativen Pfad{" "}
+                    <code>{stufe3RelPrefix}mcp-server/server.mjs</code> auf den Root.
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
             )}
             <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-xl border bg-muted/40 p-3.5 font-mono text-xs">
               {cfg.code}

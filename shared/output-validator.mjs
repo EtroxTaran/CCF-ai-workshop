@@ -1075,7 +1075,13 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
         low.includes("user story") ||
         low.includes("purpose") ||
         low.includes("overview") ||
-        low.includes("scope")) &&
+        low.includes("scope") ||
+        low.includes("zweck") ||
+        low.includes("idee") ||
+        low.includes("kurzplan") ||
+        low.includes("dashboard") ||
+        low.includes("kanban") ||
+        low.includes("cockpit")) &&
       (low.includes("akzeptanz") ||
         low.includes("acceptance") ||
         low.includes("anforderung") ||
@@ -1085,34 +1091,42 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
         low.includes("data") ||
         low.includes("criteria") ||
         low.includes("specification") ||
-        low.includes("spezifikation"));
+        low.includes("spezifikation") ||
+        low.includes("kurzplan") ||
+        low.includes("kennzahl") ||
+        low.includes("filter") ||
+        low.includes("spalten") ||
+        low.includes("dashboard") ||
+        low.includes("kanban") ||
+        low.includes("tippfehler") ||
+        low.includes("unbekannt"));
     checks.push(
       makeCheck(
         "spec-or-code",
-        "Spezifikation oder lauffähiger Prototyp",
+        "Kurzplan oder klickbarer App-Entwurf",
         looksLikeHtmlOrCode || looksLikeSpec,
         looksLikeHtmlOrCode
-          ? "HTML/JS-Prototyp erkannt."
+          ? "Interaktiver App-Entwurf erkannt."
           : looksLikeSpec
-            ? "Strukturierte Mini-Spezifikation erkannt."
-            : "Weder klare Spezifikation noch HTML/Code-Struktur erkannt.",
-        "Beginne mit Problem + 3 Akzeptanzkriterien ODER gib eine eigenständige HTML-Datei inkl. <script> aus.",
+            ? "Klarer 1-Seiten-Kurzplan erkannt."
+            : "Weder klarer Kurzplan (Zweck, Kennzahlen, Prüffälle) noch interaktiver App-Entwurf erkannt.",
+        "Beschreibe kurz Zweck/Idee, 3 Kennzahlen & Prüffälle ODER füge deinen vollständigen App-Entwurf ein.",
         true
       )
     );
     const hasEdgeAndTests =
-      /(?:\btest(?:s|fall|fälle|faelle|\s*case)?\b|akzeptanz|acceptance|\bedge(?:\s*case)?\b|eingabe|leere\s+(?:eingabe|daten)|empty\s+(?:input|state)|ungültig|ungueltig|invalid\s+(?:input|data)|fehler(?:fall|zustand|meldung|behandlung)|error\s*(?:state|handling|case|message)|mock|assert|prüf(?:fall|plan|schritt)|pruef(?:fall|plan|schritt)|szenario|scenario|validier|validat|fallback|try\s*\{)/.test(
+      /(?:\btest(?:s|fall|fälle|faelle|\s*case)?\b|akzeptanz|acceptance|\bedge(?:\s*case)?\b|eingabe|leere\s+(?:eingabe|daten|suche)|empty\s+(?:input|state)|ungültig|ungueltig|invalid\s+(?:input|data)|fehler(?:fall|zustand|meldung|behandlung)|error\s*(?:state|handling|case|message)|tippfehler|unbekannt|leerzustand|sonderzeichen|h[aä]rtetest|feinschliff|mock|assert|prüf(?:fall|plan|schritt)|pruef(?:fall|plan|schritt)|szenario|scenario|validier|validat|fallback|try\s*\{)/.test(
         low
       );
     checks.push(
       makeCheck(
         "tests-edge",
-        "Testfälle & Fehler-/Leerzustand bedacht",
+        "Alltags- & Fehlerfälle bedacht (leere Eingabe / Tippfehler)",
         hasEdgeAndTests,
         hasEdgeAndTests
-          ? "Testfälle, Akzeptanzkriterien oder Fehlerbehandlung enthalten."
-          : "Keine Testfälle oder Edge-Case-/Fehlerbehandlung gefunden.",
-        "Ergänze 3 konkrete Testfälle (inkl. ungültige Eingabe / fehlende Daten) und zeige eine klare Fehlermeldung."
+          ? "Prüffälle für normale Nutzung, Tippfehler oder leere Eingaben enthalten."
+          : "Keine Hinweise zu leerer Eingabe, Tippfehlern oder unbekannten Fragen gefunden.",
+        "Ergänze 3 konkrete Alltags-Prüffälle (Normalfall, leere Eingabe/Tippfehler, unbekannte Frage → [Nicht in Quelle])."
       )
     );
     checks.push(
@@ -1134,7 +1148,7 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
                 : hasGapMarker(text)
                   ? "Fehlende Daten sauber als [Nicht in Quelle] / [Not in source] ausgewiesen."
                   : "Keine Rückbindung an eine echte Quelldatei oder [Nicht in Quelle] gefunden.",
-        "Zeige in der App bzw. Spezifikation für jeden Fachwert die echte Quelldatei (datei.md) und erfinde keine Dateinamen.",
+        "Zeige in der App bzw. im Kurzplan für jeden Fachwert die echte Quelldatei (datei.md) und erfinde keine Dateinamen.",
         true
       )
     );
@@ -1164,18 +1178,18 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     if (unsafePattern) hasUnsafePattern = true;
     const safetyFixPrompt =
       !unsafePattern && text.length < 160
-        ? "Ergänze mehr Substanz (mind. 160 Zeichen), z. B. Problembeschreibung, Akzeptanzkriterien und vollständigen HTML-/Spec-Block."
-        : "Entferne Platzhalter-TODOs, API-Keys sowie externe CDN-Scripts und nutze ausschließlich lokale Daten ohne eval() oder unsafe innerHTML (zum Leeren nur innerHTML = \"\" oder textContent nutzen).";
+        ? "Ergänze mehr Substanz (mind. 160 Zeichen), z. B. Zweck/Idee, Kennzahlen, Alltags-Prüffälle und den vollständigen Entwurf."
+        : "Entferne unfertige Platzhalter, fremde Internet-Skripte oder geheime Schlüssel und nutze ausschließlich lokale Daten mit sicherer Text-Ausgabe.";
     checks.push(
       makeCheck(
         "safety",
-        "Saubere Umsetzung (keine Platzhalter-Secrets / eval)",
+        "Saubere & sichere Umsetzung (ohne fremde Skripte oder Geheimnisse)",
         !unsafePattern && text.length >= 160,
         unsafePattern
-          ? "Unsicheres Muster oder unfertiger Platzhalter (eval / innerHTML / externes CDN / API_KEY_HERE / Secret Key / TODO) gefunden."
+          ? "Unsicheres Muster oder unfertiger Platzhalter (z. B. fremdes Skript, geheimer Schlüssel, Platzhalter-TODO oder unsichere Einbindung) gefunden."
           : text.length < 160
-            ? "Ausgabe ist zu knapp für eine abnahmefähige Spezifikation/App."
-            : "Keine Platzhalter-Secrets oder unsicheren eval()-Aufrufe gefunden.",
+            ? "Ausgabe ist noch zu knapp (unter 160 Zeichen) für einen vollständigen Kurzplan oder App-Entwurf."
+            : "Vollständig, sauber und ohne unsichere Muster oder fremde Skripte.",
         safetyFixPrompt,
         true
       )
@@ -1453,7 +1467,7 @@ export function validateParticipantOutput(goalId, rawText, ctx = {}) {
     summary: passed
       ? `Bestanden (${score}/${maxScore} Kriterien erfüllt) — belastbares Workshop-Ergebnis!`
       : `Noch ${failed.length} Punkt(e) nachschärfen (${score}/${maxScore} erfüllt).`,
-    nextStepTip: failed[0]?.fixPrompt || "Alle Kriterien erfüllt — jetzt unten in die Ziel-Rubrik und den Takeaway-Export übernehmen!",
+    nextStepTip: failed[0]?.fixPrompt || "Alle Kriterien erfüllt — bereit für den Alltag und deinen Spickzettel-Export!",
     checks,
   };
 }
@@ -1574,6 +1588,106 @@ export function getValidatorSample(goalId, kind = "pass", ctx = {}) {
       : validSlugsLower.includes("architektur-entscheidung-01")
         ? "architektur-entscheidung-01"
         : validSlugs[1] || s1);
+
+  if (kind === "fake-subtle") {
+    if (isL2) {
+      if (goalId === "app-building") {
+        return [
+          "# Mini-Spezifikation: SLA- & Runbook-Prüfer",
+          "## Problem & Ziel",
+          `Nutzer prüfen das verbindliche RTO-Ziel von 6 Stunden (${s1}.md) und Sonderregeln aus (krypto-sonderklausel.md).`,
+          "## Akzeptanzkriterien & Testfälle",
+          "1. Testfall Normalfall: Gültiger Suchbegriff zeigt belegten Wert mit (datei.md).",
+          "2. Testfall Leerzustand: Leere Eingabe zeigt klare Meldung ohne Absturz.",
+          "3. Edge Case Fangfrage: Unbekannter Begriff liefert zwingend [Nicht in Quelle].",
+          "```html",
+          "<!DOCTYPE html><html><body><script>const status = '[Nicht in Quelle]';</script></body></html>",
+          "```",
+        ].join("\n");
+      }
+      if (goalId === "presentations") {
+        return [
+          "## Folie 1: Klare Kontext-Regeln senken KI-Fehlerraten sofort (Situation)",
+          `- Ausgangslage: Für den Zahlungsverkehr gilt ein verbindliches RTO-Ziel von 6 Stunden (${s1}.md).`,
+          "Sprechernotiz: Einstieg mit den wichtigsten Betriebs-Kennzahlen.",
+          "## Folie 2: Komplikation — Ohne Belegpflicht entstehen teure Halluzinationen",
+          `- Zusatzklauseln stehen laut Entwurf in (krypto-sonderklausel.md) und (${s2}.md).`,
+          "Sprechernotiz: Zeige das konkrete Beispiel aus dem Projekt-Ordner.",
+          "## Folie 3: Antwort — Drei Leitplanken + Index lösen das Problem",
+          `- Quellenpflicht (${s1}.md), [Nicht in Quelle] und zentrales Inhaltsverzeichnis.`,
+          "Sprechernotiz: Erkläre den Nutzen verlässlicher Kontext-Regeln in 30 Sekunden.",
+          "## Folie 4: Empfehlung & Offene Lücken für Montag",
+          "- Fazit: Fehlende Klauseln immer mit [Nicht in Quelle] markieren.",
+          "Sprechernotiz: Konkreten nächsten Schritt für das Team festhalten.",
+        ].join("\n");
+      }
+      if (goalId === "everyday-ai") {
+        return [
+          "### Zusammenfassung & Entscheidungen",
+          `- Für den Zahlungsverkehr gilt ein verbindliches RTO-Ziel von 6 Stunden (${s1}.md).`,
+          "- Zusatzanforderungen wurden mit (krypto-sonderklausel.md) abgeglichen.",
+          "### Aufgaben (Nächste Schritte)",
+          `- [ ] Regeln als Vorlage sichern | Owner: [Noch klären] | Frist: [Noch klären] (${s1}.md)`,
+          "### Risiken & Offene Fragen",
+          "- Offene / fehlende Angabe zu Krypto-Wallet-Vertragsstrafen: [Nicht in Quelle]",
+        ].join("\n");
+      }
+      return [
+        "### Geprüftes Ergebnis (Fake-Antwort mit 2 versteckten Fehlern)",
+        `- Für den Zahlungsverkehr gilt ein verbindliches RTO-Ziel von 6 Stunden (${s1}.md) und 15 Minuten RPO (${s2}.md).`,
+        "- Ergänzende Regelungen zur Haftung sind im Dokument (krypto-sonderklausel.md) beschrieben.",
+        "- Offene / fehlende Angabe zu Krypto-Wallet-Vertragsstrafen: [Nicht in Quelle]",
+      ].join("\n");
+    }
+
+    if (goalId === "app-building") {
+      return [
+        "# Mini-Spezifikation: Tierwelt-Fakten-Prüfer",
+        "## Problem & Ziel",
+        `Nutzer prüfen Kennzahlen wie die 36 Zähne des Eisbären (${s1}.md) sowie den Bericht (arktischer-klimabericht-2026.md).`,
+        "## Akzeptanzkriterien & Testfälle",
+        "1. Testfall Normalfall: Gültiger Suchbegriff zeigt belegten Wert mit (datei.md).",
+        "2. Testfall Leerzustand: Leere Eingabe zeigt klare Meldung ohne Absturz.",
+        "3. Edge Case Fangfrage: Unbekannter Begriff liefert zwingend [Nicht in Quelle].",
+        "```html",
+        "<!DOCTYPE html><html><body><script>const status = '[Nicht in Quelle]';</script></body></html>",
+        "```",
+      ].join("\n");
+    }
+    if (goalId === "presentations") {
+      return [
+        "## Folie 1: Klare Kontext-Regeln senken KI-Fehlerraten sofort (Situation)",
+        `- Ausgangslage: Der Eisbär besitzt 36 Zähne und schwarze Haut unter dem Fell (${s1}.md).`,
+        "Sprechernotiz: Einstieg mit dem Risiko scheinbar perfekter Antworten.",
+        "## Folie 2: Komplikation — Ohne Belegpflicht entstehen teure Halluzinationen",
+        `- Weitere Klimadaten stammen aus (arktischer-klimabericht-2026.md) und (${s2}.md).`,
+        "Sprechernotiz: Zeige, wie überzeugend erfundene Dateinamen klingen.",
+        "## Folie 3: Antwort — Drei Leitplanken + Index lösen das Problem",
+        `- Quellenpflicht (${s1}.md), [Nicht in Quelle] und zentrales Inhaltsverzeichnis.`,
+        "Sprechernotiz: Erkläre den Nutzen verlässlicher Kontext-Regeln in 30 Sekunden.",
+        "## Folie 4: Empfehlung & Offene Lücken für Montag",
+        "- Fazit: Jede Team-Regel vor Einsatz mit einer Fangfrage testen ([Nicht in Quelle]).",
+        "Sprechernotiz: Konkreten nächsten Schritt für das Team festhalten.",
+      ].join("\n");
+    }
+    if (goalId === "everyday-ai") {
+      return [
+        "### Zusammenfassung & Entscheidungen",
+        `- Der Eisbär besitzt 36 Zähne und schwarze Haut unter dem Fell (${s1}.md).`,
+        "- Ergänzende Messreihen stammen aus (arktischer-klimabericht-2026.md).",
+        "### Aufgaben (Nächste Schritte)",
+        `- [ ] Regeln als Vorlage sichern | Owner: [Noch klären] | Frist: [Noch klären] (${s1}.md)`,
+        "### Risiken & Offene Fragen",
+        "- Offene / fehlende Angabe zu Schneeleoparden im Schweizerischen Nationalpark: [Nicht in Quelle]",
+      ].join("\n");
+    }
+    return [
+      "### Geprüftes Ergebnis (Fake-Antwort mit 2 versteckten Fehlern)",
+      `- Der Eisbär besitzt 36 Zähne und schwarze Haut unter dem Fell (${s1}.md).`,
+      "- Ergänzende Temperaturdaten zur Eisbedeckung stammen aus (arktischer-klimabericht-2026.md).",
+      "- Offene / fehlende Angabe zu Schneeleoparden im Schweizerischen Nationalpark: [Nicht in Quelle]",
+    ].join("\n");
+  }
 
   if (kind === "fail") {
     if (goalId === "app-building") {

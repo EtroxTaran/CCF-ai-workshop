@@ -3,9 +3,17 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Download, Sparkles } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { GlossaryTip } from "@/components/guidance/GlossaryTip";
+import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
 import { WebChatWorkflowPlayer } from "@/components/guidance/WalkthroughPlayers";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import {
   compactToCharLimit,
   compactToM365Limit,
@@ -77,7 +85,7 @@ export function PromptMethodComparator({
   };
 
   const REVERSE_PROMPT_PREFLIGHT =
-    "Reverse-Prompting-Regel: Stelle mir zuerst 5 gezielte Rückfragen zu Ziel, Zielgruppe, fehlenden Kennzahlen und Ausgabeformat, bevor du die eigentliche Antwort schreibst.";
+    "Stelle mir zuerst 5 gezielte Rückfragen zu Ziel, Zielgruppe, fehlenden Kennzahlen und Ausgabeformat, bevor du die eigentliche Antwort schreibst.";
 
   const active = useMemo(
     () => methods.find((m) => m.id === selectedId) || methods[0],
@@ -167,32 +175,32 @@ export function PromptMethodComparator({
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <strong className="text-brand-ink">Web-Chat Kurzanleitung: </strong>
-                Wähle eine Methode und klicke auf{" "}
-                <strong>„Kompakt-Paket ({approxCharsLabel})“</strong> — dein Prompt steht ganz
-                oben, alle {expressPackage.sources.length} Quelltexte mit <code>(datei.md)</code>{" "}
-                direkt darunter.
+                <strong>Weg A (Standard):</strong> Hänge die <code>.md</code>-Datei einmal per{" "}
+                <strong>+</strong> / 📎 an und klicke dann nur noch auf{" "}
+                <strong>„Prompt kopieren“</strong>. <strong>Weg B (ohne Upload):</strong> Nutze{" "}
+                <strong>„Ohne Upload: Kompakt-Paket ({approxCharsLabel})“</strong> mit allen{" "}
+                {expressPackage.sources.length} Kurztexten.
               </div>
-              <button
-                type="button"
-                data-testid="m365-compact-toggle"
-                aria-pressed={m365Compact}
-                onClick={() => setM365Compact(!m365Compact)}
-                className={`shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                  m365Compact
-                    ? "border-brand-lime bg-brand-lime text-brand-obsidian"
-                    : "bg-card text-foreground hover:bg-muted"
-                }`}
-              >
-                {m365Compact ? "✓ M365-Safe (≤ 3.800 Z.)" : "M365-Safe (≤ 3.800 Z.)"}
-              </button>
+              <M365SafeToggle
+                active={m365Compact}
+                onToggle={() => setM365Compact(!m365Compact)}
+                className="py-1"
+              />
             </div>
-            <p className="text-[11px] text-muted-foreground">
-              <strong>Praxis-Hinweis (M365 Copilot &amp; ChatGPT):</strong> M365 Copilot schneidet
-              Chat-Eingaben oft ab ~4.000 Zeichen (bzw. ~30.000 Z. je Datei-Kontext) — aktiviere
-              dafür <strong>M365-Safe (≤ 3.800 Z.)</strong>. Bei großen Sammel-Uploads zitiert
-              ChatGPT teils nur den Sammel-Dateinamen statt einzelner <code>(datei.md)</code>-Blöcke;
-              unsere Kompakt-Pakete halten die <code>=== slug.md ===</code>-Köpfe sauber getrennt.
-            </p>
+            <Accordion type="single" collapsible className="border-t border-brand-lime/25 pt-1">
+              <AccordionItem value="m365-note" className="border-none">
+                <AccordionTrigger className="py-1.5 text-[11px] font-semibold text-foreground">
+                  Hintergrund: Hinweise für M365 Copilot &amp; ChatGPT-Uploads
+                </AccordionTrigger>
+                <AccordionContent className="pb-1 text-[11px] text-muted-foreground">
+                  M365 Copilot schneidet Chat-Eingaben oft ab ~4.000 Zeichen (bzw. ~30.000 Z. je
+                  Datei-Kontext) — aktiviere dafür <strong>M365-Safe (≤ 3.800 Z.)</strong>. Bei
+                  großen Sammel-Uploads zitiert ChatGPT teils nur den Sammel-Dateinamen statt
+                  einzelner <code>(datei.md)</code>-Blöcke; unsere Kompakt-Pakete halten die{" "}
+                  <code>=== slug.md ===</code>-Köpfe sauber getrennt.
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </>
         ) : toolMode === "desktop" ? (
           <>
@@ -262,37 +270,46 @@ export function PromptMethodComparator({
         {methods.map((m) => {
           const isActive = m.id === active.id;
           const short = SHORT_TAB_LABELS[m.id] || { title: m.name, sub: m.badge };
+          const methodTip =
+            m.id === "zero-shot"
+              ? "Ohne Vorgaben oder Beispiele: Direkte Frage an die KI — schnell, aber oft vage und anfällig für erfundene Details."
+              : m.id === "costar"
+                ? "CO-STAR (Context, Objective, Style, Tone, Audience, Response): Klare 6-Punkte-Struktur für präzise, zielgruppengerechte Texte."
+                : m.id === "few-shot"
+                  ? "Few-Shot: Zeigt der KI 1–2 konkrete Musterbeispiele vorab, damit Format, Ton und Quellenangabe exakt nachgebaut werden."
+                  : "RISEN + Schritt-für-Schritt (Chain-of-Thought): Gibt Rolle, Schritte, Endziel und Leitplanken vor — ideal für komplexe Prüfungen.";
           return (
-            <button
-              key={m.id}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => {
-                setSelectedId(m.id);
-                setHoveredPart(null);
-                setPinnedPart(null);
-                markExplored();
-              }}
-              className={`relative min-w-0 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
-                isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  layoutId="prompt-method-pill"
-                  transition={
-                    prefersReduced
-                      ? { duration: 0 }
-                      : { type: "spring", stiffness: 380, damping: 32 }
-                  }
-                  className="absolute inset-0 rounded-lg bg-card shadow-sm ring-1 ring-border"
-                />
-              )}
-              <span className="relative z-10 block font-semibold leading-tight">{short.title}</span>
-              <span className="relative z-10 mt-0.5 block text-[11px] text-muted-foreground">
-                {short.sub}
-              </span>
-            </button>
+            <HintTooltip key={m.id} content={methodTip}>
+              <button
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => {
+                  setSelectedId(m.id);
+                  setHoveredPart(null);
+                  setPinnedPart(null);
+                  markExplored();
+                }}
+                className={`relative min-w-0 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
+                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="prompt-method-pill"
+                    transition={
+                      prefersReduced
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 380, damping: 32 }
+                    }
+                    className="absolute inset-0 rounded-lg bg-card shadow-sm ring-1 ring-border"
+                  />
+                )}
+                <span className="relative z-10 block font-semibold leading-tight">{short.title}</span>
+                <span className="relative z-10 mt-0.5 block text-[11px] text-muted-foreground">
+                  {short.sub}
+                </span>
+              </button>
+            </HintTooltip>
           );
         })}
       </div>
@@ -306,6 +323,7 @@ export function PromptMethodComparator({
             <Badge variant="lime" className="text-[10px]">
               2026 Quick-Start Booster
             </Badge>
+            <GlossaryTip id="reverse-prompting" label="Reverse Prompting?" />
           </div>
           <p className="text-[11px] text-muted-foreground">
             Statt vage Annahmen der KI zu akzeptieren: Lasse dir vor der Antwort 5 gezielte
@@ -313,21 +331,23 @@ export function PromptMethodComparator({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            aria-pressed={reverseBooster}
-            onClick={() => {
-              setReverseBooster((prev) => !prev);
-              markExplored();
-            }}
-            className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-              reverseBooster
-                ? "border-brand-lime bg-brand-lime text-brand-obsidian"
-                : "bg-card text-foreground hover:bg-muted"
-            }`}
-          >
-            {reverseBooster ? "✓ Im Prompt aktiv" : "+ Voranstellen"}
-          </button>
+          <HintTooltip content="Stellt dem gewählten Prompt automatisch die Anweisung voran, dir zuerst 5 Rückfragen zu stellen, bevor die KI antwortet.">
+            <button
+              type="button"
+              aria-pressed={reverseBooster}
+              onClick={() => {
+                setReverseBooster((prev) => !prev);
+                markExplored();
+              }}
+              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                reverseBooster
+                  ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                  : "bg-card text-foreground hover:bg-muted"
+              }`}
+            >
+              {reverseBooster ? "✓ Im Prompt aktiv" : "+ Voranstellen"}
+            </button>
+          </HintTooltip>
           <CopyButton
             text={REVERSE_PROMPT_PREFLIGHT}
             label="5-Fragen-Booster kopieren"
@@ -365,20 +385,22 @@ export function PromptMethodComparator({
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <CopyButton
-                  text={compactBundle}
-                  label={`Kompakt-Paket (${approxCharsLabel})`}
-                  toastMessage={`Prompt (oben) + Kompakt-Texte (${active.name}) kopiert`}
-                  variant="default"
+                  text={effectivePrompt}
+                  label="Prompt kopieren"
+                  toastMessage={`${active.name} (reiner Prompt) in Zwischenablage kopiert`}
+                  variant="secondary"
+                  data-testid="step2-copy-prompt-btn"
                   onCopy={markExplored}
                 />
                 <CopyButton
-                  text={effectivePrompt}
-                  label="Nur Prompt"
-                  toastMessage={`${active.name} (nur Prompt) in Zwischenablage kopiert`}
+                  text={compactBundle}
+                  label={`Ohne Upload: Kompakt-Paket (${approxCharsLabel})`}
+                  toastMessage={`Prompt + Kompakt-Texte (${active.name}) für Weg B kopiert`}
                   variant="outline"
+                  data-testid="step2-copy-bundle-btn"
                   onCopy={markExplored}
                 />
-                <Button type="button" size="sm" variant="secondary" onClick={downloadTextsMd}>
+                <Button type="button" size="sm" variant="outline" onClick={downloadTextsMd}>
                   <Download className="h-3.5 w-3.5" />
                   <span>{expressPackage.sources.length} Kompakt-Texte (.md)</span>
                 </Button>

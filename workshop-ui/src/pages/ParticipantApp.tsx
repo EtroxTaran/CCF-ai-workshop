@@ -4,6 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  Building2,
+  Check,
+  ChevronDown,
   Compass,
   Layers,
   LayoutGrid,
@@ -11,15 +14,22 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Virtual7Logo } from "@/components/Virtual7Logo";
 import { HelpFaqSheet, REPO_ZIP_URL } from "@/components/guidance/HelpFaqSheet";
 import {
   ONBOARDING_STORAGE_KEY,
   OnboardingTour,
 } from "@/components/guidance/OnboardingTour";
-import { OutcomeGatesDrawer } from "@/components/participant/OutcomeGatesDrawer";
+import {
+  OutcomeGatesDrawer,
+  PENDING_STEP4_TAB_KEY,
+  STEP4_TAB_EVENT,
+} from "@/components/participant/OutcomeGatesDrawer";
+import { STEP04_CHAPTERS, type Step04Section } from "@/components/steps/Step04GoalLab";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Separator } from "@/components/ui/separator";
 import { GOAL_LABELS } from "@/data/goalTracks";
 import { useWorkshopState } from "@/hooks/useWorkshopState";
@@ -151,6 +161,108 @@ function ParticipantAppInner({
   ensureCorpusIndex: () => Promise<CorpusSearchIndex>;
 }) {
   const ws = useWorkshopState(data, moduleId);
+  const [moduleMenuOpen, setModuleMenuOpen] = useState(false);
+  const moduleMenuRef = useRef<HTMLDivElement | null>(null);
+  const [showWebMcp, setShowWebMcp] = useState(false);
+  const canShowMcpTab = ws.toolMode !== "web" || showWebMcp;
+
+  const [step04Section, setStep04Section] = useState<Step04Section>(() => {
+    if (typeof window === "undefined") return "lab";
+    try {
+      const val = sessionStorage.getItem(PENDING_STEP4_TAB_KEY);
+      if (val) {
+        sessionStorage.removeItem(PENDING_STEP4_TAB_KEY);
+        if (
+          val === "lab" ||
+          val === "security" ||
+          val === "rulebook" ||
+          val === "corpus" ||
+          (val === "mcp" && ws.toolMode !== "web")
+        ) {
+          return val;
+        }
+      }
+    } catch {
+      // ignore sessionStorage errors
+    }
+    return "lab";
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onTabEvent = (e: Event) => {
+      const requested = (e as CustomEvent<{ tab?: string }>).detail?.tab;
+      if (
+        requested === "lab" ||
+        requested === "security" ||
+        requested === "rulebook" ||
+        requested === "corpus" ||
+        (requested === "mcp" && canShowMcpTab)
+      ) {
+        setStep04Section(requested);
+        try {
+          sessionStorage.removeItem(PENDING_STEP4_TAB_KEY);
+        } catch {
+          // ignore
+        }
+      }
+    };
+    window.addEventListener(STEP4_TAB_EVENT, onTabEvent);
+    return () => window.removeEventListener(STEP4_TAB_EVENT, onTabEvent);
+  }, [canShowMcpTab]);
+
+  useEffect(() => {
+    if (!canShowMcpTab && step04Section === "mcp") {
+      setStep04Section("lab");
+    }
+  }, [canShowMcpTab, step04Section]);
+
+  useEffect(() => {
+    if (ws.resetEpoch > 0) setStep04Section("lab");
+  }, [ws.resetEpoch]);
+
+  const visibleStep04Chapters = useMemo(
+    () => STEP04_CHAPTERS.filter((c) => c.id !== "mcp" || canShowMcpTab),
+    [canShowMcpTab]
+  );
+
+  function goToStep04Section(section: Step04Section) {
+    setStep04Section(section);
+    if (ws.step !== "paths") {
+      ws.goToStep("paths");
+    } else {
+      window.scrollTo({ top: 0, behavior: ws.prefersReduced ? "auto" : "smooth" });
+    }
+  }
+
+  useEffect(() => {
+    if (!moduleMenuOpen) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (moduleMenuRef.current && !moduleMenuRef.current.contains(e.target as Node)) {
+        setModuleMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setModuleMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [moduleMenuOpen]);
+
+  const isL2Active = moduleId === "context-engineering-projekt";
+  const activeModuleShort = isL2Active ? "Übungswelt 2 · Kernbank 2026" : "Übungswelt 1 · Tierwelt";
+
+  function handleModuleSwitch(targetId: string, targetTitle: string, targetHash: string) {
+    setModuleMenuOpen(false);
+    if (targetId === moduleId) return;
+    window.location.hash = targetHash;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    toast.success(`Modul gewechselt: ${targetTitle}`);
+  }
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -161,10 +273,111 @@ function ParticipantAppInner({
             <Virtual7Logo compact className="shrink-0 lg:hidden" />
             <Virtual7Logo className="hidden h-7 shrink-0 lg:block" />
             <Separator orientation="vertical" className="hidden h-5 lg:block" />
-            <span className="truncate whitespace-nowrap font-display text-sm font-bold tracking-tight">
-              <span className="hidden sm:inline lg:hidden">{data.meta.cluster}</span>
-              <span className="hidden lg:inline">{data.meta.title}</span>
-            </span>
+
+            {/* FB-002: Subtle Header Module Switcher */}
+            <div ref={moduleMenuRef} className="relative min-w-0">
+              <HintTooltip
+                side="bottom"
+                content="Aktive Übungswelt wechseln (Tierwelt L1 oder Kernbank 2026 L2) oder alle Module im Hub ansehen."
+              >
+                <button
+                  type="button"
+                  data-testid="header-module-switcher"
+                  aria-haspopup="menu"
+                  aria-expanded={moduleMenuOpen}
+                  onClick={() => setModuleMenuOpen((o) => !o)}
+                  className="inline-flex min-h-[36px] max-w-[160px] items-center gap-1 rounded-lg border bg-card/80 px-2 py-1 text-left font-display text-xs font-bold tracking-tight text-foreground transition-colors hover:border-brand-lime hover:bg-secondary/40 sm:max-w-[230px] sm:px-2.5 lg:max-w-[260px]"
+                >
+                  <span className="truncate">{activeModuleShort}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform ${
+                      moduleMenuOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+              </HintTooltip>
+
+              {moduleMenuOpen && (
+                <div
+                  role="menu"
+                  data-testid="header-module-menu"
+                  aria-label="Übungswelt wechseln"
+                  className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg"
+                >
+                  <div className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+                    Übungswelt wechseln
+                  </div>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="switch-module-l1"
+                    onClick={() =>
+                      handleModuleSwitch(
+                        "prompt-werkstatt-tierwelt",
+                        "Übungswelt 1 · Tierwelt",
+                        `#/?goal=${encodeURIComponent(ws.goalId)}`
+                      )
+                    }
+                    className={`flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                      !isL2Active ? "bg-secondary/70 font-semibold" : "hover:bg-muted"
+                    }`}
+                  >
+                    <BookOpen className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-foreground">
+                          Übungswelt 1 · Tierwelt
+                        </span>
+                        {!isL2Active && <Check className="h-3.5 w-3.5 shrink-0 text-brand-ink" />}
+                      </div>
+                      <p className="text-[11px] font-normal text-muted-foreground">
+                        Einstieg (L1) · 68 öffentliche Wissensartikel
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    data-testid="switch-module-l2"
+                    onClick={() =>
+                      handleModuleSwitch(
+                        "context-engineering-projekt",
+                        "Übungswelt 2 · Kernbank 2026",
+                        `#/m/context-engineering-projekt?goal=${encodeURIComponent(ws.goalId)}`
+                      )
+                    }
+                    className={`mt-0.5 flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs transition-colors ${
+                      isL2Active ? "bg-secondary/70 font-semibold" : "hover:bg-muted"
+                    }`}
+                  >
+                    <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-foreground">
+                          Übungswelt 2 · Kernbank 2026
+                        </span>
+                        {isL2Active && <Check className="h-3.5 w-3.5 shrink-0 text-brand-ink" />}
+                      </div>
+                      <p className="text-[11px] font-normal text-muted-foreground">
+                        Finance-Praxis (L2) · 12 SLA-, Budget- &amp; Runbook-Doks
+                      </p>
+                    </div>
+                  </button>
+
+                  <div className="my-1 border-t" />
+                  <a
+                    role="menuitem"
+                    href="#/hub"
+                    onClick={() => setModuleMenuOpen(false)}
+                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5 text-brand-ink" />
+                    <span>Alle Module öffnen (#/hub)</span>
+                  </a>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
@@ -193,25 +406,33 @@ function ParticipantAppInner({
                       : mode.id === "ide"
                         ? "IDE"
                         : "CLI-Agent";
+                const toolHint =
+                  mode.id === "web"
+                    ? "Browser-Chats ohne Installation (ChatGPT, Claude, Gemini, M365 Copilot). Ein Klick passt alle Prompts & Kopierpakete sofort an."
+                    : mode.id === "desktop"
+                      ? "Desktop-Apps & Projektordner (Claude Desktop/Cowork, ChatGPT/Claude Projects, Gemini Gems). Passt Anleitungen sofort auf Ordner & Uploads an."
+                      : mode.id === "ide"
+                        ? "KI-Code-Editoren (Google Antigravity, Cursor, Windsurf, VS Code Copilot). Passt Anleitungen auf @-Dateireferenzen & lokale Regeln an."
+                        : "Terminal- & CLI-Agenten (Claude Code, Codex CLI, Gemini CLI, OpenCode). Passt alle Schritte auf Befehle & lokale MCP-Tools an.";
                 return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => {
-                      ws.setToolMode(mode.id);
-                      ws.setSetupConfirmed(true);
-                    }}
-                    title={`${mode.label} (${mode.badge})`}
-                    className={`min-h-[36px] rounded-md px-1.5 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs ${
-                      isActive
-                        ? "bg-card text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <span className="md:hidden">{shortTiny}</span>
-                    <span className="hidden md:inline">{desktopShort}</span>
-                  </button>
+                  <HintTooltip key={mode.id} content={toolHint} side="bottom">
+                    <button
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => {
+                        ws.setToolMode(mode.id);
+                        ws.setSetupConfirmed(true);
+                      }}
+                      className={`min-h-[36px] rounded-md px-1.5 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:text-xs ${
+                        isActive
+                          ? "bg-card text-foreground shadow-sm"
+                          : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      <span className="md:hidden">{shortTiny}</span>
+                      <span className="hidden md:inline">{desktopShort}</span>
+                    </button>
+                  </HintTooltip>
                 );
               })}
             </div>
@@ -269,11 +490,17 @@ function ParticipantAppInner({
         <aside className="sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-[264px] shrink-0 flex-col justify-between border-r px-4 py-8 lg:flex">
           <nav data-tour="step-nav" aria-label="Workshop-Schritte" className="space-y-5">
             <div className="space-y-1.5">
-              <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                {ws.isSelfPaced
-                  ? "Aha-Kern (eigenes Tempo)"
-                  : `${ws.ahaMinutesTotal} Min. gemeinsamer Aha-Kern`}
-              </div>
+              <HintTooltip
+                side="right"
+                content="Der gemeinsame Einstieg für alle Ziele: In Schritt 01–03 erlebst du den Unterschied zwischen ungefiltertem Chat, Prompt-Methoden und quellenbasierten KI-Regeln."
+              >
+                <div
+                  tabIndex={0}
+                  className="cursor-help px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground underline decoration-dotted underline-offset-4"
+                >
+                  Aha-Kern · Grundlagen
+                </div>
+              </HintTooltip>
               {ws.ahaSteps.map((s) => {
                 const Icon = STEP_ICONS[s.id];
                 const isActive = s.id === ws.step;
@@ -297,29 +524,69 @@ function ParticipantAppInner({
             </div>
 
             <div className="space-y-1.5">
-              <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                {ws.isSelfPaced
-                  ? "Ziel-Labor (eigenes Tempo)"
-                  : `${ws.praxisMinutesTotal} Min. Ziel-Labor`}
-              </div>
+              <HintTooltip
+                side="right"
+                content="Deine persönliche Praxis-Vertiefung in Schritt 04: 3-Schritte-Fahrplan für dein gewähltes Ziel inkl. Faktenprüfer, Anonymisierung und Montagmorgen-Transfer."
+              >
+                <div
+                  tabIndex={0}
+                  className="cursor-help px-3 pb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground underline decoration-dotted underline-offset-4"
+                >
+                  Ziel-Labor · Praxis
+                </div>
+              </HintTooltip>
               {ws.praxisSteps.map((s) => {
                 const Icon = STEP_ICONS[s.id];
                 const isActive = s.id === ws.step;
                 return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    aria-current={isActive ? "step" : undefined}
-                    onClick={() => ws.goToStep(s.id)}
-                    className={`flex w-full items-center gap-3 rounded-xl border-l-2 px-3 py-2.5 text-left text-sm transition-all ${
-                      isActive
-                        ? "border-l-primary bg-secondary/70 font-semibold text-foreground"
-                        : "border-l-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
-                    }`}
-                  >
-                    <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-brand-ink" : ""}`} />
-                    <span className="min-w-0 flex-1 truncate">{s.label}</span>
-                  </button>
+                  <div key={s.id} className="space-y-1">
+                    <button
+                      type="button"
+                      aria-current={isActive ? "step" : undefined}
+                      onClick={() => ws.goToStep(s.id)}
+                      className={`flex w-full items-center gap-3 rounded-xl border-l-2 px-3 py-2.5 text-left text-sm transition-all ${
+                        isActive
+                          ? "border-l-primary bg-secondary/70 font-semibold text-foreground"
+                          : "border-l-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                      }`}
+                    >
+                      <Icon className={`h-4 w-4 shrink-0 ${isActive ? "text-brand-ink" : ""}`} />
+                      <span className="min-w-0 flex-1 truncate">{s.label}</span>
+                    </button>
+
+                    {/* FB-022: Visible indented 4.1 - 4.4 (+ 4.5) sub-chapters */}
+                    <div
+                      data-testid="sidebar-step4-chapters"
+                      className="ml-4 space-y-0.5 border-l border-border/80 pl-2.5"
+                    >
+                      {visibleStep04Chapters.map((chap) => {
+                        const chapActive = ws.step === "paths" && step04Section === chap.id;
+                        return (
+                          <button
+                            key={chap.id}
+                            type="button"
+                            data-testid={`sidebar-chapter-${chap.id}`}
+                            aria-current={chapActive ? "location" : undefined}
+                            onClick={() => goToStep04Section(chap.id)}
+                            className={`flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs transition-colors ${
+                              chapActive
+                                ? "bg-secondary/80 font-semibold text-foreground"
+                                : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                            }`}
+                          >
+                            <span
+                              className={`font-mono text-[10px] ${
+                                chapActive ? "font-bold text-brand-ink" : "text-muted-foreground"
+                              }`}
+                            >
+                              {chap.num}
+                            </span>
+                            <span className="min-w-0 flex-1 truncate">{chap.shortLabel}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 );
               })}
             </div>
@@ -338,6 +605,9 @@ function ParticipantAppInner({
               <span>
                 {data.vaultArticles.length} {ws.dataKpiLabel}
               </span>
+            </div>
+            <div className="border-t pt-2 text-[10px] leading-snug text-muted-foreground">
+              Eigenes Tempo · lokal gespeichert · daheim weitermachen
             </div>
           </div>
         </aside>
@@ -404,13 +674,6 @@ function ParticipantAppInner({
                       goalTracks={ws.goalTracks}
                       goalId={ws.goalId}
                       toolMode={ws.toolMode}
-                      durationPreset={ws.durationPreset}
-                      setDurationPreset={ws.setDurationPreset}
-                      durationLabel={ws.durationLabel}
-                      isSelfPaced={ws.isSelfPaced}
-                      scaledPhases={ws.scaledPhases}
-                      ahaMinutesTotal={ws.ahaMinutesTotal}
-                      praxisMinutesTotal={ws.praxisMinutesTotal}
                       stageFolders={ws.stageFolders}
                       unitPlural={ws.unitPlural}
                       unitSlug={ws.unitSlug}
@@ -428,6 +691,10 @@ function ParticipantAppInner({
                       onContinueToMethods={() => {
                         ws.setSetupConfirmed(true);
                         ws.goToStep("methods");
+                      }}
+                      onJumpToGoalLab={() => {
+                        ws.setSetupConfirmed(true);
+                        ws.goToStep("paths");
                       }}
                       onOpenHelp={() => ws.setHelpOpen(true)}
                       ensureCorpusIndex={ensureCorpusIndex}
@@ -492,9 +759,6 @@ function ParticipantAppInner({
                       onSelectGoal={(id) => ws.selectGoal(id, true)}
                       toolMode={ws.toolMode}
                       currentToolModeSpec={ws.currentToolModeSpec}
-                      isSelfPaced={ws.isSelfPaced}
-                      praxisMinutesTotal={ws.praxisMinutesTotal}
-                      scaledGoalStepDurations={ws.scaledGoalStepDurations}
                       stagesExpressPack={ws.stagesExpressPack}
                       stagePacks={ws.stagePacks}
                       stageFolders={ws.stageFolders}
@@ -506,7 +770,6 @@ function ParticipantAppInner({
                       validationContext={ws.validationContext}
                       outputValidations={ws.outputValidations}
                       onValidated={ws.handleValidated}
-                      rubricChecked={ws.rubricChecked}
                       setRubricChecked={ws.setRubricChecked}
                       onRulebookChange={ws.handleRulebookChange}
                       rulebookSnapshot={ws.rulebookSnapshot}
@@ -517,42 +780,118 @@ function ParticipantAppInner({
                       corpusIndex={corpusIndex}
                       ensureCorpusIndex={ensureCorpusIndex}
                       resetEpoch={ws.resetEpoch}
+                      activeSection={step04Section}
+                      onSelectSection={goToStep04Section}
+                      showWebMcp={showWebMcp}
+                      onToggleWebMcp={() => {
+                        const next = !showWebMcp;
+                        setShowWebMcp(next);
+                        if (!next && step04Section === "mcp") setStep04Section("lab");
+                      }}
                     />
                   )}
                 </Suspense>
               </motion.div>
             </AnimatePresence>
 
-            {/* Step Footer Navigation */}
+            {/* Step Footer Navigation (seamless 4.1 -> 4.2 -> 4.3 -> 4.4 chapter flow on Step 04) */}
             <footer className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
-              {ws.prevStep ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => ws.goToStep(ws.prevStep!.id)}
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>Zurück: {ws.prevStep.short}</span>
-                </Button>
-              ) : (
-                <div />
-              )}
-              {ws.nextStep ? (
-                <Button
-                  type="button"
-                  onClick={() => {
-                    if (ws.step === "start") ws.setSetupConfirmed(true);
-                    ws.goToStep(ws.nextStep!.id);
-                  }}
-                >
-                  <span>Weiter: {ws.nextStep.short}</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              ) : (
-                <Button type="button" variant="outline" onClick={() => ws.goToStep("start")}>
-                  Zurück zum Einstieg
-                </Button>
-              )}
+              {(() => {
+                if (ws.step === "paths") {
+                  const chapIdx = visibleStep04Chapters.findIndex((c) => c.id === step04Section);
+                  const prevChap = chapIdx > 0 ? visibleStep04Chapters[chapIdx - 1] : null;
+                  const nextChap =
+                    chapIdx >= 0 && chapIdx < visibleStep04Chapters.length - 1
+                      ? visibleStep04Chapters[chapIdx + 1]
+                      : null;
+                  return (
+                    <>
+                      {prevChap ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          data-testid="footer-prev-chapter"
+                          onClick={() => goToStep04Section(prevChap.id)}
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                          <span>
+                            Zurück zu {prevChap.num}: {prevChap.shortLabel}
+                          </span>
+                        </Button>
+                      ) : ws.prevStep ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => ws.goToStep(ws.prevStep!.id)}
+                        >
+                          <ArrowLeft className="h-4 w-4" />
+                          <span>Zurück: {ws.prevStep.short}</span>
+                        </Button>
+                      ) : (
+                        <div />
+                      )}
+                      {nextChap ? (
+                        <Button
+                          type="button"
+                          data-testid="footer-next-chapter"
+                          onClick={() => goToStep04Section(nextChap.id)}
+                        >
+                          <span>
+                            Weiter zu {nextChap.num}: {nextChap.shortLabel}
+                          </span>
+                          <ArrowRight className="h-4 w-4" />
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => ws.goToStep("start")}
+                        >
+                          Zurück zum Einstieg
+                        </Button>
+                      )}
+                    </>
+                  );
+                }
+
+                return (
+                  <>
+                    {ws.prevStep ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => ws.goToStep(ws.prevStep!.id)}
+                      >
+                        <ArrowLeft className="h-4 w-4" />
+                        <span>Zurück: {ws.prevStep.short}</span>
+                      </Button>
+                    ) : (
+                      <div />
+                    )}
+                    {ws.nextStep ? (
+                      <Button
+                        type="button"
+                        data-testid={ws.step === "start" ? "btn-start-next" : undefined}
+                        onClick={() => {
+                          if (ws.step === "start") ws.setSetupConfirmed(true);
+                          ws.goToStep(ws.nextStep!.id);
+                        }}
+                      >
+                        <span>Weiter: {ws.nextStep.short}</span>
+                        <ArrowRight className="h-4 w-4" />
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => ws.goToStep("start")}
+                      >
+                        Zurück zum Einstieg
+                      </Button>
+                    )}
+                  </>
+                );
+              })()}
             </footer>
           </div>
         </main>

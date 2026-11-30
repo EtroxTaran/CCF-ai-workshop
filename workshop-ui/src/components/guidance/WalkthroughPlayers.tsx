@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import {
   CheckCircle2,
   ClipboardCheck,
@@ -31,58 +31,36 @@ export function WebChatWorkflowPlayer({
   sampleSources = ["arktis.md", "korallenbleiche.md"],
   className,
 }: WebChatWorkflowPlayerProps) {
-  const prefersReduced = useReducedMotion();
-  const [stepIdx, setStepIdx] = useState<number>(0);
-  const [playing, setPlaying] = useState<boolean>(false);
-
   const sA = sampleSources[0] || "quelle-1.md";
   const sB = sampleSources[1] || sA;
   const steps = [
     {
       num: 1,
-      title: "Kopieren",
-      short: "Kompakt-Paket",
+      title: "Wissensdatei (.md)",
       icon: ClipboardCheck,
-      detail: `Klicke auf „Kompakt-Paket (${approxCharsLabel})“ — dein Prompt steht ganz oben, alle ${sourceCount} Quelltexte direkt darunter.`,
-      preview: `Zwischenablage: Prompt oben + ${sourceCount} Dateien (${sA} … ${sB})`,
+      detail: `Weg A (Standard): Hänge die .md-Datei (${sourceCount} Texte) einmal über „+“ / 📎 im Chat an. Weg B (Fallback ohne Upload): Nutze „Ohne Upload: Kompakt-Paket (${approxCharsLabel})“.`,
     },
     {
       num: 2,
       title: "Neuer Chat",
-      short: "Sauberer Start",
       icon: MessageSquarePlus,
       detail:
-        "Öffne in ChatGPT, Claude, Gemini oder Copilot einen frischen Chat (+ Neuer Chat), damit alte Nachrichten nicht stören.",
-      preview: "Browser-Tab · + Neuer Chat geöffnet (Kontext 0 %)",
+        "Öffne in ChatGPT, Claude, Gemini oder Copilot einen frischen Chat (+ Neuer Chat), damit alte Nachrichten deine Methode nicht verwässern.",
     },
     {
       num: 3,
-      title: "Einfügen",
-      short: "Strg+V / ⌘+V",
+      title: "Prompt einfügen",
       icon: ClipboardPaste,
-      detail: `Füge das Paket mit Strg+V (Mac: ⌘+V) ein — durch die kompakten ${approxCharsLabel} wird nichts abgeschnitten.`,
-      preview: `Eingabe: Context + Objective + Response + [${sourceCount} Quelltexte]`,
+      detail:
+        "Klicke auf „Prompt kopieren“ und füge den klaren, reinen Prompt mit Strg+V (Mac: ⌘+V) in deinen Chat ein.",
     },
     {
       num: 4,
       title: "Prüfen",
-      short: "Quellen-Check",
       icon: CheckCircle2,
-      detail: `Kontrolliere, ob hinter jedem Fakt ein Dateiname wie (${sA}) oder (${sB}) steht.`,
-      preview: `Ausgabe: Strukturierte Liste mit (${sA}) & [Nicht in Quelle]`,
+      detail: `Kontrolliere, ob hinter jedem Fakt ein Dateiname wie (${sA}) oder (${sB}) oder ehrlich [Nicht in Quelle] steht.`,
     },
   ];
-
-  useEffect(() => {
-    if (!playing || prefersReduced) return;
-    const id = window.setInterval(() => {
-      setStepIdx((prev) => (prev + 1) % steps.length);
-    }, 2200);
-    return () => window.clearInterval(id);
-  }, [playing, prefersReduced, steps.length]);
-
-  const active = steps[stepIdx] || steps[0];
-  const Icon = active.icon;
 
   return (
     <div className={cn("rounded-xl border bg-muted/30 p-3.5 space-y-3", className)}>
@@ -99,73 +77,37 @@ export function WebChatWorkflowPlayer({
           )}
           <span>
             {toolMode === "web"
-              ? "Web-Chat Ablauf in 4 Klicks"
+              ? "Web-Chat Ablauf in 4 Klicks · 1 → 2 → 3 → 4"
               : toolMode === "desktop"
-                ? "Alternativer Web-Chat-Test in 4 Klicks"
+                ? "Alternativer Web-Chat-Test in 4 Klicks · 1 → 2 → 3 → 4"
                 : toolMode === "ide"
-                  ? "Prompt-Ablauf im Editor (Antigravity / Cursor / Windsurf / VS Code) in 4 Schritten"
-                  : "Prompt-Transfer in 4 Schritten"}
+                  ? "Prompt-Ablauf im Editor (Antigravity / Cursor / Windsurf / VS Code) · 1 → 2 → 3 → 4"
+                  : "Prompt-Transfer in 4 Schritten · 1 → 2 → 3 → 4"}
           </span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => setPlaying((p) => !p)}
-          aria-label={playing ? "Ablauf pausieren" : "Ablauf abspielen"}
-          className="inline-flex items-center gap-1 rounded-lg border bg-card px-2.5 py-1 text-[11px] font-semibold text-foreground hover:bg-muted"
-        >
-          {playing ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-          <span>{playing ? "Pause" : "Abspielen"}</span>
-        </button>
       </div>
 
-      {/* 4 Stepper Pills */}
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-        {steps.map((s, idx) => {
-          const isCurrent = idx === stepIdx;
+      {/* All 4 Steps Permanently OPEN and Readable */}
+      <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s) => {
+          const Icon = s.icon;
           return (
-            <button
+            <li
               key={s.num}
-              type="button"
-              onClick={() => {
-                setPlaying(false);
-                setStepIdx(idx);
-              }}
-              className={cn(
-                "rounded-lg border px-2.5 py-1.5 text-left transition-colors",
-                isCurrent
-                  ? "border-brand-lime bg-secondary/75 text-foreground"
-                  : "bg-card text-muted-foreground hover:text-foreground"
-              )}
+              className="flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-xs"
             >
-              <div className="font-mono text-[10px] font-bold text-brand-ink">0{s.num}</div>
-              <div className="truncate text-xs font-semibold">{s.title}</div>
-            </button>
+              <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-lime/25 font-mono text-[10px] font-bold text-brand-ink">
+                  {s.num}
+                </span>
+                <Icon className="h-3.5 w-3.5 shrink-0 text-brand-ink" />
+                <span>{s.title}</span>
+              </div>
+              <p className="text-[11px] leading-relaxed text-muted-foreground">{s.detail}</p>
+            </li>
           );
         })}
-      </div>
-
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={active.num}
-          initial={prefersReduced ? false : { opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
-          transition={{ duration: prefersReduced ? 0 : 0.16 }}
-          className="flex flex-col gap-1.5 rounded-lg border bg-card px-3 py-2.5 text-xs"
-        >
-          <div className="flex items-center gap-2 font-semibold text-foreground">
-            <Icon className="h-3.5 w-3.5 shrink-0 text-brand-ink" />
-            <span>
-              Schritt {active.num}: {active.title} ({active.short})
-            </span>
-          </div>
-          <p className="text-muted-foreground">{active.detail}</p>
-          <div className="rounded bg-muted/60 px-2 py-1 font-mono text-[11px] text-brand-ink">
-            {active.preview}
-          </div>
-        </motion.div>
-      </AnimatePresence>
+      </ol>
     </div>
   );
 }

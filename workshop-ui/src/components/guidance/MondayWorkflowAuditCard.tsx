@@ -136,7 +136,7 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
             <CalendarCheck2 className="h-3.5 w-3.5" />
-            <span>5-Min. Anti-Amnesia Lock-In · Stunde 1 von 10</span>
+            <span>Transfer-Planung (ca. 5 Min.) · Stunde 1 von 10</span>
           </div>
           <h3 className="font-display text-lg font-bold text-foreground">
             Montagmorgen-Audit: Welcher Workflow startet als Erstes?
@@ -247,7 +247,7 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3 text-xs">
         <span className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
           <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-          <span>Wird automatisch in dein Takeaway-Kit (.md &amp; .json) übernommen.</span>
+          <span>Wird automatisch in deinen Spickzettel (.md) übernommen.</span>
         </span>
         <CopyButton text={copyCardText} label="72h-Montagsanker kopieren" variant="outline" />
       </div>

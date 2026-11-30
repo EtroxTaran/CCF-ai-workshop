@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Download, FileWarning, Link2Off, SearchCheck, ShieldCheck, Wrench } from "lucide-react";
 import { lintVault } from "@shared/corpus-engine.mjs";
+import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { McpPacketAnimatic } from "@/components/guidance/McpPacketAnimatic";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -205,9 +206,12 @@ export function InBrowserCorpusLab({
       <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
           <div>
-            <h3 className="font-display text-base font-bold text-foreground">
-              Live-Suche, Faktenprüfer &amp; Vault-Lint ({data.vaultArticles.length} {unitPlural})
-            </h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="font-display text-base font-bold text-foreground">
+                Live-Suche, Faktenprüfer &amp; Vault-Lint ({data.vaultArticles.length} {unitPlural})
+              </h3>
+              <GlossaryTip id="vault-lint" label="Vault-Lint?" />
+            </div>
             <p className="text-xs text-muted-foreground">
               Läuft komplett hier im Browser — auch ohne eigenes KI-Konto oder Installation.
             </p>
@@ -231,6 +235,25 @@ export function InBrowserCorpusLab({
             </span>
           </Button>
         </div>
+
+        {/* Open 1-2-3 Doing Strip */}
+        <ol className="grid gap-1.5 rounded-xl border bg-muted/25 p-2.5 text-[11px] text-muted-foreground sm:grid-cols-3">
+          <li>
+            <strong className="font-mono text-brand-ink">1.</strong>{" "}
+            <strong className="text-foreground">Suchen:</strong> Stichwort wählen und passende
+            Dokumente inkl. <code>[[Wikilinks]]</code> prüfen.
+          </li>
+          <li>
+            <strong className="font-mono text-brand-ink">2.</strong>{" "}
+            <strong className="text-foreground">Faktenprüfer:</strong> Behauptung auf Beleg,
+            Widerspruch oder <code>[Nicht in Quelle]</code> testen.
+          </li>
+          <li>
+            <strong className="font-mono text-brand-ink">3.</strong>{" "}
+            <strong className="text-foreground">Vault-Lint:</strong> Gesamte Wissensbasis auf
+            Widersprüche &amp; verwaiste Artikel scannen.
+          </li>
+        </ol>
 
         <Tabs
           value={labTab}
@@ -516,11 +539,11 @@ export function InBrowserCorpusLab({
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/30 p-3.5 text-xs">
               <div className="space-y-0.5">
                 <div className="font-semibold text-foreground">
-                  Vault-Lint im Browser (Karpathy LLM-Wiki Hygiene-Check)
+                  Wissensbasis-Prüfung (Vault-Lint) im Browser
                 </div>
                 <p className="text-muted-foreground">
                   Prüft alle {data.vaultArticles.length} {unitPlural} auf Zahlen-Widersprüche,
-                  verwaiste Dateien (Orphans) und defekte <code>[[Wikilinks]]</code>.
+                  verwaiste Artikel und defekte <code>[[Wikilinks]]</code>.
                 </p>
               </div>
               <Button

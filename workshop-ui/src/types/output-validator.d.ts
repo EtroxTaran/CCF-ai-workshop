@@ -59,7 +59,7 @@ declare module "@shared/output-validator.mjs" {
 
   export function getValidatorSample(
     goalId: GoalId,
-    kind?: "fail" | "pass",
+    kind?: "fail" | "pass" | "fake-subtle",
     ctx?: ModuleValidationContext
   ): string;
 }

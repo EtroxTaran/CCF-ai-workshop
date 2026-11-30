@@ -66,13 +66,13 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     expect(cleanMd).toContain("sla-betriebsmodell");
     expect(cleanMd).not.toMatch(/start-workshop\.bat|start-beamer\.sh|powershell/i);
 
-    // Step 02 (L2): costar, few-shot, risen-cot preserve budget & lieferanten docs within <= 7500
+    // Step 02 (L2): costar, few-shot, risen-cot preserve budget & lieferanten docs within <= 7500 (Weg B fallback)
     await page.goto("/#/m/context-engineering-projekt/methods", { waitUntil: "networkidle" });
     for (const tabRx of [/2 · CO-STAR/i, /3 · Few-Shot/i, /4 · RISEN/i]) {
       await page.getByRole("button", { name: tabRx }).click();
       const clip = await copyAndReadNormalized(
         page,
-        page.getByRole("button", { name: /^Kompakt-Paket/i }).first()
+        page.getByTestId("step2-copy-bundle-btn")
       );
       assertCleanMarkdownClip(clip, 7500, `L2 Step02 ${tabRx}`);
       expect(clip).toContain("budget-kennzahlen-2026.md");
@@ -85,13 +85,13 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(m365Step2).toHaveAttribute("aria-pressed", "true");
     const m365Clip2 = await copyAndReadNormalized(
       page,
-      page.getByRole("button", { name: /^Kompakt-Paket/i }).first()
+      page.getByTestId("step2-copy-bundle-btn")
     );
     assertCleanMarkdownClip(m365Clip2, 3800, "L2 Step02 M365");
     expect(m365Clip2).toContain("budget-kennzahlen-2026.md");
     expect(m365Clip2).toContain("lieferanten-mail-notiz.md");
 
-    // Step 03 (L2): M365 toggle stays synced; check Stage 2/3, Turn 2, Q2 in Standard (<=7500) and M365 (<=3800)
+    // Step 03 (L2, web mode Option B): M365 toggle stays synced; check Test A/B bundles & StageArtifactsSheet
     await page.goto("/#/m/context-engineering-projekt/stages", { waitUntil: "networkidle" });
     const m365Step3 = page.getByTestId("m365-compact-toggle");
     await expect(m365Step3).toHaveAttribute("aria-pressed", "true");
@@ -100,39 +100,13 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await m365Step3.click();
     await expect(m365Step3).toHaveAttribute("aria-pressed", "false");
 
-    await page.getByRole("button", { name: /Stufe 2.*Klare Leitplanken/i }).click();
     const s2Clip = await copyAndReadNormalized(
       page,
-      page.getByRole("button", { name: /Regeln \+ Texte kopieren/i }).first()
+      page.getByTestId("web-test-b-bundle-btn")
     );
-    assertCleanMarkdownClip(s2Clip, 7500, "L2 Stage 2");
+    assertCleanMarkdownClip(s2Clip, 7500, "L2 Step03 Web Test B Bundle");
     expect(s2Clip).toContain("budget-kennzahlen-2026.md");
     expect(s2Clip).toContain("lieferanten-mail-notiz.md");
-
-    await page.getByRole("button", { name: /Stufe 3.*Vernetzter Projekt-Vault/i }).click();
-    const s3Clip = await copyAndReadNormalized(
-      page,
-      page.getByRole("button", { name: /Regeln \+ Kompakt-Index \+ Texte/i }).first()
-    );
-    assertCleanMarkdownClip(s3Clip, 7500, "L2 Stage 3");
-    expect(s3Clip).toContain("budget-kennzahlen-2026.md");
-    expect(s3Clip).toContain("lieferanten-mail-notiz.md");
-
-    const turn2Clip = await copyAndReadNormalized(
-      page,
-      page.getByRole("button", { name: /Turn 2: Fokus-Dokumente/i }).first()
-    );
-    assertCleanMarkdownClip(turn2Clip, 7500, "L2 Turn 2");
-    expect(turn2Clip).toContain("budget-kennzahlen-2026.md");
-    expect(turn2Clip).toContain("lieferanten-mail-notiz.md");
-
-    const q2Clip = await copyAndReadNormalized(
-      page,
-      page.getByRole("button", { name: /Frage \+ Texte komplett/i }).first()
-    );
-    assertCleanMarkdownClip(q2Clip, 7500, "L2 Q2");
-    expect(q2Clip).toContain("budget-kennzahlen-2026.md");
-    expect(q2Clip).toContain("lieferanten-mail-notiz.md");
 
     // Turn M365 back ON and verify StageArtifactsSheet syncs too
     await m365Step3.click();
@@ -154,11 +128,11 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.goto("/#/m/context-engineering-projekt/paths", { waitUntil: "networkidle" });
     const m365Step4 = page.getByTestId("m365-compact-toggle");
     await expect(m365Step4).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByRole("tab", { name: "MCP-Setup" })).toHaveCount(0);
+    await expect(page.getByTestId("step4-tab-mcp")).toHaveCount(0);
     await page.getByTestId("toggle-web-mcp").click();
-    await expect(page.getByRole("tab", { name: "MCP-Setup" })).toBeVisible();
+    await expect(page.getByTestId("step4-tab-mcp")).toBeVisible();
     await page.getByTestId("toggle-web-mcp").click();
-    await expect(page.getByRole("tab", { name: "MCP-Setup" })).toHaveCount(0);
+    await expect(page.getByTestId("step4-tab-mcp")).toHaveCount(0);
 
     await page
       .getByRole("group", { name: "Workshop-Ziel wählen" })
@@ -166,7 +140,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
       .click();
     const presM365 = await copyAndReadNormalized(
       page,
-      page.getByRole("button", { name: /^Prompt \+ \d+ Kompakt-Texte/i }).nth(2)
+      page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i }).nth(2)
     );
     assertCleanMarkdownClip(presM365, 3800, "L2 Step04 Presentations M365");
 
@@ -174,7 +148,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(m365Step4).toHaveAttribute("aria-pressed", "false");
     const presStd = await copyAndReadNormalized(
       page,
-      page.getByRole("button", { name: /^Prompt \+ \d+ Kompakt-Texte/i }).nth(2)
+      page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i }).nth(2)
     );
     assertCleanMarkdownClip(presStd, 7500, "L2 Step04 Presentations Standard");
     expect(presStd).toContain("budget-kennzahlen-2026.md");
@@ -293,33 +267,33 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await runBtn.click();
     await expect(resultBox).toContainText(/nachschärfen/i);
 
-    // 5. AnonymizationDrillCard: zero 0,73 / x 0,73 in <pre> preview
-    await page.getByRole("tab", { name: "Security & Anonymisierung" }).click();
+    // 5. AnonymizationDrillCard (FB-023): starts at 0,73, zero 0,73 / x 0,73 leak in after-preview
+    await page.getByTestId("step4-tab-security").click();
     const anonCard = page.getByTestId("anonymization-drill-card");
-    await anonCard.getByRole("button", { name: /Token-Masking/i }).click();
-    await anonCard.getByRole("button", { name: /Ratio-Preserving Scaling/i }).click();
-    const preText = await anonCard.locator("pre").innerText();
+    const preText = await anonCard.getByTestId("anon-after-preview").innerText();
     expect(preText).toContain("(lokal verhältnis-erhaltend skaliert)");
     expect(preText).not.toMatch(/0,73|×\s*0,73/);
     await expect(anonCard).toContainText("0 PII");
     await expect(anonCard).toContainText("30,0 %");
     await expect(anonCard).toContainText("+20,0 %");
 
-    // 6. L1 liveFacilitatorConfig + LethalTrifectaCard (no lieferanten-mail-notiz.md; Leg 1 off -> partial)
+    // 6. L1 liveFacilitatorConfig + LethalTrifectaCard (FB-024: no lieferanten-mail-notiz.md, 3 concrete everyday traps)
     await page.goto("/#/paths", { waitUntil: "networkidle" });
-    await expect(page.getByTestId("peer-rubric-modal")).toBeVisible();
-    await page.getByRole("tab", { name: "Security & Anonymisierung" }).click();
+    await expect(page.getByTestId("human-check-card")).toBeVisible();
+    await page.getByTestId("step4-tab-security").click();
     const l1Trifecta = page.getByTestId("lethal-trifecta-card");
     await expect(l1Trifecta).toBeVisible();
     expect(await l1Trifecta.innerText()).not.toContain("lieferanten-mail-notiz.md");
-    await l1Trifecta.getByRole("button", { name: /1\. Private Daten/i }).click();
-    await expect(l1Trifecta).toContainText("TEIL-ENTKÄRFT (2/3 aktiv) — Restrisiko");
+    await expect(l1Trifecta).toContainText("Falle 1");
+    await expect(l1Trifecta).toContainText("Falle 2");
+    await expect(l1Trifecta).toContainText("Falle 3");
 
-    // 7. ObsidianKnowledgeGraph: <3px click selects node vs >=15px drag does not select dragged node
+    // 7. ObsidianKnowledgeGraph (FB-008 focus default inside collapsible Stage 3 outlook): <3px click selects node vs >=15px drag does not
     await page.goto("/#/stages", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Stufe 3.*Vernetztes Wissen/i }).click();
+    await page.getByTestId("web-stage3-outlook").getByRole("button").first().click();
     const graphSvg = page.locator('svg[aria-label="Interaktiver Obsidian Wissens-Graph"]');
     await expect(graphSvg).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByTestId("graph-scope-focus")).toHaveAttribute("aria-pressed", "true");
 
     const nodeButtons = graphSvg.locator('g[role="button"]');
     const nodeCount = await nodeButtons.count();
@@ -361,42 +335,35 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));
 
-    // Step 03 L1: Stage 1 subtleTrapPrompt + Mit Guardrail (Stufe 2); Stage 2 guarded Q4 primary button
+    // Step 03 L1 (web mode Option B): subtleTrapPrompt & guarded Q4 via scenario tabs
     await page.goto("/#/stages", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /Stufe 1.*Chaos/i }).click();
+    await page.getByTestId("web-scenario-sycophancy").click();
     const subtleClip = await copyAndReadNormalized(page, page.getByTestId("copy-subtle-trap-btn"));
     expect(subtleClip).toContain("45 Schneeleoparden");
-    await page.getByRole("button", { name: "Alle 4 Fragen anzeigen" }).click();
-    await expect(page.getByRole("button", { name: "Mit Guardrail (Stufe 2)" })).toBeVisible();
 
-    await page.getByRole("button", { name: /Stufe 2.*Klare Regeln/i }).click();
+    await page.getByTestId("web-scenario-fidelity").click();
     await expect(page.getByText("Stufe 2/3 Guardrail aktiv")).toBeVisible();
     const guardedQ4 = await copyAndReadNormalized(
       page,
-      page.getByRole("button", { name: "Frage + Test (Guardrail)" }).first()
+      page.getByTestId("web-q4-guarded-btn")
     );
     expect(guardedQ4).toContain("REGEL:");
 
-    // Bidirectional L1 <-> L2 quick switch preserves toolMode (ide) & durationPreset (60 Min.)
+    // FB-002: Bidirectional L1 <-> L2 header module switcher preserves toolMode (ide); participant Zeit-Format bar is absent (FB-003)
     await page.goto("/#/", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("duration-preset-bar")).toHaveCount(0);
+    await expect(page.getByTestId("l2-quick-switch")).toHaveCount(0);
     await page.getByTestId("tool-card-ide").click();
-    await page
-      .getByTestId("duration-preset-bar")
-      .getByRole("button", { name: "60 Min." })
-      .click();
-    await page.getByTestId("l2-quick-switch").locator("a").click();
+    await page.getByTestId("header-module-switcher").click();
+    await page.getByTestId("switch-module-l2").click();
     await expect(page).toHaveURL(/#\/m\/context-engineering-projekt/);
+    await expect(page.getByTestId("duration-preset-bar")).toHaveCount(0);
     await expect(page.getByTestId("tool-card-ide")).toHaveAttribute("aria-pressed", "true");
-    await expect(
-      page.getByTestId("duration-preset-bar").getByRole("button", { name: "60 Min." })
-    ).toHaveAttribute("aria-pressed", "true");
 
-    await page.getByTestId("l1-quick-switch").locator("a").click();
+    await page.getByTestId("header-module-switcher").click();
+    await page.getByTestId("switch-module-l1").click();
     await expect(page).toHaveURL(/#\/(?:\?|$)/);
     await expect(page.getByTestId("tool-card-ide")).toHaveAttribute("aria-pressed", "true");
-    await expect(
-      page.getByTestId("duration-preset-bar").getByRole("button", { name: "60 Min." })
-    ).toHaveAttribute("aria-pressed", "true");
 
     // selectGoal + page.reload() preserves selected goal even when ?goal= is in hash
     await page.goto("/#/paths?goal=prompting", { waitUntil: "networkidle" });
@@ -424,7 +391,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(page.getByText(/Unverändertes Demo-Beispiel erkannt/i)).toBeVisible();
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("1/6");
 
-    // Real Gate 4 pass + Gate 5 rubric pass (persists across goal switch) + PeerRubric reload persistence
+    // Real Gate 4 + Gate 5 auto-pass (FB-013 unified check) + Human Check reload persistence
     const validAppText = [
       "# Mini-Spec: Fakten-Checker",
       "## Problem & Ziel",
@@ -439,22 +406,16 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     ].join("\n");
     await page.getByTestId("validator-textarea").fill(validAppText);
     await page.getByTestId("validator-run-btn").click();
-    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("2/6");
-
-    const rubric = page.getByTestId("goal-rubric");
-    const rubricLabels = rubric.locator("label");
-    const rCount = await rubricLabels.count();
-    for (let i = 0; i < rCount; i++) await rubricLabels.nth(i).click();
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("3/6");
 
-    const peerModal = page.getByTestId("peer-rubric-modal");
-    await peerModal.getByRole("button", { name: "Ja" }).first().click();
+    const humanCard = page.getByTestId("human-check-card");
+    await humanCard.locator("label").first().click();
 
-    // Reload preserves validator draft+result & PeerRubric answers
+    // Reload preserves validator draft+result & human check answers
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.getByTestId("validator-textarea")).toHaveValue(validAppText);
     await expect(page.getByTestId("validator-result")).toContainText(/Bestanden/i);
-    await expect(page.getByTestId("peer-rubric-modal")).toContainText("1/4 Ja");
+    await expect(page.getByTestId("human-check-card")).toContainText("1/2 geprüft");
 
     // Gate 5 persists across goal switch
     await page
@@ -474,15 +435,15 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.goto("/#/paths", { waitUntil: "networkidle" });
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("5/6");
 
-    // Gate 6 drawer jump opens Regel-Werkbank & Montag
+    // Gate 6 drawer jump opens 4.3 Hausregel & Spickzettel
     await page.getByRole("button", { name: /Nachweise/i }).click();
     const drawer = page.getByRole("dialog");
     await drawer.getByRole("button", { name: "Öffnen →" }).nth(5).click();
     await expect(page.getByTestId("byou-rule-builder")).toBeVisible();
 
-    // Before Gate 6 passes, allCorePassed badge must NOT say "Workshop-Ziel validiert & nachgewiesen!"
+    // Before Gate 6 passes, allCorePassed badge must NOT say "Workshop-Ziel validiert & bereit für Montag!"
     await expect(page.getByTestId("workshop-summary-export")).not.toContainText(
-      "Workshop-Ziel validiert & nachgewiesen!"
+      "Workshop-Ziel validiert & bereit für Montag!"
     );
 
     // BYOU failing pillars & disabled Confirm when !ruleValidation.passed
@@ -502,17 +463,17 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     // Now Gate 4 AND Gate 6 passed -> allCorePassed badge appears!
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("6/6");
     await expect(page.getByTestId("workshop-summary-export")).toContainText(
-      "Workshop-Ziel validiert & nachgewiesen!"
+      "Workshop-Ziel validiert & bereit für Montag!"
     );
 
     // Reload preserves rulebookSnapshot & ByouRuleBuilder fields
     await page.reload({ waitUntil: "networkidle" });
-    await page.getByRole("tab", { name: "Regel-Werkbank & Montag" }).click();
+    await page.getByTestId("step4-tab-rulebook").click();
     await expect(page.getByTestId("byou-rule-builder").getByLabel(/Test-Fangfrage/i)).toHaveValue(
       validTrap
     );
     await expect(page.getByTestId("workshop-summary-export")).toContainText(
-      "Workshop-Ziel validiert & nachgewiesen!"
+      "Workshop-Ziel validiert & bereit für Montag!"
     );
   });
 
@@ -528,7 +489,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.getByRole("button", { name: "Live prüfen" }).click();
     await expect(page.getByText("WIDERSPRUCH ZUR QUELLE", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "lint_vault", exact: true }).click();
-    await expect(page.getByText(/0 Orphans, 0 defekte Links/i)).toBeVisible();
+    await expect(page.getByText(/0 verwaiste Artikel, 0 defekte Links/i)).toBeVisible();
 
     // Demo Tab 1: BeamerDemoSimulator renders <code>replay_outbox --dry-run</code> without raw backticks on L2
     await page.keyboard.press("Shift+Digit2");

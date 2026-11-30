@@ -26,8 +26,7 @@ export function Step02Methods({
     <div className="space-y-10">
       <div className="space-y-3">
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-          <span>Schritt 02 · Aha-Kern 1</span>
-          <GlossaryTip id="costar" label="CO-STAR?" />
+          <span>Schritt 02 von 4 · Aha-Kern 1</span>
           <GlossaryTip id="guardrails" label="Guardrails?" />
         </div>
         <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
@@ -38,6 +37,26 @@ export function Step02Methods({
           + CoT) völlig unterschiedliche Ergebnisse erzwingt — und warum System-Regeln im
           Kontext-Fenster überleben.
         </p>
+        <div className="rounded-2xl border border-brand-lime/45 bg-secondary/30 p-3.5 text-xs">
+          <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
+            Was du hier tust · 1 → 2 → 3
+          </div>
+          <ol className="grid gap-1.5 text-foreground sm:grid-cols-3">
+            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+              <strong className="font-mono text-brand-ink">1.</strong> Methode wählen (z. B.{" "}
+              <strong>Zero-Shot</strong> vs. <strong>CO-STAR</strong>).
+            </li>
+            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+              <strong className="font-mono text-brand-ink">2.</strong>{" "}
+              <strong>Prompt kopieren</strong> &amp; im 2. Tab mit deiner <code>.md</code>-Datei
+              testen (ohne Upload: Kompakt-Paket nutzen).
+            </li>
+            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
+              <strong className="font-mono text-brand-ink">3.</strong> 5 Steuerungs-Ebenen
+              anschauen → dann <strong>Weiter zu Schritt 03</strong>.
+            </li>
+          </ol>
+        </div>
         <AudioGuideChip
           clipId="step-02"
           moduleId={moduleId}

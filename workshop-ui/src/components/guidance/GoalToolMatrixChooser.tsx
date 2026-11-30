@@ -1,20 +1,17 @@
 import { useState } from "react";
 import {
-  ArrowRight,
   Check,
   Code2,
   Compass,
   FolderOpen,
   Globe,
   HelpCircle,
-  LayoutGrid,
   Presentation,
   Sparkles,
   Terminal,
   Wrench,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import type { GoalId, GoalTrackSpec, ToolMode, ToolModeSpec } from "@/types/workshop";
 
@@ -39,7 +36,7 @@ export interface GoalToolMatrixChooserProps {
   toolModes: ToolModeSpec[];
   selectedToolMode: ToolMode;
   onSelectToolMode: (mode: ToolMode) => void;
-  onContinue: () => void;
+  onContinue?: () => void;
   moduleTitle: string;
   compactLiveMode?: boolean;
 }
@@ -51,7 +48,6 @@ export function GoalToolMatrixChooser({
   toolModes,
   selectedToolMode,
   onSelectToolMode,
-  onContinue,
   moduleTitle,
   compactLiveMode = false,
 }: GoalToolMatrixChooserProps) {
@@ -66,34 +62,18 @@ export function GoalToolMatrixChooser({
       }`}
     >
       {/* Top Bar */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b pb-4">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-            <Compass className="h-3.5 w-3.5" />
-            <span>In 10 Sekunden startklar · Ziel × Werkzeug</span>
-          </div>
-          <h2 className="font-display text-lg font-extrabold text-foreground sm:text-xl">
-            Was möchtest du heute erreichen — und womit arbeitest du?
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Modul: <strong className="text-foreground">{moduleTitle}</strong> · Du kannst Ziel und
-            Werkzeug jederzeit oben wechseln.
-          </p>
+      <div className="space-y-1 border-b pb-4">
+        <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+          <Compass className="h-3.5 w-3.5" />
+          <span>In 10 Sekunden startklar · Ziel × Werkzeug</span>
         </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <a
-            href="#/hub"
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border bg-muted/40 px-3 text-xs font-semibold text-foreground hover:bg-muted"
-          >
-            <LayoutGrid className="h-3.5 w-3.5 text-brand-ink" />
-            <span>Thema im Hub wechseln</span>
-          </a>
-          <Button type="button" size="sm" onClick={onContinue} data-testid="btn-start-next">
-            <span>Weiter zu Schritt 02: Prompt-Methoden</span>
-            <ArrowRight className="h-4 w-4" />
-          </Button>
-        </div>
+        <h2 className="font-display text-lg font-extrabold text-foreground sm:text-xl">
+          Was möchtest du heute erreichen — und womit arbeitest du?
+        </h2>
+        <p className="text-xs text-muted-foreground">
+          Modul: <strong className="text-foreground">{moduleTitle}</strong> · Du kannst Ziel,
+          Werkzeug und Übungswelt jederzeit oben in der Kopfleiste wechseln.
+        </p>
       </div>
 
       {/* 1. Goal Selection */}
