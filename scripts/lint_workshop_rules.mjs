@@ -715,6 +715,33 @@ for (const file of fb005Files) {
   }
 }
 
+// Rule 21: FB-035/step04-track-context
+// Ensures step04TrackContext.ts defines tailored 4.2-4.5 context for all 5 GoalId tracks.
+{
+  const ctxRel = "workshop-ui/src/data/step04TrackContext.ts";
+  const ctxAbs = path.join(ROOT, ctxRel);
+  if (!fs.existsSync(ctxAbs)) {
+    violations.push({
+      rule: "FB-035/step04-track-context",
+      file: ctxRel,
+      line: 1,
+      message: "step04TrackContext.ts is required to tailor Chapters 4.2-4.5 per GoalId track.",
+    });
+  } else {
+    const text = fs.readFileSync(ctxAbs, "utf8");
+    for (const key of ["prompting:", '"app-building":', "presentations:", '"everyday-ai":', "rag:"]) {
+      if (!text.includes(key)) {
+        violations.push({
+          rule: "FB-035/step04-track-context",
+          file: ctxRel,
+          line: 1,
+          message: `Missing track context entry ${key} in STEP04_TRACK_CONTEXT.`,
+        });
+      }
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
   for (const v of violations) {
@@ -725,5 +752,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-034 rules).`
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-035 rules).`
 );

@@ -26,7 +26,8 @@ import {
   PENDING_STEP4_TAB_KEY,
   STEP4_TAB_EVENT,
 } from "@/components/participant/OutcomeGatesDrawer";
-import { STEP04_CHAPTERS, type Step04Section } from "@/components/steps/Step04GoalLab";
+import { type Step04Section } from "@/components/steps/Step04GoalLab";
+import { getStep04Chapters } from "@/data/step04TrackContext";
 import {
   APP_BUILDER_CHIPS,
   DEFAULT_APP_FEATURES,
@@ -278,8 +279,11 @@ function ParticipantAppInner({
   }, [ws.resetEpoch]);
 
   const visibleStep04Chapters = useMemo(
-    () => STEP04_CHAPTERS.filter((c) => c.id !== "mcp" || canShowMcpTab),
-    [canShowMcpTab]
+    () =>
+      getStep04Chapters(ws.goalId, ws.toolMode, ws.activeGoalTrack.shortLabel).filter(
+        (c) => c.id !== "mcp" || canShowMcpTab
+      ),
+    [ws.goalId, ws.toolMode, ws.activeGoalTrack.shortLabel, canShowMcpTab]
   );
 
   function goToStep04Section(section: Step04Section) {
@@ -589,7 +593,11 @@ function ParticipantAppInner({
             <div className="space-y-1.5">
               <HintTooltip
                 side="right"
-                content="Dein Praxis-Abschluss in Schritt 04: 4.1 Feinschliff & Qualitäts-Check, 4.2 Sicherheit & Anonymisierung, 4.3 Hausregel & Spickzettel, 4.4 Faktenprüfer."
+                content={
+                  ws.goalId === "rag"
+                    ? "Dein Abschluss im RAG-Pfad: 4.1 RAG-Check, 4.2 Sicherheit & Prompt-Injection, 4.3 Hausregel & Spickzettel, 4.4 Kern-Labor (Suche, Claim-Check & Vault-Lint)."
+                    : `Dein Abschluss für ${ws.activeGoalTrack.shortLabel}: 4.1 Praxis-Check, 4.2 Sicherheit & Anonymisierung, 4.3 Hausregel & Spickzettel, 4.4 Faktenprüfer.`
+                }
               >
                 <div
                   tabIndex={0}

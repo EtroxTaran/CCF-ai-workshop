@@ -26,6 +26,7 @@ import { GoalScenarioCustomizer } from "@/components/guidance/GoalScenarioCustom
 import { LethalTrifectaCard } from "@/components/guidance/LethalTrifectaCard";
 import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
 import { applyScenarioToPrompt } from "@/data/goalTracks";
+import { getStep04Chapters, STEP04_TRACK_CONTEXT } from "@/data/step04TrackContext";
 import {
   APP_MONDAY_SHARE_TABS,
   AUDIENCE_OBJECTION_ROLES,
@@ -314,6 +315,13 @@ export function Step04GoalLab({
   const activeGoalValidation = outputValidations[goalId];
   const anyGoalValidated = Object.values(outputValidations).some((v) => Boolean(v?.passed));
   const goalGlossaryChips = GOAL_GLOSSARY_CHIPS[goalId] || [];
+  const trackCtx = STEP04_TRACK_CONTEXT[goalId];
+  const chapters = useMemo(
+    () => getStep04Chapters(goalId, toolMode, activeGoalTrack.shortLabel),
+    [goalId, toolMode, activeGoalTrack.shortLabel]
+  );
+  const chapById = (id: Step04Section) =>
+    chapters.find((c) => c.id === id) || STEP04_CHAPTERS.find((c) => c.id === id)!;
 
   return (
     <div className="space-y-8">
@@ -352,21 +360,32 @@ export function Step04GoalLab({
         </p>
         <div className="rounded-2xl border border-brand-lime/45 bg-secondary/30 p-3.5 text-xs">
           <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
-            Was du hier tust · 4.1 → 4.2 → 4.3
+            Was du hier tust · {goalId === "rag" ? "4.1 → 4.2 → 4.3 → 4.4" : "4.1 → 4.2 → 4.3"}
           </div>
-          <ol className="grid gap-1.5 text-foreground sm:grid-cols-3">
+          <ol
+            className={`grid gap-1.5 text-foreground ${
+              goalId === "rag" ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"
+            }`}
+          >
             <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">4.1</strong> Praxis-Übung im KI-Tool
-              durchspielen &amp; im <strong>3-Schritt-Qualitäts-Check</strong> prüfen.
+              <strong className="font-mono text-brand-ink">4.1</strong> Praxis-Übung für{" "}
+              <strong>{activeGoalTrack.shortLabel}</strong> im 3-Schritt-Qualitäts-Check prüfen.
             </li>
             <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">4.2</strong> Daten anonymisieren &amp; 3
-              typische Sicherheits-Fallen kennen.
+              <strong className="font-mono text-brand-ink">4.2</strong>{" "}
+              {trackCtx.security.anonymizationHint}
             </li>
             <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">4.3</strong> Eigene Hausregel bauen &amp;
-              als <strong>Spickzettel</strong> für Montag sichern.
+              <strong className="font-mono text-brand-ink">4.3</strong> Eigene{" "}
+              <strong>{trackCtx.rulebook.presetBadge.split("(")[0].trim()}</strong> &amp;
+              Spickzettel sichern.
             </li>
+            {goalId === "rag" && (
+              <li className="rounded-lg border border-brand-lime/50 bg-card px-2.5 py-1.5">
+                <strong className="font-mono text-brand-ink">4.4</strong> Live-Suche,
+                Faktenprüfer &amp; <strong>Vault-Lint</strong> direkt testen.
+              </li>
+            )}
           </ol>
         </div>
         <AudioGuideChip
@@ -433,7 +452,7 @@ export function Step04GoalLab({
               className="gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold data-[state=active]:border-brand-lime data-[state=active]:bg-secondary/70"
             >
               <Sparkles className="h-3.5 w-3.5 text-brand-ink" />
-              <span>4.1 · {activeGoalTrack.shortLabel}: Check</span>
+              <span>{chapById("lab").label}</span>
             </TabsTrigger>
             <TabsTrigger
               value="security"
@@ -441,7 +460,7 @@ export function Step04GoalLab({
               className="gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold data-[state=active]:border-brand-lime data-[state=active]:bg-secondary/70"
             >
               <ShieldAlert className="h-3.5 w-3.5 text-brand-ink" />
-              <span>4.2 · Sicherheit &amp; Anonymisierung</span>
+              <span>{chapById("security").label}</span>
             </TabsTrigger>
             <TabsTrigger
               value="rulebook"
@@ -449,27 +468,33 @@ export function Step04GoalLab({
               className="gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold data-[state=active]:border-brand-lime data-[state=active]:bg-secondary/70"
             >
               <BookCheck className="h-3.5 w-3.5 text-brand-ink" />
-              <span>4.3 · Hausregel &amp; Spickzettel</span>
+              <span>{chapById("rulebook").label}</span>
             </TabsTrigger>
-            <HintTooltip content="Optionales Labor: Prüft einzelne Behauptungen direkt im Browser gegen die Wissensbasis und findet per Vault-Lint Widersprüche, verwaiste Artikel und defekte Verknüpfungen.">
+            <HintTooltip content={trackCtx.corpusLab.purpose}>
               <TabsTrigger
                 value="corpus"
                 data-testid="step4-tab-corpus"
                 className="gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold data-[state=active]:border-brand-lime data-[state=active]:bg-secondary/70"
               >
                 <Wrench className="h-3.5 w-3.5 text-brand-ink" />
-                <span>4.4 · Faktenprüfer-Labor (Optional)</span>
+                <span>{chapById("corpus").label}</span>
               </TabsTrigger>
             </HintTooltip>
             {canShowMcpTab && (
-              <HintTooltip content="MCP (Model Context Protocol): Lokale Werkzeug-Anbindung für Code-Editoren (Cursor, Antigravity, VS Code) und CLI-Agenten — im normalen Web-Chat nicht nötig.">
+              <HintTooltip
+                content={
+                  toolMode === "web"
+                    ? "Ausblick für IDE & CLI: Im Web-Chat brauchst du MCP nicht — sieh hier, wie Code-Editoren direkt auf deine Wissensbasis zugreifen."
+                    : trackCtx.mcp.ideCliTip
+                }
+              >
                 <TabsTrigger
                   value="mcp"
                   data-testid="step4-tab-mcp"
                   className="gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold data-[state=active]:border-brand-lime data-[state=active]:bg-secondary/70"
                 >
                   <FileCode2 className="h-3.5 w-3.5 text-brand-ink" />
-                  <span>4.5 · MCP-Setup</span>
+                  <span>{chapById("mcp").label}</span>
                 </TabsTrigger>
               </HintTooltip>
             )}
@@ -1116,10 +1141,45 @@ export function Step04GoalLab({
           </div>
         </TabsContent>
 
-        {/* 4.2: Security & Anonymization Drills */}
+        {/* 4.2: Security & Anonymization Drills (track-tailored) */}
         <TabsContent value="security" forceMount className="space-y-6 data-[state=inactive]:hidden">
-          <AnonymizationDrillCard isFinance={isSyntheticData} />
-          <LethalTrifectaCard scenario={normalizedFacilitator.lethalTrifectaScenario} />
+          <div
+            data-testid="step4-security-track-focus"
+            className="space-y-3 rounded-2xl border border-brand-lime/45 bg-secondary/25 p-5 text-xs"
+          >
+            <div className="space-y-1">
+              <div className="text-[11px] font-semibold uppercase tracking-[0.08em] text-brand-ink">
+                Fokus für deinen Pfad · {activeGoalTrack.shortLabel}
+              </div>
+              <h3 className="font-display text-base font-bold text-foreground">
+                {trackCtx.security.focusHeadline}
+              </h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {trackCtx.security.primaryRisk}
+              </p>
+            </div>
+            <div className="grid gap-2 md:grid-cols-3">
+              {trackCtx.security.topRules.map((ruleText) => (
+                <div
+                  key={ruleText}
+                  className="rounded-xl border bg-card p-3 text-[11px] leading-relaxed text-foreground"
+                >
+                  {ruleText}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <AnonymizationDrillCard
+            isFinance={isSyntheticData}
+            trackHint={trackCtx.security.anonymizationHint}
+          />
+          <LethalTrifectaCard
+            scenario={normalizedFacilitator.lethalTrifectaScenario}
+            highlightTrap={trackCtx.security.highlightTrifectaTrap}
+            trackLabel={activeGoalTrack.shortLabel}
+            trackNote={trackCtx.security.trifectaTrackNote}
+          />
         </TabsContent>
 
         {/* 4.3: Rulebook Builder + Monday Workflow Audit + Spickzettel Export + Transfer-Brücke */}
@@ -1127,6 +1187,8 @@ export function Step04GoalLab({
           <ByouRuleBuilder
             key={`${moduleId}-${resetEpoch}`}
             moduleId={moduleId}
+            goalId={goalId}
+            goalLabel={activeGoalTrack.shortLabel}
             rolePresets={data.transferBridge}
             toolMode={toolMode}
             onRulebookChange={onRulebookChange}
@@ -1135,6 +1197,8 @@ export function Step04GoalLab({
           <MondayWorkflowAuditCard
             key={`monday-${moduleId}-${resetEpoch}`}
             moduleId={moduleId}
+            goalId={goalId}
+            goalLabel={activeGoalTrack.shortLabel}
             onChange={setMondayPlan}
           />
 
@@ -1222,7 +1286,7 @@ export function Step04GoalLab({
           </section>
         </TabsContent>
 
-        {/* 4.4: In-Browser Corpus Search + Claim Verify + Live Vault-Lint (Optional) */}
+        {/* 4.4: In-Browser Corpus Search + Claim Verify + Live Vault-Lint */}
         <TabsContent value="corpus" forceMount className="data-[state=inactive]:hidden">
           <InBrowserCorpusLab
             data={data}
@@ -1232,10 +1296,12 @@ export function Step04GoalLab({
             unitPlural={unitPlural}
             unitSlug={unitSlug}
             resetEpoch={resetEpoch}
+            goalId={goalId}
+            goalLabel={activeGoalTrack.shortLabel}
           />
         </TabsContent>
 
-        {/* 4.5: 9-Client MCP Setup (Optional) */}
+        {/* 4.5: 9-Client MCP Setup (Optional / Outlook in Web-Chat) */}
         {canShowMcpTab && (
           <TabsContent value="mcp" forceMount className="data-[state=inactive]:hidden">
             <McpConfigTabs
@@ -1243,6 +1309,8 @@ export function Step04GoalLab({
               stageFolders={stageFolders}
               toolMode={toolMode}
               isSyntheticData={isSyntheticData}
+              goalId={goalId}
+              goalLabel={activeGoalTrack.shortLabel}
             />
           </TabsContent>
         )}

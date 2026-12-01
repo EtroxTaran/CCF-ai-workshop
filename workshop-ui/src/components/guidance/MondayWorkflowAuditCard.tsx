@@ -1,8 +1,11 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { CalendarCheck2, Clock, ShieldCheck } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { STEP04_TRACK_CONTEXT } from "@/data/step04TrackContext";
+import type { GoalId } from "@/types/workshop";
 
 export interface MondayPlanSnapshot {
   quadrant: "delegate" | "collaborate" | "sparring" | "automate";
@@ -13,6 +16,8 @@ export interface MondayPlanSnapshot {
 
 export interface MondayWorkflowAuditCardProps {
   moduleId: string;
+  goalId?: GoalId;
+  goalLabel?: string;
   onChange?: (summary: MondayPlanSnapshot) => void;
 }
 
@@ -69,9 +74,15 @@ const QUADRANTS: Array<{
   },
 ];
 
-export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAuditCardProps) {
+export function MondayWorkflowAuditCard({
+  moduleId,
+  goalId,
+  goalLabel,
+  onChange,
+}: MondayWorkflowAuditCardProps) {
   const uid = useId();
   const storageKey = `v7-monday-audit-v1:${moduleId}`;
+  const mondayPreset = goalId ? STEP04_TRACK_CONTEXT[goalId].monday : null;
 
   const [initialLoaded] = useState<{ plan: MondayPlanSnapshot; fromStorage: boolean }>(() => {
     if (typeof window !== "undefined") {
@@ -95,6 +106,17 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
         // ignore storage errors
       }
     }
+    if (mondayPreset) {
+      return {
+        fromStorage: false,
+        plan: {
+          quadrant: mondayPreset.recommendedQuadrant,
+          trigger: mondayPreset.trigger,
+          microHabit: mondayPreset.microHabit,
+          guardrail: mondayPreset.guardrail,
+        },
+      };
+    }
     const first = QUADRANTS[0];
     return {
       fromStorage: false,
@@ -107,6 +129,17 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
 
   const [plan, setPlan] = useState<MondayPlanSnapshot>(initialLoaded.plan);
   const [editedFields, setEditedFields] = useState(initialLoaded.fromStorage);
+
+  useEffect(() => {
+    if (!editedFields && mondayPreset) {
+      setPlan({
+        quadrant: mondayPreset.recommendedQuadrant,
+        trigger: mondayPreset.trigger,
+        microHabit: mondayPreset.microHabit,
+        guardrail: mondayPreset.guardrail,
+      });
+    }
+  }, [goalId, editedFields, mondayPreset]);
 
   function commitPlan(nextPlan: MondayPlanSnapshot) {
     setPlan(nextPlan);
@@ -157,12 +190,35 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
       <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
           <span>2×2 Workflow-Matrix · Urteilskraft (Y) × Wiederholung (X)</span>
-          <span>Aktiv: {activeQuadrantMeta.title}</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span>Aktiv: {activeQuadrantMeta.title}</span>
+            {mondayPreset && (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="monday-apply-track-preset"
+                onClick={() => {
+                  setEditedFields(true);
+                  commitPlan({
+                    quadrant: mondayPreset.recommendedQuadrant,
+                    trigger: mondayPreset.trigger,
+                    microHabit: mondayPreset.microHabit,
+                    guardrail: mondayPreset.guardrail,
+                  });
+                }}
+                className="h-7 px-2 text-[11px] font-semibold normal-case tracking-normal"
+              >
+                {goalLabel ? `„${goalLabel}“-Plan übernehmen` : "Pfad-Empfehlung übernehmen"}
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-2">
           {QUADRANTS.map((q) => {
             const active = plan.quadrant === q.id;
+            const isRecommended = mondayPreset?.recommendedQuadrant === q.id;
             return (
               <button
                 key={q.id}
@@ -180,8 +236,17 @@ export function MondayWorkflowAuditCard({ moduleId, onChange }: MondayWorkflowAu
                     : "bg-muted/25 hover:bg-muted/45"
                 }`}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-sm font-bold text-foreground">{q.title}</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-display text-sm font-bold text-foreground">
+                      {q.title}
+                    </span>
+                    {isRecommended && goalLabel && (
+                      <Badge variant="lime" className="text-[10px]">
+                        Empfohlen: {goalLabel}
+                      </Badge>
+                    )}
+                  </div>
                   <span className="rounded bg-card px-2 py-0.5 font-mono text-[10px] text-brand-ink">
                     {q.axes}
                   </span>

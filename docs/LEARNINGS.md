@@ -370,3 +370,16 @@ Dieses Dokument ist das lebende Lern-Logbuch für die **virtual7 CCF Prompt-Werk
   2. **Neuer Pfad startet immer bei Kapitel 02:** Unten am Ende von Schritt 04 (`step4-next-track-launcher`) lassen sich die übrigen Pfade gezielt starten — jeder Klick setzt den gewählten Pfad aktiv und springt automatisch in sein Kapitel 02 (`methods`), sodass kein einziges Kapitel übersprungen wird.
 - **Verknüpfte Guardrails:**
   - `scripts/lint_workshop_rules.mjs`: `FB-034/no-mid-step04-goal-switcher`
+
+---
+
+## FB-035 · Track-spezifische Individualisierung der Kapitel 4.2, 4.3, 4.4 und 4.5
+
+- **Kontext / Beobachtung:** Nach dem Ausbau der 5 Tracks waren nur `02`, `03` und `4.1` je nach gewähltem Lernpfad unterschiedlich gestaltet. Die Abschluss-Kapitel `4.2` (Sicherheit & Anonymisierung), `4.3` (Hausregel & Spickzettel), `4.4` (Faktenprüfer-Labor) und `4.5` (MCP-Setup) zeigten für *Prompten*, *App bauen*, *Präsentation bauen*, *KI im Alltag* und *RAG & Wissensbasis* noch identische Standardtexte und nannten das Faktenprüfer-Labor selbst im RAG-Pfad `(Optional)`.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **Zentraler Step-04-Track-Kontext (`workshop-ui/src/data/step04TrackContext.ts`):** Hält für alle 5 `GoalId`-Pfade klare, jargonfreie Fokus-Inhalte für `4.2`, `4.3`, `4.4` und `4.5` bereit (`STEP04_TRACK_CONTEXT` + `getStep04Chapters`).
+  2. **4.2 Sicherheit mit Track-Fokus:** Zeigt oben pro Pfad „Was ist bei ‚{Track}‘ besonders kritisch?“, hebt die passendste Sicherheits-Falle (1, 2 oder 3) im `LethalTrifectaCard` hervor und gibt im `AnonymizationDrillCard` einen Track-Hinweis.
+  3. **4.3 Track-Vorlage ohne Durchklick-Zwang:** `ByouRuleBuilder` & `MondayWorkflowAuditCard` bieten eine 1-Klick-Track-Vorlage (`byou-apply-track-preset`, `monday-apply-track-preset`), während Anti-Rubberstamp (`byou-confirm-btn` initial deaktiviert) und `localStorage`-Schutz vor Interaktion vollständig erhalten bleiben.
+  4. **4.4 & 4.5 passend zum Werkzeug & Pfad:** Im `rag`-Pfad wird `4.4` zum nicht-optionalen **Kern-Labor** (`defaultTab: "search"`), alle anderen Pfade starten gezielt auf `"verify"` mit eigenem Kontext-Banner; `4.5` erscheint im Web-Chat klar als **„Ausblick: Live-MCP (für IDE & CLI)“**.
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-035/step04-track-context`

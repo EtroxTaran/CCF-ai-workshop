@@ -9,13 +9,16 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { McpConfigSet, ToolMode } from "@/types/workshop";
+import { STEP04_TRACK_CONTEXT } from "@/data/step04TrackContext";
+import type { GoalId, McpConfigSet, ToolMode } from "@/types/workshop";
 
 export interface McpConfigTabsProps {
   mcpConfigs: McpConfigSet;
   stageFolders: { stufe1: string; stufe2: string; stufe3: string };
   toolMode: ToolMode;
   isSyntheticData: boolean;
+  goalId?: GoalId;
+  goalLabel?: string;
 }
 
 export function McpConfigTabs({
@@ -23,7 +26,10 @@ export function McpConfigTabs({
   stageFolders,
   toolMode,
   isSyntheticData,
+  goalId,
+  goalLabel,
 }: McpConfigTabsProps) {
+  const mcpTip = goalId ? STEP04_TRACK_CONTEXT[goalId].mcp.ideCliTip : null;
   const stufe3Depth = stageFolders.stufe3.split("/").filter(Boolean).length || 1;
   const stufe3RelPrefix = "../".repeat(stufe3Depth);
 
@@ -95,11 +101,34 @@ export function McpConfigTabs({
 
   return (
     <section className="space-y-4 rounded-2xl border bg-card p-5">
+      {toolMode === "web" ? (
+        <div
+          data-testid="mcp-web-outlook-note"
+          className="rounded-xl border border-brand-lime/45 bg-secondary/35 px-3.5 py-2.5 text-xs leading-relaxed text-foreground"
+        >
+          <strong>Ausblick (Web-Chat):</strong> Im normalen Web-Chat brauchst du MCP nicht und
+          musst nichts installieren — hier siehst du, wie Teams im Code-Editor (Antigravity,
+          Cursor, VS Code) oder Terminal (CLI) ihre Wissensbasis direkt als Werkzeug anbinden.
+        </div>
+      ) : (
+        mcpTip && (
+          <div
+            data-testid="mcp-track-tip"
+            className="rounded-xl border border-brand-lime/40 bg-secondary/25 px-3.5 py-2 text-xs leading-relaxed text-foreground"
+          >
+            {goalLabel && <strong className="text-brand-ink">{goalLabel}: </strong>}
+            {mcpTip}
+          </div>
+        )
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div className="flex flex-wrap items-center gap-2">
           <FileCode2 className="h-4 w-4 shrink-0 text-brand-ink" />
           <h3 className="font-display text-base font-bold text-foreground">
-            Lokaler MCP-Server für 9 Clients
+            {toolMode === "web"
+              ? "Ausblick: Lokaler MCP-Server für IDE & CLI (9 Clients)"
+              : "Lokaler MCP-Server für 9 Clients"}
           </h3>
           <GlossaryTip id="remote-vs-local-mcp" label="Remote vs. lokal?" />
         </div>

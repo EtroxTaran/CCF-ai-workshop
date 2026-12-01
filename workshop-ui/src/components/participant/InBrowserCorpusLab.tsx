@@ -11,9 +11,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { buildAllArticlesMarkdown, downloadMarkdownFile } from "@/lib/exportCorpusMd";
 import { offlineSearchVault, offlineVerifyClaim } from "@/lib/offlineSearch";
+import { STEP04_TRACK_CONTEXT } from "@/data/step04TrackContext";
 import type {
   CorpusSearchIndex,
   EvidenceMatch,
+  GoalId,
   ToolMode,
   VerifyClaimResult,
   WorkshopDataset,
@@ -40,6 +42,8 @@ export interface InBrowserCorpusLabProps {
   unitPlural: string;
   unitSlug: string;
   resetEpoch: number;
+  goalId?: GoalId;
+  goalLabel?: string;
 }
 
 type LintResult = ReturnType<typeof lintVault>;
@@ -52,8 +56,11 @@ export function InBrowserCorpusLab({
   unitPlural,
   unitSlug,
   resetEpoch,
+  goalId,
+  goalLabel,
 }: InBrowserCorpusLabProps) {
   const prefersReduced = useReducedMotion();
+  const labCtx = goalId ? STEP04_TRACK_CONTEXT[goalId].corpusLab : null;
   const defaultQuery =
     data.labPresets?.defaultQuery ||
     data.labPresets?.searchPresets?.[0] ||
@@ -62,7 +69,14 @@ export function InBrowserCorpusLab({
     data.labPresets?.verifyDefaultClaim ||
     "Eisbärentalg enthält kein Squalen und verhindert dadurch das Gefrieren des Fells.";
 
-  const [labTab, setLabTab] = useState<"search" | "verify" | "lint">("search");
+  const [labTab, setLabTab] = useState<"search" | "verify" | "lint">(
+    () => labCtx?.defaultTab ?? "search"
+  );
+  useEffect(() => {
+    if (labCtx?.defaultTab) {
+      setLabTab(labCtx.defaultTab);
+    }
+  }, [goalId, labCtx?.defaultTab]);
   const [mcpQuery, setMcpQuery] = useState(defaultQuery);
   const [mcpResults, setMcpResults] = useState<EvidenceMatch[] | null>(null);
   const [lastSearchedQuery, setLastSearchedQuery] = useState("");
@@ -204,6 +218,33 @@ export function InBrowserCorpusLab({
 
       {/* 100% Client-Side Corpus Search, Claim Verifier & Vault Lint */}
       <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-6">
+        {labCtx && (
+          <div
+            data-testid="corpus-lab-track-framing"
+            className={`rounded-xl border px-3.5 py-2.5 text-xs ${
+              labCtx.isCore
+                ? "border-brand-lime bg-secondary/45"
+                : "border-border bg-muted/25"
+            }`}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant={labCtx.isCore ? "lime" : "outline"} className="text-[10px]">
+                {labCtx.badgeLabel}
+              </Badge>
+              {goalLabel && (
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-brand-ink">
+                  Pfad: {goalLabel}
+                </span>
+              )}
+            </div>
+            <div className="mt-1 font-display text-sm font-bold text-foreground">
+              {labCtx.headline}
+            </div>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
+              {labCtx.purpose}
+            </p>
+          </div>
+        )}
         <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">

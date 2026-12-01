@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 
 export interface AnonymizationDrillCardProps {
   isFinance: boolean;
+  trackHint?: string;
 }
 
 const ANONYMIZATION_RULE = [
@@ -15,7 +16,7 @@ const ANONYMIZATION_RULE = [
   "3. Multipliziere sensible Euro-Beträge vorab lokal mit deinem eigenen geheimen Faktor (z. B. × 0,73), damit Margen und Wachstum prozentual exakt gleich bleiben — den Faktor und die Zuordnungstabelle strikt lokal behalten und NIEMALS in den Chat schreiben.",
 ].join("\n");
 
-export function AnonymizationDrillCard({ isFinance }: AnonymizationDrillCardProps) {
+export function AnonymizationDrillCard({ isFinance, trackHint }: AnonymizationDrillCardProps) {
   const [maskTokens, setMaskTokens] = useState(true);
   const [scaleFactor, setScaleFactor] = useState(0.73);
 
@@ -99,6 +100,14 @@ export function AnonymizationDrillCard({ isFinance }: AnonymizationDrillCardProp
             Probiere Platzhalter-Maskierung und den lokalen Skalierungsfaktor aus — und sieh sofort,
             dass Marge und Wachstum prozentual 100 % gleich bleiben.
           </p>
+          {trackHint && (
+            <div
+              data-testid="anon-track-hint"
+              className="mt-1.5 rounded-lg border border-brand-lime/40 bg-secondary/35 px-2.5 py-1.5 text-[11px] leading-snug text-foreground"
+            >
+              {trackHint}
+            </div>
+          )}
         </div>
 
         <Badge variant={isFullyProtected ? "success" : "warning"} className="gap-1 text-xs">

@@ -8,7 +8,8 @@ import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { validateRulebook, type RulebookFormat } from "@/lib/outputValidator";
-import type { ToolMode, TransferBridgeRole } from "@/types/workshop";
+import { STEP04_TRACK_CONTEXT } from "@/data/step04TrackContext";
+import type { GoalId, ToolMode, TransferBridgeRole } from "@/types/workshop";
 
 const FORMAT_OPTIONS: { id: RulebookFormat; label: string; hint: string }[] = [
   {
@@ -112,11 +113,14 @@ export interface ByouRuleBuilderDraft {
   goalEditedByUser: boolean;
   customRuleEditedByUser: boolean;
   gapEditedByUser: boolean;
+  trackPresetApplied?: boolean;
   confirmed: boolean;
 }
 
 export interface ByouRuleBuilderProps {
   moduleId?: string;
+  goalId?: GoalId;
+  goalLabel?: string;
   rolePresets: TransferBridgeRole[];
   toolMode?: ToolMode;
   onCopyOutput?: () => void;
@@ -131,6 +135,8 @@ export interface ByouRuleBuilderProps {
 
 export function ByouRuleBuilder({
   moduleId = "default",
+  goalId,
+  goalLabel,
   rolePresets,
   toolMode,
   onCopyOutput,
@@ -138,8 +144,9 @@ export function ByouRuleBuilder({
 }: ByouRuleBuilderProps) {
   const uid = useId();
   const storageKey = `v7-byou-builder-v1:${moduleId || "default"}`;
+  const trackPreset = goalId ? STEP04_TRACK_CONTEXT[goalId].rulebook : null;
   const defaultRoleId = rolePresets[0]?.id || "custom";
-  const defaultRiskId = "facts";
+  const defaultRiskId = trackPreset?.defaultRiskId || "facts";
   const defaultFormat = defaultFormatForToolMode(toolMode);
 
   const [initialDraft] = useState<{ draft: Partial<ByouRuleBuilderDraft>; hasSaved: boolean }>(
@@ -174,15 +181,21 @@ export function ByouRuleBuilder({
     () => initialDraft.draft.selectedRoleId || defaultRoleId
   );
   const [taskGoal, setTaskGoal] = useState<string>(
-    () => initialDraft.draft.taskGoal ?? formatTaskGoal(rolePresets[0]?.ccfUseCase)
+    () =>
+      initialDraft.draft.taskGoal ??
+      (trackPreset?.taskGoal || formatTaskGoal(rolePresets[0]?.ccfUseCase))
   );
   const [selectedRiskId, setSelectedRiskId] = useState<string>(
     () => initialDraft.draft.selectedRiskId || defaultRiskId
   );
   const [customGap, setCustomGap] = useState<string>(
-    () => initialDraft.draft.customGap ?? defaultTrapQuestionForRole(rolePresets[0])
+    () =>
+      initialDraft.draft.customGap ??
+      (trackPreset?.trapQuestion || defaultTrapQuestionForRole(rolePresets[0]))
   );
-  const [customRule, setCustomRule] = useState<string>(() => initialDraft.draft.customRule ?? "");
+  const [customRule, setCustomRule] = useState<string>(
+    () => initialDraft.draft.customRule ?? (trackPreset?.customRule || "")
+  );
   const [compoundRuleEnabled, setCompoundRuleEnabled] = useState<boolean>(() =>
     Boolean(initialDraft.draft.compoundRuleEnabled)
   );
@@ -195,12 +208,25 @@ export function ByouRuleBuilder({
   const [gapEditedByUser, setGapEditedByUser] = useState<boolean>(() =>
     Boolean(initialDraft.draft.gapEditedByUser)
   );
+  const [trackPresetApplied, setTrackPresetApplied] = useState<boolean>(() =>
+    Boolean(initialDraft.draft.trackPresetApplied)
+  );
   const [confirmed, setConfirmed] = useState<boolean>(() => Boolean(initialDraft.draft.confirmed));
+
+  useEffect(() => {
+    if (!hasInteracted && trackPreset) {
+      setTaskGoal(trackPreset.taskGoal);
+      setSelectedRiskId(trackPreset.defaultRiskId);
+      setCustomRule(trackPreset.customRule);
+      setCustomGap(trackPreset.trapQuestion);
+    }
+  }, [goalId, hasInteracted, trackPreset]);
 
   const roleCustomized = selectedRoleId !== defaultRoleId;
   const riskCustomized = selectedRiskId !== defaultRiskId;
   const formatCustomized = formatManuallyChosen && ruleFormat !== defaultFormat;
   const hasCustomizedDomain =
+    trackPresetApplied ||
     goalEditedByUser ||
     customRuleEditedByUser ||
     gapEditedByUser ||
@@ -233,6 +259,7 @@ export function ByouRuleBuilder({
         goalEditedByUser,
         customRuleEditedByUser,
         gapEditedByUser,
+        trackPresetApplied,
         confirmed,
       };
       localStorage.setItem(storageKey, JSON.stringify(payload));
@@ -253,6 +280,7 @@ export function ByouRuleBuilder({
     goalEditedByUser,
     customRuleEditedByUser,
     gapEditedByUser,
+    trackPresetApplied,
     confirmed,
   ]);
 
@@ -397,6 +425,44 @@ export function ByouRuleBuilder({
           </Badge>
         </div>
       </div>
+
+      {trackPreset && (
+        <div
+          data-testid="byou-track-preset-bar"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/45 bg-secondary/30 px-3.5 py-2.5 text-xs"
+        >
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="lime" className="text-[10px]">
+                {trackPreset.presetBadge}
+              </Badge>
+              {trackPresetApplied && (
+                <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  ✓ Vorlage aktiv
+                </span>
+              )}
+            </div>
+            <p className="text-[11px] text-muted-foreground">{trackPreset.presetSummary}</p>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            data-testid="byou-apply-track-preset"
+            onClick={() => {
+              setHasInteracted(true);
+              setTrackPresetApplied(true);
+              setTaskGoal(trackPreset.taskGoal);
+              setSelectedRiskId(trackPreset.defaultRiskId);
+              setCustomRule(trackPreset.customRule);
+              setCustomGap(trackPreset.trapQuestion);
+            }}
+            className="h-8 shrink-0 text-xs"
+          >
+            {goalLabel ? `„${goalLabel}“-Vorlage anwenden` : "Pfad-Vorlage anwenden"}
+          </Button>
+        </div>
+      )}
 
       <div className="space-y-2 rounded-xl border bg-muted/25 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
