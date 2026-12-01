@@ -695,6 +695,26 @@ for (const file of fb005Files) {
   }
 }
 
+// Rule 20: FB-034/no-mid-step04-goal-switcher
+// Ensures Step04GoalLab does not render a mid-page "Workshop-Ziel wählen" switcher that skips Chapters 02 & 03.
+{
+  const step04Rel = "workshop-ui/src/components/steps/Step04GoalLab.tsx";
+  const step04Abs = path.join(ROOT, step04Rel);
+  if (fs.existsSync(step04Abs)) {
+    const text = fs.readFileSync(step04Abs, "utf8");
+    const switcherIdx = text.indexOf('aria-label="Workshop-Ziel wählen"');
+    if (switcherIdx !== -1) {
+      violations.push({
+        rule: "FB-034/no-mid-step04-goal-switcher",
+        file: step04Rel,
+        line: lineNumberAt(text, switcherIdx),
+        message:
+          'Do not render a mid-Step-04 "Workshop-Ziel wählen" switcher; new tracks must start cleanly from Chapter 02 via step4-next-track-launcher.',
+      });
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
   for (const v of violations) {
@@ -705,5 +725,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-031 rules).`
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-034 rules).`
 );

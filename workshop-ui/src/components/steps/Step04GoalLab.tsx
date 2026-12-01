@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   BookCheck,
-  Check,
   Clock,
   Download,
   Eye,
@@ -157,7 +157,7 @@ export interface Step04GoalLabProps {
   goalTracks: GoalTrackSpec[];
   activeGoalTrack: GoalTrackSpec;
   goalId: GoalId;
-  onSelectGoal: (id: GoalId) => void;
+  onStartTrackFromBeginning?: (id: GoalId) => void;
   toolMode: ToolMode;
   currentToolModeSpec: ToolModeSpec;
   stagesExpressPack: ExpressPackage;
@@ -204,7 +204,7 @@ export function Step04GoalLab({
   goalTracks,
   activeGoalTrack,
   goalId,
-  onSelectGoal,
+  onStartTrackFromBeginning,
   toolMode,
   currentToolModeSpec,
   stagesExpressPack,
@@ -377,43 +377,43 @@ export function Step04GoalLab({
         />
       </div>
 
-      {/* 5-Goal Quick Switcher */}
+      {/* FB-034: Clear Active-Track Banner instead of confusing mid-Step-04 Goal Switcher */}
       <div
-        role="group"
-        aria-label="Workshop-Ziel wählen"
-        className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+        data-testid="step4-active-track-banner"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-lime/45 bg-card px-4 py-3 text-xs shadow-sm"
       >
-        {goalTracks.map((track) => {
-          const isActive = track.id === goalId;
-          const isValidated = Boolean(outputValidations[track.id]?.passed);
-          return (
-            <button
-              key={track.id}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => onSelectGoal(track.id)}
-              className={`flex flex-col justify-between gap-1 rounded-xl border p-3.5 text-left transition-all ${
-                isActive
-                  ? "border-primary bg-secondary/50 ring-1 ring-primary"
-                  : "bg-card hover:bg-muted/40"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-1.5">
-                <span className="font-display text-xs font-bold text-foreground">
-                  {track.shortLabel}
-                </span>
-                {isValidated ? (
-                  <Badge variant="success" className="text-[10px]">
-                    Geprüft
-                  </Badge>
-                ) : (
-                  isActive && <Check className="h-3.5 w-3.5 shrink-0 text-brand-ink" />
-                )}
-              </div>
-              <span className="text-[11px] text-muted-foreground">{track.badge}</span>
-            </button>
-          );
-        })}
+        <div className="min-w-0 space-y-0.5">
+          <div className="font-display text-xs font-bold text-foreground">
+            Aktiver Pfad: {activeGoalTrack.shortLabel} · Abschluss-Kapitel 4.1–
+            {canShowMcpTab ? "4.5" : "4.4"}
+          </div>
+          <p className="text-[11px] leading-relaxed text-muted-foreground">
+            Alle Kapitel 4.1 bis {canShowMcpTab ? "4.5" : "4.4"} gehören direkt zu deinem Pfad{" "}
+            <strong className="text-foreground">{activeGoalTrack.shortLabel}</strong> (Feinschliff
+            &amp; Check, Sicherheit, Hausregel/Spickzettel &amp; Faktenprüfer).
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onGoToStep("methods")}
+            className="h-8 gap-1 text-xs"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Kapitel 02/03 ansehen</span>
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => onGoToStep("start")}
+            className="h-8 text-xs text-muted-foreground hover:text-foreground"
+          >
+            Pfad auf Schritt 01 wechseln
+          </Button>
+        </div>
       </div>
 
       {/* FB-022: Clear Numbered Chapter Header Bar (4.1 -> 4.2 -> 4.3 -> 4.4 [+ 4.5]) */}
@@ -433,7 +433,7 @@ export function Step04GoalLab({
               className="gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold data-[state=active]:border-brand-lime data-[state=active]:bg-secondary/70"
             >
               <Sparkles className="h-3.5 w-3.5 text-brand-ink" />
-              <span>4.1 · Praxis-Übung &amp; Check</span>
+              <span>4.1 · {activeGoalTrack.shortLabel}: Check</span>
             </TabsTrigger>
             <TabsTrigger
               value="security"
@@ -1247,6 +1247,56 @@ export function Step04GoalLab({
           </TabsContent>
         )}
       </Tabs>
+
+      {/* FB-034: Launch next track cleanly from Chapter 02 instead of switching mid-Step-04 */}
+      {onStartTrackFromBeginning && (
+        <section
+          data-testid="step4-next-track-launcher"
+          className="space-y-3 rounded-2xl border bg-muted/20 p-4"
+        >
+          <div className="space-y-0.5">
+            <div className="font-display text-sm font-bold text-foreground">
+              Fertig mit „{activeGoalTrack.shortLabel}“? Nächsten Pfad komplett ab Kapitel 02 starten
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Jeder Pfad startet sauber mit seinen eigenen Kapiteln 02 &amp; 03 — alle bereits
+              geprüften Ergebnisse bleiben gespeichert.
+            </p>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {goalTracks
+              .filter((track) => track.id !== goalId)
+              .map((track) => {
+                const isValidated = Boolean(outputValidations[track.id]?.passed);
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    data-testid={`launch-track-${track.id}`}
+                    onClick={() => onStartTrackFromBeginning(track.id)}
+                    className="flex flex-col justify-between gap-1.5 rounded-xl border bg-card p-3 text-left transition-colors hover:border-brand-lime hover:bg-secondary/30"
+                  >
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="font-display text-xs font-bold text-foreground">
+                        {track.shortLabel}
+                      </span>
+                      {isValidated ? (
+                        <Badge variant="success" className="text-[10px]">
+                          Geprüft
+                        </Badge>
+                      ) : (
+                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-brand-ink" />
+                      )}
+                    </div>
+                    <span className="text-[11px] leading-snug text-muted-foreground">
+                      {track.badge}
+                    </span>
+                  </button>
+                );
+              })}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

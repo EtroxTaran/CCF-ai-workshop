@@ -359,3 +359,14 @@ Dieses Dokument ist das lebende Lern-Logbuch für die **virtual7 CCF Prompt-Werk
      - **Track 5 (`rag`):** *4-Stufen-RAG-Reifegrad-Kompass* (auto-passend zu `toolMode`, Ch. 02), *Widerspruchs-Detektiv* mit direkten `?doc=` Deep-Links in den 3-Spalten-Vault-Reader (Ch. 03), *Eigene Wissensbasis in 5 Min.* inkl. `_index-vorlage.md`-Download & *Wissens-TÜV* (4.1), plus farbcodierte `Status:`-Pills im `VaultReaderPage`.
 - **Verknüpfte Guardrails:**
   - `scripts/lint_workshop_rules.mjs`: `FB-001` (Barrierefreiheit & `<HintTooltip>`), `FB-010` (Klartext-Deutsch), `FB-012` (`trackUpgrades.ts` auf Meta-Anweisungen geprüft), `FB-019` (0 % Dev-Jargon in `app-building`).
+
+---
+
+## FB-034 · Kein Pfad-Wechsel mitten in Schritt 04 (jeder neue Pfad startet ab Kapitel 02)
+
+- **Kontext / Beobachtung:** In `Step04GoalLab.tsx` lag noch ein alter 5-Ziele-Schnellumschalter aus der Zeit vor `FB-030` mitten zwischen Überschrift und den Tabs `4.1–4.5`. Wer dort am Ende von *App bauen* auf *RAG & Wissensbasis* klickte, blieb in `4.1` stehen, übersprang die neuen Kapitel `02` und `03` komplett und war verwirrt, ob `4.1–4.5` nun zu App oder RAG gehören.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **Eindeutige Pfad-Zugehörigkeit in Schritt 04:** Oben zeigt ein klares Banner (`step4-active-track-banner`) den aktiven Pfad (`Aktiver Pfad: … · Abschluss-Kapitel 4.1–4.4/4.5`) mit optionalem Rücksprung in Kapitel 02/03 — niemals einen konkurrierenden Ziel-Umschalter mitten in Schritt 04.
+  2. **Neuer Pfad startet immer bei Kapitel 02:** Unten am Ende von Schritt 04 (`step4-next-track-launcher`) lassen sich die übrigen Pfade gezielt starten — jeder Klick setzt den gewählten Pfad aktiv und springt automatisch in sein Kapitel 02 (`methods`), sodass kein einziges Kapitel übersprungen wird.
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-034/no-mid-step04-goal-switcher`

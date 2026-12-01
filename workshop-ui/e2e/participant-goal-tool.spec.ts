@@ -202,15 +202,10 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     page,
   }) => {
     await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));
-    await page.goto("/#/paths", { waitUntil: "networkidle" });
-
-    const goalGroup = page.getByRole("group", { name: "Workshop-Ziel wählen" });
-    const textarea = page.getByTestId("validator-textarea");
-    const runBtn = page.getByTestId("validator-run-btn");
-    const resultBox = page.getByTestId("validator-result");
 
     const cases = [
       {
+        goalId: "prompting",
         btn: "Besser Prompten",
         validText: [
           "### Verified Summary",
@@ -222,6 +217,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
         fakeSlug: "phantom-prompting",
       },
       {
+        goalId: "app-building",
         btn: "App bauen",
         validText: [
           "# Mini Specification: Claim Checker",
@@ -239,6 +235,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
         fakeSlug: "phantom-app",
       },
       {
+        goalId: "presentations",
         btn: "Präsentation bauen",
         validText: [
           "## Slide 1: Situation — Strict Grounding Eliminates Silent AI Guessing",
@@ -258,6 +255,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
         fakeSlug: "phantom-slides",
       },
       {
+        goalId: "everyday-ai",
         btn: "KI im Alltag",
         validText: [
           "### Summary & Decisions",
@@ -275,7 +273,11 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
 
     for (let i = 0; i < cases.length; i++) {
       const c = cases[i];
-      await goalGroup.getByRole("button", { name: c.btn }).click();
+      await page.goto(`/#/paths?goal=${c.goalId}`, { waitUntil: "networkidle" });
+      await expect(page.getByTestId("step4-active-track-banner")).toContainText(c.btn);
+      const textarea = page.getByTestId("validator-textarea");
+      const runBtn = page.getByTestId("validator-run-btn");
+      const resultBox = page.getByTestId("validator-result");
       if (i > 0) {
         // key={`${moduleId}-${goalId}`} remount clears previous result & input
         await expect(resultBox).toBeHidden();
@@ -696,17 +698,15 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
       expect(s4Copy.length).toBeLessThanOrEqual(7500);
     }
 
-    await page
-      .getByRole("group", { name: "Workshop-Ziel wählen" })
-      .getByRole("button", { name: "Präsentation bauen" })
-      .click();
+    // FB-034: Switch to Präsentation bauen cleanly from Chapter 02 launcher & inspect Step 03 in Step 04
+    await page.getByTestId("launch-track-presentations").click();
+    await expect(page).toHaveURL(/#\/methods\?goal=presentations/);
+    await page.goto("/#/paths?goal=presentations", { waitUntil: "networkidle" });
     const presBundleBtns = page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i });
-    await expect(presBundleBtns).toHaveCount(3);
-    for (let i = 0; i < 3; i++) {
-      const pCopy = await copyAndReadNormalized(page, presBundleBtns.nth(i));
-      expect(pCopy.length).toBeGreaterThan(0);
-      expect(pCopy.length).toBeLessThanOrEqual(7500);
-    }
+    await expect(presBundleBtns).toHaveCount(1);
+    const pCopy = await copyAndReadNormalized(page, presBundleBtns.first());
+    expect(pCopy.length).toBeGreaterThan(0);
+    expect(pCopy.length).toBeLessThanOrEqual(7500);
   });
 
   test("Blind-review regressions: Hub goal propagation + hidden L3 pill + backlog cards, click GlossaryTip, BYOU Gate 6 interaction + no truncation, Step 03 validator jump, and clean L2 UI", async ({
@@ -742,11 +742,10 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.goto("/#/paths", { waitUntil: "networkidle" });
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("0/6");
 
-    // M3-17: Goal 4 (KI im Alltag) Step 03 renders validator jump button instead of 'Prompt kopieren'
-    await page
-      .getByRole("group", { name: "Workshop-Ziel wählen" })
-      .getByRole("button", { name: "KI im Alltag" })
-      .click();
+    // FB-034: No mid-Step-04 goal switcher; navigate to Goal 4 via URL & verify validator jump
+    await page.goto("/#/paths?goal=everyday-ai", { waitUntil: "networkidle" });
+    await expect(page.getByRole("group", { name: "Workshop-Ziel wählen" })).toHaveCount(0);
+    await expect(page.getByTestId("step4-active-track-banner")).toContainText("KI im Alltag");
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("1/6");
     await expect(page.getByRole("button", { name: /Zum Qualitäts-Check springen/i })).toBeVisible();
 

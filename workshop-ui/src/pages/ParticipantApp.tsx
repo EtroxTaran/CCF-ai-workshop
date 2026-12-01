@@ -931,7 +931,14 @@ function ParticipantAppInner({
                       goalTracks={ws.goalTracks}
                       activeGoalTrack={ws.activeGoalTrack}
                       goalId={ws.goalId}
-                      onSelectGoal={(id) => ws.selectGoal(id, true)}
+                      onStartTrackFromBeginning={(nextGoalId) => {
+                        ws.selectGoal(nextGoalId, true);
+                        setStep04Section("lab");
+                        ws.goToStep("methods");
+                        toast.success(
+                          `Neuer Pfad gestartet: ${GOAL_LABELS[nextGoalId]} (ab Kapitel 02)`
+                        );
+                      }}
                       toolMode={ws.toolMode}
                       currentToolModeSpec={ws.currentToolModeSpec}
                       stagesExpressPack={ws.stagesExpressPack}

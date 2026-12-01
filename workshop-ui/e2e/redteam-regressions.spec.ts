@@ -134,21 +134,22 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.getByTestId("toggle-web-mcp").click();
     await expect(page.getByTestId("step4-tab-mcp")).toHaveCount(0);
 
-    await page
-      .getByRole("group", { name: "Workshop-Ziel wählen" })
-      .getByRole("button", { name: "Präsentation bauen" })
-      .click();
+    // FB-034: Navigate directly to presentations Step 04 via ?goal=presentations (Step 3 bundle is at .first())
+    await page.goto("/#/m/context-engineering-projekt/paths?goal=presentations", {
+      waitUntil: "networkidle",
+    });
+    const m365PresStep4 = page.getByTestId("m365-compact-toggle");
     const presM365 = await copyAndReadNormalized(
       page,
-      page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i }).nth(2)
+      page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i }).first()
     );
     assertCleanMarkdownClip(presM365, 3800, "L2 Step04 Presentations M365");
 
-    await m365Step4.click();
-    await expect(m365Step4).toHaveAttribute("aria-pressed", "false");
+    await m365PresStep4.click();
+    await expect(m365PresStep4).toHaveAttribute("aria-pressed", "false");
     const presStd = await copyAndReadNormalized(
       page,
-      page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i }).nth(2)
+      page.getByRole("button", { name: /^Ohne Upload: Prompt \+ Kompakt-Texte/i }).first()
     );
     assertCleanMarkdownClip(presStd, 7500, "L2 Step04 Presentations Standard");
     expect(presStd).toContain("budget-kennzahlen-2026.md");
@@ -217,10 +218,9 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(resultBox).toContainText(/nachschärfen/i);
 
     // 4. Presentations: Marp deck & 5-<section> HTML deck pass; banned buzzword fails
-    await page
-      .getByRole("group", { name: "Workshop-Ziel wählen" })
-      .getByRole("button", { name: "Präsentation bauen" })
-      .click();
+    await page.goto("/#/m/context-engineering-projekt/paths?goal=presentations", {
+      waitUntil: "networkidle",
+    });
 
     await textarea.fill(
       [
@@ -365,18 +365,14 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(page).toHaveURL(/#\/(?:\?|$)/);
     await expect(page.getByTestId("tool-card-ide")).toHaveAttribute("aria-pressed", "true");
 
-    // selectGoal + page.reload() preserves selected goal even when ?goal= is in hash
-    await page.goto("/#/paths?goal=prompting", { waitUntil: "networkidle" });
+    // selectGoal + page.reload() preserves selected goal even when ?goal= is in hash (switch on Step 01, then reload on #/paths)
     await page
       .getByRole("group", { name: "Workshop-Ziel wählen" })
       .getByRole("button", { name: "App bauen" })
       .click();
+    await page.goto("/#/paths?goal=app-building", { waitUntil: "networkidle" });
     await page.reload({ waitUntil: "networkidle" });
-    await expect(
-      page.getByRole("group", { name: "Workshop-Ziel wählen" }).getByRole("button", {
-        name: "App bauen",
-      })
-    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("step4-active-track-banner")).toContainText("App bauen");
 
     // MondayWorkflowAuditCard is NOT persisted on mount before user interaction
     const mondayBefore = await page.evaluate(() =>
@@ -417,11 +413,10 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(page.getByTestId("validator-result")).toContainText(/Bestanden/i);
     await expect(page.getByTestId("human-check-card")).toContainText("1/2 geprüft");
 
-    // Gate 5 persists across goal switch
-    await page
-      .getByRole("group", { name: "Workshop-Ziel wählen" })
-      .getByRole("button", { name: "Besser Prompten" })
-      .click();
+    // Gate 5 persists across goal switch (launch prompting from bottom launcher -> returns to Chapter 02, then check #/paths)
+    await page.getByTestId("launch-track-prompting").click();
+    await expect(page).toHaveURL(/#\/methods\?goal=prompting/);
+    await page.goto("/#/paths?goal=prompting", { waitUntil: "networkidle" });
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("3/6");
 
     // Unlock Gate 2 & Gate 3 so passedCount >= 4 WITHOUT Gate 6 -> allCorePassed must STILL be false!
