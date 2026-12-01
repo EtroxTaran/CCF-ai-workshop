@@ -346,6 +346,56 @@ export function Step01Start({
         </Accordion>
       </div>
 
+      {/* Collapsible Usability & Obsidian Quick-Guide */}
+      <Accordion
+        type="single"
+        collapsible
+        data-testid="step1-usability-guide"
+        className="rounded-2xl border bg-card px-4 sm:px-5"
+      >
+        <AccordionItem value="usability-guide" className="border-none">
+          <AccordionTrigger className="py-3 font-display text-xs font-semibold text-foreground sm:text-sm">
+            <span className="flex flex-wrap items-center gap-2 text-left">
+              <Compass className="h-4 w-4 shrink-0 text-brand-ink" />
+              <span>Kurz-Guide: So arbeitest du im Workshop &amp; im Obsidian-Reader (4 Tipps)</span>
+            </span>
+          </AccordionTrigger>
+          <AccordionContent className="grid gap-2.5 pb-4 text-xs sm:grid-cols-2">
+            <div className="rounded-xl border bg-muted/25 p-3">
+              <div className="font-bold text-foreground">1 · Split-Screen &amp; eigenes Tempo</div>
+              <p className="mt-1 leading-relaxed text-muted-foreground">
+                Lasse diese Seite links offen und dein KI-Werkzeug rechts daneben — oder teste
+                ohne eigenes Konto direkt im lokalen Labor (Kapitel 4.4). Dein Fortschritt wird
+                lokal im Browser gespeichert.
+              </p>
+            </div>
+            <div className="rounded-xl border bg-muted/25 p-3">
+              <div className="font-bold text-foreground">2 · Weg A &amp; „+ Neuer Chat“</div>
+              <p className="mt-1 leading-relaxed text-muted-foreground">
+                Wissensdatei (<code>.md</code>) einmal anhängen, bei M365 Copilot ggf.{" "}
+                <code>M365-Safe</code> aktivieren — und vor neuen Übungen immer einen frischen Chat
+                starten, damit Regeln nicht vergessen werden.
+              </p>
+            </div>
+            <div className="rounded-xl border bg-muted/25 p-3">
+              <div className="font-bold text-foreground">3 · Obsidian-Reader (#/vault) nutzen</div>
+              <p className="mt-1 leading-relaxed text-muted-foreground">
+                Mit <code>Strg+K</code> blitzschnell suchen, Seitenleisten für breite Tabellen
+                einklappen, rechts zwischen <em>Graph</em> (lokal + Vollbild), <em>Links</em>{" "}
+                (Backlinks mit Auszug) und <em>Inhalt</em> (Gliederung) wechseln.
+              </p>
+            </div>
+            <div className="rounded-xl border bg-muted/25 p-3">
+              <div className="font-bold text-foreground">4 · 3-Wege-RAG &amp; Qualitäts-Check</div>
+              <p className="mt-1 leading-relaxed text-muted-foreground">
+                Vergleiche <em>Stichwort</em>, <em>Vektor (%)</em> &amp; <em>Graph</em> live im
+                RAG-Pfad oder Kapitel 4.4 und prüfe eigene Entwürfe am Ende über Schritt 4.1–4.3.
+              </p>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
       {/* Mode-Specific Quick Start: Open Numbered 1-2-3 Workflows */}
       {toolMode === "web" && (
         <section className="space-y-4 rounded-2xl border border-brand-lime/40 bg-secondary/25 p-4 sm:p-5">
@@ -395,8 +445,8 @@ export function Step01Start({
               <Download className="h-3.5 w-3.5" />
               <span>
                 {isL1
-                  ? `Alle ${data.vaultArticles.length} Artikel laden (~205 KB .md)`
-                  : `Alle ${data.vaultArticles.length} Projekt-Dokumente laden (~100 KB .md)`}
+                  ? `Alle ${data.vaultArticles.length} Artikel laden (~475 KB .md)`
+                  : `Alle ${data.vaultArticles.length} Projekt-Dokumente laden (~320 KB .md)`}
               </span>
             </Button>
             {isLargeCorpus && (

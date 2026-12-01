@@ -408,3 +408,15 @@ Dieses Dokument ist das lebende Lern-Logbuch für die **virtual7 CCF Prompt-Werk
   3. **Interaktiver 3-Wege-RAG-Vergleich (`RagRetrievalComparator.tsx`):** Im RAG-Pfad (`TrackChapterStep`) sowie im Faktenprüfer-Labor (`InBrowserCorpusLab`, Tab `compare`) sichtbar mit 4 Aha-Presets je Übungswelt, direkten Vault-Links und Hybrid-RAG-Spickzettel.
 - **Verknüpfte Guardrails:**
   - `scripts/lint_workshop_rules.mjs`: `FB-037/rag-three-mode-comparator`
+
+---
+
+## FB-038 · Trainer-Intro-Folie, Bedien-/Obsidian-Tipps & Moderations-Begleitkompass
+
+- **Kontext / Beobachtung:** Für Workshop-Leiter fehlten bislang direkt am Beamer (`#/beamer` → `3: QR Join`) eine klare **Intro-Übersichtsfolie** (Ablauf, 5 Ziele × 4 Werkzeuge, Usability-Tipps, 30-Sek.-Obsidian-Reader-Tour), ein privater **Begleit-Kompass** in der Presenter Console (`#/beamer-presenter`) und aktuelle Kennzahlen (`80 / 72` Dokumente) samt konkretem Praxis-Begleit-Leitfaden im `PRESENTER_RUNBOOK.md`.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **Beamer-Intro-Folie (`BeamerApp.tsx`):** `3: QR Join` bietet den 2-Tab-Umschalter *„QR-Code & Beitritt“* vs. *„Intro: Überblick, Bedienung & Obsidian“* (`beamer-intro-overview`) inkl. direktem Startknopf in den Obsidian-Reader (`beamer-intro-open-vault`), ferngesteuert auch über `BeamerPresenterPage` (`SET_QR_VIEW`).
+  2. **Privater Begleit-Kompass (`BeamerPresenterPage.tsx`):** Zeigt nur auf dem Trainer-Laptop (`presenter-coaching-guide`) eine abhakbare 5-Min.-Intro-Checkliste, die 4 Raum-Runden (Min. 26 / 32 / 40 / 44), 3 Coaching-Regeln sowie Störungs-Karten für breite Obsidian-Tabellen und das 3-Wege-RAG-Labor.
+  3. **Teilnehmer-Kurzguide (`Step01Start.tsx`) & `PRESENTER_RUNBOOK.md`:** Aktuelle Dateigrößen (`~475 KB` / `~320 KB`), kompakter einklappbarer Usability-/Obsidian-Kurzguide (`step1-usability-guide`) sowie im Runbook eine konsistente Begleit- und Fragestrategie auf Basis der `80/72`-Datenbanken.
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-038/trainer-intro-and-facilitation`

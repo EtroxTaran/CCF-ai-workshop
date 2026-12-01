@@ -27,6 +27,7 @@ export interface BeamerSyncState {
   solutionOpen: boolean;
   outroView: "debrief" | "battle";
   qrMode: "online" | "local";
+  qrView?: "qr" | "overview";
   qrModeExplicit?: boolean;
   selectedLanUrl?: string;
   customLanUrl?: string;
@@ -76,6 +77,7 @@ export type BeamerSyncAction =
   | "TOGGLE_SOLUTION"
   | "SET_OUTRO_VIEW"
   | "SET_QR_MODE"
+  | "SET_QR_VIEW"
   | "SET_LAN_URL"
   | "SET_DURATION_PRESET"
   | "RESET_SESSION"

@@ -12,11 +12,13 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Code2,
   Compass,
+  ExternalLink,
   Eye,
   EyeOff,
   Flame,
@@ -456,6 +458,9 @@ function BeamerAppInner({
   const [qrMode, setQrMode] = useState<"online" | "local">(() =>
     persistedInit?.qrMode === "local" ? "local" : "online"
   );
+  const [qrView, setQrView] = useState<"qr" | "overview">(() =>
+    persistedInit?.qrView === "overview" ? "overview" : "qr"
+  );
   const [qrModeExplicit, setQrModeExplicit] = useState<boolean>(() =>
     Boolean(persistedInit?.qrModeExplicit)
   );
@@ -741,6 +746,7 @@ function BeamerAppInner({
       solutionOpen,
       outroView,
       qrMode,
+      qrView,
       qrModeExplicit,
       selectedLanUrl: effectiveSelectedLanUrl || selectedLanUrl,
       customLanUrl,
@@ -789,6 +795,7 @@ function BeamerAppInner({
       phaseIdx,
       q4Mutated,
       qrMode,
+      qrView,
       qrModeExplicit,
       running,
       secondsLeft,
@@ -995,6 +1002,7 @@ function BeamerAppInner({
     setSolutionOpen(false);
     setOutroView("debrief");
     setQrModeExplicit(false);
+    setQrView("qr");
     setQrMode(lanInfo?.isLanBound ? "local" : "online");
     setSelectedLanUrl(lanInfo?.isLanBound ? lanInfo.lanUrls?.[0] || "" : "");
     setCustomLanUrl("");
@@ -1155,6 +1163,7 @@ function BeamerAppInner({
       if (typeof p.solutionOpen === "boolean") setSolutionOpen(p.solutionOpen);
       if (p.outroView) setOutroView(p.outroView);
       if (p.qrMode) setQrMode(p.qrMode);
+      if (p.qrView) setQrView(p.qrView);
       if (typeof p.qrModeExplicit === "boolean") setQrModeExplicit(p.qrModeExplicit);
       if (p.selectedLanUrl !== undefined) setSelectedLanUrl(p.selectedLanUrl);
       if (p.customLanUrl !== undefined) setCustomLanUrl(p.customLanUrl);
@@ -1219,6 +1228,11 @@ function BeamerAppInner({
         if (msg.payload?.qrMode) {
           setQrMode(msg.payload.qrMode);
           setQrModeExplicit(true);
+        }
+        break;
+      case "SET_QR_VIEW":
+        if (msg.payload?.qrView) {
+          setQrView(msg.payload.qrView);
         }
         break;
       case "SET_LAN_URL":
@@ -2708,8 +2722,185 @@ function BeamerAppInner({
             initial={prefersReduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: prefersReduced ? 0 : 0.12 }}
-            className="relative z-10 mx-auto flex w-full max-w-[1220px] flex-1 flex-col items-center justify-center gap-8 rounded-3xl bg-[radial-gradient(circle_at_30%_50%,rgba(169,194,63,0.14),transparent_60%)] p-4 sm:p-6 lg:flex-row lg:gap-14"
+            className="relative z-10 mx-auto flex w-full max-w-[1280px] flex-1 flex-col justify-center gap-5 rounded-3xl bg-[radial-gradient(circle_at_30%_50%,rgba(169,194,63,0.14),transparent_60%)] p-4 sm:p-6"
           >
+            {/* Top Mode Switch: QR-Join vs Intro Overview & Obsidian Tour */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div
+                role="group"
+                aria-label="Beitritts- und Intro-Ansicht wählen"
+                className="inline-flex rounded-xl border bg-muted p-1 text-xs sm:text-sm"
+              >
+                <HintTooltip content="Zeigt den großen QR-Code und den Beitritts-Link für alle Teilnehmenden.">
+                  <button
+                    type="button"
+                    data-testid="beamer-qr-tab-join"
+                    aria-pressed={qrView === "qr"}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      setQrView("qr");
+                    }}
+                    className={`rounded-lg px-3 py-1.5 font-bold transition-colors ${
+                      qrView === "qr"
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    QR-Code &amp; Beitritt
+                  </button>
+                </HintTooltip>
+                <HintTooltip content="Zeigt die 5-Minuten-Intro-Folie: Ablauf, 4 Bedien-Tipps, 3-Wege-RAG und Obsidian-Reader-Kurztour.">
+                  <button
+                    type="button"
+                    data-testid="beamer-qr-tab-overview"
+                    aria-pressed={qrView === "overview"}
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      setQrView("overview");
+                    }}
+                    className={`rounded-lg px-3 py-1.5 font-bold transition-colors ${
+                      qrView === "overview"
+                        ? "bg-card text-foreground shadow-sm"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Intro: Überblick, Bedienung &amp; Obsidian
+                  </button>
+                </HintTooltip>
+              </div>
+
+              <a
+                href={
+                  moduleId === DEFAULT_MODULE_ID
+                    ? "#/vault"
+                    : `#/m/${encodeURIComponent(moduleId)}/vault`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="beamer-intro-open-vault"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-brand-lime/60 bg-card px-3.5 py-1.5 text-xs font-bold text-foreground transition-colors hover:bg-secondary sm:text-sm"
+              >
+                <BookOpen className="h-4 w-4 text-brand-ink" />
+                <span>Obsidian-Reader live öffnen ({data.vaultArticles.length})</span>
+                <ExternalLink className="h-3.5 w-3.5 text-brand-ink" />
+              </a>
+            </div>
+
+            {qrView === "overview" ? (
+              <div
+                data-testid="beamer-intro-overview"
+                className="grid gap-4 lg:grid-cols-3"
+              >
+                {/* Col 1: So läuft der Workshop */}
+                <div className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border bg-card p-5">
+                  <div className="space-y-3">
+                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
+                      <Compass className="h-4 w-4" />
+                      <span>1 · So läuft der Workshop (01 → 04)</span>
+                    </div>
+                    <h2 className="font-display text-xl font-extrabold text-foreground sm:text-2xl">
+                      Dein Ablauf in 4 klaren Schritten
+                    </h2>
+                    <ol className="space-y-2.5 text-sm leading-snug text-foreground/90">
+                      <li>
+                        <strong className="font-mono text-brand-ink">01 · Start:</strong> Eines von{" "}
+                        <strong>5 Zielen</strong> (<em>Prompten, App, Präsentation, Alltag, RAG</em>)
+                        &amp; dein Werkzeug wählen. Oben jederzeit zwischen{" "}
+                        <strong>Tierwelt (80)</strong> &amp; <strong>Kernbank (72)</strong> wechseln.
+                      </li>
+                      <li>
+                        <strong className="font-mono text-brand-ink">02–03 · Aha-Kern:</strong>{" "}
+                        Offene <code>1 → 2 → 3</code>-Schritte inkl. Schutzregeln &amp;{" "}
+                        <strong>3-Wege-RAG</strong> (<em>Stichwort vs. Vektor vs. Graph</em>).
+                      </li>
+                      <li>
+                        <strong className="font-mono text-brand-ink">04 · Abschluss:</strong>{" "}
+                        Qualitäts-Check (4.1), Anonymisierung (4.2), Spickzettel-Export (4.3) &amp;{" "}
+                        Browser-Labor (4.4).
+                      </li>
+                    </ol>
+                  </div>
+                  <div className="rounded-xl border bg-muted/45 px-3 py-2 text-xs text-muted-foreground">
+                    <strong>Kein Vorwissen nötig:</strong> Alle Texte, Vorlagen &amp; Übungen sind
+                    sofort kopierbar.
+                  </div>
+                </div>
+
+                {/* Col 2: 4 Usability-Tipps */}
+                <div className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border bg-card p-5">
+                  <div className="space-y-3">
+                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
+                      <Sparkles className="h-4 w-4" />
+                      <span>2 · 4 Bedien-Tipps für ruhiges Arbeiten</span>
+                    </div>
+                    <h2 className="font-display text-xl font-extrabold text-foreground sm:text-2xl">
+                      So klappt es sofort am Platz
+                    </h2>
+                    <ul className="space-y-2.5 text-sm leading-snug text-foreground/90">
+                      <li>
+                        <strong>Split-Screen:</strong> Links Workshop-App, rechts dein KI-Tool
+                        (oder ohne Login direkt im Labor in Schritt 4.4).
+                      </li>
+                      <li>
+                        <strong>Weg A (Datei zuerst):</strong> <code>.md</code>-Wissensdatei einmal
+                        über <strong>+ / 📎</strong> anhängen — danach nur noch reine Prompts
+                        kopieren.
+                      </li>
+                      <li>
+                        <strong>Frischer Chat:</strong> Vor jeder neuen Übung <code>+ Neuer Chat</code>{" "}
+                        klicken, damit alte Regeln im Fokus bleiben.
+                      </li>
+                      <li>
+                        <strong>M365 &amp; Kopieren:</strong> Bei M365 Copilot den Schalter{" "}
+                        <code>M365-Safe</code> aktivieren; dein Stand speichert automatisch lokal.
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border bg-muted/45 px-3 py-2 text-xs text-muted-foreground">
+                    <strong>Tipp:</strong> Bei Fragen kurz Hand heben oder zu zweit auf einen Screen
+                    schauen.
+                  </div>
+                </div>
+
+                {/* Col 3: Obsidian-Ansicht in 30 Sekunden */}
+                <div className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border-2 border-brand-lime/55 bg-card p-5">
+                  <div className="space-y-3">
+                    <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
+                      <Network className="h-4 w-4" />
+                      <span>3 · Obsidian-Ansicht in 30 Sekunden</span>
+                    </div>
+                    <h2 className="font-display text-xl font-extrabold text-foreground sm:text-2xl">
+                      Selbst lesen, prüfen &amp; vernetzen
+                    </h2>
+                    <ul className="space-y-2.5 text-sm leading-snug text-foreground/90">
+                      <li>
+                        <strong>Schnellsuche (<code>Strg+K</code>):</strong> Alle{" "}
+                        <strong>{data.vaultArticles.length} Dokumente</strong> sekundenschnell nach
+                        Titel, Tag oder Stichwort öffnen.
+                      </li>
+                      <li>
+                        <strong>Viel Platz zum Lesen:</strong> Seitenleisten mit den Symbolen oben
+                        links/rechts einklappen — ideal für breite Tabellen.
+                      </li>
+                      <li>
+                        <strong>Inspektor rechts (3 Tabs):</strong> <em>Graph</em> (lokal + Vollbild{" "}
+                        <code>Alle {data.vaultArticles.length}</code>), <em>Links</em> (Backlinks
+                        mit Textauszug) &amp; <em>Inhalt</em> (Gliederung).
+                      </li>
+                      <li>
+                        <strong>Vor &amp; Zurück (<code>← / →</code>):</strong> Klicks auf Links
+                        zurückverfolgen &amp; oben rechts zwischen Hell/Dunkel wechseln.
+                      </li>
+                    </ul>
+                  </div>
+                  <div className="rounded-xl border border-brand-lime/45 bg-secondary/45 px-3 py-2 text-xs font-medium text-foreground">
+                    <strong>Ideal für den Check:</strong> Jede KI-Zahl oder Verknüpfung selbst im
+                    Originaldokument nachsehen.
+                  </div>
+                </div>
+              </div>
+            ) : (
+            <div className="flex flex-col items-center justify-center gap-8 lg:flex-row lg:gap-14">
             {/* Giant High-Contrast QR Frame (340-460px, ISO margin=4 quiet zone) */}
             <div className="relative max-w-full shrink-0">
               <span
@@ -2867,15 +3058,15 @@ function BeamerAppInner({
                 {[
                   {
                     n: "01",
-                    t: "QR scannen oder Link im Browser öffnen",
+                    t: "QR scannen, Ziel (5 Pfade) & Werkzeug wählen — Split-Screen öffnen",
                   },
                   {
                     n: "02",
-                    t: "Ziel & Werkzeug wählen (Split-Screen neben deinem KI-Chat)",
+                    t: `Obsidian-Reader (${data.vaultArticles.length} Dok.) & 3-Wege-RAG live testen`,
                   },
                   {
                     n: "03",
-                    t: `${phaseGroupMins.total} Min. · Aha-Kern + Ziel-Labor + Ergebnis-Check`,
+                    t: `${phaseGroupMins.total} Min. · Aha-Kern + Ziel-Labor + Qualitäts-Check`,
                   },
                 ].map((st) => (
                   <div key={st.n} className="card-elevated rounded-xl border bg-card/90 p-3.5">
@@ -2889,6 +3080,8 @@ function BeamerAppInner({
                 ))}
               </div>
             </div>
+            </div>
+            )}
           </motion.div>
         )}
 

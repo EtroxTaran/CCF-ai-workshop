@@ -850,6 +850,53 @@ for (const file of fb005Files) {
   }
 }
 
+// Rule 24: FB-038/trainer-intro-and-facilitation
+// Ensures Beamer intro overview, Presenter coaching compass, Step 01 usability guide, and modernized PRESENTER_RUNBOOK exist.
+{
+  const checks = [
+    { rel: "workshop-ui/src/pages/BeamerApp.tsx", tokens: ["beamer-intro-overview", "beamer-intro-open-vault"] },
+    { rel: "workshop-ui/src/pages/BeamerPresenterPage.tsx", tokens: ["presenter-coaching-guide", "INTRO_CHECKLIST_ITEMS"] },
+    { rel: "workshop-ui/src/components/steps/Step01Start.tsx", tokens: ["step1-usability-guide"] },
+  ];
+  for (const { rel, tokens } of checks) {
+    const abs = path.join(ROOT, rel);
+    if (fs.existsSync(abs)) {
+      const text = fs.readFileSync(abs, "utf8");
+      for (const tok of tokens) {
+        if (!text.includes(tok)) {
+          violations.push({
+            rule: "FB-038/trainer-intro-and-facilitation",
+            file: rel,
+            line: 1,
+            message: `${rel} must include "${tok}" for trainer intro/facilitation guidance.`,
+          });
+        }
+      }
+    }
+  }
+  const runbookRel = "PRESENTER_RUNBOOK.md";
+  const runbookAbs = path.join(ROOT, runbookRel);
+  if (fs.existsSync(runbookAbs)) {
+    const text = fs.readFileSync(runbookAbs, "utf8");
+    if (/12 fiktive|12 synthetische/i.test(text)) {
+      violations.push({
+        rule: "FB-038/trainer-intro-and-facilitation",
+        file: runbookRel,
+        line: 1,
+        message: "PRESENTER_RUNBOOK.md must not reference stale 12-doc L2 count (72 docs active).",
+      });
+    }
+    if (!text.includes("Wie begleitest du den Workshop am besten")) {
+      violations.push({
+        rule: "FB-038/trainer-intro-and-facilitation",
+        file: runbookRel,
+        line: 1,
+        message: "PRESENTER_RUNBOOK.md must include the facilitation guide section.",
+      });
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
   for (const v of violations) {
@@ -860,5 +907,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-037 rules).`
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-038 rules).`
 );

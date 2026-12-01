@@ -131,6 +131,24 @@ const ROOM_TRIAGE_CARDS = [
     action:
       "Perfekter Lernmoment! Prüfen: (1) frischer Chat gestartet? (2) Steht „Kein Vorwissen ergänzen“ oben? (3) Regel kurz nachschärfen.",
   },
+  {
+    title: "Breite Tabellen im Obsidian-Reader abgeschnitten?",
+    action:
+      "Oben links & rechts im Obsidian-Reader (#/vault) beide Seitenleisten einklappen — mit Strg+K springt man sofort in jedes Dokument, rechts unter ‚Inhalt‘ in jede Überschrift.",
+  },
+  {
+    title: "Suche vs. Vektor vs. Graph im Raum erklären",
+    action:
+      "In Schritt 02 (RAG-Track) oder Kapitel 4.4 auf ‚3-Wege-RAG‘ klicken: Vektor-Aha zeigt Bedeutungsbrücken (z. B. Totalausfall ≈ RTO), Graph-Aha zeigt Sprungketten, Fangfrage liefert ehrlich [Nicht in Quelle].",
+  },
+];
+
+const INTRO_CHECKLIST_ITEMS = [
+  { id: "split", label: "Split-Screen erklären: Links App, rechts KI-Chat (oder ohne Login in 4.4)" },
+  { id: "goals", label: "5 Ziele + L1 (80) ↔ L2 (72) Übungswelt oben im Header zeigen" },
+  { id: "wega", label: "Weg A betonen: .md einmal anhängen + vor jeder neuen Übung „+ Neuer Chat“" },
+  { id: "obsidian", label: "30-Sek.-Obsidian-Tour: Strg+K, Seitenleisten einklappen, Tabs Graph / Links / Inhalt" },
+  { id: "rag3", label: "3-Wege-RAG kurz zeigen: Stichwort vs. Vektor (%) vs. Graph-Sprünge" },
 ];
 
 function buildDefaultBeamerState(
@@ -159,6 +177,7 @@ function buildDefaultBeamerState(
     solutionOpen: Boolean(p.solutionOpen),
     outroView: p.outroView === "battle" ? "battle" : "debrief",
     qrMode: p.qrMode === "local" ? "local" : "online",
+    qrView: p.qrView === "overview" ? "overview" : "qr",
     qrModeExplicit: Boolean(p.qrModeExplicit),
     selectedLanUrl: p.selectedLanUrl || "",
     customLanUrl: p.customLanUrl || "",
@@ -201,6 +220,7 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
     return buildDefaultBeamerState(safeModuleId, null, [], p);
   });
   const [resetArmed, setResetArmed] = useState(false);
+  const [introChecks, setIntroChecks] = useState<Record<string, boolean>>({});
   const [channelConnected, setChannelConnected] = useState(false);
   const [lanInfo, setLanInfo] = useState<LanInfoResponse | null>(null);
 
@@ -429,6 +449,9 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
         if (action === "SET_QR_MODE" && payload?.qrMode) {
           next.qrMode = payload.qrMode;
           next.qrModeExplicit = true;
+        }
+        if (action === "SET_QR_VIEW" && payload?.qrView) {
+          next.qrView = payload.qrView;
         }
         if (action === "SET_LAN_URL") {
           if (payload?.selectedLanUrl !== undefined) next.selectedLanUrl = payload.selectedLanUrl;
@@ -1458,7 +1481,37 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
               <div className="space-y-2 border-t pt-3">
                 <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted-foreground">
                   <QrCode className="h-3.5 w-3.5 text-brand-ink" />
-                  <span>QR-Modus &amp; LAN-Adapter</span>
+                  <span>Intro-Folie, QR-Modus &amp; LAN-Adapter</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5 border-b pb-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("SET_QR_VIEW", { payload: { qrView: "qr" } });
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      (effectiveState.qrView || "qr") === "qr"
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    QR-Code
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      sendCommand("SET_QR_VIEW", { payload: { qrView: "overview" } });
+                    }}
+                    className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+                      effectiveState.qrView === "overview"
+                        ? "border-brand-lime bg-brand-lime text-brand-obsidian"
+                        : "bg-muted/40 text-muted-foreground"
+                    }`}
+                  >
+                    Intro-Überblick &amp; Obsidian
+                  </button>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   <button
@@ -1550,6 +1603,71 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Private Moderation & Coaching Compass */}
+          <div
+            data-testid="presenter-coaching-guide"
+            className="card-elevated space-y-3 rounded-2xl border border-brand-lime/45 bg-card p-5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink">
+                <Sparkles className="h-4 w-4" />
+                <span>Moderations- &amp; Begleit-Kompass (Nur für dich)</span>
+              </div>
+              <Badge variant="outline" className="font-mono text-[10px]">
+                {Object.values(introChecks).filter(Boolean).length}/{INTRO_CHECKLIST_ITEMS.length} Intro
+              </Badge>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                5-Minuten-Intro Checkliste
+              </div>
+              {INTRO_CHECKLIST_ITEMS.map((item) => {
+                const checked = Boolean(introChecks[item.id]);
+                return (
+                  <label
+                    key={item.id}
+                    className={`flex cursor-pointer items-start gap-2 rounded-lg border px-2.5 py-1.5 text-xs transition-colors ${
+                      checked
+                        ? "border-brand-lime/55 bg-secondary/45 text-muted-foreground line-through"
+                        : "bg-muted/25 text-foreground hover:bg-muted/45"
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        setIntroChecks((prev) => ({ ...prev, [item.id]: !prev[item.id] }))
+                      }
+                      className="mt-0.5 h-3.5 w-3.5 accent-[#8DA62A]"
+                    />
+                    <span>{item.label}</span>
+                  </label>
+                );
+              })}
+            </div>
+
+            <div className="grid gap-2 border-t pt-2.5 text-[11px] sm:grid-cols-2">
+              <div className="rounded-xl border bg-muted/25 p-2.5">
+                <div className="font-bold text-foreground">4 Runden im Raum (Praxis)</div>
+                <ul className="mt-1 space-y-1 text-muted-foreground">
+                  <li><strong>Min. 26:</strong> Start-Hürden lösen (Split-Screen / Weg A)</li>
+                  <li><strong>Min. 32:</strong> „+ Neuer Chat?“ + Regel oben? prüfen</li>
+                  <li><strong>Min. 40:</strong> Obsidian Backlinks &amp; 3-Wege-RAG zeigen</li>
+                  <li><strong>Min. 44:</strong> Qualitäts-Check (4.1) + Spickzettel (4.3)</li>
+                </ul>
+              </div>
+              <div className="rounded-xl border bg-muted/25 p-2.5">
+                <div className="font-bold text-foreground">3 goldene Coaching-Regeln</div>
+                <ul className="mt-1 space-y-1 text-muted-foreground">
+                  <li><strong>1.</strong> Hände weg von fremder Tastatur — nur Fragen stellen</li>
+                  <li><strong>2.</strong> Ohne Account sofort zu zweit oder in 4.4 starten</li>
+                  <li><strong>3.</strong> Halluzination auf Stufe 2? Super Lernmoment zeigen!</li>
+                </ul>
+              </div>
+            </div>
           </div>
 
           {/* Private Room Disaster & Troubleshooting Tips */}
