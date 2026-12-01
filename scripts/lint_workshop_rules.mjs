@@ -742,6 +742,61 @@ for (const file of fb005Files) {
   }
 }
 
+// Rule 22: FB-036/obsidian-vault-workbench
+// Ensures VaultReaderPage uses a locked Obsidian app-shell, VaultLocalGraph, navigation history, theme toggle, and heading extraction.
+{
+  const localGraphRel = "workshop-ui/src/components/vault/VaultLocalGraph.tsx";
+  if (!fs.existsSync(path.join(ROOT, localGraphRel))) {
+    violations.push({
+      rule: "FB-036/obsidian-vault-workbench",
+      file: localGraphRel,
+      line: 1,
+      message: "VaultLocalGraph.tsx is required for the dedicated sidebar local graph.",
+    });
+  }
+
+  const readerRel = "workshop-ui/src/pages/VaultReaderPage.tsx";
+  const readerAbs = path.join(ROOT, readerRel);
+  if (fs.existsSync(readerAbs)) {
+    const text = fs.readFileSync(readerAbs, "utf8");
+    const requiredTokens = [
+      "h-dvh",
+      "overflow-hidden",
+      "vault-nav-back",
+      "vault-toggle-left",
+      "vault-toggle-right",
+      "vault-theme-toggle",
+      "vault-right-tab-outline",
+    ];
+    for (const token of requiredTokens) {
+      if (!text.includes(token)) {
+        violations.push({
+          rule: "FB-036/obsidian-vault-workbench",
+          file: readerRel,
+          line: 1,
+          message: `VaultReaderPage.tsx is missing required workbench token "${token}".`,
+        });
+      }
+    }
+  }
+
+  const rendererRel = "workshop-ui/src/components/vault/VaultMarkdownRenderer.tsx";
+  const rendererAbs = path.join(ROOT, rendererRel);
+  if (fs.existsSync(rendererAbs)) {
+    const text = fs.readFileSync(rendererAbs, "utf8");
+    for (const token of ["extractMarkdownHeadings", "stripLeadingH1"]) {
+      if (!text.includes(token)) {
+        violations.push({
+          rule: "FB-036/obsidian-vault-workbench",
+          file: rendererRel,
+          line: 1,
+          message: `VaultMarkdownRenderer.tsx must export/support "${token}".`,
+        });
+      }
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
   for (const v of violations) {
@@ -752,5 +807,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-035 rules).`
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-036 rules).`
 );

@@ -383,3 +383,16 @@ Dieses Dokument ist das lebende Lern-Logbuch für die **virtual7 CCF Prompt-Werk
   4. **4.4 & 4.5 passend zum Werkzeug & Pfad:** Im `rag`-Pfad wird `4.4` zum nicht-optionalen **Kern-Labor** (`defaultTab: "search"`), alle anderen Pfade starten gezielt auf `"verify"` mit eigenem Kontext-Banner; `4.5` erscheint im Web-Chat klar als **„Ausblick: Live-MCP (für IDE & CLI)“**.
 - **Verknüpfte Guardrails:**
   - `scripts/lint_workshop_rules.mjs`: `FB-035/step04-track-context`
+
+---
+
+## FB-036 · Obsidian-Workbench: Vollbild-App-Shell, lesbare Tabellen, lokaler Graph & Navigation
+
+- **Kontext / Beobachtung:** Die erste Obsidian-Reader-Ansicht (`#/vault`) litt unter globalem Body-Scroll + Sticky-Überlappung, einer auf ~480 px eingeklemmten Lesefläche (abgeschnittene Finanztabellen in `budget-kennzahlen-2026`), einer in die rechte 410-px-Spalte gequetschten `ObsidianKnowledgeGraph`-Card mit beschnittenen Labels, doppelten `H1/H2`-Überschriften, fehlender Zurück/Vorwärts-Historie, fehlender Gliederung sowie fehlendem Scroll-Reset bei `[[Wikilink]]`-Sprüngen.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **Echte App-Shell (`h-dvh overflow-hidden`):** Keine doppelte Fenster-/Pane-Scroll-Mechanik; linker Explorer (`260 px`, einklappbar), zentrale Lesespalte (mit automatischem `scrollTop = 0`-Reset bei Dokumentwechsel) und rechter Inspektor (`320–340 px`, einklappbar) scrollen unabhängig.
+  2. **Eigener kompakter Lokal-Graph (`VaultLocalGraph.tsx`):** Rechter Graph nutzt hochformat-taugliche ViewBox (`340×290`), zweistufige Ringe bei vielen Nachbarn, gekürzte SVG-Labels + `_index.md`-Hub-Ansicht; der Gesamt-Graph (`ObsidianKnowledgeGraph`) öffnet bei Bedarf groß in der Hauptfläche.
+  3. **Inspektor-Tabs & Navigation:** Echte Notiz-Historie (`←`/`→`), `Strg+K`-Schnellsuche, Tag-Filter, Licht/Dunkel-Umschalter und rechte Tabs **Graph / Links (mit Backlink-Textauszug) / Inhalt (Gliederung)**.
+  4. **Sauberes Markdown- & Tabellen-Rendering (`VaultMarkdownRenderer.tsx`):** Doppeltes führendes `# Titel` über `stripLeadingH1` entfernen, `[[slug|Label]]` in Tabellenzellen nicht am Pipe-Zeichen trennen, Backtick-wrapped `` `[[slug]]` `` auflösen und Links lesefreundlich ohne Bracket-Rauschen darstellen (weiterhin 100 % ohne `dangerouslySetInnerHTML`).
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-036/obsidian-vault-workbench`
