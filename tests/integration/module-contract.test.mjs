@@ -457,7 +457,7 @@ test("R1 #5, #9 & #10 regressions: stage isolation, root configs, Stage-3 lint_v
   assert.doesNotMatch(l2WarmupJson, /Krypto-Wallet|50\.000/);
 
   const runbook = fs.readFileSync(path.join(ROOT, "PRESENTER_RUNBOOK.md"), "utf8");
-  for (const slot of ["00–03", "03–10", "10–25", "25–50", "50–60"]) {
+  for (const slot of ["00–03", "03–05", "05–12", "12–27", "27–50", "50–60"]) {
     assert.equal(runbook.includes(slot), true, `PRESENTER_RUNBOOK.md missing schedule slot ${slot}`);
   }
   assert.doesNotMatch(runbook, /auch nach jedem Reload!/);

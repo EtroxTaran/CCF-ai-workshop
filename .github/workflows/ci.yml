@@ -36,9 +36,9 @@ jobs:
         working-directory: workshop-ui
         run: npm ci
 
-      - name: Rebuild generated data, verify PPTX freshness & check for stale-build drift
+      - name: Verify Workshop Rules, Modules, PPTX freshness & Check Stale-Build Drift
         run: |
-          python scripts/export_ui_data.py
+          node scripts/lint_workshop_rules.mjs
           node scripts/build_modules.mjs --check
           node scripts/validate_modules.mjs
           node scripts/check_links_and_scripts.mjs
@@ -111,9 +111,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Verify modules, links, and .bat launcher rules
+      - name: Verify workshop rules, modules, links, and .bat launcher rules
         shell: pwsh
         run: |
+          node scripts/lint_workshop_rules.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/build_modules.mjs --check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node scripts/validate_modules.mjs

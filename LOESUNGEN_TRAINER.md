@@ -4,12 +4,15 @@
 
 - **Workshop-App:** https://etroxtaran.github.io/CCF-ai-workshop/
 - **Workshop-Hub:** https://etroxtaran.github.io/CCF-ai-workshop/#/hub
-- **Trainer-Bühne:** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer *(Dual-Screen Console: `#/beamer-presenter`)*
+- **Obsidian-Workbench:** https://etroxtaran.github.io/CCF-ai-workshop/#/vault *(L2-Projekt-Vault: `#/m/context-engineering-projekt/vault`)*
+- **Trainer-Bühne:** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer *(Intro-Tab unter `3: QR Join` (`Intro: Überblick, Bedienung & Obsidian`); Dual-Screen Console mit privatem `Moderations- & Begleit-Kompass`: `#/beamer-presenter`)*
 - **Repository-Branch:** `main` · **Moderation:** `virtual7 CCF Team`
 
 ---
 
-## 1. Musterlösungen L1 (`prompt-werkstatt-tierwelt`, 68 öffentliche Artikel)
+## 1. Musterlösungen L1 (`prompt-werkstatt-tierwelt`, 80 öffentliche Artikel, `~475 KB`)
+
+> **Datenbasis L1:** **80** 100 % öffentliche Wikipedia-Artikel (*Tierwelt & Ökosysteme*, `~475 KB` Suchindex / `.md`-Gesamtpaket, über `1.350` `[[Wikilinks]]`, 0 Orphans, 0 defekte Links) in `stufe-1-chaos/docs/` (80), `stufe-2-skills-guardrails/docs/` (80) und `stufe-3-obsidian-vault/{raw,wiki}/` (80).
 
 ### Fangfrage & Widersprüche (Stufe 1 vs. Stufe 2 / Stufe 3)
 > **Fakten- & Fangfragen-Set:**
@@ -28,14 +31,14 @@
 ### Typischer Vergleich Stufe 1 → Stufe 3
 - **`stufe-1-chaos/`:** Ohne Guardrails rät ein Modell bei der Fangfrage häufig Zahlen aus allgemeinem Vorwissen oder bestätigt Squalen ungeprüft aus Trainingswissen.
 - **`stufe-2-skills-guardrails/`:** Durch `AGENTS.md` + Skills (`quellen-recherche`, `fakten-pruefer`) lehnt das Modell falsche Prämissen ab und belegt mit `docs/*.md` (und übernimmt beim Test-Mutieren `42 Zähne` → `38 Zähne` treu den lokalen Text).
-- **`stufe-3-obsidian-vault/`:** Steigt über `_index.md` ein, springt gezielt über `[[Wikilinks]]` (`wiki/tierarten/eisbaer.md`, `wiki/konzepte/korallenbleiche.md`, `wiki/tierarten/alpensteinbock.md`) und liefert die kürzeste, token-sparsamste und präziseste Antwort (optional direkt über MCP `workshop-wildlife` mit den **5 kanonischen Tools** `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault` bzw. den 3 L1-Kompatibilitäts-Aliasen).
+- **`stufe-3-obsidian-vault/`:** Steigt über `_index.md` ein, springt gezielt über `[[Wikilinks]]` (`wiki/tierarten/eisbaer.md`, `wiki/konzepte/korallenbleiche.md`, `wiki/tierarten/alpensteinbock.md`) und liefert die kürzeste, token-sparsamste und präziseste Antwort (live erlebbar in der Obsidian-Workbench `#/vault`, im `3-Wege-RAG-Vergleich` `Stichwort · Vektor · Graph` sowie optional direkt über MCP `workshop-wildlife` mit den **5 kanonischen Tools** `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault` bzw. den 3 L1-Kompatibilitäts-Aliasen).
 
 ---
 
-## 2. Musterlösungen L2 (`context-engineering-projekt`, 12 synthetische Dokumente, ~30 KB)
+## 2. Musterlösungen L2 (`context-engineering-projekt`, 72 synthetische Dokumente, `~318 KB`)
 
-> Alle Dokumente in `modules/context-engineering-projekt/corpus/` sind **100 % fiktive Beispieldaten** rund um *Kernbank 2026*.
-> **Isolierte Stufen-Ordner in L2:** Stufe 1 arbeitet auf `modules/context-engineering-projekt/corpus/` (mit eigenem lokalem `Scope-Override` via `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` und `.github/copilot-instructions.md` — bzw. außerhalb des Repos / im Web-Chat); Stufe 2 nutzt den sauber isolierten Unterordner **`modules/context-engineering-projekt/stufe-2-regeln/`** (4-Säulen-`AGENTS.md` + 4 Skills + eigene lokale `corpus/`-Kopie, ohne `_index.md` und ohne MCP); Stufe 3 nutzt den Modul-Root **`modules/context-engineering-projekt/`** (`_index.md`, `[[Wikilinks]]` und Read-Only-MCP inkl. `lint_vault`).
+> Alle Dokumente in `modules/context-engineering-projekt/corpus/` (**72** 100 % synthetische Projektdokumente, `~318 KB` Gesamtpaket, `~2.000` `[[Wikilinks]]`) sind **100 % fiktive Beispieldaten** rund um *Kernbank 2026*.
+> **Isolierte Stufen-Ordner in L2:** Stufe 1 arbeitet auf `modules/context-engineering-projekt/corpus/` (mit eigenem lokalem `Scope-Override` via `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` und `.github/copilot-instructions.md` — bzw. außerhalb des Repos / im Web-Chat); Stufe 2 nutzt den sauber isolierten Unterordner **`modules/context-engineering-projekt/stufe-2-regeln/`** (4-Säulen-`AGENTS.md` + 4 Skills + gespiegelte **72** Dateien unter `corpus/`, bewusst ohne `_index.md` und ohne MCP); Stufe 3 nutzt den Modul-Root **`modules/context-engineering-projekt/`** (`_index.md`, `corpus/`, `[[Wikilinks]]`, Obsidian-Workbench `#/m/context-engineering-projekt/vault` und Read-Only-MCP inkl. `lint_vault`).
 
 ### Fangfragen, Widerspruchs-Checks & 2026-Szenarien
 1. **Positiv-Fakt (`runbook-zahlungslauf.md`, `sla-betriebsmodell.md`, `team-rollen-raci.md`):**
@@ -57,9 +60,9 @@
 
 ---
 
-## 3. Bewertungsschlüssel für den 3-Schritt-Qualitäts-Check (Kapitel 4.1–4.3)
+## 3. Bewertungsschlüssel für den 3-Schritt-Qualitäts-Check (Kapitel 4.1–4.5)
 
-Der deterministische **3-Schritt-Qualitäts-Check** (`shared/output-validator.mjs`, Kapitel 4.1) prüft alle **4 Ziel-Tracks** (`Besser Prompten`, `App bauen`, `Präsentation bauen`, `KI im Alltag`) einheitlich:
+Der deterministische **3-Schritt-Qualitäts-Check** (`shared/output-validator.mjs`, Kapitel 4.1) prüft alle **5 Ziel-Tracks** (`Besser Prompten`, `App bauen`, `Präsentation bauen`, `KI im Alltag`, `RAG & Wissensbasis`) einheitlich — jeder Track läuft dabei sauber durchgängig über Kapitel `02–04` mit passend zugeschnittenen Kapiteln `4.1–4.5`:
 
 | Kriterium | Ziel-Mindestwert im Workshop | Bereich in der App |
 |---|---|---|
@@ -69,6 +72,8 @@ Der deterministische **3-Schritt-Qualitäts-Check** (`shared/output-validator.mj
 | **2 Urteilsfragen & Checkliste** | Kurzer menschlicher Gegen-Check (2 Urteilsfragen) direkt im 3-Schritt-Qualitäts-Check | `Kapitel 4.1 · Qualitäts-Check` |
 | **4-Säulen-Regelwerk** | Alle 4 Säulen (`Rolle & Scope`, `Quellen`, `Nicht-Wissen`, `Format`) + **4/4 Checks (100 %)** im Regelwerk-Validator | `Kapitel 4.3 · Hausregel` |
 | **Spickzettel & Montagmorgen-Plan** | Persönlicher Montagmorgen-Plan + **„Alles kopieren“** oder Download als `.md` | `Kapitel 4.3 · Mein Spickzettel & Regel-Vorlage` |
+| **Faktenprüfer & 3-Wege-RAG** | Live-Vergleich `Stichwort · Vektor · Graph` (+ Hybrid-RAG & Fangfragen-Test) auf 80 L1- / 72 L2-Dokumenten sowie `verify_claim` / `lint_vault` | `Kapitel 4.4 · Faktenprüfer-Labor` |
+| **MCP-Setup** | Lokale `stdio`-MCP-Anbindung (optional als Ausblick bei Web/Desktop, Kern für `RAG & Wissensbasis` in IDE/CLI) | `Kapitel 4.5 · MCP-Setup` |
 
 ---
 
@@ -76,5 +81,5 @@ Der deterministische **3-Schritt-Qualitäts-Check** (`shared/output-validator.mj
 
 - **Online klemmt / Firewall:** Sofort lokal starten: `start-workshop.bat` / `./start-workshop.sh` (`http://127.0.0.1:3777/`) oder Bühnen-Server mit Raum-QR-Join: `start-beamer.bat --lan` / `./start-beamer.sh --lan` bzw. Bühnen-Backup `presentation/CCF_HandsOn_Prompt_Werkstatt.pptx`.
 - **Teilnehmende ohne eigenes KI-Abo:** Auf Schritt 01 (`Web-Chat` oder `Code-Agent`) verweisen — z. B. kostenlose Browser-Chats (ChatGPT Free, Claude Free, Google Gemini, M365 Copilot), unseren eingebauten In-Browser-Faktenprüfer, OpenCode + OpenRouter Free-Tier oder Mob-Prompting / 2er-Tandems.
-- **Beamer unleserlich / Zwischenpause:** Taste `T` schaltet Tageslicht-Hell ↔ Dunkel-Kontrast um; `B` schaltet Blank Screen ein/aus; `P` blendet Speaker Notes ein (`#/beamer-presenter` für Dual-Screen); `?` zeigt alle Shortcuts.
+- **Beamer unleserlich / Zwischenpause / Intro:** Taste `T` schaltet Tageslicht-Hell ↔ Dunkel-Kontrast um; `B` schaltet Blank Screen ein/aus; `P` blendet Speaker Notes ein (`#/beamer-presenter` inkl. privatem `Moderations- & Begleit-Kompass` für Dual-Screen); unter `3: QR Join` liegt der Tab `Intro: Überblick, Bedienung & Obsidian`; `?` zeigt alle Shortcuts.
 - **Stufen-Isolation klemmt in IDE/CLI:** Siehe [docs/ISOLATION_GUIDE.md](docs/ISOLATION_GUIDE.md) (`Scope-Override`, separates Workspace-Fenster, 1-Zeilen-Rezept für Stufe 1 außerhalb des Git-Repos).

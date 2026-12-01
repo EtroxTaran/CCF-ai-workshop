@@ -2,7 +2,7 @@
 title: MCP-Server, Client-Setup und Stufen-Isolation
 type: reference
 owner: virtual7 CCF Team
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 ---
 
 # MCP-Server, Client-Setup und Stufen-Isolation
@@ -52,7 +52,7 @@ Plattformen wie **ChatGPT Web**, **Claude.ai Web**, **Google Gemini** und **Micr
 In diesen Werkzeugen ersetzt der Workshop den lokalen MCP-Server sauber durch drei andere Bausteine.
 1. Die 4-Säulen-Regeln landen in **Custom Instructions**, **Project Instructions** oder **Gems**.
 2. Die Quelldateien (`.md`) liegen im jeweiligen **Knowledge Folder** oder kommen über die kompakten Kopierpakete der Workshop-App in den Chat.
-3. Für Faktenprüfungen und `lint_vault`-Checks ohne lokalen Agenten steht in Schritt 04 der eingebaute **In-Browser-Faktenprüfer** bereit (oder, falls im Unternehmen freigeschaltet, ein Remote MCP über Streamable HTTP oder Server-Sent Events).
+3. Für Faktenprüfungen, `lint_vault`-Checks und den **3-Wege-RAG-Vergleich** (`Stichwort · Vektor · Graph`) ohne lokalen Agenten steht in Schritt 04 (Kapitel `4.4`) der eingebaute **In-Browser-Faktenprüfer** bereit (während Kapitel `4.5` das lokale MCP-Setup für IDE & CLI erklärt; alternativ nutzt ein Unternehmen ein freigegebenes Remote MCP über Streamable HTTP oder Server-Sent Events).
 
 ## Stufen- und Tool-Isolation (`ISOLATION_GUIDE.md`)
 

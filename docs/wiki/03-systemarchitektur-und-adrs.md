@@ -2,7 +2,7 @@
 title: Systemarchitektur und Architecture Decision Records
 type: explanation
 owner: virtual7 CCF Team
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 ---
 
 # Systemarchitektur und Architecture Decision Records
@@ -33,7 +33,7 @@ Drei technische Leitplanken halten das Projekt erweiterbar, ohne das Bundle aufz
 ### `shared/corpus-engine.mjs`
 Diese Engine übernimmt Suche, Faktenprüfung und Wissensnetz-Checks.
 - **Normalisierung und deutsches Stemming (`normalize`, `stemDe`):** Vereinheitlicht Umlaute (`ä` zu `ae`, `ß` zu `ss`), filtert deutsche sowie englische Stoppwörter heraus und entfernt vor der Prüfung Markdown-Formatierungen sowie Dateinamen-Zitate `(datei.md)`.
-- **Volltextsuche (`searchCorpus`):** Gewichtet Treffer in Titel, Tags, Überschriften und Fließtext und gibt Treffer-Scores samt `[[Wikilinks]]` und kurzen Textauszügen zurück.
+- **Volltextsuche (`searchCorpus`) und 3-Wege-RAG-Vergleich (`compareRetrievalModes`):** Gewichtet Treffer in Titel, Tags, Überschriften und Fließtext und gibt Treffer-Scores samt `[[Wikilinks]]` und kurzen Textauszügen zurück. Über `searchKeywordCorpus`, `searchVectorCorpus` und `searchGraphCorpus` vergleicht die Engine zusätzlich Stichwortsuche, semantische Vektorsuche, `[[Wikilink]]`-Graph-Traversierung und Hybrid-RAG direkt im Browser.
 - **Behauptungsprüfung (`verifyClaim`):** Klassifiziert Aussagen deterministisch in vier Statusstufen: `belegt`, `teilweise`, `nicht_belegt` und `widerspruch`. Für Widersprüche vergleicht die Engine Zahlenwerte samt Einheiten (etwa `38 Zähne` gegen `42 Zähne` oder `2 Stunden` gegen `4 Stunden` RTO) sowie deutsche Negationen (etwa eine Bejahung von Squalen im Eisbär-Talg gegen das dokumentierte Fehlen von Squalen).
 - **Wissensbasis-Lint (`lintVault`):** Inspiriert von Andrej Karpathys *LLM-Wiki*-Ansatz prüft diese Funktion verwaiste Artikel ohne eingehende Verlinkung, defekte `[[Wikilinks]]` und Widersprüche zwischen Dokumenten im selben Korpus.
 
@@ -55,8 +55,8 @@ Alle zentralen Architektur- und Didaktik-Umstellungen sind in sechs knappen Ents
 | ADR 0003 | Deklarative SVG-/Framer-Motion-Animatics und kurze UI-Hotspot-Karten statt schwerer MP4-Videos oder Browser-Vorlesestimmen. Web-Audio bleibt auf den Bühnen-Gong beschränkt. | [0003-declarative-animatics-and-stage-audio.md](../adr/0003-declarative-animatics-and-stage-audio.md) |
 | ADR 0004 | Helle Tageslicht-Trainer-Bühne als alleinige Projektionsfläche (PowerPoint bleibt schlankes 6-Folien-Backup) sowie strikte MCP-Freiheit in Stufe 2. | [0004-daylight-single-stage-and-multi-cli.md](../adr/0004-daylight-single-stage-and-multi-cli.md) |
 | ADR 0005 | Deklarative Modul-Cartridges unter `modules/<slug>/`, Lazy-Loading-JSONs, `offlineSearch` direkt auf `shared/corpus-engine.mjs` und Trennung von Modul-Inhalt und Event-Overlay. | [0005-modular-topic-hub.md](../adr/0005-modular-topic-hub.md) |
-| ADR 0006 | Ausbau zur 4×4-Matrix (4 Ziele mal 4 Werkzeuge inklusive `IDE & Editor`), deterministischer `OutputValidator`, ehrliche „Kurztext-Hilfe“-Beschriftung und mehrstufige Tests (`L0` bis `L4`). | [0006-goal-tool-matrix-and-result-validation.md](../adr/0006-goal-tool-matrix-and-result-validation.md) |
+| ADR 0006 | Ausbau zur 4×4-Matrix (später in FB-031 auf **5 Ziele × 4 Werkzeuge** inkl. `RAG & Wissensbasis` erweitert), deterministischer `OutputValidator`, ehrliche „Kurztext-Hilfe“-Beschriftung und mehrstufige Tests (`L0` bis `L4`). | [0006-goal-tool-matrix-and-result-validation.md](../adr/0006-goal-tool-matrix-and-result-validation.md) |
 
 ## Qualitätssicherung und Reviews (`docs/review/`)
 
-Vor dem letzten großen Ausbau der 4×4-Matrix und der Dual-Screen-Bühne wurde die Anwendung in einem blinden Multi-Szenario-Review von einer unvorbereiteten Teilnehmer- und Trainer-Perspektive gegen Lokal- und Live-Deployment getestet. Die Ergebnisse und behobenen Prioritäten liegen im konsolidierten Bericht [BLIND_REVIEW_CONSOLIDATED.md](../BLIND_REVIEW_CONSOLIDATED.md) sowie in den sechs Detailberichten unter `docs/review/`.
+Vor dem Ausbau der Ziel-Werkzeug-Matrix (damals 4×4, inzwischen **5 Ziele × 4 Werkzeuge**) und der Dual-Screen-Bühne wurde die Anwendung in einem blinden Multi-Szenario-Review von einer unvorbereiteten Teilnehmer- und Trainer-Perspektive gegen Lokal- und Live-Deployment getestet. Die Ergebnisse und behobenen Prioritäten liegen im konsolidierten Bericht [BLIND_REVIEW_CONSOLIDATED.md](../BLIND_REVIEW_CONSOLIDATED.md) sowie in den sechs Detailberichten unter `docs/review/`.

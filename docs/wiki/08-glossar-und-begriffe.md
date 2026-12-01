@@ -2,7 +2,7 @@
 title: Verbindliches Projekt-Glossar
 type: reference
 owner: virtual7 CCF Team
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-01
 ---
 
 # Verbindliches Projekt-Glossar
@@ -16,10 +16,11 @@ Dieses Glossar fasst die verbindlichen Fachbegriffe und Eigennamen der **virtual
 | **CCF** | Customer Cluster Finance bei virtual7, die Zielgruppe des Clustertag-Workshops (Sales, Projektleitung, Business Analyse, Betrieb, Entwicklung). |
 | **Workshop-App** | Die Teilnehmer-Weboberfläche unter `#/` (bzw. `#/m/<moduleId>`), nutzbar ohne Installation auf GitHub Pages oder lokal unter `http://127.0.0.1:3777/`. |
 | **Workshop-Hub** | Modul-Übersicht unter `#/hub` mit allen verfügbaren Live-Modulen (`L1`, `L2`), Filteroptionen und dem Themen-Backlog. |
-| **Trainer-Bühne** | Projektionsansicht unter `#/beamer` im kontrastreichen Tageslicht-Theme mit Timer, 5 Modi (`Warm-Up`, `Stage`, `Demo`, `QR Join`, `Outro`) und Live-Faktencheck. |
-| **Dual-Screen Presenter Console** | Zweitbildschirm-Steuerung unter `#/beamer-presenter` für Moderator:innen mit Sprechernotizen, nächstem Cue, Timer-Korrekturen und Test-Gong. |
-| **Aha-Kern** | Gemeinsamer 15-Minuten-Pflichtteil für alle im Raum (Schritte 02 und 03 der App) zu Prompt-Methoden, 3 Reifestufen und Fangfrage (optional mit *Hallucination Bounty*). |
-| **Praxis-Pfad / Ziel-Labor** | Der 30-minütige Vertiefungsteil in Schritt 04, in dem jede Person anhand ihres eigenen Ziels und Werkzeugs an konkreten Arbeitsaufgaben übt. |
+| **Obsidian-Workbench** | 3-Spalten-Reader unter `#/vault` (bzw. `#/m/<moduleId>/vault`) mit Datei-Explorer, `Strg+K`-Quick-Switcher, Light/Dark-Theme-Umschalter, Zurück/Vor-Verlauf, lokalem Ego-Graph und Full-Canvas-Graph, Backlinks/Outgoing-Snippets (`Links`) und Gliederung (`Inhalt`). |
+| **Trainer-Bühne** | Projektionsansicht unter `#/beamer` im kontrastreichen Tageslicht-Theme mit Timer, 5 Modi (`Warm-Up`, `Stage`, `Demo`, `QR Join` inkl. Tab `Intro: Überblick, Bedienung & Obsidian`, `Outro`) und Live-Faktencheck. |
+| **Dual-Screen Presenter Console** | Zweitbildschirm-Steuerung unter `#/beamer-presenter` für Moderator:innen mit Sprechernotizen, privatem `Moderations- & Begleit-Kompass`, nächstem Cue, Timer-Korrekturen und Test-Gong. |
+| **Aha-Kern** | Gemeinsamer 15-Minuten-Pflichtteil für alle im Raum (Schritte 02 und 03 der App) zu Prompt-Methoden, 3 Reifestufen und Fangfrage (optional mit *Hallucination Bounty*; im Ziel `RAG & Wissensbasis` inkl. **3-Wege-RAG-Vergleich**). |
+| **Praxis-Pfad / Ziel-Labor** | Der 30-minütige Vertiefungsteil in Schritt 04 (`4.1–4.5`), in dem jede Person anhand ihres eigenen Ziels (`Besser Prompten`, `App bauen`, `Präsentation bauen`, `KI im Alltag`, `RAG & Wissensbasis`) und Werkzeugs an konkreten Arbeitsaufgaben übt. |
 | **Live Focus Lanes (optional)** | Optionale Trennung während des Praxis-Sprints zwischen Browser-Nutzern und IDE-/Code-Agent-Nutzern bei identischen Prüfkriterien. |
 | **Werkzeug-Hilfe** | Umschaltbare Übersetzung von Prompts und Bedienhinweisen auf die vier Arbeitsumgebungen `Web-Chat`, `Desktop & Ordner`, `IDE & Editor` und `Code-Agent`. |
 | **Transfer-Brücke** | Schritt vom Workshop in den Arbeitsalltag über eigene `AGENTS.md`-Regeln, das `2×2`-Montagmorgen-Raster und das 72-Stunden-Commitment (*Hour 1 of 10*). |
@@ -52,7 +53,8 @@ Dieses Glossar fasst die verbindlichen Fachbegriffe und Eigennamen der **virtual
 
 | Begriff | Bedeutung im Projekt |
 |---|---|
-| **Wissensbasis (Korpus / Vault)** | Kuratierte Sammlung von Quelldokumenten eines Moduls (68 öffentliche Artikel in L1, 12 synthetische Projektdokumente in L2). |
+| **Wissensbasis (Korpus / Vault)** | Kuratierte Sammlung von Quelldokumenten eines Moduls (80 öffentliche Artikel in L1, `~475 KB`, über `1.350` `[[Wikilinks]]`; 72 synthetische Projektdokumente in L2, `~318 KB`, `~2.000` `[[Wikilinks]]`). |
+| **3-Wege-RAG-Vergleich** | Interaktiver Browser-Vergleich (`Stichwort · Vektor · Graph`) in Pfad `RAG & Wissensbasis` (Schritt 02) und Labor `4.4` für Stichwortsuche, semantische Vektorsuche, `[[Wikilink]]`-Graph-Traversierung und Hybrid-RAG inkl. Fangfragen-Test. |
 | **`_index.md` und `[[Wikilink]]`** | Zentrale Übersichtskarte von Stufe 3 und doppelte eckige Klammern als anklickbare Querverweise zwischen Artikeln. |
 | **YAML-Frontmatter** | Strukturierter Kopfbereich zwischen `---` am Anfang einer Markdown-Datei mit Feldern wie `title`, `category`, `tags` und `source_file`. |
 | **`AGENTS.md` und Skills** | Einheitlicher Projekt-Standard für Arbeitsanweisungen (`CLAUDE.md` und `GEMINI.md` verlinken per `@AGENTS.md`), ergänzt um wiederverwendbare Aufgabenpakete (`SKILL.md`). |

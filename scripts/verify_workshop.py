@@ -510,8 +510,8 @@ def check_corpus_and_vault(
         errors.append(f"Invalid JSON in scripts/corpus_manifest.json: {exc}")
         return set(), {}
 
-    if not isinstance(manifest, list) or len(manifest) != 68:
-        errors.append(f"Expected 68 items in corpus_manifest.json, got {len(manifest) if isinstance(manifest, list) else type(manifest).__name__}")
+    if not isinstance(manifest, list) or len(manifest) != 80:
+        errors.append(f"Expected 80 items in corpus_manifest.json, got {len(manifest) if isinstance(manifest, list) else type(manifest).__name__}")
         return set(), {}
 
     by_slug: dict[str, dict[str, Any]] = {}
@@ -526,8 +526,8 @@ def check_corpus_and_vault(
         by_slug[slug] = item
 
     slugs = set(by_slug.keys())
-    if len(slugs) != 68:
-        errors.append(f"Expected 68 unique slugs in corpus_manifest.json, got {len(slugs)}")
+    if len(slugs) != 80:
+        errors.append(f"Expected 80 unique slugs in corpus_manifest.json, got {len(slugs)}")
 
     stage_dirs = [
         root / "stufe-1-chaos" / "docs",
@@ -568,8 +568,8 @@ def check_corpus_and_vault(
         return slugs, by_slug
 
     wiki_files = sorted(wiki_dir.rglob("*.md"))
-    if len(wiki_files) != 68:
-        errors.append(f"Expected 68 wiki files, got {len(wiki_files)}")
+    if len(wiki_files) != 80:
+        errors.append(f"Expected 80 wiki files, got {len(wiki_files)}")
 
     wiki_stems: set[str] = set()
     dup_stems: list[str] = []
@@ -687,9 +687,9 @@ def check_corpus_and_vault(
                 if trap_term in content_l:
                     errors.append(f"Q3 trap term {trap_term!r} found in {md_file.relative_to(root)}")
 
-    summary.append("68-article corpus parity, YAML frontmatter, 0 broken [[Wikilinks]], _index.md, and Q1-Q4 checks verified")
+    summary.append("80-article corpus parity, YAML frontmatter, 0 broken [[Wikilinks]], _index.md, and Q1-Q4 checks verified")
 
-    # Verify L2 12-document corpus, self-contained stufe-2-regeln/corpus/, & _index.md
+    # Verify L2 72-document corpus, self-contained stufe-2-regeln/corpus/, & _index.md
     l2_dir = root / "modules" / "context-engineering-projekt"
     l2_corpus = l2_dir / "corpus"
     ignored_l2_instr = {"agents.md", "claude.md", "gemini.md", "copilot-instructions.md", "_index.md"}
@@ -700,8 +700,8 @@ def check_corpus_and_vault(
             p for p in l2_corpus.glob("*.md")
             if p.is_file() and p.name.lower() not in ignored_l2_instr
         )
-        if len(l2_docs) != 12:
-            errors.append(f"Expected 12 L2 corpus docs, got {len(l2_docs)}")
+        if len(l2_docs) != 72:
+            errors.append(f"Expected 72 L2 corpus docs, got {len(l2_docs)}")
         l2_slugs = {p.stem for p in l2_docs}
         l2_index = l2_dir / "_index.md"
         if not l2_index.is_file():
@@ -1390,8 +1390,8 @@ def check_corpus_engine_and_ui_data(
         return
 
     meta = data.get("meta", {})
-    if meta.get("articleCount") != 68:
-        errors.append(f"L1 module data.json meta.articleCount must be 68, got {meta.get('articleCount')!r}")
+    if meta.get("articleCount") != 80:
+        errors.append(f"L1 module data.json meta.articleCount must be 80, got {meta.get('articleCount')!r}")
 
     val_ctx = data.get("validationContext")
     if not isinstance(val_ctx, dict) or not val_ctx.get("trapForbiddenTerms") or not val_ctx.get("acceptedFactTokens"):
@@ -1430,9 +1430,9 @@ def check_corpus_engine_and_ui_data(
             errors.append(f"Invalid JSON in searchIndex.json: {exc}")
 
     vault_articles = data.get("vaultArticles", [])
-    if not isinstance(vault_articles, list) or len(vault_articles) != 68:
+    if not isinstance(vault_articles, list) or len(vault_articles) != 80:
         errors.append(
-            f"L1 module data.json vaultArticles must have 68 entries, got {len(vault_articles) if isinstance(vault_articles, list) else type(vault_articles).__name__}"
+            f"L1 module data.json vaultArticles must have 80 entries, got {len(vault_articles) if isinstance(vault_articles, list) else type(vault_articles).__name__}"
         )
     else:
         ui_slugs = {a.get("slug") for a in vault_articles if isinstance(a, dict)}
@@ -1466,7 +1466,7 @@ def check_corpus_engine_and_ui_data(
     _check_express_packages(data, errors)
 
     if skip_node or not engine_path.is_file():
-        summary.append("workshopData.json schema & 68-article parity checked (Node engine check skipped/unavailable)")
+        summary.append("workshopData.json schema & 80-article parity checked (Node engine check skipped/unavailable)")
         return
 
     node_bin = shutil.which("node")
@@ -1544,8 +1544,8 @@ const uiArticles = (uiData.vaultArticles || []).map((a) => ({
 
 const failures = [];
 function runChecks(label, articles) {
-  if (articles.length !== 68) {
-    failures.push(`${label}: expected 68 articles, got ${articles.length}`);
+  if (articles.length !== 80) {
+    failures.push(`${label}: expected 80 articles, got ${articles.length}`);
   }
   const short = articles.filter((a) => String(a.body || "").trim().length < 500).map((a) => a.slug);
   if (short.length) {
@@ -1606,7 +1606,7 @@ function runChecks(label, articles) {
 runChecks("wiki", wikiArticles);
 runChecks("workshopData", uiArticles);
 
-// L2 Kernbank 2026 (12 docs) + lintVault parity check
+// L2 Kernbank 2026 (72 docs) + lintVault parity check
 const l2PubDir = path.join(root, "workshop-ui", "public", "modules", "context-engineering-projekt");
 const l2Data = JSON.parse(fs.readFileSync(path.join(l2PubDir, "data.json"), "utf8"));
 const l2Idx = JSON.parse(fs.readFileSync(path.join(l2PubDir, "searchIndex.json"), "utf8"));
@@ -1614,8 +1614,8 @@ const l2Articles = (l2Data.vaultArticles || []).map((a) => ({
   ...a,
   body: l2Idx[a.slug] || a.summary || "",
 }));
-if (l2Articles.length !== 12) {
-  failures.push(`L2 workshopData: expected 12 articles, got ${l2Articles.length}`);
+if (l2Articles.length !== 72) {
+  failures.push(`L2 workshopData: expected 72 articles, got ${l2Articles.length}`);
 }
 const l2Search = searchCorpus(l2Articles, "SEPA Zahlungslauf Runbook", 5);
 if (!l2Search.length || l2Search[0].slug !== "runbook-zahlungslauf") {
@@ -1634,7 +1634,7 @@ if (l2Trap?.status !== "nicht_belegt" || (l2Trap.evidence || []).length !== 0) {
   failures.push(`L2 trap expected nicht_belegt with 0 hits, got ${l2Trap?.status}`);
 }
 const l2Lint = lintVault(l2Articles, l2Idx);
-if (!l2Lint || l2Lint.totalArticles !== 12 || l2Lint.conflictCount < 1 || l2Lint.brokenLinkCount !== 0 || l2Lint.orphanCount !== 0) {
+if (!l2Lint || l2Lint.totalArticles !== 72 || l2Lint.conflictCount < 1 || l2Lint.brokenLinkCount !== 0 || l2Lint.orphanCount !== 0) {
   failures.push(`L2 lintVault failed: ${JSON.stringify(l2Lint && { total: l2Lint.totalArticles, conflicts: l2Lint.conflictCount, orphans: l2Lint.orphanCount, broken: l2Lint.brokenLinkCount })}`);
 }
 
@@ -1657,7 +1657,7 @@ console.log("NODE_CORPUS_ENGINE_OK");
         detail = (proc.stderr or proc.stdout or "").strip()
         errors.append(f"Node corpus-engine check failed: {detail}")
     else:
-        summary.append("shared/corpus-engine.mjs + workshopData.json 68-article search & verify parity verified")
+        summary.append("shared/corpus-engine.mjs + workshopData.json 80-article search & verify parity verified")
 
 
 def run_verification(args: argparse.Namespace) -> int:

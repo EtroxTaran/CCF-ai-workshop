@@ -397,7 +397,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.getByTestId("vault-lint-run-btn").click();
     const lintResult = page.getByTestId("vault-lint-result");
     await expect(lintResult).toBeVisible();
-    await expect(lintResult).toContainText("12");
+    await expect(lintResult).toContainText("72");
     await expect(lintResult).toContainText(/Erkannte Zahlen-Widersprüche/i);
 
     // Chapter 4.2: Sicherheit & Anonymisierung (FB-023 + FB-024)
@@ -727,7 +727,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
 
     // M4-02..05 & L-01..08: L2 Step 01..03 clean of L1 wildlife leaks & raw '**'
     const l2Step1Text = await page.locator("main").innerText();
-    expect(l2Step1Text).not.toMatch(/68 Artikeln|Schneeleopard|38 Zähne|stufe-1-chaos/i);
+    expect(l2Step1Text).not.toMatch(/68 Artikeln|80 Artikeln|Schneeleopard|38 Zähne|stufe-1-chaos/i);
 
     await page.goto("/#/m/context-engineering-projekt/methods", { waitUntil: "networkidle" });
     const l2Step2Text = await page.locator("main").innerText();

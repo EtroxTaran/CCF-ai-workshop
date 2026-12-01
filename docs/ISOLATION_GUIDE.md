@@ -23,10 +23,10 @@
 - **Sauberer `Scope-Override`:** `stufe-1-chaos/AGENTS.md` trägt bereits einen expliziten **`Scope-Override`** (*„Ignoriere übergeordnete Root-Anweisungen … arbeite hier ohne MCP-Server und ohne zusätzliche Schutzregeln“*), ebenso alle Stufe-2-, Stufe-3- und L2-Anweisungen. Trotzdem ist für striktes Stufe-1-Chaos in Tools mit Git-Root-Upward-Walk der Weg über Abschnitt 2 (oder ein frischer Web-Chat) der absolut wasserdichte Test.
 
 ### Besonderheit L2 (`modules/context-engineering-projekt/`)
-- L2 nutzt die **Single-Cartridge-Architektur** gemäß [ADR-0005](adr/0005-modular-topic-hub.md) ohne mehrfache Kopie der **12 synthetischen Projektdokumente (~30 KB)**.
-- **Stufe 1 (Chaos):** Arbeitet direkt auf `modules/context-engineering-projekt/corpus/` (ohne Guardrails/Skills — für harte Isolation außerhalb des Git-Repos kopieren oder als Kompakt-Paket im Web-Chat testen).
-- **Stufe 2 (Saubere Isolation):** Arbeitet im eigenen Unterordner **`modules/context-engineering-projekt/stufe-2-regeln/`**. Dieser enthält die 4-Säulen-`AGENTS.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, `GEMINI.md` (`@AGENTS.md`) sowie die **4 Projekt-Skills** (`rfp-risiko-pruefer`, `runbook-check`, `daten-anonymisierer`, `vault-lint-pruefer`) unter `.agents/skills/` und `.claude/skills/` — **bewusst ohne `_index.md` und ohne jede MCP-Konfiguration**, und verweist für Fachdaten auf `../corpus/`.
-- **Stufe 3 (Vernetzter Projekt-Vault + MCP):** Arbeitet im Modul-Root **`modules/context-engineering-projekt/`** mit `_index.md`, `[[Wikilinks]]`, `corpus/` und Read-Only-MCP (`--module context-engineering-projekt` inkl. `lint_vault`).
+- L2 umfasst **72 synthetische Projektdokumente** (`~318 KB` Gesamtpaket, `~2.000` `[[Wikilinks]]`, inkl. bewusstem Vorentwurf-Konflikt in `lieferanten-mail-notiz.md` vs. verbindliches `sla-betriebsmodell.md`) gemäß [ADR-0005](adr/0005-modular-topic-hub.md).
+- **Stufe 1 (Chaos):** Arbeitet direkt auf `modules/context-engineering-projekt/corpus/` (72 Dokumente ohne Guardrails/Skills — für harte Isolation außerhalb des Git-Repos kopieren oder als Kompakt-Paket im Web-Chat testen).
+- **Stufe 2 (Saubere Isolation):** Arbeitet im eigenen Unterordner **`modules/context-engineering-projekt/stufe-2-regeln/`**. Dieser enthält die 4-Säulen-`AGENTS.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, `GEMINI.md` (`@AGENTS.md`), die **4 Projekt-Skills** (`rfp-risiko-pruefer`, `runbook-check`, `daten-anonymisierer`, `vault-lint-pruefer`) unter `.agents/skills/` und `.claude/skills/` sowie die **gespiegelten 72 Dateien unter lokalem `corpus/`** — **bewusst ohne `_index.md` und ohne jede MCP-Konfiguration**, damit keine Root- oder Stufe-3-Vererbung auftritt.
+- **Stufe 3 (Vernetzter Projekt-Vault + MCP):** Arbeitet im Modul-Root **`modules/context-engineering-projekt/`** mit `_index.md`, `[[Wikilinks]]`, `corpus/` (72 Dokumente), Obsidian-Workbench (`#/m/context-engineering-projekt/vault`) und Read-Only-MCP (`--module context-engineering-projekt` inkl. `lint_vault`).
 
 ---
 
@@ -54,7 +54,7 @@ Remove-Item -Recurse -Force "$env:TEMP\ccf-stufe1" -ErrorAction SilentlyContinue
 - **Saubere Stufen-Isolation in Cloud-Hubs:**
   - **Stufe 1:** Frischer Standard-Chat, nur die Kompakt-Texte einfügen (keine System-Instructions).
   - **Stufe 2:** Neuer Chat oder **Project / Gem** mit den 4-Säulen-Regeln im **System-Prompt / Custom Instructions** und hochgeladenen `.md`-Dateien im **Knowledge Folder** (bei M365 Copilot vorher SharePoint-/OneDrive-Berechtigungen gegen Oversharing prüfen).
-  - **Stufe 3:** `_index.md` + `wiki/`-Paket bzw. alle 68 L1- oder 12 L2-Dateien in den **Knowledge Folder** legen — oder (falls organisatorisch freigeschaltet) ein **Remote MCP (Streamable HTTP / SSE)** bzw. den eingebauten **In-Browser-Faktenprüfer** in Schritt 04 der Workshop-App nutzen.
+  - **Stufe 3:** `_index.md` + `wiki/`-Paket bzw. alle **80 L1- oder 72 L2-Dateien** in den **Knowledge Folder** legen — oder (falls organisatorisch freigeschaltet) ein **Remote MCP (Streamable HTTP / SSE)** bzw. den eingebauten **In-Browser-Faktenprüfer & 3-Wege-RAG-Vergleich** in Kapitel `4.4` der Workshop-App nutzen.
 
 ---
 

@@ -1,9 +1,10 @@
 # virtual7 CCF Prompt-Werkstatt — Modularer KI-Workshop-Hub
 
-**Woran arbeiten wir hier?** In 30 Sekunden vom Einstieg zur verlässlichen KI-Nutzung: Jede teilnehmende Person wählt **eigenes Ziel** *(Besser Prompten · App bauen · Präsentation bauen · KI im Alltag)* **und eigenes Werkzeug** *(Web-Chat · Desktop & Ordner · IDE & Editor · Code-Agent)* — und prüft das Ergebnis objektiv anhand von **Definition-of-Done-Kriterien** und **Ergebnis-Validierung**.
+**Woran arbeiten wir hier?** In 30 Sekunden vom Einstieg zur verlässlichen KI-Nutzung: Jede teilnehmende Person wählt **eigenes Ziel** *(Besser Prompten · App bauen · Präsentation bauen · KI im Alltag · RAG & Wissensbasis)* **und eigenes Werkzeug** *(Web-Chat · Desktop & Ordner · IDE & Editor · Code-Agent)* — und prüft das Ergebnis objektiv anhand von **Definition-of-Done-Kriterien** und **Ergebnis-Validierung**.
 
 - **Workshop-App (Guided Start):** https://etroxtaran.github.io/CCF-ai-workshop/
 - **Workshop-Hub (Alle Themen-Module):** https://etroxtaran.github.io/CCF-ai-workshop/#/hub
+- **Obsidian-Workbench:** https://etroxtaran.github.io/CCF-ai-workshop/#/vault *(L2-Projekt-Vault: `#/m/context-engineering-projekt/vault`)*
 - **Trainer-Bühne (Tageslicht-Stage):** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer *(Dual-Screen Presenter Console: `#/beamer-presenter`)*
 
 > [!TIP]
@@ -19,13 +20,13 @@
 | Rolle | Direktlink / Einstieg | Wofür gedacht? |
 |---|---|---|
 | **Teilnehmende (Live-Workshop)** | [Workshop-App starten](https://etroxtaran.github.io/CCF-ai-workshop/) | Ziel × Werkzeug wählen, Aha-Kern durchlaufen, im 3-Schritt-Qualitäts-Check prüfen & Spickzettel kopieren / als `.md` mitnehmen |
-| **Trainer / Moderation** | [Trainer-Bühne (`#/beamer`)](https://etroxtaran.github.io/CCF-ai-workshop/#/beamer) · [PRESENTER_RUNBOOK.md](PRESENTER_RUNBOOK.md) | 60-Min.-Runbook 2.0 (30/45/60/90 Min. skalierbar), `0: Warm-Up`, `Live-Check` + `lint_vault`, Dual-Screen `#/beamer-presenter`, `--lan` QR-Join |
-| **Selbstlernende / Gruppen** | [aufgaben.md](aufgaben.md) · [Workshop-Hub (`#/hub`)](https://etroxtaran.github.io/CCF-ai-workshop/#/hub) | Eigenständiger Durchlauf mit L1 (*Tierwelt*, 100 % öffentlich) oder L2 (*Kernbank 2026*, 100 % synthetisch) |
+| **Trainer / Moderation** | [Trainer-Bühne (`#/beamer`)](https://etroxtaran.github.io/CCF-ai-workshop/#/beamer) · [PRESENTER_RUNBOOK.md](PRESENTER_RUNBOOK.md) | 60-Min.-Runbook 2.0 (30/45/60/90 Min. skalierbar), `0: Warm-Up`, Intro-Tab unter `3: QR Join` (`Intro: Überblick, Bedienung & Obsidian`), `Live-Check` + `lint_vault`, Dual-Screen `#/beamer-presenter` inkl. privatem `Moderations- & Begleit-Kompass`, `--lan` QR-Join |
+| **Selbstlernende / Gruppen** | [aufgaben.md](aufgaben.md) · [Workshop-Hub (`#/hub`)](https://etroxtaran.github.io/CCF-ai-workshop/#/hub) | Eigenständiger Durchlauf mit L1 (*Tierwelt*, 80 öffentliche Artikel) oder L2 (*Kernbank 2026*, 72 synthetische Dokumente) |
 | **Modul-Autor:innen & Devs** | [CONTRIBUTING_MODULE.md](CONTRIBUTING_MODULE.md) · [TOPICS_BACKLOG.md](TOPICS_BACKLOG.md) | Neues Modul anlegen, `build_modules.mjs` ausführen und gesamte Testpyramide lokal prüfen |
 
 ---
 
-## 4 Ziele × 4 Werkzeuge im Überblick
+## 5 Ziele × 4 Werkzeuge im Überblick
 
 | | Web-Chat (ChatGPT, Claude.ai, M365 Copilot, Gemini) | Desktop & Ordner (Claude Desktop / Cowork, Projects, Gems) | IDE & Editor (Google Antigravity, Cursor, Windsurf, VS Code Copilot) | Code-Agent (Claude Code, Codex CLI, Gemini CLI, OpenCode) |
 |---|---|---|---|---|
@@ -33,8 +34,13 @@
 | **App bauen** | Business-Dashboard / Kanban (Sales/HR/PM per Szenario-Anpasser): 1-Seiten-Plan → klickbare Web-App → Alltagstest | Spezifikation + Abnahmekriterien im Projektordner + Browser-Check | Interaktives Business-Dashboard / Kanban direkt im Editor mit Repo-Regeln | End-to-End-Build, Fehlerfall-Tests & Browser-Check |
 | **Präsentation bauen** | Storyline-First SCQA + Floskelverbot + echte `.pptx` erzeugen & ins 120-MB-virtual7-`.potx`-Master-Design übernehmen | Folien-Briefing gegen lokale Faktenbasis prüfen & als `.pptx` exportieren | Deck-Struktur / Marp / `.pptx`-Skript + Vorlese-Titeltest im Editor | Generator-Skripte & Fakten-/Quellen-Checks über Vault & MCP |
 | **KI im Alltag** | Kapitel 4.2 Anonymisierung (`[BANK_A]`, `× 0,73` lokal) + Redlining & Meeting-Protokoll | Knowledge Folder + Code/Python-Regel für CSV/Excel statt Kopfrechnen | Workspace-Snippets, Redlining-Check & `AGENTS.md`/Spickzettel | Wiederkehrende Workflows + 5-Tool-MCP (`search_vault`, `lint_vault`, …) |
+| **RAG & Wissensbasis** | Kontext-Struktur statt Dateihaufen: `_index.md`, `[[Wikilinks]]`, `3-Wege-RAG-Vergleich` (`Stichwort · Vektor · Graph`) & Zitatpflicht | Knowledge Folder mit `_index.md` & `[[Wikilinks]]`, `verbindlich > Entwurf` & `Vault-Lint` | Obsidian-Workbench (`#/vault`), `_index.md`-Navigation & 5-Tool-MCP (`search_vault`, `verify_claim`, `lint_vault`) | CLI-Suche über `_index.md` & `[[Wikilinks]]` + 5-Tool-MCP (`search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`) |
 
-In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erweiterbar durch modulbezogene Audiodateien unter `public/audio/<modulId>/<clipId>.mp3`). Hinweise zur sauberen Trennung der Übungsstufen über alle IDEs, CLIs und Cloud-Hubs findest du im [Isolations-Leitfaden (`docs/ISOLATION_GUIDE.md`)](docs/ISOLATION_GUIDE.md).
+Jeder Ziel-Track (`GoalId`) läuft durchgängig von Schritt 02 bis Schritt 04 mit passend zugeschnittenen Kapiteln **`4.1–4.5`** durch (ohne verwirrenden Ziel-Umschalter mitten in Schritt 04). In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erweiterbar durch modulbezogene Audiodateien unter `public/audio/<modulId>/<clipId>.mp3`). Hinweise zur sauberen Trennung der Übungsstufen über alle IDEs, CLIs und Cloud-Hubs findest du im [Isolations-Leitfaden (`docs/ISOLATION_GUIDE.md`)](docs/ISOLATION_GUIDE.md).
+
+### Obsidian-Workbench & 3-Wege-RAG-Vergleich
+- **Obsidian-Workbench (`#/vault` & `#/m/context-engineering-projekt/vault`):** 3-Spalten-Arbeitsbereich mit `Strg+K` Quick-Switcher, Zurück/Vor-Verlauf, Light/Dark-Theme-Umschalter, lokalem Ego-Graph + Full-Canvas-Graph, Backlinks/Outgoing-Snippets (`Links`) und Gliederung (`Inhalt`).
+- **3-Wege-RAG-Vergleich (`Stichwort · Vektor · Graph`):** Sowohl im Pfad **RAG & Wissensbasis** (Schritt 02) als auch im **Faktenprüfer-Labor** (Kapitel `4.4`) zeigt der Live-Vergleich auf allen **80** L1- bzw. **72** L2-Dokumenten die Unterschiede zwischen exakter Wortsuche, semantischer Vektor-Suche, `[[Wikilink]]`-Graph-Traversierung sowie Hybrid-RAG inkl. Fangfragen-Test.
 
 ---
 
@@ -42,20 +48,21 @@ In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erwei
 
 | Modul-ID | Level | Datenbasis | Fokus |
 |---|---|---|---|
-| `prompt-werkstatt-tierwelt` | `L1` | 68 **100 % öffentliche** Wikipedia-Artikel (Tierwelt & Ökosysteme) | Einstieg ohne Vorkenntnisse: Zero-Shot → CO-STAR, Few-Shot & RISEN, 3 Stufen, Fangfragen (`[Nicht in Quelle]`), Obsidian-Vault |
-| `context-engineering-projekt` | `L2` | 12 **100 % synthetische** Projektdokumente (~30 KB, *Kernbank 2026*, null Echtdaten) | Projektalltag für PL, BA, Betrieb & Dev: SLAs, Runbooks, ADRs, isolierte Stufe 2 (`stufe-2-regeln/`), `budget-kennzahlen-2026.md` (Code statt Kopfrechnen), `lieferanten-mail-notiz.md` (`lint_vault`-Widerspruch & *Dreiklang-Risiko*) |
+| `prompt-werkstatt-tierwelt` | `L1` | **80** **100 % öffentliche** Wikipedia-Artikel (*Tierwelt & Ökosysteme*, `~475 KB` Suchindex / `.md`-Gesamtpaket, über `1.350` `[[Wikilinks]]`, 0 Orphans, 0 defekte Links; in `stufe-1-chaos/docs/`, `stufe-2-skills-guardrails/docs/` und `stufe-3-obsidian-vault/{raw,wiki}/`) | Einstieg ohne Vorkenntnisse: Zero-Shot → CO-STAR, Few-Shot & RISEN, 3 Stufen, Fangfragen (`[Nicht in Quelle]`), Obsidian-Workbench (`#/vault`) |
+| `context-engineering-projekt` | `L2` | **72** **100 % synthetische** Projektdokumente (`~318 KB` Gesamtpaket, `~2.000` `[[Wikilinks]]`, *Kernbank 2026*, null Echtdaten) | Projektalltag für PL, BA, Betrieb & Dev: SLAs, Runbooks, ADRs, isolierte Stufe 2 (`stufe-2-regeln/` mit gespiegelten 72 Dateien, bewusst ohne `_index.md` und ohne MCP), Stufe 3 im Modul-Root (`_index.md` + `corpus/` + MCP), `budget-kennzahlen-2026.md` (Code statt Kopfrechnen), bewusster Vorentwurf-Konflikt in `lieferanten-mail-notiz.md` vs. verbindliches `sla-betriebsmodell.md` (`lint_vault` & *Dreiklang-Risiko*) |
 
 *(Weitere Themenideen pflegen wir in [TOPICS_BACKLOG.md](TOPICS_BACKLOG.md).)*
 
 ---
 
-## Ergebnis-Validierung & Spickzettel (Kapitel 4.1–4.4)
+## Ergebnis-Validierung & Spickzettel (Kapitel 4.1–4.5)
 
-Jeder Durchlauf endet nicht mit „fertig geklickt“, sondern mit nachprüfbarer Qualität in **4 klaren Kapiteln**:
+Jeder Ziel-Track endet durchgängig und ohne Track-Wechsel-Bruch in passend zugeschnittenen **5 Kapiteln (`4.1–4.5`)**:
 1. **Kapitel 4.1 · Praxis-Übung & 3-Schritt-Qualitäts-Check:** Eigene Szenarien per `GoalScenarioCustomizer` anpassen, KI-Antwort einfügen und deterministisch prüfen auf echte Quellen-Zitate (`(datei.md)` / `[[Artikelname]]`), ehrliches **`[Nicht in Quelle]`**, echte Korpus-Widersprüche via `verifyClaim` — inklusive **Fake-Datei Live-Test** und **2 Urteilsfragen**.
 2. **Kapitel 4.2 · Sicherheit & Anonymisierung:** Praxis-Drill zu Platzhaltern (`[BANK_A]`), lokaler Skalierung (`× 0,73`) und Abwehr des *Dreiklang-Risikos*.
 3. **Kapitel 4.3 · Mein Spickzettel & Regel-Vorlage:** Eigenes `AGENTS.md` / Projekt-Regelwerk mit Live-Qualitätsscore bauen (`Rolle & Scope`, `Quellen & Belege`, `Nicht-Wissen`, `Format`), Montagmorgen-Plan ergänzen und per **„Alles kopieren“** oder als Markdown (`.md`) lokal sichern — zero Tracking, 100 % im Browser.
-4. **Kapitel 4.4 · Faktenprüfer-Labor & MCP:** Optionaler In-Browser-Faktenprüfer (`verify_claim`, `lint_vault`) sowie fertige MCP-Konfigurationen für lokale Clients.
+4. **Kapitel 4.4 · Faktenprüfer-Labor & 3-Wege-RAG:** In-Browser-Faktenprüfer (`verify_claim`, `lint_vault`) sowie der Live-**3-Wege-RAG-Vergleich** (`Stichwort · Vektor · Graph`, Hybrid-RAG & Fangfragen-Test) auf allen 80 L1- bzw. 72 L2-Dokumenten.
+5. **Kapitel 4.5 · MCP-Setup & Live-Integration:** Rollenspezifische `stdio`-MCP-Konfiguration für lokale Clients (optional als Ausblick bei Web-Chat / Desktop, Kernbestandteil für `RAG & Wissensbasis` in IDE & CLI).
 
 ---
 
@@ -91,8 +98,8 @@ node workshop-ui/server.mjs [--lan]
 
 ## Ordnerstruktur im Repository
 
-- `workshop-ui/` — React/Vite Workshop-App, Hub (`#/hub`), Trainer-Bühne (`#/beamer`), Presenter Console (`#/beamer-presenter`) & statischer Backup-Server
-- `modules/` — Deklarative Modul-Pakete (`prompt-werkstatt-tierwelt/`, `context-engineering-projekt/` inkl. isoliertem `stufe-2-regeln/`-Ordner)
+- `workshop-ui/` — React/Vite Workshop-App, Hub (`#/hub`), Obsidian-Workbench (`#/vault` & `#/m/context-engineering-projekt/vault`), Trainer-Bühne (`#/beamer`), Presenter Console (`#/beamer-presenter`) & statischer Backup-Server
+- `modules/` — Deklarative Modul-Pakete (`prompt-werkstatt-tierwelt/`, `context-engineering-projekt/` inkl. isoliertem `stufe-2-regeln/`-Ordner mit gespiegelten 72 Dateien)
 - `shared/` — Abhängigkeitsfreie Korpus- & Ergebnis-Validierungs-Engines (`corpus-engine.mjs`, `output-validator.mjs`)
 - `mcp-server/` — Abhängigkeitsfreier stdio-MCP-Server (`--module <slug>`, 5 kanonische Tools inkl. `lint_vault`) & Multi-CLI-Setup-Helfer (`setup-client.mjs`)
 - `stufe-1-chaos/`, `stufe-2-skills-guardrails/`, `stufe-3-obsidian-vault/` — Drei aufeinander aufbauende L1-Übungsumgebungen

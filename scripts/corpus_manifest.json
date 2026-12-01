@@ -1516,5 +1516,346 @@
       "orang-utans",
       "gepard"
     ]
+  },
+  {
+    "slug": "biber",
+    "title": "Europäischer Biber",
+    "query_title": "Europäischer Biber",
+    "fullurl": "https://de.wikipedia.org/wiki/Europ%C3%A4ischer_Biber",
+    "category": "tierart",
+    "habitat": "Alpen",
+    "status": "Nicht gefährdet (LC)",
+    "tags": [
+      "tierart",
+      "nagetier",
+      "suesswasser",
+      "schluesselart"
+    ],
+    "summary": "Der Europäische Biber (Castor fiber) ist das größte Nagetier Europas und gestaltet als Ökosystemingenieur und Schlüsselart durch Dämme und Burgen ganze Fluss- und Auenlandschaften.",
+    "char_count": 3120,
+    "related": [
+      "alpen",
+      "alpenmurmeltier",
+      "eurasischer-luchs",
+      "schluesselart",
+      "oekosystemleistung",
+      "biodiversitaet",
+      "oekosystem",
+      "mangroven"
+    ]
+  },
+  {
+    "slug": "buckelwal",
+    "title": "Buckelwal",
+    "query_title": "Buckelwal",
+    "fullurl": "https://de.wikipedia.org/wiki/Buckelwal",
+    "category": "tierart",
+    "habitat": "Tiefsee",
+    "status": "Nicht gefährdet (LC)",
+    "tags": [
+      "tierart",
+      "wal",
+      "ozean",
+      "migration"
+    ],
+    "summary": "Der Buckelwal (Megaptera novaeangliae) ist ein weltweit verbreiteter Bartenwal, der für seine langen Brustflossen, komplexen Gesänge, Blasenvorhang-Jagd und tausende Kilometer weiten Wanderungen bekannt ist.",
+    "char_count": 3351,
+    "related": [
+      "tiefsee",
+      "arktis",
+      "orca",
+      "tierwanderung",
+      "nahrungsnetz",
+      "oekosystemleistung",
+      "weisswal",
+      "narwal"
+    ]
+  },
+  {
+    "slug": "koenigspinguin",
+    "title": "Königspinguin",
+    "query_title": "Königspinguin",
+    "fullurl": "https://de.wikipedia.org/wiki/K%C3%B6nigspinguin",
+    "category": "tierart",
+    "habitat": "Tiefsee",
+    "status": "Nicht gefährdet (LC)",
+    "tags": [
+      "tierart",
+      "vogel",
+      "pinguin",
+      "subantarktis",
+      "tiefsee"
+    ],
+    "summary": "Der Königspinguin (Aptenodytes patagonicus) ist der zweitgrößte Pinguin der Erde und jagt als ausdauernder Tieftaucher im Südpolarmeer vor allem Laternenfische bis in über 300 Meter Tiefe.",
+    "char_count": 2881,
+    "related": [
+      "tiefsee",
+      "orca",
+      "tierwanderung",
+      "nahrungsnetz",
+      "oekologische-nische",
+      "klimawandel",
+      "tarnung-biologie",
+      "vogelzug"
+    ]
+  },
+  {
+    "slug": "komodowaran",
+    "title": "Komodowaran",
+    "query_title": "Komodowaran",
+    "fullurl": "https://de.wikipedia.org/wiki/Komodowaran",
+    "category": "tierart",
+    "habitat": "Mangrovenwald",
+    "status": "Stark gefährdet (EN)",
+    "tags": [
+      "tierart",
+      "reptil",
+      "waran",
+      "indonesien",
+      "insel"
+    ],
+    "summary": "Der Komodowaran (Varanus komodoensis) ist die größte lebende Echse der Erde und bewohnt als Spitzenprädator Savannen, Monsunwälder und Mangrovenküsten auf wenigen indonesischen Inseln.",
+    "char_count": 2914,
+    "related": [
+      "mangroven",
+      "savanne",
+      "oekologische-nische",
+      "schluesselart",
+      "nahrungsnetz",
+      "raeuber-beute-beziehung",
+      "artensterben",
+      "rote-liste-gefaehrdeter-arten"
+    ]
+  },
+  {
+    "slug": "mangroven",
+    "title": "Mangrovenwald",
+    "query_title": "Mangrovenwald",
+    "fullurl": "https://de.wikipedia.org/wiki/Mangrovenwald",
+    "category": "lebensraum",
+    "habitat": "Mangrovenwald",
+    "status": "Konzept / Lebensraum",
+    "tags": [
+      "lebensraum",
+      "kueste",
+      "tropen",
+      "oekosystem"
+    ],
+    "summary": "Mangrovenwälder sind salztolerante Gezeitenwälder an tropischen und subtropischen Küsten, Flussmündungen und Lagunen, die als Kinderstube für Meeresorganismen und natürlicher Küstenschutz dienen.",
+    "char_count": 3526,
+    "related": [
+      "komodowaran",
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "seepferdchen",
+      "korallenriff",
+      "tropischer-regenwald",
+      "oekosystemleistung",
+      "biodiversitaet",
+      "klimawandel",
+      "nahrungsnetz"
+    ]
+  },
+  {
+    "slug": "nahrungsnetz",
+    "title": "Nahrungsnetz & Trophieebenen",
+    "query_title": "Nahrungsnetz & Trophieebenen",
+    "fullurl": "https://de.wikipedia.org/wiki/Nahrungsnetz_%26_Trophieebenen",
+    "category": "konzept",
+    "habitat": "Übergreifend",
+    "status": "Konzept / Lebensraum",
+    "tags": [
+      "konzept",
+      "trophie",
+      "oekologie",
+      "energiefluss"
+    ],
+    "summary": "Ein Nahrungsnetz beschreibt die komplex verzweigten Fressbeziehungen zwischen Produzenten, Konsumenten verschiedener Trophieebenen und Destruenten innerhalb eines Ökosystems.",
+    "char_count": 3504,
+    "related": [
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "schluesselart",
+      "oekosystem",
+      "oekologische-nische",
+      "orca",
+      "buckelwal",
+      "tiefsee",
+      "mangroven",
+      "biodiversitaet"
+    ]
+  },
+  {
+    "slug": "oekologische-nische",
+    "title": "Ökologische Nische",
+    "query_title": "Ökologische Nische",
+    "fullurl": "https://de.wikipedia.org/wiki/%C3%96kologische_Nische",
+    "category": "konzept",
+    "habitat": "Übergreifend",
+    "status": "Konzept / Lebensraum",
+    "tags": [
+      "konzept",
+      "oekologie",
+      "anpassung",
+      "koexistenz"
+    ],
+    "summary": "Die ökologische Nische beschreibt die Gesamtheit aller biotischen und abiotischen Umweltfaktoren und Ansprüche, die eine Art zum Überleben und zur Fortpflanzung benötigt, sowie ihre Rolle im Ökosystem.",
+    "char_count": 2992,
+    "related": [
+      "oekosystem",
+      "biodiversitaet",
+      "schluesselart",
+      "nahrungsnetz",
+      "symbiose",
+      "tarnung-biologie",
+      "invasive-art",
+      "tiefsee",
+      "komodowaran",
+      "wanderfalke"
+    ]
+  },
+  {
+    "slug": "oekosystemleistung",
+    "title": "Ökosystemleistung",
+    "query_title": "Ökosystemleistung",
+    "fullurl": "https://de.wikipedia.org/wiki/%C3%96kosystemleistung",
+    "category": "konzept",
+    "habitat": "Übergreifend",
+    "status": "Konzept / Lebensraum",
+    "tags": [
+      "konzept",
+      "oekosystem",
+      "nachhaltigkeit",
+      "klima"
+    ],
+    "summary": "Ökosystemleistungen bezeichnen die direkten und indirekten Beiträge intakter Ökosysteme und Arten zum menschlichen Wohlergehen, etwa Küstenschutz, Kohlenstoffspeicherung, Bestäubung und Wasserregulierung.",
+    "char_count": 3250,
+    "related": [
+      "oekosystem",
+      "biodiversitaet",
+      "schluesselart",
+      "mangroven",
+      "korallenriff",
+      "korallenbleiche",
+      "biber",
+      "buckelwal",
+      "tierwanderung",
+      "artensterben"
+    ]
+  },
+  {
+    "slug": "orca",
+    "title": "Schwertwal (Orca)",
+    "query_title": "Schwertwal (Orca)",
+    "fullurl": "https://de.wikipedia.org/wiki/Schwertwal_(Orca)",
+    "category": "tierart",
+    "habitat": "Tiefsee",
+    "status": "Unzureichende Datengrundlage (DD)",
+    "tags": [
+      "tierart",
+      "wal",
+      "raubtier",
+      "ozean",
+      "schluesselart"
+    ],
+    "summary": "Der Schwertwal oder Orca (Orcinus orca) ist die größte Art der Delfine und ein weltweit in allen Ozeanen verbreiteter Spitzenprädator mit hochspezialisierten sozialen Ökotypen.",
+    "char_count": 3241,
+    "related": [
+      "tiefsee",
+      "arktis",
+      "buckelwal",
+      "ringelrobbe",
+      "narwal",
+      "weisswal",
+      "koenigspinguin",
+      "schluesselart",
+      "nahrungsnetz",
+      "raeuber-beute-beziehung"
+    ]
+  },
+  {
+    "slug": "tiefsee",
+    "title": "Tiefsee",
+    "query_title": "Tiefsee",
+    "fullurl": "https://de.wikipedia.org/wiki/Tiefsee",
+    "category": "lebensraum",
+    "habitat": "Tiefsee",
+    "status": "Konzept / Lebensraum",
+    "tags": [
+      "lebensraum",
+      "ozean",
+      "tiefsee",
+      "hochdruck"
+    ],
+    "summary": "Die Tiefsee umfasst die lichtlosen, unter hohem Druck stehenden Wasserschichten und Meeresböden der Ozeane unterhalb von etwa 200 Metern Tiefe bis in die Tiefseegräben über 10.000 Metern.",
+    "char_count": 3727,
+    "related": [
+      "buckelwal",
+      "orca",
+      "koenigspinguin",
+      "riesenmanta",
+      "narwal",
+      "kraken",
+      "nahrungsnetz",
+      "oekologische-nische",
+      "oekosystem",
+      "klimawandel"
+    ]
+  },
+  {
+    "slug": "tierwanderung",
+    "title": "Tierwanderung & Migration",
+    "query_title": "Tierwanderung & Migration",
+    "fullurl": "https://de.wikipedia.org/wiki/Tierwanderung_%26_Migration",
+    "category": "konzept",
+    "habitat": "Übergreifend",
+    "status": "Konzept / Lebensraum",
+    "tags": [
+      "konzept",
+      "migration",
+      "verhalten",
+      "oekologie"
+    ],
+    "summary": "Tierwanderung (Migration) bezeichnet gerichtete, meist periodische Ortswechsel von Tieren über größere Entfernungen zwischen Fortpflanzungs-, Nahrungs- und Überwinterungsgebieten.",
+    "char_count": 3084,
+    "related": [
+      "vogelzug",
+      "buckelwal",
+      "koenigspinguin",
+      "wanderfalke",
+      "ren",
+      "streifengnu",
+      "gruene-meeresschildkroete",
+      "tiefsee",
+      "klimawandel",
+      "oekosystemleistung"
+    ]
+  },
+  {
+    "slug": "wanderfalke",
+    "title": "Wanderfalke",
+    "query_title": "Wanderfalke",
+    "fullurl": "https://de.wikipedia.org/wiki/Wanderfalke",
+    "category": "tierart",
+    "habitat": "Alpen",
+    "status": "Nicht gefährdet (LC)",
+    "tags": [
+      "tierart",
+      "greifvogel",
+      "alpen",
+      "geschwindigkeit"
+    ],
+    "summary": "Der Wanderfalke (Falco peregrinus) ist ein nahezu weltweit verbreiteter Greifvogel und erreicht im gezielten Sturzflug über 300 km/h – die höchste bekannte Fortbewegungsgeschwindigkeit eines Tieres.",
+    "char_count": 3112,
+    "related": [
+      "alpen",
+      "steinadler",
+      "alpenschneehuhn",
+      "vogelzug",
+      "tierwanderung",
+      "raeuber-beute-beziehung",
+      "oekologische-nische",
+      "biodiversitaet"
+    ]
   }
 ]

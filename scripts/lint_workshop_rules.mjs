@@ -897,6 +897,74 @@ for (const file of fb005Files) {
   }
 }
 
+// Rule 25: FB-039/stage-and-doc-80-72-alignment
+// Ensures 80-article parity across Stage 1-3 + corpus_manifest.json and blocks stale 68/48/12/4-Ziele counts in core docs.
+{
+  const manifestPath = path.join(ROOT, "scripts", "corpus_manifest.json");
+  if (fs.existsSync(manifestPath)) {
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    const manifestSlugs = manifest.map((entry) => entry.slug).sort();
+    if (manifestSlugs.length !== 80) {
+      violations.push({
+        rule: "FB-039/stage-and-doc-80-72-alignment",
+        file: "scripts/corpus_manifest.json",
+        line: 1,
+        message: `Expected 80 entries in corpus_manifest.json, found ${manifestSlugs.length}.`,
+      });
+    }
+    const stageDirs = [
+      { rel: "stufe-1-chaos/docs", recursive: false },
+      { rel: "stufe-2-skills-guardrails/docs", recursive: false },
+      { rel: "stufe-3-obsidian-vault/raw", recursive: false },
+      { rel: "stufe-3-obsidian-vault/wiki", recursive: true },
+    ];
+    const collectSlugs = (dirAbs, recursive) => {
+      const slugs = [];
+      for (const entry of fs.readdirSync(dirAbs, { withFileTypes: true })) {
+        const full = path.join(dirAbs, entry.name);
+        if (entry.isDirectory() && recursive) slugs.push(...collectSlugs(full, true));
+        else if (entry.isFile() && entry.name.endsWith(".md")) slugs.push(path.basename(entry.name, ".md"));
+      }
+      return slugs.sort();
+    };
+    for (const { rel, recursive } of stageDirs) {
+      const abs = path.join(ROOT, rel);
+      if (fs.existsSync(abs)) {
+        const slugs = collectSlugs(abs, recursive);
+        if (slugs.length !== 80 || JSON.stringify(slugs) !== JSON.stringify(manifestSlugs)) {
+          violations.push({
+            rule: "FB-039/stage-and-doc-80-72-alignment",
+            file: rel,
+            line: 1,
+            message: `${rel} must contain the exact 80 L1 articles from corpus_manifest.json (got ${slugs.length}).`,
+          });
+        }
+      }
+    }
+  }
+
+  for (const relDoc of [
+    "README.md",
+    "AGENTS.md",
+    "LOESUNGEN_TRAINER.md",
+    "aufgaben.md",
+    "docs/ISOLATION_GUIDE.md",
+  ]) {
+    const docAbs = path.join(ROOT, relDoc);
+    if (fs.existsSync(docAbs)) {
+      const docText = fs.readFileSync(docAbs, "utf8");
+      if (/\b(?:12|48)\s+(?:synthetische|fiktive|Projekt-?Dokumente)\b|\b68\s+(?:öffentliche|flache[ns]?|Tierwelt-Artikel|Artikel|Dateien)\b|\b4\s+Ziele\b/i.test(docText)) {
+        violations.push({
+          rule: "FB-039/stage-and-doc-80-72-alignment",
+          file: relDoc,
+          line: 1,
+          message: `${relDoc} still contains stale L1/L2 count or '4 Ziele' wording instead of 80 L1 / 72 L2 / 5 Ziele.`,
+        });
+      }
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
   for (const v of violations) {
@@ -907,5 +975,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-038 rules).`
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-039 rules).`
 );

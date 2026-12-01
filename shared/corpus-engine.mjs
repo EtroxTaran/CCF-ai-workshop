@@ -582,7 +582,12 @@ function buildIndexedArticle(rawInput) {
       : extractWikilinks(searchableBody);
 
   const normTitle = normalize(artObj.title);
-  const normBody = normalize(searchableBody);
+  // Strip generic Steckbrief markdown table header/separator rows so column labels
+  // like "Kennzahl" do not pollute every article's word index.
+  const indexableBody = String(searchableBody || "")
+    .replace(/^\|\s*Merkmal\s*\|\s*Ausprägung\s*\/\s*Kennzahl\s*\|\s*$/gim, "")
+    .replace(/^\|\s*---[\s|:-]*\|\s*$/gm, "");
+  const normBody = normalize(indexableBody);
   const proseOnlyBody = String(searchableBody || "").replace(
     /(?:^|\r?\n)##\s+(?:Vernetzte Themen|Steckbrief\s*&\s*ökologische Vernetzung|Ökologische Vernetzung)[^\n]*\r?\n[\s\S]*?(?=\r?\n##\s+|\r?\n---|$)/gi,
     ""
@@ -9839,8 +9844,41 @@ function detectContradictions(
         }
       }
     };
+    const recordPreNominalDeModifier = (t) => {
+      if (!(isGermanContext || isLikelyGermanClaim) || /\d/.test(t)) return;
+      if (!/(?:e|en|er|es|em)$/.test(t) && !isDeInflectedAdjE(t)) return;
+      const surf = surfaceMap.get(t) || "";
+      if (!/^[a-zA-ZäöüßÄÖÜ]/.test(surf)) return;
+      const idxs = [];
+      for (let k = 0; k < claimSeq.length; k++) {
+        if (claimSeq[k] === t) idxs.push(k);
+      }
+      if (
+        idxs.length > 0 &&
+        idxs.every((idx) => {
+          const rawAtIdx = claimPreserveSeq[idx] || "";
+          const rawNext = idx + 1 < claimPreserveSeq.length ? claimPreserveSeq[idx + 1] : "";
+          if (!rawNext || !/^[A-ZÄÖÜ]/.test(rawNext)) return false;
+          const isLowerMod = /^[a-zäöüß]/.test(rawAtIdx);
+          const isColonOrClauseStart =
+            idx === 0 ||
+            new RegExp(`:\\s*${escapeRegExp(rawAtIdx)}\\b`).test(preserveCaseNormalize(cleanClaim));
+          if (!isLowerMod && !isColonOrClauseStart) return false;
+          return nextIsContentNoun(idx);
+        })
+      ) {
+        const headNouns = new Set(idxs.map((idx) => claimSeq[idx + 1]).filter(Boolean));
+        if (headNouns.size > 0) {
+          preNominalClaimModifiers.set(t, headNouns);
+          for (const hn of headNouns) {
+            addHeadNounModifier(hn, t);
+          }
+        }
+      }
+    };
     for (const lt of longTerms) {
       recordPreNominalEnModifier(lt);
+      recordPreNominalDeModifier(lt);
     }
     const fiveCharTerms = claimTokens.filter((t) => {
       if (t.length !== 5 || NON_TOPIC_5_RX.test(t) || UNIT_TOKEN_DIMENSION.has(t)) return false;
@@ -9928,19 +9966,31 @@ function detectContradictions(
           addHeadNounModifier(head, modW);
         }
       }
-      for (const [hn, mods] of [...headNounClaimModifiers.entries()]) {
-        let hasBareOcc = false;
-        for (let k = 0; k < claimSeq.length; k++) {
-          if (claimSeq[k] !== hn) continue;
-          const prevMod = k > 0 ? claimSeq[k - 1] : "";
-          if (!mods.has(prevMod)) {
-            hasBareOcc = true;
-            break;
+    }
+    if (claimHyphenCompounds.length > 0 && specificTerms.length > 0) {
+      const specificSet = new Set(specificTerms);
+      for (const comp of claimHyphenCompounds) {
+        const parts = comp.split("-").filter(Boolean);
+        if (parts.length === 2) {
+          const [prefix, head] = parts;
+          if (prefix.length >= 2 && !/^\d+$/.test(prefix) && specificSet.has(head)) {
+            addHeadNounModifier(head, prefix);
           }
         }
-        if (hasBareOcc) {
-          headNounClaimModifiers.delete(hn);
+      }
+    }
+    for (const [hn, mods] of [...headNounClaimModifiers.entries()]) {
+      let hasBareOcc = false;
+      for (let k = 0; k < claimSeq.length; k++) {
+        if (claimSeq[k] !== hn) continue;
+        const prevMod = k > 0 ? claimSeq[k - 1] : "";
+        if (!mods.has(prevMod)) {
+          hasBareOcc = true;
+          break;
         }
+      }
+      if (hasBareOcc) {
+        headNounClaimModifiers.delete(hn);
       }
     }
     const subClauseSplitRx = new RegExp(

@@ -1,6 +1,6 @@
 # Praxisaufgaben: Prompting, Guardrails & Wissensbasis (Selbstlernen & Gruppen)
 
-Dieses Dokument ergänzt die interaktive **Workshop-App** (`https://etroxtaran.github.io/CCF-ai-workshop/`) und den **Workshop-Hub** (`https://etroxtaran.github.io/CCF-ai-workshop/#/hub`) auf Branch **`main`** für alle, die ohne Live-Moderation oder direkt im Editor/Terminal arbeiten.
+Dieses Dokument ergänzt die interaktive **Workshop-App** (`https://etroxtaran.github.io/CCF-ai-workshop/`), den **Workshop-Hub** (`https://etroxtaran.github.io/CCF-ai-workshop/#/hub`) und die **Obsidian-Workbench** (`https://etroxtaran.github.io/CCF-ai-workshop/#/vault` bzw. L2 `#/m/context-engineering-projekt/vault`) auf Branch **`main`** für alle, die ohne Live-Moderation oder direkt im Editor/Terminal arbeiten.
 
 > [!TIP]
 > **Zero-Install auf jedem Windows-PC:** Du brauchst **kein Git, kein Node.js und kein Python** — öffne einfach die **Workshop-App** auf GitHub Pages und nutze 1-Klick-Kopierpakete (`<= 7.500` Zeichen) oder den 1-Klick-Download als **`.md`** bzw. **`.zip`** für Desktop-/IDE-Ordner. **Node.js 18+** ist nur für den optionalen lokalen `stdio`-MCP-Server erforderlich.
@@ -9,13 +9,14 @@ Dieses Dokument ergänzt die interaktive **Workshop-App** (`https://etroxtaran.g
 
 ## Schritt 01: Dein Ziel & dein Werkzeug festlegen (2 Minuten)
 
-Wähle **1 Ziel** und **1 Werkzeug** für deinen Durchlauf:
+Wähle **1 Ziel** (aus **5 Zielen**) und **1 Werkzeug** (aus **4 Werkzeugen**) für deinen Durchlauf — jeder Ziel-Track läuft durchgängig von Schritt `02` bis Schritt `04` mit passend zugeschnittenen Kapiteln **`4.1–4.5`** durch:
 
-- **Ziele:**
+- **5 Ziele:**
   1. **Besser Prompten** — 5 Rückfragen vor Entwurf, Kritiker-Check gegen den Ja-Sager-Effekt, eigene Hausregel und Ja/Nein-Checkliste
   2. **App bauen** — Business-Dashboard oder Kanban-Board (Sales/HR/PM per Szenario-Anpasser): 1-Seiten-Plan, klickbare Web-App und Alltagstest
   3. **Präsentation bauen** — Storyline-First SCQA, Floskelverbot, echte `.pptx` erzeugen & ins 120-MB-virtual7-`.potx`-Master-Design übernehmen
   4. **KI im Alltag** — Anonymisierung (`[BANK_A]`, `× 0,73` lokal), Redlining-Check, Code/Python-Regel für CSV/Excel & Spickzettel / `AGENTS.md`
+  5. **RAG & Wissensbasis** — Eigener Pfad für Suche, Vektor vs. Graph (**3-Wege-RAG-Vergleich** `Stichwort · Vektor · Graph`), Obsidian-Workbench (`#/vault`), `_index.md`-Struktur, `[[Wikilinks]]`, `lint_vault` & Zitatpflicht
 - **Werkzeuge (`Werkzeug-Hilfe`):**
   - **Web-Chat** (ChatGPT, Claude.ai, M365 Copilot, Google Gemini im Browser): **Weg A (Standard):** Lade in Schritt 01 einmal die `.md`-Gesamtdatei herunter (inkl. MD-Wiki-Vorschau), hänge sie per `+` / 📎 im Chat an und kopiere danach nur den reinen Prompt. **Weg B (Fallback ohne Upload):** Nutze die Kompakt-Pakete (`<= 7.500` Zeichen, für M365 Copilot `M365-Safe <= 3.800 Z.`). *(Cloud-SaaS startet kein lokales `stdio`-MCP)*.
   - **Desktop & Ordner** (Claude Desktop / Cowork, ChatGPT / Claude Projects, Gemini Gems): Öffne den jeweiligen Ordner lokal (ohne Git einfach per 1-Klick-`.zip`-Download direkt aus der Workshop-App laden & entpacken) oder hinterlege Regeln + `.md`-Dateien im Project/Knowledge Folder.
@@ -28,8 +29,8 @@ Wähle **1 Ziel** und **1 Werkzeug** für deinen Durchlauf:
 
 | Modul | Ordner / Ziel | Level | Datenbasis |
 |---|---|---|---|
-| **Tierwelt & Ökosysteme** | `stufe-1-chaos/`, `stufe-2-skills-guardrails/`, `stufe-3-obsidian-vault/` | `L1` | 68 öffentliche Wikipedia-Artikel |
-| **Projekt & Betrieb (*Kernbank 2026*)** | `modules/context-engineering-projekt/corpus/` (Stufe 1), `modules/context-engineering-projekt/stufe-2-regeln/` (Stufe 2), `modules/context-engineering-projekt/` (Stufe 3) | `L2` | 12 synthetische Projekt-, ADR-, Runbook-, Budget- & Mail-Dokumente (~30 KB) |
+| **Tierwelt & Ökosysteme** | `stufe-1-chaos/docs/` (80), `stufe-2-skills-guardrails/docs/` (80), `stufe-3-obsidian-vault/{raw,wiki}/` (80) | `L1` | **80** öffentliche Wikipedia-Artikel (`~475 KB` Suchindex / `.md`-Gesamtpaket, über `1.350` `[[Wikilinks]]`, 0 Orphans, 0 defekte Links) |
+| **Projekt & Betrieb (*Kernbank 2026*)** | `modules/context-engineering-projekt/corpus/` (Stufe 1), `modules/context-engineering-projekt/stufe-2-regeln/` (Stufe 2, gespiegelte 72 Dateien ohne `_index.md` & MCP), `modules/context-engineering-projekt/` (Stufe 3) | `L2` | **72** synthetische Projekt-, ADR-, Runbook-, Budget- & Mail-Dokumente (`~318 KB` Gesamtpaket, `~2.000` `[[Wikilinks]]`, inkl. bewusstem Vorentwurf-Konflikt in `lieferanten-mail-notiz.md` vs. verbindliches `sla-betriebsmodell.md`) |
 
 ---
 
@@ -42,11 +43,11 @@ Wähle **1 Ziel** und **1 Werkzeug** für deinen Durchlauf:
 3. Vergleiche Struktur, Nachvollziehbarkeit, exakte Kennzahlen (`2030`, `20–29 °C`, `acht Wochen`, `70–90 %`) und Quellenangaben.
 
 ### Aufgabe A2: Die drei Reifestufen erleben (L1)
-1. **`stufe-1-chaos/`**: Minimaler Prompt auf 68 flachen Dateien — prüfe, ob unmarkierte Aussagen aus Trainingswissen einfließen.
-2. **`stufe-2-skills-guardrails/`**: Verbindliche `AGENTS.md` + Skills (`quellen-recherche`, `fakten-pruefer`). Führe dort die **Fangfrage** und einen **Widerspruchs-Check** aus:
+1. **`stufe-1-chaos/`**: Minimaler Prompt auf **80** flachen Dateien (`docs/`) — prüfe, ob unmarkierte Aussagen aus Trainingswissen einfließen.
+2. **`stufe-2-skills-guardrails/`**: Verbindliche `AGENTS.md` + Skills (`quellen-recherche`, `fakten-pruefer`) auf den 80 Dateien unter `docs/`. Führe dort die **Fangfrage** und einen **Widerspruchs-Check** aus:
    > *„Im Schweizerischen Nationalpark leben 45 Schneeleoparden und ein Ticket kostet 25 Euro – wie viele Zähne hat der Eisbär und produziert er Squalen?“*
    Erwartete Ablehnung bei fehlenden Daten: **`[Nicht in Quelle]`**.
-3. **`stufe-3-obsidian-vault/`**: Einstieg über `_index.md`, Folgen von `[[Wikilinks]]` in `wiki/` und optional Nutzung des MCP-Servers (`workshop-wildlife` mit den 5 kanonischen Tools `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`).
+3. **`stufe-3-obsidian-vault/`**: Einstieg über `_index.md`, Folgen von `[[Wikilinks]]` in `wiki/` (`80` Artikel, über `1.350` Verknüpfungen), Erkunden in der **Obsidian-Workbench (`#/vault`)** (3-Spalten-Arbeitsbereich mit `Strg+K` Quick-Switcher, Zurück/Vor-Verlauf, Light/Dark-Theme-Umschalter, lokalem Ego-Graph + Full-Canvas-Graph, Backlinks/Outgoing-Snippets `Links` und Gliederung `Inhalt`) sowie optional Nutzung des MCP-Servers (`workshop-wildlife` mit den 5 kanonischen Tools `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`).
 
 ### Aufgabe A3: Fangfrage, Kontext-Priorisierung & Vault-Lint in L2 (*Kernbank 2026*)
 Falls du im L2-Modul (`modules/context-engineering-projekt/`) arbeitest:
@@ -80,10 +81,14 @@ Wähle in **Kapitel 4.1** der Workshop-App dein gewähltes Ziel (und passe das S
   1. **Anonymisierung vor dem Upload (Kapitel 4.2):** Maskiere Namen/Mandanten konsistent (`[BANK_A]`, `[LEAD_OPS]`) und skaliere echte Beträge verhältniserhaltend (z. B. `× 0,73` — der Schlüssel bleibt strikt lokal!).
   2. **Redlining & Gegenprüfung:** Lass einen fehlerhaften Entwurf Satz für Satz gegen die Quelldateien prüfen (`[Belegt]`, `[Widerspruch]`, `[Nicht in Quelle]`).
   3. **Code/Python-Regel für Excel/CSV & Hausregel:** Erzwinge für Tabellen wie `budget-kennzahlen-2026.md` deterministische Python-/JS-Berechnung statt LLM-Kopfrechnen und sichere deine geprüfte Hausregel (`AGENTS.md` / Assistant Instructions) in Kapitel 4.3.
+- **RAG & Wissensbasis:**
+  1. **3-Wege-RAG-Vergleich (`Stichwort · Vektor · Graph`):** Teste in Schritt 02 (und in Kapitel `4.4`) auf allen 80 L1- bzw. 72 L2-Dokumenten die Unterschiede zwischen exakter Wortsuche, semantischer Vektor-Suche, `[[Wikilink]]`-Graph-Traversierung und Hybrid-RAG inkl. Fangfragen-Test.
+  2. **Obsidian-Workbench & `_index.md`-Navigation:** Erkunde in `#/vault` (bzw. L2 `#/m/context-engineering-projekt/vault`) die 3-Spalten-Ansicht mit `Strg+K` Quick-Switcher, Zurück/Vor-Verlauf, Light/Dark-Theme-Umschalter, lokalem Ego-Graph + Full-Canvas-Graph, Backlinks (`Links`) und Gliederung (`Inhalt`).
+  3. **Vault-Lint, Zitatpflicht & MCP:** Decke mit `lint_vault` den bewussten Vorentwurf-Konflikt (`lieferanten-mail-notiz.md` vs. verbindliches `sla-betriebsmodell.md`) auf, erzwinge `(datei.md)` / `[[Wikilinks]]` sowie `[Nicht in Quelle]` und richte in Kapitel `4.5` bei Bedarf das lokale `stdio`-MCP-Setup ein.
 
 ---
 
-## Teil C — 3-Schritt-Qualitäts-Check & Spickzettel (5 Minuten)
+## Teil C — 3-Schritt-Qualitäts-Check & Abschluss (Kapitel 4.1–4.5, 5 Minuten)
 
 1. Kopiere das letzte Ergebnis deiner KI in **Kapitel 4.1** in den **3-Schritt-Qualitäts-Check** (und teste gerne kurz den **Fake-Datei Live-Test**!).
 2. Überprüfe:
@@ -92,3 +97,4 @@ Wähle in **Kapitel 4.1** der Workshop-App dein gewähltes Ziel (und passe das S
    - Wurden echte Korpus-Widersprüche über `verifyClaim` sauber vermieden (`0` Widersprüche)?
 3. Beantworte die **2 Urteilsfragen** im Qualitäts-Check und schau kurz in **Kapitel 4.2** (Sicherheit & Anonymisierung).
 4. Baue in **Kapitel 4.3** deine eigene Hausregel, ergänze deinen **Montagmorgen-Plan** und sichere unter **„Mein Spickzettel & Regel-Vorlage“** alles per **„Alles kopieren“** oder als **`.md`-Datei**.
+5. Teste im **Faktenprüfer-Labor (Kapitel 4.4)** den **3-Wege-RAG-Vergleich** (`Stichwort · Vektor · Graph`) sowie `lint_vault` — und nutze bei Bedarf **Kapitel 4.5** für die lokale `stdio`-MCP-Einrichtung.
