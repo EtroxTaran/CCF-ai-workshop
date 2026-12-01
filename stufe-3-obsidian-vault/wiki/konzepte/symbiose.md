@@ -12,8 +12,11 @@ related:
   - anemonenfische
   - seeanemonen
   - steinkorallen
+  - korallenbleiche
   - blattschneiderameisen
-  - oekosystem
+  - termiten
+  - faultiere
+  - oekologische-nische
 source_file: "raw/symbiose.md"
 ---
 
@@ -41,6 +44,17 @@ Bei Symbiosen zwischen Lebewesen, die sich durch ihre Größe erheblich untersch
 - Eine Unterscheidungsmöglichkeit verschiedener Symbiosenformen ergibt sich aus dem Grad der wechselseitigen Abhängigkeit der beteiligten Arten:
 - Fortpflanzungssymbiose: Ein Beispiel für Fortpflanzungssymbiose ist die Symbiose zwischen Bienen und Blütenpflanzen.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Begriffsherkunft** | Altgriechisch „zusammen leben“ (Anton de Bary, 1878/1879) |
+| **Hauptformen** | Mutualismus (beidseitiger Vorteil), Kommensalismus, Parasitismus (weit) |
+| **Räumliche Bindung** | Ektosymbiose (außen) vs. Endosymbiose (im Wirtsgewebe) |
+| **Schlüsselfall** | Steinkorallen + Zooxanthellen; Anemonenfisch + Seeanemone |
+
+[[symbiose|Symbiose]] bildet ein Grundprinzip vieler [[oekosystem|Ökosysteme]] und erweitert häufig die [[oekologische-nische|Ökologische Nische]] der Partner. Im [[korallenriff|Korallenriff]] kontrastieren Ektosymbiose ([[anemonenfische|Anemonenfische]] und [[seeanemonen|Seeanemonen]]) mit lebensnotwendiger Endosymbiose ([[steinkorallen|Steinkorallen]] und Zooxanthellen, anfällig für [[korallenbleiche|Korallenbleiche]]). Auch an Land prägen Symbiosen ganze Lebensräume: [[blattschneiderameisen|Blattschneiderameisen]] und [[termiten|Termiten]] verdanken ihren ökologischen Erfolg Pilz- und Mikrobenpartnern, während Grünalgen im Fell von [[faultiere|Faultieren]] zur Tarnung beitragen.
+
 > **Volltext-Quelle:** `raw/symbiose.md`
 
 ## Vernetzte Themen im Vault
@@ -48,8 +62,11 @@ Bei Symbiosen zwischen Lebewesen, die sich durch ihre Größe erheblich untersch
 - [[anemonenfische|Anemonenfische]] (Tierart · Korallenriff)
 - [[seeanemonen|Seeanemonen]] (Tierart · Korallenriff)
 - [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
 - [[blattschneiderameisen|Blattschneiderameise]] (Tierart · Tropischer Regenwald)
-- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[termiten|Termiten]] (Tierart · Savanne)
+- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/symbiose.md` · Wikipedia: https://de.wikipedia.org/wiki/Symbiose

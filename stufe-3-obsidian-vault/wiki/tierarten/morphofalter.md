@@ -10,9 +10,10 @@ tags:
 summary: "Der Blaue Morphofalter (Morpho peleides) oder Himmelsfalter ist ein Schmetterling aus der Familie der Edelfalter (Nymphalidae)."
 related:
   - tropischer-regenwald
-  - jaguar
-  - faultiere
-  - baumsteigerfroesche
+  - tarnung-biologie
+  - mimikry
+  - biodiversitaet
+  - oekosystem
 source_file: "raw/morphofalter.md"
 ---
 
@@ -38,14 +39,27 @@ Der Blaue Morphofalter (Morpho peleides) oder Himmelsfalter ist ein Schmetterlin
 - Die Unterseiten der Flügel sind braun mit gewellten weißen Streifen und gelb umrandeten Augenflecken von denen sich vier auf dem Hinterflügel und drei auf dem Vorderflügel befinden.
 - In der Regel ist die Art häufig, sie wird nur durch den Verlust ihres Lebensraumes und die verstärkte Bejagung durch Sammler bedroht.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Art** | Morpho peleides (Edelfalter) |
+| **Flügelspannweite** | Etwa 95–120 mm; Oberseite metallisch schimmernd blau |
+| **Farbprinzip** | Strukturfarbe durch mikroskopische Flügelschuppen statt blauer Pigmente |
+| **Unterseite** | Braun mit Augenflecken zur Ablenkung und Tarnung im Ruhezustand |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
+
+Der [[morphofalter|Blaue Morphofalter]] verbindet im [[tropischer-regenwald|Tropischen Regenwald]] gleich zwei Schutzstrategien: Mit geschlossenen Flügeln bietet die braune Unterseite perfekte [[tarnung-biologie|Tarnung]], während das plötzliche Aufblitzen des blauen Strukturglanzes im Flug Fressfeinde irritiert und Augenflecken auf [[mimikry|Mimikry]] bzw. Ablenkung hinweisen. Als Bestäuber und Pflanzenfresser in der Raupenphase ist er Teil der hohen [[biodiversitaet|Biodiversität]] tropischer Waldränder.
+
 > **Volltext-Quelle:** `raw/morphofalter.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
-- [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
-- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
-- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/morphofalter.md` · Wikipedia: https://de.wikipedia.org/wiki/Blauer_Morphofalter

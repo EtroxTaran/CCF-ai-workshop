@@ -12,8 +12,12 @@ related:
   - arktis
   - eisbaer
   - korallenbleiche
+  - steinkorallen
+  - mangroven
   - alpen
-  - artensterben
+  - tiefsee
+  - tierwanderung
+  - vogelzug
 source_file: "raw/klimawandel.md"
 ---
 
@@ -39,6 +43,17 @@ Klimawandel, auch Klimaveränderung, Klimaänderung oder Klimawechsel, ist eine 
 - Ein Klimawandel auf globaler Ebene beruht im Wesentlichen auf einer Veränderung des Strahlungsantriebs, der das Erdklimasystem aus einem stabilen thermisch-radiativen Gleichgewicht in ein neues Gleichgewicht überführt.
 - Abrupte Klimawechsel können regional auftreten (wie die Dansgaard-Oeschger-Ereignisse im Nordatlantikraum während der letzten Kaltzeit) oder weltweite Auswirkungen haben, zum Beispiel infolge eines großen Impaktereignisses.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Kernprozess** | Globale Erwärmung durch anthropogene Treibhausgasemissionen |
+| **Polar-Verstärkung** | Arktis erwärmt sich deutlich schneller; Verlust von Sommer-Meereis |
+| **Meeresfolgen** | Erwärmung, Ozeanversauerung, Meeresspiegelanstieg, Korallenbleiche |
+| **Ökologischer Effekt** | Verschiebung von Lebensräumen, Phänologie und Wanderwegen |
+
+Der [[klimawandel|Klimawandel]] greift gleichzeitig in alle Großlebensräume ein: In der [[arktis|Arktis]] verliert der [[eisbaer|Eisbär]] Jagdplattformen auf dem Packeis; im [[korallenriff|Korallenriff]] löst Hitzestress [[korallenbleiche|Korallenbleiche]] an [[steinkorallen|Steinkorallen]] aus; im [[mangroven|Mangrovenwald]] bedrängt steigender Meeresspiegel Küstenhabitate; und in den [[alpen|Alpen]] geraten [[schneehase|Schneehase]], [[alpenschneehuhn|Alpenschneehuhn]] und [[alpenmurmeltier|Alpenmurmeltier]] unter Druck. Zudem stören verschobene Jahreszeiten das Timing bei [[tierwanderung|Tierwanderung]] und [[vogelzug|Vogelzug]] sowie tiefe Nahrungsströme in der [[tiefsee|Tiefsee]].
+
 > **Volltext-Quelle:** `raw/klimawandel.md`
 
 ## Vernetzte Themen im Vault
@@ -46,8 +61,12 @@ Klimawandel, auch Klimaveränderung, Klimaänderung oder Klimawechsel, ist eine 
 - [[arktis|Arktis]] (Lebensraum · Arktis)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
 - [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
 - [[alpen|Alpen]] (Lebensraum · Alpen)
-- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[tiefsee|Tiefsee]] (Lebensraum · Tiefsee)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[vogelzug|Vogelzug]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/klimawandel.md` · Wikipedia: https://de.wikipedia.org/wiki/Klimawandel

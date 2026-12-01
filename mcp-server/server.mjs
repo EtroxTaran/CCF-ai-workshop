@@ -22,10 +22,14 @@ import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import {
+  compareRetrievalModes,
   lintVault,
   normalize,
   parseFrontmatter,
   searchCorpus,
+  searchGraphCorpus,
+  searchKeywordCorpus,
+  searchVectorCorpus,
   verifyClaim,
 } from "../shared/corpus-engine.mjs";
 
@@ -359,13 +363,87 @@ function listModules() {
   };
 }
 
-function searchVault(query, category, limit = 5, moduleId = ACTIVE_MODULE_ID) {
+const SEARCH_MODES = new Set(["default", "keyword", "vector", "graph", "compare"]);
+
+function formatRetrievalMarkdown(result) {
+  const mode = result.mode || "default";
+  if (mode === "compare") {
+    const lines = [
+      `### 3-Wege-Vergleich (${result.module}): „${result.query}“`,
+      "",
+      `**Erkenntnis:** ${result.diff?.takeaway || ""}`,
+      "",
+      `- **Gemeinsam:** ${result.diff?.sharedSlugs?.length ? result.diff.sharedSlugs.map((s) => `[[${s}]]`).join(", ") : "–"}`,
+      `- **Nur Stichwort:** ${result.diff?.keywordOnlySlugs?.length ? result.diff.keywordOnlySlugs.map((s) => `[[${s}]]`).join(", ") : "–"}`,
+      `- **Nur Vektor:** ${result.diff?.vectorOnlySlugs?.length ? result.diff.vectorOnlySlugs.map((s) => `[[${s}]]`).join(", ") : "–"}`,
+      `- **Nur Graph:** ${result.diff?.graphOnlySlugs?.length ? result.diff.graphOnlySlugs.map((s) => `[[${s}]]`).join(", ") : "–"}`,
+    ];
+    for (const [label, list] of [
+      ["Stichwortsuche (Keyword)", result.keyword || []],
+      ["Vektor-Suche (Semantik)", result.vector || []],
+      ["Graph-Suche ([[Wikilinks]])", result.graph || []],
+    ]) {
+      lines.push("", `#### ${label} (${list.length})`);
+      if (list.length === 0) {
+        lines.push("- *(Keine Treffer)*");
+      } else {
+        for (const hit of list) {
+          lines.push(`- ${hit.wikilink} — ${hit.explanation || `Score ${hit.score}`}`);
+        }
+      }
+    }
+    return lines.join("\n");
+  }
+
+  const modeLabels = {
+    keyword: "Stichwortsuche (Keyword)",
+    vector: "Vektor-Suche (Semantik)",
+    graph: "Graph-Suche ([[Wikilinks]])",
+  };
+  const matches = result.matches || [];
+  const lines = [
+    `### ${modeLabels[mode] || mode} (${result.module}): „${result.query}“`,
+    "",
+  ];
+  if (matches.length === 0) {
+    lines.push("*(Keine Treffer in der Wissensbasis gefunden.)*");
+    return lines.join("\n");
+  }
+  for (const hit of matches) {
+    lines.push(`- ${hit.wikilink} · **${hit.score}** — ${hit.explanation || ""}`);
+  }
+  return lines.join("\n");
+}
+
+function searchVault(query, category, limit = 5, moduleId = ACTIVE_MODULE_ID, mode = "default") {
   const ctx = getModuleContext(moduleId);
   const articles = loadVaultArticles(ctx);
   const cleanCategory = typeof category === "string" ? category.trim() : "";
-  const matches = searchCorpus(articles, query, { category: cleanCategory || undefined, limit });
+  const activeMode = typeof mode === "string" && mode.trim() ? mode.trim() : "default";
+
+  if (activeMode === "compare") {
+    const cmp = compareRetrievalModes(articles, query, { category: cleanCategory || undefined, limit });
+    return {
+      module: ctx.id,
+      mode: "compare",
+      total_articles: articles.length,
+      ...cmp,
+    };
+  }
+
+  const searchOpts = { category: cleanCategory || undefined, limit };
+  const matches =
+    activeMode === "keyword"
+      ? searchKeywordCorpus(articles, query, searchOpts)
+      : activeMode === "vector"
+        ? searchVectorCorpus(articles, query, searchOpts)
+        : activeMode === "graph"
+          ? searchGraphCorpus(articles, query, searchOpts)
+          : searchCorpus(articles, query, searchOpts);
+
   const result = {
     module: ctx.id,
+    ...(activeMode !== "default" ? { mode: activeMode } : {}),
     query,
     total_articles: articles.length,
     matches,
@@ -609,6 +687,13 @@ const SEARCH_INPUT_SCHEMA = {
       default: 5,
       description: "Maximale Anzahl Treffer (Standard: 5, max: 20).",
     },
+    mode: {
+      type: "string",
+      enum: ["default", "keyword", "vector", "graph", "compare"],
+      default: "default",
+      description:
+        "Suchmodus: 'default' (Standard-Hybridsuche), 'keyword' (reine Stichwortsuche), 'vector' (semantische Kosinus-Ähnlichkeit), 'graph' (1–2-Hop [[Wikilink]]-Traversierung) oder 'compare' (3-Wege-Vergleich).",
+    },
     module: MODULE_PROP,
   },
   required: ["query"],
@@ -818,6 +903,15 @@ async function handleSingleRequest(req) {
         ) {
           return invalidParamsError(id, "Parameter 'limit' muss eine Ganzzahl zwischen 1 und 20 sein.");
         }
+        if (
+          args.mode !== undefined &&
+          (typeof args.mode !== "string" || !SEARCH_MODES.has(args.mode.trim()))
+        ) {
+          return invalidParamsError(
+            id,
+            "Parameter 'mode' muss einer der Werte 'default', 'keyword', 'vector', 'graph' oder 'compare' sein."
+          );
+        }
       } else if (toolName === "verify_claim" || toolName === "verify_claim_against_corpus") {
         if (typeof args.claim !== "string" || !args.claim.trim()) {
           return invalidParamsError(id, "Parameter 'claim' fehlt oder ist kein String.");
@@ -830,8 +924,13 @@ async function handleSingleRequest(req) {
 
       try {
         let data;
+        let extraContent = [];
         if (toolName === "search_vault" || toolName === "search_wildlife_vault") {
-          data = searchVault(args.query, args.category, args.limit, args.module);
+          const requestedMode = typeof args.mode === "string" ? args.mode.trim() : "default";
+          data = searchVault(args.query, args.category, args.limit, args.module, requestedMode);
+          if (requestedMode && requestedMode !== "default") {
+            extraContent.push({ type: "text", text: formatRetrievalMarkdown(data) });
+          }
         } else if (toolName === "verify_claim" || toolName === "verify_claim_against_corpus") {
           const ctx = getModuleContext(args.module);
           data = { module: ctx.id, ...verifyClaim(loadVaultArticles(ctx), args.claim) };
@@ -868,7 +967,7 @@ async function handleSingleRequest(req) {
           jsonrpc: "2.0",
           id,
           result: {
-            content: [{ type: "text", text: JSON.stringify(data, null, 2) }],
+            content: [{ type: "text", text: JSON.stringify(data, null, 2) }, ...extraContent],
           },
         };
       } catch (toolErr) {

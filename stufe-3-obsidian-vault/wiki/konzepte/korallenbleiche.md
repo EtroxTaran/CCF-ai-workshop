@@ -11,8 +11,11 @@ summary: "Mit Korallenbleiche wird das Ausbleichen von Steinkorallen-Stöcken be
 related:
   - korallenriff
   - steinkorallen
-  - klimawandel
   - symbiose
+  - klimawandel
+  - papageifische
+  - mangroven
+  - oekosystemleistung
   - biodiversitaet
 source_file: "raw/korallenbleiche.md"
 ---
@@ -41,14 +44,28 @@ Mittlerweile wurden mehrere umfassende Korallenbleichen festgestellt, deren Ausm
 - Sowohl mit ihrem Artenreichtum vor allem an Fischen wie auch als touristische Tauch- und Schnorchel-Attraktion sind sie dabei Nahrungs- und Einkommensquelle großer Teile der an den jeweiligen Küsten lebenden Menschen.
 - Wenn Korallen absterben, nimmt die Biodiversität ab: Ganze Ökosysteme bzw. Nahrungsketten können zusammenbrechen; Korallenarten können verschwinden und mit ihnen Fische, die von ihnen als Nahrungsquelle abhängig sind oder sie als Platz zur Aufzucht ihres Nachwuchses benötigen.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Auslöser** | Vor allem thermischer Stress (z. B. Schwelle ~29 °C bei Oculina patagonica) |
+| **Bleich-Mechanismus** | Abstoßung endosymbiotischer Zooxanthellen durch oxidativen Stress |
+| **Überlebensfenster** | Ohne Rückkehr der Algen sterben Korallen nach etwa acht Wochen ab |
+| **Wellen-Schutzverlust** | Intakte Riffe absorbieren 70–90 % der Wellenenergie vor Küsten |
+
+Die [[korallenbleiche|Korallenbleiche]] macht sichtbar, wie verletzlich die [[symbiose|Symbiose]] von [[steinkorallen|Steinkorallen]] und Zooxanthellen gegenüber dem [[klimawandel|Klimawandel]] ist. Sterben die Korallenriffe im [[korallenriff|Korallenriff]] ab, verlieren riffgebundene Arten wie [[anemonenfische|Anemonenfische]], [[seeanemonen|Seeanemonen]] und [[seepferdchen|Seepferdchen]] Schutz und Nahrung im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]], während Küstengebiete eine zentrale [[oekosystemleistung|Ökosystemleistung]] einbüßen – wobei intakte Nachbarbiotope wie der [[mangroven|Mangrovenwald]] und Algenabweider wie [[papageifische|Papageifische]] die Erholung unterstützen.
+
 > **Volltext-Quelle:** `raw/korallenbleiche.md`
 
 ## Vernetzte Themen im Vault
 
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
 - [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
 - [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[papageifische|Papageifische]] (Tierart · Korallenriff)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
 - [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 
 ---

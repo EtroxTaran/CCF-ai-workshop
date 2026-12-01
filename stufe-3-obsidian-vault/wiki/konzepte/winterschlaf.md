@@ -11,6 +11,10 @@ summary: "Als Winterschlaf oder Hibernation bezeichnet man einen saisonalen mehr
 related:
   - alpen
   - alpenmurmeltier
+  - biber
+  - vogelzug
+  - tierwanderung
+  - oekologische-nische
   - klimawandel
 source_file: "raw/winterschlaf.md"
 ---
@@ -37,12 +41,27 @@ Als Winterschlaf oder Hibernation bezeichnet man einen saisonalen mehrtägigen T
 - Nahrung wird im Torporzustand nicht aufgenommen, höchstens in den gelegentlichen Wachphasen.
 - Als Auslöser für den lang anhaltenden Ruhezustand wurden traditionell äußere Faktoren wie das Sinken der Außentemperaturen oder der Nahrungsmangel im Herbst angeführt.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Physiologie** | Saisonaler mehrtägiger Torpor mit abgesenkter Körpertemperatur und Stoffwechsel |
+| **Energiespeicher** | Zehren von zuvor angelegten Fettreserven |
+| **Alpenbeispiel** | Alpenmurmeltier schläft 6 bis 7 Monate tief im unterirdischen Bau |
+| **Abgrenzung** | Viele Polartiere wie Eisbär (Winterruhe) oder Biber bleiben aktiver |
+
+Der [[winterschlaf|Winterschlaf]] löst in den [[alpen|Alpen]] und anderen saisonal kalten Regionen das Problem winterlicher Nahrungsknappheit. Während das [[alpenmurmeltier|Alpenmurmeltier]] über Monate in seinen Bau zurückgezogen Energie spart, wählen Nachbarn wie [[biber|Europäischer Biber]] (Wintervorräte), [[schneehase|Schneehase]] (Fellwechsel) oder Zugvögel ([[vogelzug|Vogelzug]] und [[tierwanderung|Tierwanderung]]) völlig andere Strategien innerhalb ihrer jeweiligen [[oekologische-nische|Ökologischen Nische]]. Wärmere Winter durch den [[klimawandel|Klimawandel]] können das energetische Timing von Aufwachen und Nahrungsangebot stören.
+
 > **Volltext-Quelle:** `raw/winterschlaf.md`
 
 ## Vernetzte Themen im Vault
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
 - [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
+- [[biber|Europäischer Biber]] (Tierart · Alpen)
+- [[vogelzug|Vogelzug]] (Konzept · Übergreifend)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
 - [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
 
 ---

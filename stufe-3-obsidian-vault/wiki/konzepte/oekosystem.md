@@ -9,11 +9,14 @@ tags:
   - oekologie
 summary: "Ökosystem (altgriechisch οἶκος oikós, deutsch ‚Haus‘ und σύστημα sýstema, deutsch ‚das Zusammengestellte, das Verbundene‘) ist ein Fachbegriff der ökologischen Wissenschaften."
 related:
-  - raeuber-beute-beziehung
+  - nahrungsnetz
+  - oekologische-nische
+  - oekosystemleistung
   - biodiversitaet
   - schluesselart
-  - symbiose
-  - tropischer-regenwald
+  - tiefsee
+  - mangroven
+  - korallenriff
 source_file: "raw/oekosystem.md"
 ---
 
@@ -41,15 +44,29 @@ Die Bezeichnung wird bisweilen auch in anderen Bedeutungszusammenhängen verwend
 - Betrachten wir zur Erläuterung ein bestimmtes Ökosystems, etwa einen Nadelwald im Norden Skandinaviens, in dem Kiefern vorherrschen.
 - Ist es noch das gleiche Ökosystem, wenn dort stattdessen nach einigen Jahren deutlich mehr Fichten als Kiefern wachsen?
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Komponenten** | Lebensgemeinschaft (Biozönose) plus unbelebter Lebensraum (Biotop) |
+| **Begriff** | Geprägt 1935 von Arthur George Tansley („ecosystem“) |
+| **Prozesse** | Offene Systeme mit Energiefluss, Stoffkreisläufen und Selbstregulation |
+| **Bezug zum Menschen** | Grundlage aller Ökosystemleistungen und der Biodiversität |
+
+Ein [[oekosystem|Ökosystem]] verknüpft physikalische Umweltfaktoren mit lebenden Organismen über Energieflüsse im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] und vielfältige [[oekologische-nische|Ökologische Nischen]]. Von der Hochgebirgsstufe der [[alpen|Alpen]] über die [[arktis|Arktis]] und [[savanne|Savanne]] bis hin zu [[tropischer-regenwald|Tropischem Regenwald]], [[mangroven|Mangrovenwald]], [[korallenriff|Korallenriff]] und [[tiefsee|Tiefsee]] sind alle Systeme über Stofftransport und [[tierwanderung|Tierwanderung]] global vernetzt und erbringen lebenswichtige [[oekosystemleistung|Ökosystemleistungen]].
+
 > **Volltext-Quelle:** `raw/oekosystem.md`
 
 ## Vernetzte Themen im Vault
 
-- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
 - [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 - [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[symbiose|Symbiose]] (Konzept · Übergreifend)
-- [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
+- [[tiefsee|Tiefsee]] (Lebensraum · Tiefsee)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
+- [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
 
 ---
 Quelle (unverändert): `raw/oekosystem.md` · Wikipedia: https://de.wikipedia.org/wiki/%C3%96kosystem

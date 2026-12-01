@@ -11,6 +11,9 @@ summary: "Die Große Anakonda (Eunectes murinus) ist eine Schlangenart aus der F
 related:
   - tropischer-regenwald
   - jaguar
+  - oekologische-nische
+  - tarnung-biologie
+  - nahrungsnetz
   - raeuber-beute-beziehung
 source_file: "raw/grosse-anakonda.md"
 ---
@@ -37,12 +40,27 @@ Die Große Anakonda (Eunectes murinus) ist eine Schlangenart aus der Familie der
 - Wie alle Riesenschlangen umschlingt die Große Anakonda ihre Beute und bringt so deren Atmung (Ventilation) und Blutkreislauf zum Erliegen, was schnell zum Tod führt.
 - Das Nahrungsspektrum der Großen Anakonda umfasst alle in ihrem Lebensraum vorkommenden kleinen bis mittelgroßen Wirbeltiere, also Fische, Amphibien, Reptilien, Vögel und Säugetiere.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Eunectes murinus (Boas, Würgeschlange) |
+| **Größe & Gewicht** | Weibchen oft 3,7–5,2 m (selten länger) und 30–80+ kg; Männchen kleiner |
+| **Lebensweise** | Stark semiaquatisch in Sümpfen, Altarmen und Flüssen Südamerikas |
+| **Jagdtechnik** | Ungiftige Würgeschlange; lauert im flachen Wasser |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Die [[grosse-anakonda|Große Anakonda]] besetzt in den Fluss- und Sumpfgebieten des [[tropischer-regenwald|Tropischen Regenwaldes]] eine semiaquatische [[oekologische-nische|Ökologische Nische]] als große Lauerjägerin. Mit ihrer olivgrünen, gefleckten Oberseite tarnt sie sich mittels [[tarnung-biologie|Tarnung]] zwischen Wasserpflanzen, um Wasserschweine, Kaimane, Vögel und Fische zu überwältigen. Im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] überschneidet sie sich nur selten mit dem ebenfalls wasserliebenden [[jaguar|Jaguar]], der im Ausnahmefall auch jüngere Anakondas erbeutet.
+
 > **Volltext-Quelle:** `raw/grosse-anakonda.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
 - [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
 
 ---

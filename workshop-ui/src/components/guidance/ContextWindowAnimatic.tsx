@@ -47,16 +47,16 @@ const STEPS = [
     fillPct: 100,
     ruleStatus: "verdrängt / vergessen",
     displaced: true,
-    note: "Nachricht 5: 332 KB Rohdaten überfluten das Fenster! Lösung: + Neuer Chat oder AGENTS.md + Index.",
+    note: "Nachricht 5: ~475 KB Rohdaten überfluten das Fenster! Lösung: + Neuer Chat oder AGENTS.md + Index.",
   },
 ];
 
 export function ContextWindowAnimatic({ className, spec, onResetChat }: ContextWindowAnimaticProps) {
   const prefersReduced = useReducedMotion();
   const [stepIdx, setStepIdx] = useState<number>(0);
-  const rawLabel = spec?.rawLabel || "332 KB Rohdaten";
-  const indexLabel = spec?.indexLabel || "~17 KB Index (_index.md)";
-  const articleCountLabel = spec?.articleCountLabel || "Alle 68 Dateien";
+  const rawLabel = spec?.rawLabel || "~475 KB Rohdaten";
+  const indexLabel = spec?.indexLabel || "~19 KB Index (_index.md)";
+  const articleCountLabel = spec?.articleCountLabel || "Alle 80 Dateien";
   const current =
     stepIdx === STEPS.length - 1
       ? {

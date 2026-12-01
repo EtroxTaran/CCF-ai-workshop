@@ -12,7 +12,10 @@ related:
   - korallenriff
   - steinkorallen
   - schluesselart
-  - oekosystem
+  - korallenbleiche
+  - oekosystemleistung
+  - nahrungsnetz
+  - schwarzspitzen-riffhai
 source_file: "raw/papageifische.md"
 ---
 
@@ -38,6 +41,18 @@ Die Papageifische oder Seepapageien (Scarinae) sind eine Unterfamilie der Lippfi
 - Die Papageifische tragen manchmal ein ähnliches Muster wie in der darauffolgenden Initialphase.
 - Die sekundären Männchen halten sich entweder einen kleinen Harem oder besetzen temporäre Fortpflanzungsplätze.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Unterfamilie** | Scarinae (Lippfische) |
+| **Anatomie** | Zu einem papageienähnlichen Schnabel verschmolzene Kieferzähne |
+| **Ökologische Funktion** | Weiden Algen von Korallen ab und scheiden feinen Riffsand aus |
+| **Schlafschutz** | Viele Arten bilden nachts eine schützende Schleimhülle |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
+
+[[papageifische|Papageifische]] erfüllen im [[korallenriff|Korallenriff]] die Rolle einer [[schluesselart|Schlüsselart]], weil sie mit ihren schnabelartigen Zähnen überwuchernde Algen von [[steinkorallen|Steinkorallen]] abschaben und so neuen Korallenlarven Platz zur Ansiedlung verschaffen. Zugleich produzieren sie enorme Mengen weißen Korallensands als Teil der natürlichen [[oekosystemleistung|Ökosystemleistung]] der Riffe. Wo Überfischung Papageifische dezimiert, kippt das Riff nach einer [[korallenbleiche|Korallenbleiche]] leicht in ein algenbeherrschtes System.
+
 > **Volltext-Quelle:** `raw/papageifische.md`
 
 ## Vernetzte Themen im Vault
@@ -45,7 +60,10 @@ Die Papageifische oder Seepapageien (Scarinae) sind eine Unterfamilie der Lippfi
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
 - [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
 - [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[schwarzspitzen-riffhai|Schwarzspitzen-Riffhai]] (Tierart · Korallenriff)
 
 ---
 Quelle (unverändert): `raw/papageifische.md` · Wikipedia: https://de.wikipedia.org/wiki/Papageifische

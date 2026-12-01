@@ -10,8 +10,12 @@ tags:
 summary: "Die Mimikry bezeichnet in der Biologie eine Form der Nachahmung visueller, auditiver oder olfaktorischer Signale, die dazu führt, dass dem Nachahmer und Fälscher Vorteile durch die Täuschung des Signalempfängers entstehen."
 related:
   - tarnung-biologie
-  - morphofalter
   - baumsteigerfroesche
+  - morphofalter
+  - kraken
+  - tropischer-regenwald
+  - korallenriff
+  - biodiversitaet
 source_file: "raw/mimikry.md"
 ---
 
@@ -37,13 +41,28 @@ Die Mimikry bezeichnet in der Biologie eine Form der Nachahmung visueller, audit
 - Während viele Insektenarten diese „Blüte“ nur als für sie vermeintlich harmlosen Ruheplatz anfliegen (Mimese), werden andere Arten von ihrem vermeintlichen Futterplatz angelockt (Peckham’sche Mimikry) – und gefressen.
 - Diese Unterscheidung macht deutlich, dass die Art der Interpretation des Signals durch den jeweiligen Empfänger maßgeblich ist, ob das Signal als Mimese oder als Mimikry klassifiziert wird.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Grundprinzip** | Nachahmung von Warnsignalen anderer Arten zur Täuschung von Empfängern |
+| **Bates’sche Mimikry** | Harmlose Art imitiert wehrhafte/giftige Vorbildart |
+| **Müller’sche Mimikry** | Mehrere wehrhafte Arten teilen dasselbe Warnsignal |
+| **Signalformen** | Visuell (Warnfarben), akustisch oder chemisch/olfaktorisch |
+
+[[mimikry|Mimikry]] ergänzt die [[tarnung-biologie|Tarnung (Biologie)]] als evolutionäre Signalstrategie im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]]: Während Kryptik auf Unsichtbarkeit setzt, nutzt Mimikry gezielt auffällige Reize – etwa Warnmuster rund um giftige [[baumsteigerfroesche|Baumsteigerfrösche]], Augenflecken bei Schmetterlingen wie dem [[morphofalter|Blauen Morphofalter]] oder Verhaltensnachahmung bei [[kraken|Kraken]]. In artenreichen Lebensräumen wie [[tropischer-regenwald|Tropischem Regenwald]] und [[korallenriff|Korallenriff]] fördert dies die [[biodiversitaet|Biodiversität]].
+
 > **Volltext-Quelle:** `raw/mimikry.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
-- [[morphofalter|Blauer Morphofalter]] (Tierart · Tropischer Regenwald)
 - [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[morphofalter|Blauer Morphofalter]] (Tierart · Tropischer Regenwald)
+- [[kraken|Kraken]] (Tierart · Korallenriff)
+- [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
+- [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/mimikry.md` · Wikipedia: https://de.wikipedia.org/wiki/Mimikry

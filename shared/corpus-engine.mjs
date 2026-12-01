@@ -584,7 +584,7 @@ function buildIndexedArticle(rawInput) {
   const normTitle = normalize(artObj.title);
   const normBody = normalize(searchableBody);
   const proseOnlyBody = String(searchableBody || "").replace(
-    /(?:^|\r?\n)##\s+Vernetzte Themen[^\n]*\r?\n[\s\S]*?(?=\r?\n##\s+|\r?\n---|$)/i,
+    /(?:^|\r?\n)##\s+(?:Vernetzte Themen|Steckbrief\s*&\s*ökologische Vernetzung|Ökologische Vernetzung)[^\n]*\r?\n[\s\S]*?(?=\r?\n##\s+|\r?\n---|$)/gi,
     ""
   );
   const normProse = normalize(proseOnlyBody);
@@ -11541,8 +11541,14 @@ function verifySingleClaim(articles, prepared, cleanClaim, originalClaim) {
       .map((c) => ({ tokens: tokenize(c), facts: extractNumberFacts(c) }))
       .filter((c) => c.tokens.length >= 2);
     if (substantiveClauses.length >= 2) {
-      const clauseArts = substantiveClauses.map((cl) =>
-        topScoredPrepared.find((art) => articleCoversClause(art, cl.tokens, cl.facts))
+      const clausePool = scored
+        .slice(0, 12)
+        .map((m) => prepared.find((a) => a.slug === m.slug))
+        .filter(Boolean);
+      const clauseArts = substantiveClauses.map(
+        (cl) =>
+          topScoredPrepared.find((art) => articleCoversClause(art, cl.tokens, cl.facts)) ||
+          clausePool.find((art) => articleCoversClause(art, cl.tokens, cl.facts))
       );
       if (clauseArts.every(Boolean)) {
         const uniqueArts = [...new Set(clauseArts)];
@@ -12246,5 +12252,1731 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
     brokenLinks,
     conflictCount: conflicts.length,
     conflicts,
+  };
+}
+
+// ============================================================================
+// 3-Mode Retrieval Engine (Keyword / Vector Cosine / Multi-Hop Wikilink Graph)
+// ============================================================================
+
+const SEMANTIC_CONCEPTS = [
+  // --- Enterprise / Banking / Kernbank 2026 ---
+  {
+    id: "availability_disaster",
+    label: "Ausfallsicherheit & Wiederanlauf",
+    exact: [
+      "rto", "rpo", "sla", "failover", "ausfall", "ausfallzeit", "ausfallzeiten",
+      "stillstand", "stillstehen", "stillsteht", "totalausfall", "notfall",
+      "wiederanlauf", "wiederanlaufzeit", "wiederanlaufziele", "hochverfuegbarkeit",
+      "ausfallsicherheit", "katastrophenfall", "desaster", "desasterrecovery",
+      "disaster", "recovery", "betriebsunterbrechung", "rechenzentrumsausfall",
+      "notbetrieb", "standby", "splitbrain", "verfuegbarkeit", "zielverfuegbarkeit",
+      "rechenzentrum", "rechenzentrums", "primaerrechenzentrum", "primaerrechenzentrums",
+      "uptime",
+    ],
+    morphs: ["ausfall", "stillstand", "stillsteh", "wiederanlauf", "failover", "hochverfuegbar", "ausfallsicher", "rechenzentrum"],
+  },
+  {
+    id: "budget_finance",
+    label: "Budget & Kostenplanung",
+    exact: [
+      "budget", "kosten", "geld", "finanzen", "ausgaben", "reserve", "mehrkosten",
+      "mehraufwand", "einsparung", "eur", "euro", "arbeitspaket", "controlling",
+      "prognose", "jahresprognose", "budgetueberschreitung", "gesamtbudget",
+      "maximalbudget", "richtpreis", "investition", "finanzierung", "preis",
+    ],
+    morphs: ["budget", "mehrkosten", "mehraufwand", "einsparung", "finanzier", "controlling"],
+  },
+  {
+    id: "compliance_regulation",
+    label: "Aufsicht, Recht & Datenschutz",
+    exact: [
+      "gesetz", "gesetze", "vorschrift", "vorschriften", "aufsicht", "bafin",
+      "dora", "marisk", "dsgvo", "datenschutz", "pruefung", "audit", "compliance",
+      "loeschung", "loeschfrist", "richtlinie", "personenbezogen", "personenbezogene",
+      "meldewesen", "revisionssicher", "revisionssicherheit", "aufbewahrung",
+      "regulierung", "verordnung", "pflicht",
+    ],
+    morphs: ["datenschutz", "revisionssicher", "meldewesen", "personenbezogen", "regulierung", "compliance"],
+  },
+  {
+    id: "migration_cutover",
+    label: "Umstellung & Go-Live",
+    exact: [
+      "umstellung", "wechsel", "einfuehrung", "golive", "cutover", "dualwrite",
+      "migration", "migrationsplan", "parallelbetrieb", "altbestand", "uebernahme",
+      "produktivstart", "produktivsetzung", "altdaten", "drehbuch", "wochenende",
+    ],
+    morphs: ["umstellung", "migration", "cutover", "dualwrite", "parallelbetrieb", "produktivstart", "altbestand"],
+  },
+  {
+    id: "payment_batch",
+    label: "Zahlungsverkehr & Nachtlauf",
+    exact: [
+      "zahlung", "zahlungen", "ueberweisung", "ueberweisungen", "sepa", "buchung",
+      "buchungen", "batch", "nachtlauf", "tagesabschluss", "outbox", "transaktion",
+      "transaktionen", "valutierung", "ruecklaeufer", "zahlungsverkehr",
+      "zahlungslauf", "lastschrift", "clearing", "hauptbuch", "kontokorrent",
+    ],
+    morphs: ["zahlung", "ueberweis", "nachtlauf", "tagesabschluss", "lastschrift", "kontokorrent", "hauptbuch"],
+  },
+  {
+    id: "security_crypto",
+    label: "IT-Sicherheit & Verschlüsselung",
+    exact: [
+      "sicherheit", "verschluesselung", "verschluesselt", "schluessel", "zertifikat",
+      "zertifikate", "mtls", "tls", "aes", "hsm", "angriff", "pentest", "zugriff",
+      "iam", "berechtigung", "berechtigungen", "passwort", "sicherheitsluecke",
+      "kryptografie", "kryptografisch", "kryptografische", "signatur",
+      "rollenkonzept", "authentifizierung",
+    ],
+    morphs: ["verschluessel", "kryptograf", "zertifikat", "berechtigung", "sicherheitslueck", "authentifizier"],
+  },
+  {
+    id: "incident_escalation",
+    label: "Störung & Eskalation",
+    exact: [
+      "stoerung", "stoerungen", "eskalation", "eskalieren", "incident", "postmortem",
+      "alarm", "meldung", "vorfall", "bereitschaft", "rufbereitschaft",
+      "servicedesk", "ticket", "diagnose", "ursache", "fehlerfall", "stau", "replay",
+    ],
+    morphs: ["eskalation", "stoerung", "postmortem", "rufbereitschaft", "servicedesk"],
+  },
+  {
+    id: "architecture_ledger",
+    label: "Systemarchitektur & Datenmodell",
+    exact: [
+      "architektur", "komponente", "komponenten", "schnittstelle", "schnittstellen",
+      "gateway", "api", "eventsourcing", "ledger", "datenmodell", "datenbank",
+      "partitionierung", "entkopplung", "systemlandschaft", "topologie", "broker", "schema",
+    ],
+    morphs: ["architektur", "schnittstell", "eventsourcing", "datenmodell", "datenbank", "partitionier", "systemlandschaft"],
+  },
+  {
+    id: "testing_quality",
+    label: "Tests, Abnahme & Qualität",
+    exact: [
+      "test", "tests", "testdaten", "abnahme", "abnahmekriterien", "kriterien",
+      "qualitaet", "smoketest", "lasttest", "regression", "synthetisch", "generator",
+      "fehlerquote", "checkliste", "nachweis",
+    ],
+    morphs: ["abnahme", "testdaten", "smoketest", "lasttest", "qualitaet"],
+  },
+  {
+    id: "monitoring_observability",
+    label: "Monitoring & Observability",
+    exact: [
+      "monitoring", "observability", "telemetry", "metrik", "metriken", "schwelle",
+      "schwellwert", "schwellwerte", "protokollierung", "tracing", "alert",
+      "alerting", "ueberwachung", "latenz", "durchsatz", "auslastung",
+    ],
+    morphs: ["monitoring", "observability", "telemetry", "schwellwert", "protokollier", "ueberwach"],
+  },
+  {
+    id: "capacity_performance",
+    label: "Kapazität & Lastplanung",
+    exact: [
+      "kapazitaet", "kapazitaetsplanung", "skalierung", "performance", "spitzenlast",
+      "ressource", "ressourcen", "speicher", "volumen", "mengengeruest", "engpass",
+      "puffer", "warteschlange", "wartezeit",
+    ],
+    morphs: ["kapazitaet", "skalier", "spitzenlast", "mengengeruest", "warteschlang"],
+  },
+  {
+    id: "vendor_procurement",
+    label: "Lieferant & Ausschreibung",
+    exact: [
+      "lieferant", "lieferanten", "vendor", "corevendor", "ausschreibung", "rfp",
+      "angebot", "vertrag", "bewertung", "auswahl", "dienstleister", "zuschlag",
+    ],
+    morphs: ["lieferant", "corevendor", "ausschreibung", "dienstleister"],
+  },
+  {
+    id: "governance_roles",
+    label: "Governance, Gremien & RACI",
+    exact: [
+      "gremium", "lenkungsausschuss", "raci", "rolle", "rollen", "verantwortlich",
+      "beschluss", "kickoff", "freigabe", "projektleitung", "entscheidung",
+      "protokoll", "stakeholder", "abstimmung",
+    ],
+    morphs: ["lenkungsausschuss", "projektleitung", "verantwortlich", "entscheidung"],
+  },
+  {
+    id: "risk_management",
+    label: "Risikomanagement & Maßnahmen",
+    exact: [
+      "risiko", "risiken", "risikoregister", "risikorahmen", "massnahme", "massnahmen",
+      "mitigation", "eintrittswahrscheinlichkeit", "schadenshoehe", "ikt", "bedrohung",
+      "gegenmassnahme",
+    ],
+    morphs: ["risiko", "massnahm", "mitigation", "bedrohung"],
+  },
+  {
+    id: "rollback_recovery",
+    label: "Rollback & Rückfallkonzept",
+    exact: [
+      "rollback", "rueckschwenk", "abbruch", "abbruchkriterium", "rueckfall",
+      "fallback", "wiederherstellung", "snapshot", "snapshots", "rueckgaengig",
+    ],
+    morphs: ["rollback", "rueckschwenk", "wiederherstellung", "abbruchkriter"],
+  },
+  {
+    id: "training_enablement",
+    label: "Schulung & Fachbereich",
+    exact: [
+      "schulung", "schulungsplan", "training", "fachbereich", "mitarbeiter",
+      "anleitung", "handbuch", "onboarding", "uebergabe", "wissenstransfer",
+    ],
+    morphs: ["schulung", "fachbereich", "wissenstransfer", "onboarding"],
+  },
+  {
+    id: "reporting_export",
+    label: "Reporting & Datenexport",
+    exact: [
+      "reporting", "bericht", "berichte", "export", "auswertung", "meldeweg",
+      "kennzahl", "kennzahlen", "kpi", "bilanz", "stichtag", "aggregat",
+    ],
+    morphs: ["reporting", "datenexport", "auswertung", "kennzahl"],
+  },
+  {
+    id: "change_release",
+    label: "Change-Management & Roadmap",
+    exact: [
+      "changerequest", "aenderung", "sprint", "review", "phase", "meilenstein",
+      "roadmap", "ausblick", "release", "planung", "zeitplan",
+    ],
+    morphs: ["changerequest", "meilenstein", "roadmap", "zeitplan"],
+  },
+  {
+    id: "audit_traceability",
+    label: "Revisionssicherheit & Nachvollziehbarkeit",
+    exact: [
+      "audittrail", "trail", "nachvollziehbar", "nachvollziehbarkeit",
+      "unveraenderlich", "historie", "belegpflicht", "lueckenlos", "nachweisbar",
+      "pruefpfad",
+    ],
+    morphs: ["audittrail", "nachvollzieh", "unveraenderlich", "belegpflicht", "pruefpfad"],
+  },
+  {
+    id: "certificate_lifecycle",
+    label: "Zertifikats- & Schlüsselwechsel",
+    exact: [
+      "zertifikatswechsel", "rotation", "ablaufdatum", "erneuerung",
+      "publickey", "pinning", "truststore", "schluesselwechsel",
+    ],
+    morphs: ["zertifikatswechsel", "schluesselwechsel", "ablaufdatum", "truststore"],
+  },
+  {
+    id: "sla_operations",
+    label: "Service-Level & Regelbetrieb",
+    exact: [
+      "sla", "servicelevel", "wartungsfenster", "regelbetrieb", "betriebsmodell",
+      "betriebszeit", "zielverfuegbarkeit", "betriebsvereinbarung", "betrieb",
+    ],
+    morphs: ["servicelevel", "wartungsfenster", "betriebsmodell", "betriebsvereinbar"],
+  },
+  {
+    id: "terminology_glossary",
+    label: "Begriffe & Glossar",
+    exact: [
+      "glossar", "definition", "abkuerzung", "fachbegriff", "fachbegriffe",
+      "bedeutung", "erklaerung",
+    ],
+    morphs: ["glossar", "fachbegriff", "definition"],
+  },
+
+  // --- Biology / Ecology / Tierwelt ---
+  {
+    id: "cold_adaptation",
+    label: "Kälteschutz & Arktis",
+    exact: [
+      "kaelte", "kalt", "kaelteschutz", "erfrieren", "eiswasser", "frost",
+      "isolation", "fell", "talg", "squalen", "waermeverlust", "polar", "arktis",
+      "eisbaer", "unterkuehlung", "speckschicht", "blubber", "daemmung",
+      "winterfest", "meereis",
+    ],
+    morphs: ["kaelte", "erfrier", "eiswasser", "waermeverlust", "unterkuehl", "speckschicht"],
+  },
+  {
+    id: "reef_warming",
+    label: "Erwärmung & Korallenbleiche",
+    exact: [
+      "erwaermung", "hitze", "waermestress", "klimawandel", "temperatur",
+      "wassertemperatur", "wassertemperaturen", "absterben", "bleiche",
+      "ausbleichen", "korallenbleiche", "steinkorallen",
+      "zooxanthellen", "meerwasser", "meereserwaermung", "versauerung",
+    ],
+    morphs: ["erwaerm", "waermestress", "korallenbleich", "zooxanthell", "ausbleich"],
+  },
+  {
+    id: "symbiosis_defense",
+    label: "Symbiose & Schutzpartnerschaft",
+    exact: [
+      "zusammenleben", "partnerschaft", "schutzpartnerschaft", "symbiose",
+      "symbiosepartner", "symbioseanemonen", "ektosymbiose", "endosymbiose",
+      "nesselzellen", "anemonenfische", "seeanemonen", "clownfisch",
+      "clownfische", "mutualismus", "wirtsanemone", "wirtsanemonen",
+      "schleimhaut", "fischschleimhaut", "sialinsaeuren", "vernesselung",
+      "koexistenz",
+    ],
+    morphs: ["symbios", "nesselzell", "anemonen", "schleimhaut", "sialinsaeur", "vernessel"],
+  },
+  {
+    id: "foodweb_predation",
+    label: "Nahrungsnetz & Räuber-Beute",
+    exact: [
+      "fressfeind", "fressfeinde", "beute", "nahrung", "nahrungskette",
+      "nahrungsnetz", "raeuber", "jagd", "beutetier", "raubtier", "raubfische",
+      "raubfischen", "trophie", "spitzenpraedator", "fleischfresser", "pflanzenfresser",
+    ],
+    morphs: ["fressfeind", "nahrungskett", "nahrungsnetz", "beutetier", "raubtier", "spitzenpraedator"],
+  },
+  {
+    id: "keystone_biodiversity",
+    label: "Schlüsselart & Artenvielfalt",
+    exact: [
+      "schluesselart", "artenvielfalt", "biodiversitaet", "oekosystem",
+      "oekosysteme", "gleichgewicht", "zusammenbruch", "kaskade", "oekologisch",
+      "nische", "vielfalt",
+    ],
+    morphs: ["schluesselart", "artenvielfalt", "biodivers", "oekosystem", "zusammenbruch"],
+  },
+  {
+    id: "extinction_conservation",
+    label: "Artensterben & Gefährdung",
+    exact: [
+      "artensterben", "aussterben", "gefaehrdet", "gefaehrdung", "roteliste",
+      "bedroht", "population", "rueckgang", "artenschutz", "lebensraumverlust",
+    ],
+    morphs: ["artensterb", "aussterb", "gefaehrd", "artenschutz", "lebensraumverlust"],
+  },
+  {
+    id: "camouflage_mimicry",
+    label: "Tarnung, Warnfärbung & Mimikry",
+    exact: [
+      "tarnung", "mimikry", "warnfarbe", "warnfaerbung", "warnung", "versteck",
+      "farbmuster", "unsichtbar", "nachahmung", "schrecktracht", "aposematismus",
+    ],
+    morphs: ["tarnung", "mimikry", "warnfaerb", "schrecktracht", "aposemat"],
+  },
+  {
+    id: "migration_navigation",
+    label: "Wanderung & Vogelzug",
+    exact: [
+      "wanderung", "vogelzug", "zugvogel", "zugvoegel", "zugroute", "orientierung",
+      "magnetfeld", "herbstzug", "fruehjahrszug", "streckenflug", "langstrecke",
+    ],
+    morphs: ["wanderung", "vogelzug", "zugroute", "magnetfeld", "streckenflug"],
+  },
+  {
+    id: "hibernation_torpor",
+    label: "Winterschlaf & Energiestoffwechsel",
+    exact: [
+      "winterschlaf", "winterruhe", "stoffwechsel", "herzschlag",
+      "koerpertemperatur", "fettreserve", "energiesparen", "torpor", "ueberwintern",
+    ],
+    morphs: ["winterschlaf", "winterruhe", "stoffwechsel", "koerpertemperatur", "fettreserv", "ueberwinter"],
+  },
+  {
+    id: "alpine_adaptation",
+    label: "Hochgebirge & Alpen",
+    exact: [
+      "alpen", "gebirge", "hochgebirge", "fels", "felsen", "steilhaenge",
+      "hoehenlage", "schneegrenze", "klettern", "hufe", "sauerstoff", "gipfel",
+    ],
+    morphs: ["hochgebirg", "steilhaeng", "schneegrenz", "hoehenlag"],
+  },
+  {
+    id: "savanna_herd",
+    label: "Savanne, Herde & Grasland",
+    exact: [
+      "savanne", "herde", "herden", "steppe", "grasland", "trockenzeit",
+      "regenzeit", "rudel", "wachsamkeit", "flucht", "ausdauer",
+    ],
+    morphs: ["savanne", "grasland", "trockenzeit", "regenzeit", "wachsamkeit"],
+  },
+  {
+    id: "rainforest_canopy",
+    label: "Tropischer Regenwald & Kronendach",
+    exact: [
+      "regenwald", "tropisch", "kronendach", "urwald", "luftfeuchtigkeit",
+      "epiphyten", "greifschwanz", "baumbewohner", "unterholz",
+    ],
+    morphs: ["regenwald", "kronendach", "luftfeucht", "greifschwanz", "baumbewohn"],
+  },
+  {
+    id: "marine_deep_ocean",
+    label: "Meer, Tauchen & Unterwasser",
+    exact: [
+      "meer", "ozean", "tauchen", "kiemen", "flosse", "flossen", "salzwasser",
+      "stroemung", "echolot", "schall", "unterwasser", "kueste", "indopazifik",
+    ],
+    morphs: ["salzwasser", "unterwasser", "indopazifik", "echolot"],
+  },
+  {
+    id: "social_colony",
+    label: "Sozialverhalten, Schwarm & Kolonie",
+    exact: [
+      "kolonie", "schwarm", "sozial", "arbeitsteilung", "kooperation", "waechter",
+      "kommunikation", "rangordnung", "familie", "jungtier", "jungtiere",
+    ],
+    morphs: ["arbeitsteilung", "kooperation", "rangordnung", "sozialverhalt"],
+  },
+  {
+    id: "venom_toxins",
+    label: "Gift, Abwehr & Chemie",
+    exact: [
+      "gift", "giftig", "toxin", "nessel", "stachel", "sekret", "abwehr",
+      "laehmung", "alkaloid", "hautgift", "giftdrusen",
+    ],
+    morphs: ["alkaloid", "hautgift", "nesselgift", "abwehrstoff"],
+  },
+  {
+    id: "reproduction_brood",
+    label: "Fortpflanzung & Brutpflege",
+    exact: [
+      "brutpflege", "nachwuchs", "laich", "geburt", "aufzucht", "paarung",
+      "tragezeit", "nest", "fortpflanzung",
+    ],
+    morphs: ["brutpflege", "fortpflanz", "tragezeit", "nachwuchs"],
+  },
+  {
+    id: "sensory_hunting",
+    label: "Sinnesleistung & Jagdtechnik",
+    exact: [
+      "geruchssinn", "sehkraft", "gehoer", "sprint", "geschwindigkeit",
+      "hinterhalt", "lauerjagd", "krallen",
+    ],
+    morphs: ["geruchssinn", "lauerjagd", "sinnesleist", "geschwindigkeit"],
+  },
+  {
+    id: "diet_foraging",
+    label: "Ernährung & Nahrungssuche",
+    exact: [
+      "ernaehrung", "zooplankton", "algen", "blaetter", "insekten", "aasfresser",
+      "verdauung", "pilzzucht", "nektar",
+    ],
+    morphs: ["ernaehrung", "zooplankton", "aasfresser", "verdauung", "pilzzucht"],
+  },
+  {
+    id: "climate_shift",
+    label: "Klimawandel & Lebensraumwandel",
+    exact: [
+      "treibhausgas", "schmelzen", "gletscher", "duerre", "verschiebung",
+      "anpassungsdruck", "erhitzung", "polarschmelze",
+    ],
+    morphs: ["treibhaus", "anpassungsdruck", "polarschmelz", "klimaerwaerm"],
+  },
+  {
+    id: "island_invasive",
+    label: "Invasive Arten & Konkurrenz",
+    exact: [
+      "invasiv", "invasive", "neozoon", "konkurrenz", "verdraengung",
+      "eingeschleppt", "massenvermehrung",
+    ],
+    morphs: ["verdraeng", "eingeschleppt", "massenvermehr", "neozoon"],
+  },
+  {
+    id: "flight_gliding",
+    label: "Flug, Gleiten & Aerodynamik",
+    exact: [
+      "flug", "fliegen", "spannweite", "thermik", "segelflug", "gleitflug",
+      "gefieder", "federn", "schwinge",
+    ],
+    morphs: ["spannweite", "segelflug", "gleitflug", "gefieder"],
+  },
+  {
+    id: "anatomy_morphology",
+    label: "Körperbau & Anpassungsmerkmale",
+    exact: [
+      "koerperbau", "schnabel", "zaehne", "panzer", "schuppen", "tentakel",
+      "knochen", "wirbel", "koerperlaenge",
+    ],
+    morphs: ["koerperbau", "koerperlaeng", "tentakel", "anpassungsmerkmal"],
+  },
+];
+
+const CONCEPT_BY_ID = new Map(SEMANTIC_CONCEPTS.map((c) => [c.id, c]));
+
+// Precomputed concept lookup structures + process-wide word->concepts memoization
+const CONCEPT_EXACT_INDEX = new Map();
+const CONCEPT_STEM_INDEX = new Map();
+const CONCEPT_BUCKET_BY_CHAR = new Map();
+const CONCEPT_MORPH_MAP = new Map(); // morph -> conceptId[]
+
+for (const concept of SEMANTIC_CONCEPTS) {
+  for (const term of concept.exact) {
+    let exactList = CONCEPT_EXACT_INDEX.get(term);
+    if (!exactList) {
+      exactList = [];
+      CONCEPT_EXACT_INDEX.set(term, exactList);
+    }
+    if (!exactList.includes(concept.id)) exactList.push(concept.id);
+
+    if (term.length >= 6) {
+      const st = stemDe(term);
+      let stemList = CONCEPT_STEM_INDEX.get(st);
+      if (!stemList) {
+        stemList = [];
+        CONCEPT_STEM_INDEX.set(st, stemList);
+      }
+      if (!stemList.includes(concept.id)) stemList.push(concept.id);
+    }
+
+    const bucketKey = deUmlautExpanded(term).slice(0, 3);
+    let bucket = CONCEPT_BUCKET_BY_CHAR.get(bucketKey);
+    if (!bucket) {
+      bucket = [];
+      CONCEPT_BUCKET_BY_CHAR.set(bucketKey, bucket);
+    }
+    bucket.push({ id: concept.id, term });
+  }
+  if (concept.morphs) {
+    for (const m of concept.morphs) {
+      if (m.length < 6) continue;
+      let list = CONCEPT_MORPH_MAP.get(m);
+      if (!list) {
+        list = [];
+        CONCEPT_MORPH_MAP.set(m, list);
+      }
+      if (!list.includes(concept.id)) list.push(concept.id);
+    }
+  }
+}
+
+const ALL_MORPH_ENTRIES = [...CONCEPT_MORPH_MAP.entries()];
+const MORPH_COMBINED_RX = ALL_MORPH_ENTRIES.length
+  ? new RegExp(
+      ALL_MORPH_ENTRIES.map(([m]) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .sort((a, b) => b.length - a.length)
+        .join("|")
+    )
+  : null;
+
+const WORD_CONCEPT_CACHE = new Map();
+
+function classifyWordConcepts(word) {
+  if (!word || word.length < 2 || STOPWORDS.has(word)) return [];
+  const cached = WORD_CONCEPT_CACHE.get(word);
+  if (cached !== undefined) return cached;
+
+  const matchedIds = new Set(CONCEPT_EXACT_INDEX.get(word) || []);
+  if (word.length >= 6) {
+    const stemHits = CONCEPT_STEM_INDEX.get(stemDe(word));
+    if (stemHits) {
+      for (const id of stemHits) matchedIds.add(id);
+    }
+  }
+  if (word.length >= 4) {
+    const bucketKey = deUmlautExpanded(word).slice(0, 3);
+    const bucket = CONCEPT_BUCKET_BY_CHAR.get(bucketKey);
+    if (bucket) {
+      for (let i = 0; i < bucket.length; i++) {
+        const entry = bucket[i];
+        if (matchedIds.has(entry.id)) continue;
+        if (wordsMatch(word, entry.term)) {
+          matchedIds.add(entry.id);
+        }
+      }
+    }
+  }
+  if (word.length >= 6 && MORPH_COMBINED_RX && MORPH_COMBINED_RX.test(word)) {
+    for (let i = 0; i < ALL_MORPH_ENTRIES.length; i++) {
+      const [m, cIds] = ALL_MORPH_ENTRIES[i];
+      if (word.includes(m)) {
+        for (let k = 0; k < cIds.length; k++) matchedIds.add(cIds[k]);
+      }
+    }
+  }
+
+  const result = matchedIds.size > 0 ? [...matchedIds] : [];
+  WORD_CONCEPT_CACHE.set(word, result);
+  return result;
+}
+
+const RETRIEVAL_INDEX_CACHE = new WeakMap();
+
+function prepareRetrievalArticle(rawInput) {
+  if (rawInput && typeof rawInput === "object") {
+    const existing = articleIndexCache.get(rawInput);
+    if (existing) return existing;
+  }
+
+  let artObj;
+  if (typeof rawInput === "string") {
+    const { meta, body } = parseFrontmatter(rawInput);
+    const title = meta.title || extractHeadingTitle(body) || "Artikel";
+    const slug = meta.slug || slugifyTitle(title);
+    const category = meta.category || "konzept";
+    artObj = {
+      slug,
+      title,
+      category,
+      habitat: meta.habitat || "",
+      group: meta.habitat || "",
+      status: meta.status || "",
+      tags: Array.isArray(meta.tags) ? meta.tags : [],
+      source_file: meta.source_file || `raw/${slug}.md`,
+      rel_path: meta.rel_path || `wiki/${categoryDir(category)}/${slug}.md`,
+      summary: meta.summary || "",
+      key_points: [],
+      body,
+    };
+  } else if (
+    rawInput &&
+    typeof rawInput === "object" &&
+    typeof rawInput.body !== "string" &&
+    (typeof rawInput.markdown === "string" || typeof rawInput.raw === "string" || typeof rawInput.rawMarkdown === "string")
+  ) {
+    const md = rawInput.markdown ?? rawInput.rawMarkdown ?? rawInput.raw;
+    const { meta, body } = parseFrontmatter(md);
+    const title = rawInput.title || meta.title || extractHeadingTitle(body) || rawInput.slug || "Artikel";
+    const slug = rawInput.slug || meta.slug || slugifyTitle(title);
+    const category = rawInput.category || meta.category || "konzept";
+    artObj = {
+      ...rawInput,
+      slug,
+      title,
+      category,
+      habitat: rawInput.habitat ?? meta.habitat ?? "",
+      group: rawInput.group ?? rawInput.habitat ?? meta.habitat ?? "",
+      status: rawInput.status ?? meta.status ?? "",
+      tags: Array.isArray(rawInput.tags) ? rawInput.tags : (Array.isArray(meta.tags) ? meta.tags : []),
+      source_file: rawInput.source_file || meta.source_file || `raw/${slug}.md`,
+      rel_path: rawInput.rel_path || meta.rel_path || `wiki/${categoryDir(category)}/${slug}.md`,
+      summary: rawInput.summary || meta.summary || "",
+      key_points: Array.isArray(rawInput.key_points) ? rawInput.key_points : [],
+      body,
+    };
+  } else {
+    const src = rawInput && typeof rawInput === "object" ? rawInput : {};
+    const title = src.title || extractHeadingTitle(src.body || "") || src.slug || "Artikel";
+    const slug = src.slug || slugifyTitle(title);
+    const category = src.category || "konzept";
+    artObj = {
+      ...src,
+      slug,
+      title,
+      category,
+      habitat: src.habitat || "",
+      group: src.group || src.habitat || "",
+      status: src.status || "",
+      tags: Array.isArray(src.tags) ? src.tags : [],
+      source_file: src.source_file || `raw/${slug}.md`,
+      rel_path: src.rel_path || `wiki/${categoryDir(category)}/${slug}.md`,
+      summary: src.summary || "",
+      key_points: Array.isArray(src.key_points) ? src.key_points : [],
+      body: typeof src.body === "string" ? src.body : "",
+    };
+  }
+
+  const keyPoints = Array.isArray(artObj.key_points) ? artObj.key_points : [];
+  const searchableBody = [artObj.summary, ...keyPoints, artObj.body].filter(Boolean).join("\n");
+  const snippetBody = artObj.body || [artObj.summary, ...keyPoints].filter(Boolean).join("\n");
+  const wikilinks = Array.isArray(artObj.wikilinks)
+    ? artObj.wikilinks
+    : Array.isArray(artObj.related) && artObj.related.length > 0
+      ? artObj.related
+      : extractWikilinks(searchableBody);
+
+  const normTitle = normalize(artObj.title);
+  const normBody = normalize(searchableBody);
+  const titleWords = [...new Set([...(normTitle.match(/[a-z0-9]{2,}/g) || []), ...artObj.slug.split("-").filter(Boolean)])];
+  const bodyWordsRawAll = normBody.match(/[a-z0-9]{2,}/g) || [];
+  const bodyWords = [...new Set(bodyWordsRawAll)];
+  const bodyContentWordsRaw = bodyWordsRawAll.filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+  const tagWords = [...new Set(artObj.tags.flatMap((t) => normalize(t).match(/[a-z0-9]{2,}/g) || []))];
+  const summaryContentWordsRaw = artObj.summary
+    ? (normalize(artObj.summary).match(/[a-z0-9]{3,}/g) || []).filter((w) => !STOPWORDS.has(w))
+    : [];
+  const inlineWikilinks = extractWikilinks(searchableBody);
+
+  return {
+    slug: artObj.slug,
+    title: artObj.title,
+    category: artObj.category,
+    habitat: artObj.habitat,
+    group: artObj.group || artObj.habitat || "",
+    status: String(artObj.status || "").trim(),
+    tags: artObj.tags,
+    source_file: artObj.source_file,
+    rel_path: artObj.rel_path,
+    summary: artObj.summary || "",
+    wikilinks,
+    inlineWikilinks,
+    body: searchableBody,
+    snippetBody,
+    normTitle,
+    titleWords,
+    titleWordSet: new Set(titleWords),
+    bodyWords,
+    bodyContentWordsRaw,
+    summaryContentWordsRaw,
+    bodyWordSet: new Set(bodyWords),
+    tagWords,
+    tagWordSet: new Set(tagWords),
+  };
+}
+
+function getCorpusRetrievalCache(articles) {
+  const rawList = Array.isArray(articles) ? articles : [];
+  if (Array.isArray(articles)) {
+    const cached = RETRIEVAL_INDEX_CACHE.get(articles);
+    if (cached && cached.rawLength === rawList.length) {
+      return cached;
+    }
+  }
+  const entry = {
+    rawLength: rawList.length,
+    rawList,
+    preparedAll: rawList.map(prepareRetrievalArticle),
+    vocabByCat: new Map(),
+    keywordByCat: new Map(),
+    vectorByCat: new Map(),
+    graphByCat: new Map(),
+    articleConcepts: new Map(),
+    snippetCache: new Map(),
+  };
+  if (Array.isArray(articles)) {
+    RETRIEVAL_INDEX_CACHE.set(articles, entry);
+  }
+  return entry;
+}
+
+function getFilteredWithVocab(cache, category) {
+  const catKey = category || "";
+  const existing = cache.vocabByCat.get(catKey);
+  if (existing) return existing;
+
+  const filtered = filterArticlesByCategory(cache.preparedAll, catKey);
+  const corpusWordSet = new Set();
+  const corpusStemSet = new Set();
+  const corpusWordList = [];
+  for (const art of filtered) {
+    for (const w of art.titleWords) {
+      if (!corpusWordSet.has(w)) {
+        corpusWordSet.add(w);
+        corpusWordList.push(w);
+        if (w.length >= 6) corpusStemSet.add(stemDe(w));
+      }
+    }
+    for (const w of art.tagWords) {
+      if (!corpusWordSet.has(w)) {
+        corpusWordSet.add(w);
+        corpusWordList.push(w);
+        if (w.length >= 6) corpusStemSet.add(stemDe(w));
+      }
+    }
+    for (const w of art.bodyWords) {
+      if (!corpusWordSet.has(w)) {
+        corpusWordSet.add(w);
+        corpusWordList.push(w);
+        if (w.length >= 6) corpusStemSet.add(stemDe(w));
+      }
+    }
+  }
+  const bundle = { filtered, corpusWordSet, corpusStemSet, corpusWordList };
+  cache.vocabByCat.set(catKey, bundle);
+  return bundle;
+}
+
+function filterArticlesByCategory(preparedAll, category) {
+  const cleanCat = typeof category === "string" ? category.trim() : "";
+  if (!cleanCat) return preparedAll;
+  const normCat = normalize(cleanCat);
+  return preparedAll.filter(
+    (a) =>
+      a.category === cleanCat ||
+      normalize(a.habitat) === normCat ||
+      normalize(a.group) === normCat
+  );
+}
+
+function normalizeRetrievalOptions(limitOrOptions) {
+  const isOpts = Boolean(limitOrOptions && typeof limitOrOptions === "object");
+  const rawLimit = isOpts ? limitOrOptions.limit : limitOrOptions;
+  const limit = Math.min(Math.max(Number(rawLimit) || 5, 1), 15);
+  const category = isOpts && typeof limitOrOptions.category === "string" ? limitOrOptions.category.trim() : "";
+  return { limit, category };
+}
+
+function getAllNormalizedWords(text) {
+  return normalize(text).match(/[a-z0-9]{2,}/g) || [];
+}
+
+function getConceptWeightsForWords(words, weightMultiplier = 1, targetMap = new Map()) {
+  const wordCounts = new Map();
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (!w || w.length < 2 || STOPWORDS.has(w)) continue;
+    wordCounts.set(w, (wordCounts.get(w) || 0) + 1);
+  }
+  for (const [w, count] of wordCounts.entries()) {
+    const cIds = classifyWordConcepts(w);
+    if (!cIds.length) continue;
+    const add = count * weightMultiplier;
+    for (let i = 0; i < cIds.length; i++) {
+      const cId = cIds[i];
+      targetMap.set(cId, (targetMap.get(cId) || 0) + add);
+    }
+  }
+  return targetMap;
+}
+
+function tokenMatchesConcept(tok) {
+  return classifyWordConcepts(tok).length > 0;
+}
+
+function hasUnknownCoreNoun(query, tokens, vocabBundle) {
+  const { filtered, corpusWordSet, corpusStemSet, corpusWordList } = vocabBundle;
+  if (!tokens.length || !filtered.length) return false;
+
+  // Extract capitalized surface tokens (split hyphens like "Krypto-Wallet")
+  const rawParts = String(query || "").match(/[\p{L}\p{N}]+/gu) || [];
+  const capitalizedNorms = new Set();
+  for (const part of rawParts) {
+    if (/^\p{Lu}/u.test(part)) {
+      capitalizedNorms.add(normalize(part));
+    }
+  }
+  const hasAnyCapitalizedCore = [...capitalizedNorms].some((n) => n.length >= 5 && !STOPWORDS.has(n));
+
+  for (const tok of tokens) {
+    if (tok.length < 5 || STOPWORDS.has(tok)) continue;
+    const isCoreCandidate = hasAnyCapitalizedCore ? capitalizedNorms.has(tok) : true;
+    if (!isCoreCandidate) continue;
+
+    if (corpusWordSet.has(tok)) continue;
+    if (tok.length >= 6 && corpusStemSet?.has(stemDe(tok))) continue;
+    if (tokenMatchesConcept(tok)) continue;
+    if (!matchesWordSet(corpusWordSet, corpusWordList, tok)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function extractCharTrigrams(tokens) {
+  const counts = new Map();
+  for (const tok of tokens) {
+    if (tok.length < 4 || STOPWORDS.has(tok)) continue;
+    const padded = `_${tok}_`;
+    for (let i = 0; i <= padded.length - 3; i++) {
+      const tri = padded.slice(i, i + 3);
+      counts.set(tri, (counts.get(tri) || 0) + 1);
+    }
+  }
+  return counts;
+}
+
+function l2Norm(vec) {
+  let sum = 0;
+  for (const v of vec.values()) sum += v * v;
+  return Math.sqrt(sum);
+}
+
+function cosineSimilarityMaps(vecA, normA, vecB, normB) {
+  if (!normA || !normB || !vecA.size || !vecB.size) return 0;
+  const [smaller, larger] = vecA.size <= vecB.size ? [vecA, vecB] : [vecB, vecA];
+  let dot = 0;
+  for (const [k, v] of smaller.entries()) {
+    const bv = larger.get(k);
+    if (bv !== undefined) dot += v * bv;
+  }
+  const cos = dot / (normA * normB);
+  return Math.max(0, Math.min(1, cos));
+}
+
+function getLexicalFieldTokens(art) {
+  const titleSet = art.titleWordSet;
+  const tagSet = art.tagWordSet;
+  const summaryWords =
+    art.summaryContentWordsRaw ||
+    getAllNormalizedWords(art.summary || "").filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+  const summarySet = new Set(summaryWords);
+  const bodyRaw =
+    art.bodyContentWordsRaw ||
+    getAllNormalizedWords(art.body || "").filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+  return { titleSet, tagSet, summarySet, summaryWords, bodyRaw };
+}
+
+function lexicalWordMatchesQuery(docWord, queryTok, queryStem) {
+  if (docWord === queryTok) return true;
+  if (docWord.length >= 6 && queryTok.length >= 6 && stemDe(docWord) === queryStem) {
+    return true;
+  }
+  return false;
+}
+
+const STEM_CACHE = new Map();
+function fastStemDe(w) {
+  if (w.length < 6) return w;
+  let s = STEM_CACHE.get(w);
+  if (s === undefined) {
+    s = stemDe(w);
+    STEM_CACHE.set(w, s);
+  }
+  return s;
+}
+
+function fastMatchesWordSet(wordSet, wordList, tok) {
+  if (wordSet.has(tok)) return true;
+  return matchesWordSet(wordSet, wordList, tok);
+}
+
+function getKeywordIndex(cache, category) {
+  const catKey = category || "";
+  const existing = cache.keywordByCat.get(catKey);
+  if (existing) return existing;
+
+  const { filtered } = getFilteredWithVocab(cache, catKey);
+  const docData = filtered.map((art) => {
+    const { titleSet, tagSet, summarySet, summaryWords, bodyRaw } = getLexicalFieldTokens(art);
+    const stemCounts = new Map();
+    const rawSet = new Set();
+
+    const addUniqueWord = (w, weight) => {
+      rawSet.add(w);
+      const st = fastStemDe(w);
+      stemCounts.set(st, (stemCounts.get(st) || 0) + weight);
+    };
+
+    for (let i = 0; i < art.titleWords.length; i++) {
+      const w = art.titleWords[i];
+      if (w.length >= 3 && !STOPWORDS.has(w)) addUniqueWord(w, 3.0);
+    }
+    for (let i = 0; i < art.tagWords.length; i++) {
+      const w = art.tagWords[i];
+      if (w.length >= 3 && !STOPWORDS.has(w)) addUniqueWord(w, 2.0);
+    }
+    for (let i = 0; i < summaryWords.length; i++) addUniqueWord(summaryWords[i], 1.8);
+
+    const bodyCounts = new Map();
+    for (let i = 0; i < bodyRaw.length; i++) {
+      const w = bodyRaw[i];
+      bodyCounts.set(w, (bodyCounts.get(w) || 0) + 1);
+    }
+    for (const [w, cnt] of bodyCounts.entries()) {
+      addUniqueWord(w, cnt);
+    }
+
+    return {
+      art,
+      titleSet,
+      tagSet,
+      summarySet,
+      rawSet,
+      stemCounts,
+    };
+  });
+
+  const built = { filtered, total: filtered.length, docData };
+  cache.keywordByCat.set(catKey, built);
+  return built;
+}
+
+/**
+ * 1. Pure lexical TF-IDF / token-match search (NO semantic concept expansion, NO graph hops).
+ */
+export function searchKeywordCorpus(articles, query, limitOrOptions = 5) {
+  const { limit, category } = normalizeRetrievalOptions(limitOrOptions);
+  const tokens = tokenize(query);
+  if (!tokens.length) return [];
+
+  const cache = getCorpusRetrievalCache(articles);
+  const { total, docData } = getKeywordIndex(cache, category);
+  if (!total) return [];
+
+  // Document frequency per query token (exact or stemDe)
+  const docFreq = new Map();
+  for (const qTok of tokens) {
+    const qStem = qTok.length >= 6 ? stemDe(qTok) : qTok;
+    let df = 0;
+    for (const d of docData) {
+      if (d.rawSet.has(qTok) || d.stemCounts.has(qStem)) {
+        df += 1;
+      }
+    }
+    docFreq.set(qTok, df);
+  }
+
+  const scored = [];
+  for (const d of docData) {
+    const { art } = d;
+    const matchedTokens = [];
+    let tfidfSum = 0;
+    let titleMatchCount = 0;
+
+    for (const qTok of tokens) {
+      const qStem = qTok.length >= 6 ? stemDe(qTok) : qTok;
+      const inRaw = d.rawSet.has(qTok);
+      const tfWeight = d.stemCounts.get(qStem) || 0;
+      if (!inRaw && tfWeight <= 0) continue;
+
+      // Double-check strict lexical match
+      const exactTitleHit =
+        d.titleSet.has(qTok) ||
+        art.titleWords.some((w) => lexicalWordMatchesQuery(w, qTok, qStem));
+      if (exactTitleHit) titleMatchCount += 1;
+
+      const df = docFreq.get(qTok) || 1;
+      const idf = Math.log((total + 1) / (df + 0.5)) + 0.5;
+      const effectiveTf = 1 + Math.log(Math.max(1, tfWeight));
+      const exactBonus = inRaw ? 1.15 : 1.0;
+
+      tfidfSum += effectiveTf * idf * exactBonus;
+      matchedTokens.push(qTok);
+    }
+
+    if (matchedTokens.length === 0) continue;
+
+    const coverage = matchedTokens.length / tokens.length;
+    const finalScore = tfidfSum * (0.55 + 0.45 * coverage) + titleMatchCount * 2.5;
+
+    scored.push({
+      art,
+      matchedTokens,
+      score: Number(finalScore.toFixed(2)),
+    });
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit).map(({ art, matchedTokens, score }) => {
+    const snipKey = `${art.slug}|${matchedTokens.join(",")}`;
+    let snippet = cache.snippetCache.get(snipKey);
+    if (snippet === undefined) {
+      snippet = extractSnippet(art.snippetBody, matchedTokens);
+      cache.snippetCache.set(snipKey, snippet);
+    }
+    return {
+      slug: art.slug,
+      title: art.title,
+      category: art.category,
+      habitat: art.habitat,
+      group: art.group,
+      status: art.status,
+      wikilink: `[[${art.slug}|${art.title}]]`,
+      rel_path: art.rel_path,
+      source_file: art.source_file,
+      snippet: snippet || art.summary,
+      matched_tokens: matchedTokens,
+      score,
+      mode: "keyword",
+      explanation: `Direkte Stichworttreffer (${matchedTokens.length}/${tokens.length}): ${matchedTokens.join(", ")}`,
+    };
+  });
+}
+
+function getVectorIndex(cache, category) {
+  const catKey = category || "";
+  const existing = cache.vectorByCat.get(catKey);
+  if (existing) return existing;
+
+  const vocabBundle = getFilteredWithVocab(cache, catKey);
+  const { filtered } = vocabBundle;
+  const total = filtered.length;
+  const docConceptDf = new Map();
+  const docTokenDf = new Map();
+  const docTrigramDf = new Map();
+
+  const docs = filtered.map((art) => {
+    const titleTokens = art.titleWords.filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+    const tagTokens = art.tagWords.filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+    const summaryTokens =
+      art.summaryContentWordsRaw ||
+      getAllNormalizedWords(art.summary || "").filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+    const bodyTokens =
+      art.bodyContentWordsRaw ||
+      getAllNormalizedWords(art.body || "").filter((w) => w.length >= 3 && !STOPWORDS.has(w));
+
+    const rawConcepts = new Map();
+    getConceptWeightsForWords(titleTokens, 3.0, rawConcepts);
+    getConceptWeightsForWords(tagTokens, 2.2, rawConcepts);
+    getConceptWeightsForWords(summaryTokens, 1.8, rawConcepts);
+    getConceptWeightsForWords(bodyTokens, 1.0, rawConcepts);
+
+    const rawStems = new Map();
+    const addStem = (w, weight) => {
+      const st = w.length >= 5 ? fastStemDe(w) : w;
+      rawStems.set(st, (rawStems.get(st) || 0) + weight);
+    };
+    for (let i = 0; i < titleTokens.length; i++) addStem(titleTokens[i], 5.0);
+    for (let i = 0; i < tagTokens.length; i++) addStem(tagTokens[i], 2.5);
+    for (let i = 0; i < summaryTokens.length; i++) addStem(summaryTokens[i], 1.8);
+    const bodyCounts = new Map();
+    for (let i = 0; i < bodyTokens.length; i++) {
+      const bw = bodyTokens[i];
+      bodyCounts.set(bw, (bodyCounts.get(bw) || 0) + 1);
+    }
+    for (const [bw, cnt] of bodyCounts.entries()) {
+      addStem(bw, cnt);
+    }
+
+    // Extract char-trigrams over title/tag/summary + top unique long body tokens (keeps cold build <100ms)
+    const uniqueTriSet = new Set();
+    for (let i = 0; i < titleTokens.length; i++) if (titleTokens[i].length >= 4) uniqueTriSet.add(titleTokens[i]);
+    for (let i = 0; i < tagTokens.length; i++) if (tagTokens[i].length >= 4) uniqueTriSet.add(tagTokens[i]);
+    for (let i = 0; i < summaryTokens.length; i++) if (summaryTokens[i].length >= 5) uniqueTriSet.add(summaryTokens[i]);
+    let bodyTriCount = 0;
+    for (let i = 0; i < art.bodyWords.length && bodyTriCount < 80; i++) {
+      const bw = art.bodyWords[i];
+      if (bw.length >= 6 && !STOPWORDS.has(bw)) {
+        uniqueTriSet.add(bw);
+        bodyTriCount += 1;
+      }
+    }
+    const rawTrigrams = extractCharTrigrams([...uniqueTriSet]);
+
+    for (const cId of rawConcepts.keys()) {
+      docConceptDf.set(cId, (docConceptDf.get(cId) || 0) + 1);
+    }
+    for (const st of rawStems.keys()) {
+      docTokenDf.set(st, (docTokenDf.get(st) || 0) + 1);
+    }
+    for (const tri of rawTrigrams.keys()) {
+      docTrigramDf.set(tri, (docTrigramDf.get(tri) || 0) + 1);
+    }
+
+    return { art, rawConcepts, rawStems, rawTrigrams };
+  });
+
+  // Build weighted L2-normalized vectors for each document
+  const docVectors = docs.map((d) => {
+    const cVec = new Map();
+    let docMaxConcept = 0;
+    for (const [cId, tf] of d.rawConcepts.entries()) {
+      const df = docConceptDf.get(cId) || 1;
+      const idf = Math.log((total + 1) / (df + 0.5)) + 0.6;
+      const val = (1 + Math.log(tf)) * idf;
+      cVec.set(cId, val);
+      if (val > docMaxConcept) docMaxConcept = val;
+    }
+    const tVec = new Map();
+    for (const [st, tf] of d.rawStems.entries()) {
+      const df = docTokenDf.get(st) || 1;
+      const idf = Math.log((total + 1) / (df + 0.5)) + 0.5;
+      tVec.set(st, (1 + Math.log(tf)) * idf);
+    }
+    const gVec = new Map();
+    for (const [tri, tf] of d.rawTrigrams.entries()) {
+      const df = docTrigramDf.get(tri) || 1;
+      const idf = Math.log((total + 1) / (df + 0.5)) + 0.25;
+      gVec.set(tri, (1 + Math.log(tf)) * idf);
+    }
+    return {
+      art: d.art,
+      rawConcepts: d.rawConcepts,
+      cVec,
+      cNorm: l2Norm(cVec),
+      docMaxConcept,
+      tVec,
+      tNorm: l2Norm(tVec),
+      gVec,
+      gNorm: l2Norm(gVec),
+    };
+  });
+
+  const built = {
+    vocabBundle,
+    total,
+    docConceptDf,
+    docTokenDf,
+    docTrigramDf,
+    docVectors,
+  };
+  cache.vectorByCat.set(catKey, built);
+  return built;
+}
+
+/**
+ * 2. Semantic Concept + Char-Trigram + TF-IDF Cosine Similarity Vector Search.
+ */
+export function searchVectorCorpus(articles, query, limitOrOptions = 5) {
+  const { limit, category } = normalizeRetrievalOptions(limitOrOptions);
+  const tokens = tokenize(query);
+  if (!tokens.length) return [];
+
+  const cache = getCorpusRetrievalCache(articles);
+  const vecIndex = getVectorIndex(cache, category);
+  const { vocabBundle, total, docConceptDf, docTokenDf, docTrigramDf, docVectors } = vecIndex;
+  if (!total) return [];
+
+  // Critical Negative-Trap Guardrail: unseen core nouns must never be rescued by trigrams or filler words
+  if (hasUnknownCoreNoun(query, tokens, vocabBundle)) {
+    return [];
+  }
+
+  // Build query vectors
+  const queryAllWords = getAllNormalizedWords(query).filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+  const qRawConcepts = getConceptWeightsForWords(queryAllWords, 1.5, new Map());
+  const qConceptVec = new Map();
+  for (const [cId, tf] of qRawConcepts.entries()) {
+    const df = docConceptDf.get(cId) || 0;
+    if (df === 0) continue; // concept not represented in active corpus
+    const idf = Math.log((total + 1) / (df + 0.5)) + 0.6;
+    qConceptVec.set(cId, (1 + Math.log(tf)) * idf);
+  }
+  const qConceptNorm = l2Norm(qConceptVec);
+
+  const qTokenVec = new Map();
+  for (const tok of tokens) {
+    const st = tok.length >= 5 ? stemDe(tok) : tok;
+    const df = docTokenDf.get(st) || 0;
+    const idf = Math.log((total + 1) / (df + 0.5)) + 0.5;
+    qTokenVec.set(st, (qTokenVec.get(st) || 0) + idf);
+  }
+  const qTokenNorm = l2Norm(qTokenVec);
+
+  const qRawTrigrams = extractCharTrigrams(tokens);
+  const qTrigramVec = new Map();
+  for (const [tri, tf] of qRawTrigrams.entries()) {
+    const df = docTrigramDf.get(tri) || 0;
+    const idf = Math.log((total + 1) / (df + 0.5)) + 0.25;
+    qTrigramVec.set(tri, (1 + Math.log(tf)) * idf);
+  }
+  const qTrigramNorm = l2Norm(qTrigramVec);
+
+  const hasQueryConcepts = qConceptNorm > 0;
+  let qConceptWeightSum = 0;
+  for (const v of qConceptVec.values()) qConceptWeightSum += v;
+  const scored = [];
+
+  for (const dv of docVectors) {
+    const cosC = hasQueryConcepts ? cosineSimilarityMaps(qConceptVec, qConceptNorm, dv.cVec, dv.cNorm) : 0;
+    const cosT = cosineSimilarityMaps(qTokenVec, qTokenNorm, dv.tVec, dv.tNorm);
+    const cosG = cosineSimilarityMaps(qTrigramVec, qTrigramNorm, dv.gVec, dv.gNorm);
+
+    // Concept subspace recall relative to the document's primary theme (avoids penalizing rich multi-topic docs)
+    let effectiveCosC = cosC;
+    if (hasQueryConcepts && cosC > 0 && dv.cVec.size > 0) {
+      const docMaxConcept = dv.docMaxConcept;
+      let focusWeighted = 0;
+      for (const [cId, qW] of qConceptVec.entries()) {
+        const dW = dv.cVec.get(cId) || 0;
+        if (dW > 0 && docMaxConcept > 0) {
+          focusWeighted += qW * Math.min(1, dW / (docMaxConcept * 0.55));
+        }
+      }
+      const queryConceptFocus = qConceptWeightSum > 0 ? focusWeighted / qConceptWeightSum : 0;
+      effectiveCosC = Math.min(1, 0.25 * cosC + 0.75 * queryConceptFocus);
+    }
+
+    // Multi-view unit-normalized embedding cosine similarity
+    const similarity = hasQueryConcepts
+      ? Math.min(1, 0.76 * effectiveCosC + 0.18 * cosT + 0.06 * cosG)
+      : Math.min(1, 0.72 * cosT + 0.28 * cosG);
+
+    if (similarity < 0.16) continue;
+
+    scored.push({
+      dv,
+      similarity,
+      score: Number((similarity * 100).toFixed(1)),
+      similarityPct: Math.round(similarity * 100),
+    });
+  }
+
+  scored.sort((a, b) => b.similarity - a.similarity || b.score - a.score);
+  return scored.slice(0, limit).map(({ dv, similarity, score, similarityPct }) => {
+    const matchedConcepts = [];
+    for (const cId of qConceptVec.keys()) {
+      if (dv.cVec.has(cId)) {
+        const label = CONCEPT_BY_ID.get(cId)?.label || cId;
+        matchedConcepts.push(label);
+      }
+    }
+
+    const matchedTokens = tokens.filter(
+      (tok) =>
+        dv.art.titleWordSet.has(tok) ||
+        dv.art.tagWordSet.has(tok) ||
+        dv.art.bodyWordSet.has(tok) ||
+        fastMatchesWordSet(dv.art.titleWordSet, dv.art.titleWords, tok) ||
+        fastMatchesWordSet(dv.art.tagWordSet, dv.art.tagWords, tok) ||
+        fastMatchesWordSet(dv.art.bodyWordSet, dv.art.bodyWords, tok)
+    );
+
+    const snippetSeedTokens = [...matchedTokens];
+    for (const cId of qConceptVec.keys()) {
+      if (!dv.cVec.has(cId)) continue;
+      const concept = CONCEPT_BY_ID.get(cId);
+      if (concept) {
+        for (const term of concept.exact.slice(0, 6)) {
+          if (dv.art.bodyWordSet.has(term) || dv.art.titleWordSet.has(term)) {
+            snippetSeedTokens.push(term);
+          }
+        }
+      }
+    }
+
+    const uniqueSeedTokens = [...new Set(snippetSeedTokens)];
+    const snipKey = `${dv.art.slug}|${uniqueSeedTokens.join(",")}`;
+    let snippet = cache.snippetCache.get(snipKey);
+    if (snippet === undefined) {
+      snippet = extractSnippet(dv.art.snippetBody, uniqueSeedTokens);
+      cache.snippetCache.set(snipKey, snippet);
+    }
+    const explanation = matchedConcepts.length > 0
+      ? `Semantische Ähnlichkeit ${similarityPct} % über Thema: ${matchedConcepts.slice(0, 3).join(", ")}`
+      : `Vektor-Ähnlichkeit ${similarityPct} % über Wortstämme & Teilwörter`;
+
+    return {
+      slug: dv.art.slug,
+      title: dv.art.title,
+      category: dv.art.category,
+      habitat: dv.art.habitat,
+      group: dv.art.group,
+      status: dv.art.status,
+      wikilink: `[[${dv.art.slug}|${dv.art.title}]]`,
+      rel_path: dv.art.rel_path,
+      source_file: dv.art.source_file,
+      snippet: snippet || dv.art.summary,
+      matched_tokens: matchedTokens,
+      score,
+      similarity: Number(similarity.toFixed(4)),
+      similarityPct,
+      matchedConcepts,
+      mode: "vector",
+      explanation,
+    };
+  });
+}
+
+function getGraphIndex(cache, category) {
+  const catKey = category || "";
+  const existing = cache.graphByCat.get(catKey);
+  if (existing) return existing;
+
+  const vocabBundle = getFilteredWithVocab(cache, catKey);
+  const { filtered } = vocabBundle;
+  const { rawList, preparedAll } = cache;
+
+  // Build slug/title maps across active filtered corpus
+  const slugMap = new Map();
+  const slugSet = new Set();
+  const titleToSlug = new Map();
+  for (const art of filtered) {
+    slugMap.set(art.slug, art);
+    slugSet.add(art.slug);
+    titleToSlug.set(normalize(art.title).replace(/\s+/g, " ").trim(), art.slug);
+  }
+
+  // Extract full bidirectional adjacency (related + inline [[slug]] in body + prepared.wikilinks)
+  const forwardAdj = new Map();
+  const biAdj = new Map();
+  for (const slug of slugSet) {
+    forwardAdj.set(slug, new Set());
+    biAdj.set(slug, new Set());
+  }
+
+  rawList.forEach((rawItem, idx) => {
+    const art = preparedAll[idx];
+    if (!art || !slugMap.has(art.slug)) return;
+    const bodyLinks = art.inlineWikilinks || extractWikilinks(art.body);
+    const rawTargets = new Set([
+      ...(Array.isArray(art.wikilinks) ? art.wikilinks : []),
+      ...(rawItem && typeof rawItem === "object" && Array.isArray(rawItem.related) ? rawItem.related : []),
+      ...bodyLinks,
+    ]);
+    for (const rawT of rawTargets) {
+      const targetSlug = normalizeLinkTarget(rawT, slugSet, titleToSlug);
+      if (!targetSlug || targetSlug === art.slug || !slugMap.has(targetSlug)) continue;
+      forwardAdj.get(art.slug).add(targetSlug);
+      biAdj.get(art.slug).add(targetSlug);
+      biAdj.get(targetSlug).add(art.slug);
+    }
+  });
+
+  const built = { vocabBundle, filtered, slugMap, slugSet, titleToSlug, forwardAdj, biAdj };
+  cache.graphByCat.set(catKey, built);
+  return built;
+}
+
+/**
+ * 3. Multi-Hop [[Wikilink]] Knowledge Graph Traversal (1–2 Hops from Top Anchor Seeds).
+ */
+export function searchGraphCorpus(articles, query, limitOrOptions = 5) {
+  const { limit, category } = normalizeRetrievalOptions(limitOrOptions);
+  const tokens = tokenize(query);
+  if (!tokens.length) return [];
+
+  const cache = getCorpusRetrievalCache(articles);
+  const graphIdx = getGraphIndex(cache, category);
+  const { vocabBundle, filtered, slugMap, forwardAdj, biAdj } = graphIdx;
+  if (!filtered.length) return [];
+
+  // Respect negative-trap guardrail
+  if (hasUnknownCoreNoun(query, tokens, vocabBundle)) {
+    return [];
+  }
+
+  // Find top 2–3 anchor seeds combining Vector & fast Keyword lexical seeds (reuses cached indices!)
+  const preVec =
+    limitOrOptions && typeof limitOrOptions === "object" && Array.isArray(limitOrOptions._vectorSeeds)
+      ? limitOrOptions._vectorSeeds
+      : null;
+  const preKw =
+    limitOrOptions && typeof limitOrOptions === "object" && Array.isArray(limitOrOptions._keywordSeeds)
+      ? limitOrOptions._keywordSeeds
+      : null;
+  const vectorSeeds = preVec ?? searchVectorCorpus(articles, query, { category, limit: 3 });
+  const keywordSeeds = preKw ?? searchKeywordCorpus(articles, query, { category, limit: 3 });
+  const lexicalSeeds =
+    keywordSeeds.length > 0 || vectorSeeds.length > 0
+      ? keywordSeeds
+      : searchCorpus(articles, query, { category, limit: 3 });
+
+  const seedMap = new Map();
+  for (const vs of vectorSeeds) {
+    seedMap.set(vs.slug, {
+      slug: vs.slug,
+      strength: Math.max(0.55, Math.min(1.0, (vs.similarity || 0.6) * 1.05)),
+      matchedConcepts: new Set(vs.matchedConcepts || []),
+    });
+  }
+  for (const ls of lexicalSeeds) {
+    const lexStrength = Math.max(0.45, Math.min(0.88, (ls.score || 15) / 25));
+    const existing = seedMap.get(ls.slug);
+    if (!existing) {
+      seedMap.set(ls.slug, {
+        slug: ls.slug,
+        strength: lexStrength,
+        matchedConcepts: new Set(),
+      });
+    } else {
+      existing.strength = Math.max(existing.strength, lexStrength);
+    }
+  }
+
+  const seeds = [...seedMap.values()]
+    .sort((a, b) => b.strength - a.strength)
+    .slice(0, 3);
+
+  if (seeds.length === 0) return [];
+
+  // Query concepts for bridge relevance boosting
+  const queryWords = getAllNormalizedWords(query).filter((w) => w.length >= 2 && !STOPWORDS.has(w));
+  const queryConcepts = new Set(getConceptWeightsForWords(queryWords, 1, new Map()).keys());
+
+  const vecIdx = getVectorIndex(cache, category);
+  const vecBySlug = new Map(vecIdx.docVectors.map((dv) => [dv.art.slug, dv.rawConcepts]));
+  const articleConceptCache = cache.articleConcepts;
+  const getArtConcepts = (slug) => {
+    if (articleConceptCache.has(slug)) return articleConceptCache.get(slug);
+    const vecConcepts = vecBySlug.get(slug);
+    if (vecConcepts) {
+      const cSet = new Set(vecConcepts.keys());
+      articleConceptCache.set(slug, cSet);
+      return cSet;
+    }
+    const art = slugMap.get(slug);
+    const cMap = new Map();
+    if (art) {
+      getConceptWeightsForWords(art.titleWords, 2, cMap);
+      getConceptWeightsForWords(art.tagWords, 1.5, cMap);
+      getConceptWeightsForWords(art.bodyWords, 1, cMap);
+    }
+    const cSet = new Set(cMap.keys());
+    articleConceptCache.set(slug, cSet);
+    return cSet;
+  };
+
+  const edgeRelevance = (fromSlug, toSlug) => {
+    const isForward = forwardAdj.get(fromSlug)?.has(toSlug);
+    const isMutual = isForward && forwardAdj.get(toSlug)?.has(fromSlug);
+    const dirWeight = isMutual ? 1.05 : isForward ? 1.0 : 0.88;
+    const deg = biAdj.get(toSlug)?.size || 1;
+    const hubDamping = 1 / (1 + 0.025 * Math.max(0, deg - 3));
+    return dirWeight * hubDamping;
+  };
+
+  const tokenStemList = tokens.map((t) => (t.length >= 6 ? stemDe(t) : t));
+  const nodeBonusCache = new Map();
+  const nodeRelevanceBonus = (slug) => {
+    const cachedBonus = nodeBonusCache.get(slug);
+    if (cachedBonus !== undefined) return cachedBonus;
+
+    const art = slugMap.get(slug);
+    if (!art) {
+      nodeBonusCache.set(slug, 0);
+      return 0;
+    }
+    let bonus = 0;
+    const artConcepts = getArtConcepts(slug);
+    let conceptOverlap = 0;
+    for (const cId of queryConcepts) {
+      if (artConcepts.has(cId)) conceptOverlap += 1;
+    }
+    if (conceptOverlap > 0) {
+      bonus += Math.min(0.24, conceptOverlap * 0.12);
+    }
+    let tokenOverlap = 0;
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      const st = tokenStemList[i];
+      if (
+        art.titleWordSet.has(t) ||
+        art.bodyWordSet.has(t) ||
+        art.titleWordSet.has(st) ||
+        art.bodyWordSet.has(st)
+      ) {
+        tokenOverlap += 1;
+      }
+    }
+    if (tokenOverlap > 0) {
+      bonus += Math.min(0.18, tokenOverlap * 0.07);
+    }
+    nodeBonusCache.set(slug, bonus);
+    return bonus;
+  };
+
+  // Track best graph path and multi-seed reinforcement per node
+  const candidates = new Map();
+  const recordVisit = (slug, hop, path, pathScore, seedSlug) => {
+    const prev = candidates.get(slug);
+    if (!prev) {
+      candidates.set(slug, {
+        slug,
+        hop,
+        path,
+        bestPathScore: pathScore,
+        seedSet: new Set([seedSlug]),
+      });
+      return;
+    }
+    prev.seedSet.add(seedSlug);
+    // Prefer shorter hop if tied/better, or higher pathScore if same hop (never overwrite hop=0 anchor with hop>0)
+    if (hop < prev.hop || (hop === prev.hop && pathScore > prev.bestPathScore)) {
+      prev.hop = hop;
+      prev.path = path;
+      prev.bestPathScore = pathScore;
+    }
+  };
+
+  for (const seed of seeds) {
+    recordVisit(seed.slug, 0, [seed.slug], seed.strength * 0.92 + nodeRelevanceBonus(seed.slug), seed.slug);
+
+    const neighbors1 = [...(biAdj.get(seed.slug) || [])];
+    for (const n1 of neighbors1) {
+      const rel1 = edgeRelevance(seed.slug, n1);
+      const score1 = seed.strength * 0.72 * rel1 + nodeRelevanceBonus(n1);
+      recordVisit(n1, 1, [seed.slug, n1], score1, seed.slug);
+
+      const neighbors2 = [...(biAdj.get(n1) || [])];
+      for (const n2 of neighbors2) {
+        if (n2 === seed.slug || n2 === n1) continue;
+        const rel2 = edgeRelevance(n1, n2);
+        const score2 = seed.strength * 0.48 * rel1 * rel2 + nodeRelevanceBonus(n2);
+        recordVisit(n2, 2, [seed.slug, n1, n2], score2, seed.slug);
+      }
+    }
+  }
+
+  // Compute final reinforced scores first, deferring expensive snippet extraction to selected top items
+  const enriched = [];
+  for (const entry of candidates.values()) {
+    const art = slugMap.get(entry.slug);
+    if (!art) continue;
+    const multiPathBonus = entry.hop > 0 && entry.seedSet.size > 1
+      ? 0.18 * (entry.seedSet.size - 1)
+      : 0;
+    const rawTotal = entry.bestPathScore + multiPathBonus;
+    const scaledScore = Number(Math.min(100, rawTotal * 100).toFixed(1));
+    enriched.push({ entry, art, score: scaledScore });
+  }
+
+  const anchors = enriched.filter((e) => e.entry.hop === 0).sort((a, b) => b.score - a.score);
+  const hop1Bridges = enriched.filter((e) => e.entry.hop === 1).sort((a, b) => b.score - a.score);
+  const hop2Bridges = enriched.filter((e) => e.entry.hop === 2).sort((a, b) => b.score - a.score);
+  const allBridges = [...hop1Bridges, ...hop2Bridges].sort((a, b) => b.score - a.score);
+
+  // Guarantee diverse selection: strongest anchor(s) + at least 1–2 genuine Graph-bridge results (hop >= 1)
+  const selectedRaw = [];
+  const pickedSlugs = new Set();
+  const pushItem = (item) => {
+    if (!item || pickedSlugs.has(item.art.slug) || selectedRaw.length >= limit) return;
+    pickedSlugs.add(item.art.slug);
+    selectedRaw.push(item);
+  };
+
+  if (anchors.length > 0) {
+    pushItem(anchors[0]);
+  }
+  const desiredBridges = limit >= 3 ? Math.min(2, allBridges.length) : Math.min(1, allBridges.length);
+  if (desiredBridges >= 1 && hop1Bridges.length > 0) {
+    pushItem(hop1Bridges[0]);
+  }
+  if (desiredBridges >= 2) {
+    if (hop2Bridges.length > 0) {
+      pushItem(hop2Bridges[0]);
+    } else if (hop1Bridges.length > 1) {
+      pushItem(hop1Bridges[1]);
+    }
+  }
+
+  // Fill remaining slots by overall graph score across anchors + bridges
+  const remainingPool = [...anchors, ...allBridges].sort((a, b) => b.score - a.score);
+  for (const item of remainingPool) {
+    if (selectedRaw.length >= limit) break;
+    pushItem(item);
+  }
+
+  selectedRaw.sort((a, b) => b.score - a.score || a.entry.hop - b.entry.hop);
+
+  return selectedRaw.map(({ entry, art, score }) => {
+    const pathTitles = entry.path.map((s) => slugMap.get(s)?.title || s);
+    const degree = biAdj.get(entry.slug)?.size || 0;
+    const multiSeedNote =
+      entry.hop > 0 && entry.seedSet.size > 1
+        ? ` (über ${entry.seedSet.size} Anker bestätigt)`
+        : "";
+    const pathLinks = entry.path.map((s) => `[[${s}]]`).join(" → ");
+    const explanation =
+      entry.hop === 0
+        ? `Direkter Graph-Anker zur Anfrage (${degree} [[Wikilink]]-Verbindungen)`
+        : entry.hop === 1
+          ? `1 Sprung über ${pathLinks}${multiSeedNote}`
+          : `2 Sprünge über ${pathLinks}${multiSeedNote}`;
+
+    const matchedTokens = tokens.filter(
+      (tok) =>
+        art.titleWordSet.has(tok) ||
+        art.tagWordSet.has(tok) ||
+        art.bodyWordSet.has(tok) ||
+        fastMatchesWordSet(art.titleWordSet, art.titleWords, tok) ||
+        fastMatchesWordSet(art.tagWordSet, art.tagWords, tok) ||
+        fastMatchesWordSet(art.bodyWordSet, art.bodyWords, tok)
+    );
+    const seedToks = matchedTokens.length ? matchedTokens : tokens;
+    const snipKey = `${art.slug}|${seedToks.join(",")}`;
+    let snippet = cache.snippetCache.get(snipKey);
+    if (snippet === undefined) {
+      snippet = extractSnippet(art.snippetBody, seedToks);
+      cache.snippetCache.set(snipKey, snippet);
+    }
+
+    return {
+      slug: art.slug,
+      title: art.title,
+      category: art.category,
+      habitat: art.habitat,
+      group: art.group,
+      status: art.status,
+      wikilink: `[[${art.slug}|${art.title}]]`,
+      rel_path: art.rel_path,
+      source_file: art.source_file,
+      snippet: snippet || art.summary,
+      matched_tokens: matchedTokens,
+      hop: entry.hop,
+      path: entry.path,
+      pathTitles,
+      viaBridge: entry.hop > 0,
+      score,
+      mode: "graph",
+      explanation,
+    };
+  });
+}
+
+/**
+ * 4. 3-Way Comparison across Keyword, Vector Cosine, and Multi-Hop Wikilink Graph.
+ */
+export function compareRetrievalModes(articles, query, limitOrOptions = 5) {
+  const { limit, category } = normalizeRetrievalOptions(limitOrOptions);
+  const keyword = searchKeywordCorpus(articles, query, limitOrOptions);
+  const vector = searchVectorCorpus(articles, query, limitOrOptions);
+  const graph = searchGraphCorpus(
+    articles,
+    query,
+    limit >= 3
+      ? {
+          limit,
+          category,
+          _vectorSeeds: vector.slice(0, 3),
+          _keywordSeeds: keyword.slice(0, 3),
+        }
+      : limitOrOptions
+  );
+
+  const kwSlugs = new Set(keyword.map((r) => r.slug));
+  const vecSlugs = new Set(vector.map((r) => r.slug));
+  const grSlugs = new Set(graph.map((r) => r.slug));
+
+  const allSlugs = [];
+  const seen = new Set();
+  for (const list of [keyword, vector, graph]) {
+    for (const item of list) {
+      if (!seen.has(item.slug)) {
+        seen.add(item.slug);
+        allSlugs.push(item.slug);
+      }
+    }
+  }
+
+  const sharedSlugs = [];
+  const keywordOnlySlugs = [];
+  const vectorOnlySlugs = [];
+  const graphOnlySlugs = [];
+
+  for (const slug of allSlugs) {
+    const inK = kwSlugs.has(slug);
+    const inV = vecSlugs.has(slug);
+    const inG = grSlugs.has(slug);
+    const count = (inK ? 1 : 0) + (inV ? 1 : 0) + (inG ? 1 : 0);
+    if (count >= 2) {
+      sharedSlugs.push(slug);
+    } else if (inK) {
+      keywordOnlySlugs.push(slug);
+    } else if (inV) {
+      vectorOnlySlugs.push(slug);
+    } else if (inG) {
+      graphOnlySlugs.push(slug);
+    }
+  }
+
+  const graphBridges = graph.filter((g) => g.viaBridge);
+  const topConcept = vector.find((v) => v.matchedConcepts?.length)?.matchedConcepts?.[0] || "";
+  const sampleGraphOnly = graphOnlySlugs.slice(0, 2).map((s) => `[[${s}]]`).join(", ");
+
+  let takeaway;
+  if (keyword.length === 0 && vector.length === 0 && graph.length === 0) {
+    takeaway =
+      "Keiner der 3 Suchwege findet passende Belege — die Anfrage liegt außerhalb der Wissensbasis (ehrliche Lücke).";
+  } else if (keyword.length > 0 && vector.length === 0 && graph.length === 0) {
+    takeaway =
+      `Die Stichwortsuche liefert zwar ${keyword.length} oberflächliche Worttreffer, doch Vektor- und Graph-Suche erkennen die Wissenslücke (unbekannter Kernbegriff) und melden ehrlich 0 Treffer.`;
+  } else if (keyword.length === 0 && vector.length > 0) {
+    takeaway =
+      `Die Stichwortsuche findet 0 exakte Worttreffer; die Vektor-Suche erkennt jedoch das Thema${topConcept ? ` („${topConcept}“)` : ""} in ${vector.length} Treffern` +
+      (graphBridges.length > 0
+        ? ` und die Graph-Suche ergänzt ${graphBridges.length} verknüpfte Brücke(n) über [[Wikilinks]].`
+        : ".");
+  } else if (graphOnlySlugs.length > 0 && graphBridges.length > 0) {
+    takeaway =
+      `Stichwort (${keyword.length}) und Vektor (${vector.length}) liefern direkte Treffer; ` +
+      `die Graph-Suche erschließt zusätzlich ${graphOnlySlugs.length} verknüpfte(n) Kontext-Artikel über 1–2 [[Wikilink]]-Sprünge (${sampleGraphOnly}).`;
+  } else if (vectorOnlySlugs.length > 0) {
+    takeaway =
+      `Die Vektor-Suche findet ${vectorOnlySlugs.length} zusätzliche semantische Treffer ohne exakte Wortgleichheit` +
+      (topConcept ? ` („${topConcept}“)` : "") +
+      `; der Graph liefert ${graph.length} vernetzte Treffer (davon ${graphBridges.length} über Brücken).`;
+  } else {
+    takeaway =
+      `Alle 3 Suchwege konvergieren auf ${sharedSlugs.length} gemeinsame(n) Kerntreffer — Stichworte, Semantik und [[Wikilink]]-Verbindungen stützen dieselben Quellen.`;
+  }
+
+  return {
+    query,
+    limit,
+    keyword,
+    vector,
+    graph,
+    diff: {
+      sharedSlugs,
+      vectorOnlySlugs,
+      graphOnlySlugs,
+      keywordOnlySlugs,
+      takeaway,
+    },
   };
 }

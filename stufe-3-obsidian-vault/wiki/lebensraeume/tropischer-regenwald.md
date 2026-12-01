@@ -10,11 +10,14 @@ tags:
 summary: "Tropischer Regenwald ist der Oberbegriff für die immerfeuchten Wälder der tropischen Klimazone."
 related:
   - jaguar
-  - faultiere
-  - blattschneiderameisen
   - orang-utans
+  - harpyie
+  - blattschneiderameisen
+  - mangroven
   - biodiversitaet
-  - artensterben
+  - oekologische-nische
+  - oekosystemleistung
+  - nahrungsnetz
 source_file: "raw/tropischer-regenwald.md"
 ---
 
@@ -40,16 +43,30 @@ Tropischer Regenwald ist der Oberbegriff für die immerfeuchten Wälder der trop
 - In ihrer erdumspannenden (geozonalen) Ausdehnung gehören die feuchttropischen Wälder zu den Vegetationszonen.
 - Aus Sicht der Ökologie gehört der tropische Regenwald zu den größtmöglichen (abstrakten) Ökosystemen, die zusammen die Biosphäre bilden.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Verbreitung** | Beiderseits des Äquators bis etwa 10° nördlicher und südlicher Breite |
+| **Stockwerkbau** | Bis 60 m hohe Urwaldriesen, geschlossenes Kronendach, dunkler Boden |
+| **Böden** | Meist nährstoffarm (Ferralsole); Nährstoffe stecken in lebender Biomasse |
+| **Klima** | Ganzjährig warm (~24–28 °C) und feucht (> 1.500–2.000 mm Niederschlag) |
+
+Der [[tropischer-regenwald|Tropische Regenwald]] beherbergt die höchste terrestrische [[biodiversitaet|Biodiversität]] der Erde und gliedert sich vertikal in unzählige [[oekologische-nische|Ökologische Nischen]]. Im Kronendach leben [[orang-utans|Orang-Utans]], [[kapuzineraffen|Kapuzineraffen]], [[faultiere|Faultiere]], [[riesentukan|Riesentukan]] und die [[harpyie|Harpyie (Vogel)]], während am Boden und in Gewässern [[jaguar|Jaguar]], [[grosse-anakonda|Große Anakonda]], [[baumsteigerfroesche|Baumsteigerfrösche]], [[morphofalter|Blauer Morphofalter]] und [[blattschneiderameisen|Blattschneiderameise]] eng im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] zusammenwirken. An tropischen Flussmündungen geht der Regenwald fließend in den [[mangroven|Mangrovenwald]] über und liefert globale [[oekosystemleistung|Ökosystemleistungen]] für Klima und Wasserhaushalt.
+
 > **Volltext-Quelle:** `raw/tropischer-regenwald.md`
 
 ## Vernetzte Themen im Vault
 
 - [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
-- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
-- [[blattschneiderameisen|Blattschneiderameise]] (Tierart · Tropischer Regenwald)
 - [[orang-utans|Orang-Utans]] (Tierart · Tropischer Regenwald)
+- [[harpyie|Harpyie (Vogel)]] (Tierart · Tropischer Regenwald)
+- [[blattschneiderameisen|Blattschneiderameise]] (Tierart · Tropischer Regenwald)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
 - [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
-- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/tropischer-regenwald.md` · Wikipedia: https://de.wikipedia.org/wiki/Tropischer_Regenwald

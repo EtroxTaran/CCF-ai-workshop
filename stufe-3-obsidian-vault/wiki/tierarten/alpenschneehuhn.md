@@ -10,8 +10,12 @@ tags:
 summary: "Das Alpenschneehuhn (Lagopus muta) ist eine Vogelart aus der Familie der Fasanenartigen (Phasianidae)."
 related:
   - alpen
-  - arktis
+  - schneehase
+  - steinadler
+  - wanderfalke
   - tarnung-biologie
+  - klimawandel
+  - nahrungsnetz
 source_file: "raw/alpenschneehuhn.md"
 ---
 
@@ -38,13 +42,29 @@ In Mitteleuropa ist das Alpenschneehuhn ein Eiszeitrelikt, das in einem eng umgr
 - Alpenschneehühner mausern dreimal jährlich und passen sich bei jedem Federkleidwechsel der jeweiligen Umgebung an.
 - Die Auswahl der Wintereinstände geschieht vor allem nach dem Nahrungsangebot.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Lagopus muta (Fasanenartige) |
+| **Größe & Gewicht** | Körperlänge ca. 31–40 cm, Spannweite 54–60 cm, Gewicht ca. 400–550 g |
+| **Gefieder** | Dreimalige Mauser pro Jahr für perfekte Anpassung an Schnee und Fels |
+| **Höhenstufe** | Brütet in den Alpen meist zwischen 1.800 und 2.700 m Höhe |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Das [[alpenschneehuhn|Alpenschneehuhn]] verlässt sich in den baumlosen Hochlagen der [[alpen|Alpen]] auf dreifachen Gefiederwechsel als präzise [[tarnung-biologie|Tarnung (Biologie)]]. Als Pflanzenfresser von Zwergsträuchern und Knospen bildet es im alpinen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] eine wichtige Beute für [[steinadler|Steinadler]] und den pfeilschnellen [[wanderfalke|Wanderfalken]]. Da wärmere Sommer durch den [[klimawandel|Klimawandel]] die Baumgrenze ansteigen lassen und schneefreie Zeiten verlängern, schrumpft sein nutzbarer Lebensraum ähnlich wie beim [[schneehase|Schneehasen]].
+
 > **Volltext-Quelle:** `raw/alpenschneehuhn.md`
 
 ## Vernetzte Themen im Vault
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
-- [[arktis|Arktis]] (Lebensraum · Arktis)
+- [[schneehase|Schneehase]] (Tierart · Alpen)
+- [[steinadler|Steinadler]] (Tierart · Alpen)
+- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
 - [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/alpenschneehuhn.md` · Wikipedia: https://de.wikipedia.org/wiki/Alpenschneehuhn

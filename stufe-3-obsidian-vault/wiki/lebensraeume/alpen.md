@@ -12,9 +12,13 @@ related:
   - alpensteinbock
   - alpenmurmeltier
   - steinadler
+  - wanderfalke
+  - biber
+  - gaemse
   - bartgeier
+  - eurasischer-luchs
   - winterschlaf
-  - klimawandel
+  - oekologische-nische
 source_file: "raw/alpen.md"
 ---
 
@@ -40,6 +44,17 @@ Die Alpen sind das höchste Hochgebirge in Europa. Sie erstrecken sich in einem 
 - Chr. in der griechisch geschriebenen Geographie des Ptolemäus auf (z. B. Alpes Poeninae / Summo Poenius für Grosser St.
 - Isidor von Sevilla bestätigt in Etymologiarum sive originum libri XX, dass die römischen Eroberer das Wort mit der Bedeutung ‚hoher Berg, Hochweide‘ von der ligurisch-keltischen Gebirgsbevölkerung übernommen haben.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Ausdehnung** | Ca. 1.200 km langer und 150–250 km breiter Gebirgsbogen (~200.000 km²) |
+| **Höchster Gipfel** | Mont Blanc mit 4.807 m; Höhenstufen von submontan bis nival |
+| **Artenbestand** | Rund 30.000 Tierarten und über 13.000 Pflanzenarten |
+| **Klimawandel-Effekt** | Alpenraum erwärmt sich etwa doppelt so stark wie das globale Mittel |
+
+Die [[alpen|Alpen]] bündeln auf engem Raum vielfältige Höhenstufen und [[oekologische-nische|Ökologische Nischen]] – von Flussauen mit dem [[biber|Europäischen Biber]] bis zu hochalpinen Graten. Typische Gebirgssäuger und -vögel wie [[alpensteinbock|Alpensteinbock]], [[gaemse|Gämse]], [[alpenmurmeltier|Alpenmurmeltier]], [[schneehase|Schneehase]], [[alpenschneehuhn|Alpenschneehuhn]] und [[alpensalamander|Alpensalamander]] werden von [[steinadler|Steinadler]], [[wanderfalke|Wanderfalke]], [[eurasischer-luchs|Eurasischem Luchs]] und dem Knochenfresser [[bartgeier|Bartgeier]] im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] ergänzt. Über [[winterschlaf|Winterschlaf]] und Höhenwanderungen reagieren diese Arten sensibel auf den [[klimawandel|Klimawandel]].
+
 > **Volltext-Quelle:** `raw/alpen.md`
 
 ## Vernetzte Themen im Vault
@@ -47,9 +62,13 @@ Die Alpen sind das höchste Hochgebirge in Europa. Sie erstrecken sich in einem 
 - [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
 - [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
 - [[steinadler|Steinadler]] (Tierart · Alpen)
+- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
+- [[biber|Europäischer Biber]] (Tierart · Alpen)
+- [[gaemse|Gämse]] (Tierart · Alpen)
 - [[bartgeier|Bartgeier]] (Tierart · Alpen)
+- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
 - [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/alpen.md` · Wikipedia: https://de.wikipedia.org/wiki/Alpen

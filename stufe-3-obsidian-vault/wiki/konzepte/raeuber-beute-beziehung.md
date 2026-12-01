@@ -9,10 +9,14 @@ tags:
   - oekologie
 summary: "Als Räuber-Beute-Beziehung oder seltener Räuber-Beute-Verhältnis wird die dynamische Wechselwirkung zwischen einer Räuber- und einer Beutepopulation über längere Zeiträume beschrieben."
 related:
+  - nahrungsnetz
   - nahrungskette
-  - oekosystem
   - schluesselart
-  - biodiversitaet
+  - lemminge
+  - polarfuchs
+  - orca
+  - wanderfalke
+  - tarnung-biologie
 source_file: "raw/raeuber-beute-beziehung.md"
 ---
 
@@ -38,14 +42,29 @@ Als Räuber-Beute-Beziehung oder seltener Räuber-Beute-Verhältnis wird die dyn
 - In der Natur existieren zahlreiche komplexe Reaktionsmuster in den Beziehungen zwischen Räuber und Beute, ihre Erklärung bildet ein wesentliches, zentrales Gebiet der ökologischen Theorie.
 - In der Regel beeinflussen dabei zahlreiche weitere Faktoren wie Nahrungs­angebot, Klima, Habitat-Konkurrenz, Krankheitserreger, Parasiten, Stress und andere Räuber ebenfalls die Populationsgrößen (siehe auch Populationsdynamik).
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Grundmodell** | Lotka-Volterra-Gleichungen (zeitversetzte Populationsschwankungen) |
+| **Steuerung** | Top-down-Regulation der Beutedichte und Bottom-up-Begrenzung der Räuber |
+| **Koevolution** | Wechselseitiges Wettrüsten bei Tarnung, Geschwindigkeit, Gift und Sinnen |
+| **Praxisbeispiel** | Polarfuchs / Schneeeule und Echte Lemminge in der Arktis |
+
+Die [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] verknüpft Arten über das [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] hinweg und treibt Anpassungen wie [[tarnung-biologie|Tarnung (Biologie)]] oder [[mimikry|Mimikry]] voran. Beispiele reichen von den Zyklen zwischen [[lemminge|Echten Lemmingen]], [[polarfuchs|Polarfuchs]] und [[schneeeule|Schneeeule]] über [[steinadler|Steinadler]] und [[alpenmurmeltier|Alpenmurmeltier]] bis zum Hochgeschwindigkeitsjäger [[wanderfalke|Wanderfalke]], dem [[komodowaran|Komodowaran]] und marinen Spitzenprädatoren wie [[orca|Schwertwal (Orca)]] und [[schwarzspitzen-riffhai|Schwarzspitzen-Riffhai]].
+
 > **Volltext-Quelle:** `raw/raeuber-beute-beziehung.md`
 
 ## Vernetzte Themen im Vault
 
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 - [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
-- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 - [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[lemminge|Echte Lemminge]] (Tierart · Arktis)
+- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
+- [[orca|Schwertwal (Orca)]] (Tierart · Tiefsee)
+- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/raeuber-beute-beziehung.md` · Wikipedia: https://de.wikipedia.org/wiki/R%C3%A4uber-Beute-Beziehung

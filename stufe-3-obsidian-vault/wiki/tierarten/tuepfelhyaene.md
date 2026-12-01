@@ -10,9 +10,13 @@ tags:
 summary: "Die Tüpfelhyäne oder Fleckenhyäne (Crocuta crocuta) ist eine Raubtierart aus der Familie der Hyänen (Hyaenidae)."
 related:
   - savanne
-  - afrikanischer-elefant
   - loewe
   - gepard
+  - streifengnu
+  - steppenzebra
+  - bartgeier
+  - nahrungsnetz
+  - raeuber-beute-beziehung
 source_file: "raw/tuepfelhyaene.md"
 ---
 
@@ -38,14 +42,30 @@ Die Tüpfelhyäne oder Fleckenhyäne (Crocuta crocuta) ist eine Raubtierart aus 
 - Dieser geringe Geschlechtsdimorphismus soll regional variieren und im südlichen Afrika ausgeprägter sein als in anderen Regionen des Kontinents.
 - Das Fell ist relativ kurz und rau, und die lange Rückenmähne ist bei der Tüpfelhyäne weniger ausgeprägt als bei den anderen Hyänenarten.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Crocuta crocuta (Hyänen) |
+| **Größe & Gewicht** | Kopf-Rumpf-Länge ca. 125–160 cm, Gewicht meist 45–86 kg (Weibchen größer) |
+| **Sozialsystem** | Matriarchalische Clans mit bis zu über 80 Individuen |
+| **Beißkraft** | Extrem kräftige Kiefer zum Zerbeißen selbst dicker Röhrenknochen |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Die [[tuepfelhyaene|Tüpfelhyäne]] ist in der [[savanne|Savanne]] weit mehr als ein Aasfresser: Sie erbeutet den Großteil ihrer Nahrung durch ausdauernde Hetzjagden im Clan selbst und steht in direkter Konkurrenz zum [[loewe|Löwen]] sowie gegenüber dem [[gepard|Gepard]]. Indem sie Huftiere wie [[streifengnu|Streifengnus]] und [[steppenzebra|Steppenzebras]] erlegt und selbst Knochen verwertet, schließt sie Lücken im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] – vergleichbar mit der Knochenverwertung des [[bartgeier|Bartgeiers]] im Hochgebirge.
+
 > **Volltext-Quelle:** `raw/tuepfelhyaene.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
-- [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
 - [[loewe|Löwe]] (Tierart · Savanne)
 - [[gepard|Gepard]] (Tierart · Savanne)
+- [[streifengnu|Streifengnu]] (Tierart · Savanne)
+- [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
+- [[bartgeier|Bartgeier]] (Tierart · Alpen)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/tuepfelhyaene.md` · Wikipedia: https://de.wikipedia.org/wiki/T%C3%BCpfelhy%C3%A4ne

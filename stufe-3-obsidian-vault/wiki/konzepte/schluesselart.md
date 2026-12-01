@@ -9,12 +9,16 @@ tags:
   - trophie
 summary: "Als Schlüsselart oder Schlüsselspezies (in Anlehnung an die engl. Bezeichnung „Keystone Species“, eigentl. „Schlussstein-Art“) wird in der Ökologie eine Art bezeichnet, die im Vergleich zu ihrer geringen Häufigkeit einen unverhältnismäßig großen Einfluss auf die Artenvielfalt einer Lebensgemeinschaft ausübt."
 related:
-  - steinkorallen
+  - biber
   - afrikanischer-elefant
+  - steinkorallen
   - papageifische
-  - raeuber-beute-beziehung
-  - biodiversitaet
+  - orca
+  - jaguar
+  - nahrungsnetz
+  - oekosystemleistung
   - oekosystem
+  - biodiversitaet
 source_file: "raw/schluesselart.md"
 ---
 
@@ -40,16 +44,31 @@ Als Schlüsselart oder Schlüsselspezies (in Anlehnung an die engl. Bezeichnung 
 - Die Gleichwertigkeit-der-Arten-Hypothese (engl. equally important species hypothesis; Vitousek und Hooper, 1993) besagt, dass alle Arten gleich stark zur Funktion eines Ökosystems beitragen und damit gleich wichtig sind.
 - Die Redundante-Arten-Hypothese (engl. species redundancy hypothesis; Walker, 1992) besagt, dass auf Grund ihrer Ähnlichkeit einige Arten für ein Ökosystem entbehrlich seien.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Begriffsprägung** | Keystone Species durch Robert T. Paine (1966 / 1969, Makah Bay) |
+| **Kernmerkmal** | Unverhältnismäßig großer Ökosystem-Einfluss trotz geringer Häufigkeit |
+| **Funktions-Redundanz** | Gering; Ausfall verändert das gesamte Ökosystem tiefgreifend |
+| **Typen** | Spitzenprädatoren, Ökosystemingenieure und riffbildende/strukturgebende Arten |
+
+Eine [[schluesselart|Schlüsselart]] (Keystone Species) hält Struktur und Vielfalt eines [[oekosystem|Ökosystems]] wie der Schlussstein eines Gewölbes zusammen. Bekannte Ökosystemingenieure und Strukturgeber im Vault sind der [[biber|Europäische Biber]], der [[afrikanischer-elefant|Afrikanische Elefant]], [[steinkorallen|Steinkorallen]], [[papageifische|Papageifische]], [[blattschneiderameisen|Blattschneiderameisen]] und [[termiten|Termiten]], während Spitzenprädatoren wie [[orca|Schwertwal (Orca)]], [[jaguar|Jaguar]], [[eurasischer-luchs|Eurasischer Luchs]] und [[komodowaran|Komodowaran]] über das [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] trophische Kaskaden steuern und damit zentrale [[oekosystemleistung|Ökosystemleistungen]] sichern.
+
 > **Volltext-Quelle:** `raw/schluesselart.md`
 
 ## Vernetzte Themen im Vault
 
-- [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
+- [[biber|Europäischer Biber]] (Tierart · Alpen)
 - [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
+- [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
 - [[papageifische|Papageifische]] (Tierart · Korallenriff)
-- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
-- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[orca|Schwertwal (Orca)]] (Tierart · Tiefsee)
+- [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
 - [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/schluesselart.md` · Wikipedia: https://de.wikipedia.org/wiki/Schl%C3%BCsselart

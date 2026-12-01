@@ -12,7 +12,9 @@ related:
   - korallenriff
   - steinkorallen
   - korallenbleiche
-  - raeuber-beute-beziehung
+  - nahrungsnetz
+  - biodiversitaet
+  - oekosystem
 source_file: "raw/dornenkronenseestern.md"
 ---
 
@@ -38,6 +40,18 @@ Der Dornenkronenseestern (Acanthaster planci) ist ein oft rotgefärbter Seestern
 - Das dadurch verflüssigte Gewebe nimmt er dann auf.
 - Er frisst nur bei Nacht und kann bei Nahrungsknappheit bis zu sechs Monate von seinen Energiereserven leben.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Acanthaster planci (Stachelhäuter) |
+| **Größe & Arme** | Oft 25–40 cm Durchmesser (teils größer) mit meist 6–23 bestachelten Armen |
+| **Ernährung** | Corallivor: stülpt Magen über Steinkorallen und verdaut das lebende Gewebe |
+| **Giftabwehr** | Lange Stacheln mit giftigem Sekret schützen vor vielen Fressfeinden |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (bei Massenvermehrung Riffschädling) |
+
+Der [[dornenkronenseestern|Dornenkronenseestern]] ernährt sich im [[korallenriff|Korallenriff]] gezielt von [[steinkorallen|Steinkorallen]]. In natürlicher, geringer Dichte schafft er Platz für langsam wachsende Korallen und fördert so kleinräumig die [[biodiversitaet|Biodiversität]]; kommt es jedoch durch Nährstoffeinträge vom Land oder Wegfall natürlicher Feinde (wie Tritonshorn und Drückerfische) zu Massenvermehrungen, verstärkt er Schäden durch [[korallenbleiche|Korallenbleiche]] im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] massiv.
+
 > **Volltext-Quelle:** `raw/dornenkronenseestern.md`
 
 ## Vernetzte Themen im Vault
@@ -45,7 +59,9 @@ Der Dornenkronenseestern (Acanthaster planci) ist ein oft rotgefärbter Seestern
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
 - [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
 - [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
-- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/dornenkronenseestern.md` · Wikipedia: https://de.wikipedia.org/wiki/Dornenkronenseestern

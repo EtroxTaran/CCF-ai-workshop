@@ -31,6 +31,7 @@ import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { GoalScenarioCustomizer } from "@/components/guidance/GoalScenarioCustomizer";
 import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
 import { McpPacketAnimatic } from "@/components/guidance/McpPacketAnimatic";
+import { RagRetrievalComparator } from "@/components/participant/RagRetrievalComparator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
@@ -404,9 +405,9 @@ export function TrackChapterStep({
     data.moduleId === "context-engineering-projekt" ||
     data.starterArticles.some((a) => a.slug === "rfp-kernbank-2026");
 
-  // Preload corpus index for RAG Chapter 3 (MCP animatic & graph)
+  // Preload corpus index for RAG Chapter 2 & 3 (3-way comparator, MCP animatic & graph)
   useEffect(() => {
-    if (goalId === "rag" && chapter === 3) {
+    if (goalId === "rag" && (chapter === 2 || chapter === 3)) {
       void ensureCorpusIndex().catch(() => {
         // handled inside ensureCorpusIndex
       });
@@ -1119,6 +1120,13 @@ export function TrackChapterStep({
               </span>
             </div>
           </section>
+
+          <RagRetrievalComparator
+            data={data}
+            corpusIndex={corpusIndex}
+            ensureCorpusIndex={ensureCorpusIndex}
+            compact
+          />
         </div>
       )}
 

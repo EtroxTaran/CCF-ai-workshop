@@ -11,9 +11,12 @@ summary: "Die Schneeeule (Bubo scandiacus, Syn.: Bubo scandiaca, Nyctea scandiac
 related:
   - arktis
   - lemminge
+  - polarfuchs
   - vogelzug
+  - tierwanderung
+  - raeuber-beute-beziehung
   - tarnung-biologie
-  - artensterben
+  - klimawandel
 source_file: "raw/schneeeule.md"
 ---
 
@@ -40,15 +43,30 @@ Sie galt lange Zeit als die einzige Art der Gattung Nyctea und wurde daher taxon
 - Genauere Untersuchungen von Birdlife kamen 2019 auf nur 14.000 Brutpaare weltweit.
 - Bei sehr ungünstigen Nahrungsbedingungen jagen sie auch Eisfüchsen oder Kornweihen die Beute ab (Kleptoparasitismus) oder fressen Aas wie an die Küste angespülte Fische.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Bubo scandiacus (Eigentliche Eulen) |
+| **Größe & Spannweite** | Körperlänge ca. 53–65 cm, Flügelspannweite ca. 145–157 cm |
+| **Aktivität** | Im arktischen Polarsommer auch tagaktiv |
+| **Hauptbeute** | Echte Lemminge (Bruterfolg direkt an Lemmingzyklen gekoppelt) |
+| **Schutzstatus (IUCN)** | Gefährdet (VU) |
+
+Die [[schneeeule|Schneeeule]] verbindet als hochmobiler Greifvogel die Tundra der [[arktis|Arktis]] mit südlicheren Überwinterungsgebieten und illustriert damit eindrucksvoll [[tierwanderung|Tierwanderung]] und [[vogelzug|Vogelzug]]. Ihr Bruterfolg schwankt extrem mit den Bestandszyklen von [[lemminge|Echten Lemmingen]] – eine klassische [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]], bei der sie eine ähnliche Nische teilt wie der [[polarfuchs|Polarfuchs]], während ihr weißes Gefieder zugleich der [[tarnung-biologie|Tarnung]] dient.
+
 > **Volltext-Quelle:** `raw/schneeeule.md`
 
 ## Vernetzte Themen im Vault
 
 - [[arktis|Arktis]] (Lebensraum · Arktis)
 - [[lemminge|Echte Lemminge]] (Tierart · Arktis)
+- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
 - [[vogelzug|Vogelzug]] (Konzept · Übergreifend)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
 - [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
-- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/schneeeule.md` · Wikipedia: https://de.wikipedia.org/wiki/Schneeeule

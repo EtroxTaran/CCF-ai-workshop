@@ -797,6 +797,59 @@ for (const file of fb005Files) {
   }
 }
 
+// Rule 23: FB-037/rag-three-mode-comparator
+// Ensures shared 3-mode RAG exports exist and RagRetrievalComparator is wired into InBrowserCorpusLab & TrackChapterStep.
+{
+  const engineRel = "shared/corpus-engine.mjs";
+  const engineAbs = path.join(ROOT, engineRel);
+  if (fs.existsSync(engineAbs)) {
+    const text = fs.readFileSync(engineAbs, "utf8");
+    for (const fn of [
+      "export function searchKeywordCorpus",
+      "export function searchVectorCorpus",
+      "export function searchGraphCorpus",
+      "export function compareRetrievalModes",
+    ]) {
+      if (!text.includes(fn)) {
+        violations.push({
+          rule: "FB-037/rag-three-mode-comparator",
+          file: engineRel,
+          line: 1,
+          message: `Missing required 3-mode retrieval export "${fn}" in shared/corpus-engine.mjs.`,
+        });
+      }
+    }
+  }
+
+  const compRel = "workshop-ui/src/components/participant/RagRetrievalComparator.tsx";
+  if (!fs.existsSync(path.join(ROOT, compRel))) {
+    violations.push({
+      rule: "FB-037/rag-three-mode-comparator",
+      file: compRel,
+      line: 1,
+      message: "RagRetrievalComparator.tsx is required for comparing keyword, vector, and graph retrieval.",
+    });
+  }
+
+  for (const hostRel of [
+    "workshop-ui/src/components/participant/InBrowserCorpusLab.tsx",
+    "workshop-ui/src/components/steps/TrackChapterStep.tsx",
+  ]) {
+    const hostAbs = path.join(ROOT, hostRel);
+    if (fs.existsSync(hostAbs)) {
+      const text = fs.readFileSync(hostAbs, "utf8");
+      if (!text.includes("RagRetrievalComparator")) {
+        violations.push({
+          rule: "FB-037/rag-three-mode-comparator",
+          file: hostRel,
+          line: 1,
+          message: `${hostRel} must render RagRetrievalComparator for interactive 3-mode RAG comparison.`,
+        });
+      }
+    }
+  }
+}
+
 if (violations.length > 0) {
   console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
   for (const v of violations) {
@@ -807,5 +860,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-036 rules).`
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-037 rules).`
 );

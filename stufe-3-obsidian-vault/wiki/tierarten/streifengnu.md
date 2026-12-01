@@ -10,9 +10,12 @@ tags:
 summary: "Das Streifengnu (Connochaetes taurinus) ist eine Antilope aus der Gattung der Gnus, die als Grasfresser in offenen Steppen oder Baumsavannen Afrikas zu Hause ist."
 related:
   - savanne
-  - afrikanischer-elefant
+  - steppenzebra
+  - tierwanderung
   - loewe
-  - gepard
+  - tuepfelhyaene
+  - oekosystemleistung
+  - nahrungsnetz
 source_file: "raw/streifengnu.md"
 ---
 
@@ -38,14 +41,29 @@ Das Streifengnu (Connochaetes taurinus) ist eine Antilope aus der Gattung der Gn
 - Vom Hals bis zum Hinterteil befinden sich dunkle Querstreifen.
 - Eine lange, schwarze Mähne bedeckt den Nacken bis zu den Schultern.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Connochaetes taurinus (Hornträger / Antilopen) |
+| **Größe & Gewicht** | Schulterhöhe bis ca. 140 cm, Gewicht bis etwa 270 kg |
+| **Migration** | Berühmte Millionen-Herdenzüge im Ökosystem Serengeti–Masai Mara |
+| **Ernährung** | Spezialisierter Grasfresser offener Savannen und Steppen |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Das [[streifengnu|Streifengnu]] prägt durch eine der größten [[tierwanderung|Tierwanderungen]] auf dem Land die Nährstoffkreisläufe der [[savanne|Savanne]]. Gemeinsam mit dem [[steppenzebra|Steppenzebra]] folgt es den Regenfällen, hält Graslandschaften kurz, verringert die Brandgefahr und düngt Böden – eine großskalige [[oekosystemleistung|Ökosystemleistung]]. Für [[loewe|Löwen]] und [[tuepfelhyaene|Tüpfelhyänen]] liefern Gnus eine tragende Nahrungssäule im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]].
+
 > **Volltext-Quelle:** `raw/streifengnu.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
-- [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
+- [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
 - [[loewe|Löwe]] (Tierart · Savanne)
-- [[gepard|Gepard]] (Tierart · Savanne)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/streifengnu.md` · Wikipedia: https://de.wikipedia.org/wiki/Streifengnu

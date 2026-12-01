@@ -10,9 +10,12 @@ tags:
 summary: "Die Kraken (Ordnung Octopoda) sind eine Teilgruppe der Achtarmigen Tintenfische (Vampyropoda) innerhalb der Tintenfische (Coleoidea)."
 related:
   - korallenriff
-  - anemonenfische
-  - seeanemonen
-  - gruene-meeresschildkroete
+  - tiefsee
+  - tarnung-biologie
+  - mimikry
+  - schwarzspitzen-riffhai
+  - nahrungsnetz
+  - oekologische-nische
 source_file: "raw/kraken.md"
 ---
 
@@ -39,14 +42,29 @@ Kraken gelten als die intelligentesten Weichtiere, wobei ihre Intelligenz mit de
 - Wirbellose sichern stattdessen das Überleben von Nachkommen, indem sie außerordentlich viele Nachkommen produzieren.
 - Dieser wird in die Mantelhöhle des Weibchens eingeführt und überträgt eine mit Spermien gefüllte Kapsel, die Spermatophore.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Ordnung** | Octopoda (Achtarmige Tintenfische; über 300 Arten) |
+| **Größenspanne** | Von winzigen 2 cm bis zu mehreren Metern Armspannweite |
+| **Anatomie** | Drei Herzen, blaues Blut (Hämocyanin), hochentwickeltes Nervensystem |
+| **Tarntalent** | Chromatophoren und Hautpapillen wechseln Farbe und Textur in Sekunden |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
+
+[[kraken|Kraken]] besiedeln sowohl Spalten im flachen [[korallenriff|Korallenriff]] als auch kalte Böden der [[tiefsee|Tiefsee]]. Ihre blitzschnelle Anpassung von Hautfarbe und Oberflächenstruktur macht sie zu Meistern der [[tarnung-biologie|Tarnung (Biologie)]], mit der sie sich vor [[schwarzspitzen-riffhai|Schwarzspitzen-Riffhaien]] verbergen oder selbst Krebse und Muscheln im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] erbeuten. Manche Arten nutzen zudem [[mimikry|Mimikry]], um giftige Seeschlangen oder Rotfeuerfische nachzuahmen.
+
 > **Volltext-Quelle:** `raw/kraken.md`
 
 ## Vernetzte Themen im Vault
 
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
-- [[anemonenfische|Anemonenfische]] (Tierart · Korallenriff)
-- [[seeanemonen|Seeanemonen]] (Tierart · Korallenriff)
-- [[gruene-meeresschildkroete|Grüne Meeresschildkröte]] (Tierart · Korallenriff)
+- [[tiefsee|Tiefsee]] (Lebensraum · Tiefsee)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[schwarzspitzen-riffhai|Schwarzspitzen-Riffhai]] (Tierart · Korallenriff)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/kraken.md` · Wikipedia: https://de.wikipedia.org/wiki/Kraken

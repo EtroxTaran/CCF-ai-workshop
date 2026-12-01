@@ -12,8 +12,11 @@ related:
   - alpen
   - alpensteinbock
   - gaemse
-  - artensterben
   - steinadler
+  - eurasischer-luchs
+  - oekologische-nische
+  - oekosystemleistung
+  - artensterben
 source_file: "raw/bartgeier.md"
 ---
 
@@ -40,6 +43,18 @@ Mit einer Flügelspannweite von bis zu 2,9 Metern zählt der Bartgeier zu den gr
 - Auf seine äußerliche Ähnlichkeit zu einem Adler weisen auch Namen wie Bartadler oder Greifadler hin.
 - Während des Winterhalbjahrs wird das Gebiet, das Bartgeier während ihrer Nahrungssuche überfliegen, noch größer.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Gypaetus barbatus (Habichtartige) |
+| **Größe & Spannweite** | Körperlänge ca. 94–125 cm, Spannweite gewaltige 2,30–2,83 m (bis 2,9 m) |
+| **Ernährung** | Hochspezialisierter Aasfresser: bis über 70–85 % der Nahrung sind Knochen |
+| **Knochentechnik** | Lässt große Knochen aus der Luft auf Felsen fallen, um sie zu spalten |
+| **Schutzstatus (IUCN)** | Potenziell gefährdet (NT) |
+
+Der [[bartgeier|Bartgeier]] besetzt in den [[alpen|Alpen]] eine einzigartige [[oekologische-nische|Ökologische Nische]] als spezialisierter Knochenverwerter und erbringt als „Gesundheitspolizei“ eine wichtige [[oekosystemleistung|Ökosystemleistung]] im Hochgebirge. Er verwertet Überreste von [[alpensteinbock|Alpensteinbock]], [[gaemse|Gämse]] sowie Beutereste von [[eurasischer-luchs|Eurasischem Luchs]] und [[steinadler|Steinadler]], ohne mit diesen um lebende Beute zu konkurrieren. Nach seiner Ausrottung im frühen 20. Jahrhundert kehrt er durch ein internationales Wiederansiedlungsprojekt in das europäische Hochgebirgs-[[nahrungsnetz|Nahrungsnetz & Trophieebenen]] zurück.
+
 > **Volltext-Quelle:** `raw/bartgeier.md`
 
 ## Vernetzte Themen im Vault
@@ -47,8 +62,11 @@ Mit einer Flügelspannweite von bis zu 2,9 Metern zählt der Bartgeier zu den gr
 - [[alpen|Alpen]] (Lebensraum · Alpen)
 - [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
 - [[gaemse|Gämse]] (Tierart · Alpen)
-- [[artensterben|Aussterben]] (Konzept · Übergreifend)
 - [[steinadler|Steinadler]] (Tierart · Alpen)
+- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[artensterben|Aussterben]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/bartgeier.md` · Wikipedia: https://de.wikipedia.org/wiki/Bartgeier

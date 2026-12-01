@@ -11,7 +11,11 @@ summary: "Der Gepard [ˈgeːpart/geˈpart] (Acinonyx jubatus) ist ein hauptsäch
 related:
   - savanne
   - loewe
-  - tarnung-biologie
+  - tuepfelhyaene
+  - wanderfalke
+  - oekologische-nische
+  - nahrungsnetz
+  - raeuber-beute-beziehung
   - rote-liste-gefaehrdeter-arten
 source_file: "raw/gepard.md"
 ---
@@ -38,13 +42,29 @@ Der Gepard [ˈgeːpart/geˈpart] (Acinonyx jubatus) ist ein hauptsächlich in Af
 - Er breitete sich danach in den Savannen Afrikas und Asiens wieder aus (→ Purging) und konnte daher bis in unsere Zeit überleben.
 - In Asien gibt es winzige Restbestände, die von Ausrottung bedroht sind (siehe Unterarten).
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Acinonyx jubatus (Katzen) |
+| **Höchstgeschwindigkeit** | Schnellstes Landsäugetier (ca. 93–100+ km/h im kurzen Sprint) |
+| **Körperbau** | Schlank, ca. 110–150 cm Rumpflänge, bis ~60 kg; halb einziehbare Krallen |
+| **Jagdstrategie** | Tagaktiver Sicht- und Hetzjäger auf Gazellen und kleine Antilopen |
+| **Schutzstatus (IUCN)** | Gefährdet (VU) |
+
+Der [[gepard|Gepard]] weicht in der [[savanne|Savanne]] stärkeren Räubern wie [[loewe|Löwe]] und [[tuepfelhyaene|Tüpfelhyäne]] durch eine klare [[oekologische-nische|Ökologische Nische]] aus: Er jagt meist tagsüber auf freie Sicht und setzt auf kurze Höchstgeschwindigkeit (im Gegensatz zum Sturzflug des [[wanderfalke|Wanderfalken]] in der Luft). Um Konflikte im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] zu minimieren, erbeutet er leichtere Huftiere statt schwerer [[steppenzebra|Steppenzebras]] und frisst rasch, bevor Aaskonkurrenten eintreffen.
+
 > **Volltext-Quelle:** `raw/gepard.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
 - [[loewe|Löwe]] (Tierart · Savanne)
-- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
+- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
 - [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
 
 ---

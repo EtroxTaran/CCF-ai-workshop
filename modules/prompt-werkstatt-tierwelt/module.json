@@ -5,11 +5,23 @@
   "level": "L1",
   "badge": "Einstieg · Ohne Installation",
   "title": "Prompt-Werkstatt · Verlässliche KI-Systeme",
-  "subtitle": "Vom ungefilterten Chat zum belegten Wissensnetz (68 öffentliche Wikipedia-Artikel)",
+  "subtitle": "Vom ungefilterten Chat zum belegten Wissensnetz (80 öffentliche Wikipedia-Artikel)",
   "domainLabel": "Tierwelt & Ökosysteme",
   "mcpSupported": true,
-  "durationPresets": [30, 45, 60, 90],
-  "tags": ["Prompting", "CO-STAR", "Guardrails", "Obsidian-Vault", "Web-Chat", "MCP"],
+  "durationPresets": [
+    30,
+    45,
+    60,
+    90
+  ],
+  "tags": [
+    "Prompting",
+    "CO-STAR",
+    "Guardrails",
+    "Obsidian-Vault",
+    "Web-Chat",
+    "MCP"
+  ],
   "eventOverlay": {
     "unitLabel": "CCF",
     "timeSlot": "60 Min. (30 / 45 / 60 / 90 Min.)",
@@ -48,12 +60,38 @@
       }
     ],
     "graphAnchors": {
-      "Arktis": [0.25, 0.24],
-      "Korallenriff": [0.77, 0.25],
-      "Tropischer Regenwald": [0.80, 0.72],
-      "Alpen": [0.22, 0.75],
-      "Savanne": [0.50, 0.84],
-      "Übergreifend": [0.50, 0.48]
+      "Arktis": [
+        0.25,
+        0.24
+      ],
+      "Korallenriff": [
+        0.77,
+        0.25
+      ],
+      "Tropischer Regenwald": [
+        0.8,
+        0.72
+      ],
+      "Alpen": [
+        0.22,
+        0.75
+      ],
+      "Savanne": [
+        0.5,
+        0.84
+      ],
+      "Übergreifend": [
+        0.5,
+        0.48
+      ],
+      "Tiefsee": [
+        0.18,
+        0.45
+      ],
+      "Mangrovenwald": [
+        0.68,
+        0.8
+      ]
     },
     "ragWalkSteps": [
       {
@@ -133,30 +171,54 @@
         "filename": "arktis-4-artikel.md",
         "title": "Paket Arktis & Klima (4 Artikel)",
         "subtitle": "Für Frage 1 (Eisbär) & Frage 4",
-        "slugs": ["eisbaer", "arktis", "ringelrobbe", "klimawandel"]
+        "slugs": [
+          "eisbaer",
+          "arktis",
+          "ringelrobbe",
+          "klimawandel"
+        ]
       },
       {
         "id": "reef",
         "filename": "korallenriff-6-artikel.md",
         "title": "Paket Korallenriff & Symbiose (6 Artikel)",
         "subtitle": "Für Querverbindungs-Frage 2",
-        "slugs": ["anemonenfische", "seeanemonen", "symbiose", "steinkorallen", "korallenbleiche", "korallenriff"]
+        "slugs": [
+          "anemonenfische",
+          "seeanemonen",
+          "symbiose",
+          "steinkorallen",
+          "korallenbleiche",
+          "korallenriff"
+        ]
       }
     ]
   },
   "animatics": {
     "mcpPacket": {
       "sampleQuery": "Korallenbleiche Wassertemperatur",
-      "sampleWikilinks": ["[[korallenbleiche]]", "[[steinkorallen]]"],
+      "sampleWikilinks": [
+        "[[korallenbleiche]]",
+        "[[steinkorallen]]"
+      ],
       "searchToolName": "search_vault",
       "verifyToolName": "verify_claim"
     }
   },
   "verify": {
     "spotSearches": [
-      { "query": "walross", "expectedTopSlug": "walross" },
-      { "query": "Eisbär schwarze Haut Squalen", "expectedTopSlug": "eisbaer" },
-      { "query": "Alpensteinbock", "expectedTopSlug": "alpensteinbock" }
+      {
+        "query": "walross",
+        "expectedTopSlug": "walross"
+      },
+      {
+        "query": "Eisbär schwarze Haut Squalen",
+        "expectedTopSlug": "eisbaer"
+      },
+      {
+        "query": "Alpensteinbock",
+        "expectedTopSlug": "alpensteinbock"
+      }
     ],
     "positiveClaims": [
       "Der Eisbär hat unter seinem Fell schwarze Haut und besitzt 42 Zähne."
@@ -280,7 +342,7 @@
     },
     "lethalTrifectaScenario": {
       "title": "Das „Lethal Trifecta“ bei KI-Agenten (Simon Willison)",
-      "privateData": "1. Zugriff auf lokale Dateien / eigene Notizen (z. B. 68-Artikel-Korpus + Arbeitsordner)",
+      "privateData": "1. Zugriff auf lokale Dateien / eigene Notizen (z. B. 80-Artikel-Korpus + Arbeitsordner)",
       "untrustedInput": "2. Kontakt zu unvertrauenswürdigen Inhalten (z. B. fremde Webseiten, PDFs oder angehängte Notizen mit versteckten Steuerbefehlen)",
       "externalAction": "3. Fähigkeit zur Kommunikation nach außen (z. B. E-Mail senden, HTTP-Request, Dateischreibrecht)",
       "safeMitigation": "Prinzip der minimalen Rechte: Read-Only-MCP-Tools (search_vault, verify_claim, read_article, list_modules, lint_vault), keine Auto-Mail-Aktionen und strikte Trennung von Daten und Instruktionen."

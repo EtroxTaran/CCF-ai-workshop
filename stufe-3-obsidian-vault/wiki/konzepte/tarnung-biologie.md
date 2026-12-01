@@ -10,9 +10,13 @@ tags:
 summary: "Tarnung, in der Verhaltensbiologie auch als Krypsis (von altgriechisch κρύψις krýpsis, deutsch ‚das Verbergen, Sichverbergen‘) bezeichnet, ist bei Tieren der Vorgang oder Zustand, der darauf abzielt, irreführende Signale an ein anderes Lebewesen zu senden."
 related:
   - mimikry
-  - schneehase
   - polarfuchs
-  - gepard
+  - schneehase
+  - alpenschneehuhn
+  - kraken
+  - koenigspinguin
+  - raeuber-beute-beziehung
+  - klimawandel
 source_file: "raw/tarnung-biologie.md"
 ---
 
@@ -39,14 +43,29 @@ Wird das visuelle (das äußerlich sichtbare) Erscheinungsbild eines Tieres zur 
 - In hellen Lebensräumen waren getarnte Beutetiere besser sichtbar und wurden häufiger angegriffen als Beutetiere mit klassischen Warnfarben.
 - Und wo Tarnung weit verbreitet war, wurden Räuber besser darin, sie zu erkennen, wodurch ihre Wirksamkeit verringert wurde.“
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Fachbegriff** | Krypsis (Verbergen vor Räubern oder Beute) |
+| **Mechanismen** | Farbanpassung (Saisonfell), Gegenschattierung, Somatolyse, Mimese |
+| **Dynamische Tarnung** | Sekundenschneller Hautwechsel bei Kraken über Chromatophoren |
+| **Risiko** | Klimawandel verursacht Mismatch bei jahreszeitlichem Fellwechsel |
+
+[[tarnung-biologie|Tarnung (Biologie)]] erhöht Überlebenschancen auf beiden Seiten einer [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] und prägt spezialisierte [[oekologische-nische|Ökologische Nischen]]. Saisonale Weißfärbung schützt [[polarfuchs|Polarfuchs]], [[schneehase|Schneehase]] und [[alpenschneehuhn|Alpenschneehuhn]], während im Wasser der [[koenigspinguin|Königspinguin]] Gegenschattierung nutzt, [[kraken|Kraken]] und [[seepferdchen|Seepferdchen]] sich ihrer Riffumgebung angleichen und [[steppenzebra|Steppenzebras]] Angreifer verwirren; verwandte Täuschungsstrategien behandelt [[mimikry|Mimikry]].
+
 > **Volltext-Quelle:** `raw/tarnung-biologie.md`
 
 ## Vernetzte Themen im Vault
 
 - [[mimikry|Mimikry]] (Konzept · Übergreifend)
-- [[schneehase|Schneehase]] (Tierart · Alpen)
 - [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
-- [[gepard|Gepard]] (Tierart · Savanne)
+- [[schneehase|Schneehase]] (Tierart · Alpen)
+- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
+- [[kraken|Kraken]] (Tierart · Korallenriff)
+- [[koenigspinguin|Königspinguin]] (Tierart · Tiefsee)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/tarnung-biologie.md` · Wikipedia: https://de.wikipedia.org/wiki/Tarnung_(Biologie)

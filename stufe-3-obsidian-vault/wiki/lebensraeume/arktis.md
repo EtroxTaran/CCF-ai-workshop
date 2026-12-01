@@ -13,9 +13,12 @@ related:
   - ringelrobbe
   - polarfuchs
   - narwal
+  - weisswal
+  - buckelwal
+  - orca
   - klimawandel
-  - raeuber-beute-beziehung
-  - artensterben
+  - nahrungsnetz
+  - tierwanderung
 source_file: "raw/arktis.md"
 ---
 
@@ -41,6 +44,17 @@ Die Arktis, auch Nordpolargebiet und Nordpolgebiet, bezeichnet die Region um den
 - Andere Funde zeugen von heftigen biologischen Umwälzungen und vom plötzlichen Aussterben vieler Organismen in der Folgezeit.
 - Per Dekret gab sein Nachfolger Trump 52 Millionen Hektar geschützte Gebiete für Offshore-Bohrungen frei sowie mehr als die Hälfte des gemäßigten Regenwalds im Südosten Alaskas für Energie- und Bergbauprojekte.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Geografie** | Nordpolarmeer (Ozean umgeben von Kontinenten), ca. 4.261 m am Nordpol |
+| **Klimagrenze** | Häufig über Juli-Isotherme von 10 °C oder Baumgrenze definiert |
+| **Eisprognose** | Arktischer Ozean laut Prognosen ab 2030 im Sommer teils eisfrei |
+| **Schutzstatus** | Teils Meeresschutzgebiete wie Tuvaijuittuq (Kanada) |
+
+Die [[arktis|Arktis]] ist über das Meereis eng mit hochspezialisierten Spitzenräubern und Beutetieren wie [[eisbaer|Eisbär]], [[ringelrobbe|Ringelrobbe]], [[walross|Walross]], [[narwal|Narwal]] und [[weisswal|Weißwal]] verknüpft, während die Tundra Lebensraum für [[polarfuchs|Polarfuchs]], [[ren|Ren]], [[moschusochse|Moschusochse]], [[lemminge|Echte Lemminge]] und die [[schneeeule|Schneeeule]] bietet. Zugleich verbindet das offene Polarmeer dieses Ökosystem über [[tierwanderung|Tierwanderungen]] von [[buckelwal|Buckelwal]] und [[orca|Schwertwal (Orca)]] direkt mit der [[tiefsee|Tiefsee]], während der [[klimawandel|Klimawandel]] das gesamte arktische [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] verändert.
+
 > **Volltext-Quelle:** `raw/arktis.md`
 
 ## Vernetzte Themen im Vault
@@ -49,9 +63,12 @@ Die Arktis, auch Nordpolargebiet und Nordpolgebiet, bezeichnet die Region um den
 - [[ringelrobbe|Ringelrobbe]] (Tierart · Arktis)
 - [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
 - [[narwal|Narwal]] (Tierart · Arktis)
+- [[weisswal|Weißwal]] (Tierart · Arktis)
+- [[buckelwal|Buckelwal]] (Tierart · Tiefsee)
+- [[orca|Schwertwal (Orca)]] (Tierart · Tiefsee)
 - [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
-- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/arktis.md` · Wikipedia: https://de.wikipedia.org/wiki/Arktis

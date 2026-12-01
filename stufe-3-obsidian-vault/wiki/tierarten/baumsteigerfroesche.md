@@ -11,7 +11,11 @@ summary: "Die Baumsteigerfrösche (Dendrobatidae), auch Pfeilgiftfrösche oder F
 related:
   - tropischer-regenwald
   - mimikry
+  - nahrungskette
+  - nahrungsnetz
   - biodiversitaet
+  - klimawandel
+  - rote-liste-gefaehrdeter-arten
 source_file: "raw/baumsteigerfroesche.md"
 ---
 
@@ -37,13 +41,29 @@ Die Baumsteigerfrösche (Dendrobatidae), auch Pfeilgiftfrösche oder Farbfrösch
 - Jungtiere klettern tagsüber auf den Rücken und werden auch tageweise auf dem Männchen in kleinste Wasseransammlungen auf Pflanzen (Phytotelmata), etwa mit Wasser gefüllte Blattachseln, überführt.
 - Die Entwicklung von der Kaulquappe zum Jungfrosch dauert zwischen sechs und 14 Wochen.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Familie** | Dendrobatidae (Pfeilgiftfrösche; ca. 170+ Arten) |
+| **Größe** | Meist sehr klein, zwischen etwa 12 mm und 50 mm Körperlänge |
+| **Hautgifte** | Alkaloid-Abwehrstoffe stammen aus gefressenen Ameisen, Milben und Käfern |
+| **Vermehrung** | Ausgeprägte Brutpflege; Transport der Kaulquappen in Bromelien-Pfützen |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
+
+[[baumsteigerfroesche|Baumsteigerfrösche]] nutzen im [[tropischer-regenwald|Tropischen Regenwald]] leuchtende Warnfarben (Aposematismus), an denen sich harmlose Nachahmerarten per [[mimikry|Mimikry]] orientieren. Ihre starken Hautalkaloide gewinnen sie indirekt aus der Nahrung – ein bemerkenswerter Beleg dafür, wie chemische Abwehrstoffe entlang von [[nahrungskette|Nahrungsketten]] im feuchten Boden-[[nahrungsnetz|Nahrungsnetz & Trophieebenen]] weitergereicht werden. Empfindliche Arten reagieren stark auf [[klimawandel|Klimawandel]], Pilzkrankheiten und Waldverlust auf der [[rote-liste-gefaehrdeter-arten|Roten Liste gefährdeter Arten]].
+
 > **Volltext-Quelle:** `raw/baumsteigerfroesche.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
 - [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 - [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/baumsteigerfroesche.md` · Wikipedia: https://de.wikipedia.org/wiki/Baumsteigerfr%C3%B6sche

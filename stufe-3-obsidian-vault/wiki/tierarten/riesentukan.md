@@ -10,9 +10,11 @@ tags:
 summary: "Der Riesentukan (Ramphastos toco) ist eine Vogelart aus der Familie der Tukane (Ramphastidae) und der Ordnung der Spechtvögel (Piciformes)."
 related:
   - tropischer-regenwald
-  - jaguar
-  - faultiere
-  - baumsteigerfroesche
+  - kapuzineraffen
+  - harpyie
+  - oekosystemleistung
+  - oekosystem
+  - biodiversitaet
 source_file: "raw/riesentukan.md"
 ---
 
@@ -39,14 +41,28 @@ Es werden zwei Unterarten unterschieden. Die IUCN stuft den Riesentukan als unge
 - Die Nahrung des Riesentukans besteht hauptsächlich aus Früchten, aber auch aus Insekten, Vogeleiern, Jungvögeln und anderen Kleintieren.
 - Zum Nahrungsspektrum des Riesentukans zählen Guaven, Paprika und Orangen.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Ramphastos toco (Tukane) |
+| **Körperlänge & Gewicht** | Ca. 56–62 cm lang, Gewicht rund 500–860 g |
+| **Schnabel** | Etwa 16–20 cm lang, leicht gebaut, dient auch zur Thermoregulation |
+| **Ernährung** | Vor allem Früchte sowie Insekten, Eier und kleine Wirbeltiere |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Der [[riesentukan|Riesentukan]] nutzt seinen großen, leichten Schnabel sowohl zum Erreichen äußerer Früchte im [[tropischer-regenwald|Tropischen Regenwald]] und in angrenzenden Gehölzsavannen als auch zur Wärmeabgabe. Als fruchtfressender Vogel übernimmt er im [[oekosystem|Ökosystem]] eine wichtige [[oekosystemleistung|Ökosystemleistung]] als Samenverbreiter, wodurch sich Baumarten regenerieren. Zugleich teilt er die oberen Kronenschichten unter anderem mit [[kapuzineraffen|Kapuzineraffen]] und bleibt wachsam vor Greifvögeln wie der [[harpyie|Harpyie (Vogel)]].
+
 > **Volltext-Quelle:** `raw/riesentukan.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
-- [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
-- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
-- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[kapuzineraffen|Kapuzineraffen]] (Tierart · Tropischer Regenwald)
+- [[harpyie|Harpyie (Vogel)]] (Tierart · Tropischer Regenwald)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/riesentukan.md` · Wikipedia: https://de.wikipedia.org/wiki/Riesentukan

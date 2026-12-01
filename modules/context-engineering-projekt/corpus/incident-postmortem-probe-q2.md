@@ -7,7 +7,7 @@ status: Abgeschlossen
 updated: 29.06.2026
 owner: K. Lindner
 tags: [postmortem, incident, pilot, outbox, lessons-learned]
-related: [runbook-outbox-stau, runbook-zahlungslauf, lenkungsausschuss-protokoll-q2, change-request-01-batch-puffer]
+related: [runbook-outbox-stau, runbook-zahlungslauf, lenkungsausschuss-protokoll-q2, change-request-01-batch-puffer, runbook-incident-postmortem-prozess, monitoring-alerting-schwellen]
 summary: Blameless Postmortem einer simulierten Broker-Partitionsstörung im Q2-Pilotlauf: Validierung des Dry-Run-Replays und abgeleitete Verbesserungen für Phase 1.
 ---
 
@@ -17,17 +17,35 @@ summary: Blameless Postmortem einer simulierten Broker-Partitionsstörung im Q2-
 |---|---|---|---|---|
 | `PM-Q2-01` | 1.0 | 29.06.2026 | Abgeschlossen | K. Lindner ([[team-rollen-raci]]) |
 
-Im Rahmen des Q2-Integrationspilots (ausschließlich mit synthetischen Testdaten gemäß [[datenschutz-leitlinie]]) trat am 24.06.2026 eine simulierte Störung auf einer Broker-Partition auf. Es waren keinerlei Produktivsysteme betroffen.
+Im Rahmen des Q2-Integrationspilots (ausschließlich mit synthetischen Testdaten gemäß [[datenschutz-leitlinie]] und [[testdaten-generator-konzept]]) trat am 24.06.2026 eine simulierte Störung auf einer Broker-Partition auf. Es waren keinerlei Produktivsysteme betroffen. Dieses Dokument dient zugleich als Referenzbeispiel für das [[runbook-incident-postmortem-prozess]].
 
 ## 1. Ablauf & Zeitachse
-- **Schritt 1 (Batch-Start):** Start des Pilot-SEPA-Laufs mit 120.000 synthetischen Buchungen im regulären 22:00-Uhr-Fenster.
-- **Schritt 2 (Störungseintritt):** Simulierte Netzwerk-Latenz auf Broker-Knoten 2 führt zu einem Anstieg offener Outbox-Events.
-- **Schritt 3 (Alarmierung):** Schwellenwert-Alarm **R-02** (> **5.000 offene Events**) löst planmäßig aus ([[monitoring-alerting-schwellen]]).
-- **Schritt 4 (Diagnose):** Operator führt `replay_outbox --dry-run` gemäß [[runbook-outbox-stau]] aus — Ergebnis: 0 Duplikate, Ursache eindeutig als hängender Consumer identifiziert.
-- **Schritt 5 (Behebung):** Nach kontrolliertem Consumer-Neustart und `replay_outbox --execute` fällt der Rückstau auf 0 Events. Gesamtstörungsdauer: **29 Minuten** (innerhalb der **30-Minuten-Eskalationsmarke**).
 
-## 2. Abgeleitete Maßnahmen
-1. **Runbook geschärft:** Das explizite Verbot eines blinden Neustarts vor `replay_outbox --dry-run` wurde prominent in [[runbook-zahlungslauf]] verankert.
-2. **Worker-Parallelisierung:** Auf Basis der gemessenen Aufholzeit wurde [[change-request-01-batch-puffer]] eingereicht und im [[lenkungsausschuss-protokoll-q2]] gebilligt.
+| ID | Phase | Ereignis & Beobachtung | Ausführende / System |
+|---|---|---|---|
+| **PMQ-01** | **Batch-Start** | Start des Pilot-SEPA-Laufs mit 120.000 synthetischen Buchungen im regulären **22:00-Uhr-Fenster** | `sepa_batch_runner` ([[runbook-zahlungslauf]]) |
+| **PMQ-02** | **Störungseintritt** | Simulierte Netzwerk-Latenz auf Broker-Knoten 2 führt zu Rückstau in `outbox_events` | Pilot-Broker / Chaos-Injection |
+| **PMQ-03** | **Alarmierung** | Schwellenwert-Alarm **R-02** (**> 5.000 offene Events**) löst planmäßig nach 5 Minuten aus | [[monitoring-alerting-schwellen]] |
+| **PMQ-04** | **Diagnose (Dry-Run)** | Operator führt `replay_outbox --dry-run` gemäß [[runbook-outbox-stau]] aus — Ergebnis: 0 Duplikate | `kb-ops-operator` (Vier-Augen) |
+| **PMQ-05** | **Behebung & Recovery** | Nach Consumer-Neustart und `replay_outbox --execute` fällt Rückstau auf 0 Events (Dauer: **29 Min.**) | Betrieb & **K. Lindner** |
 
-Verknüpft mit: [[runbook-outbox-stau]], [[runbook-zahlungslauf]], [[lenkungsausschuss-protokoll-q2]], [[change-request-01-batch-puffer]], [[monitoring-alerting-schwellen]].
+## 2. Bewertung gegen SLA & DORA-Resilienz
+- **Einhaltung der Eskalationsmarke:** Die Gesamtstörungsdauer von 29 Minuten blieb knapp unterhalb der verbindlichen **30-Minuten-Eskalationsmarke** aus [[sla-betriebsmodell]] und weit unter **4 Stunden RTO**.
+- **Idempotenz-Bestätigung:** Alle 120.000 Buchungen wurden ohne jede Doppelbuchung verarbeitet (bestätigt [[adr-008-idempotenz-duplikatpruefung]]).
+- **Trace-Korrelation:** Durch die `trace_id` aus [[adr-05-observability-telemetry]] ließ sich der hängende Consumer binnen 6 Minuten eindeutig isolieren.
+- **DORA-Nachweis:** Die Übung zählt neben [[notfalltest-protokoll-q2]] als Resilienz-Testnachweis nach DORA Art. 24–25 ([[dora-ikt-risikorahmen]]).
+
+## 3. Abgeleitete Maßnahmen (CAPA)
+
+| ID | Maßnahme | Zielwirkung | Umgesetzt in |
+|---|---|---|---|
+| **CA-01** | **Runbook-Schärfung** | Explizites Verbot eines blinden Neustarts vor `replay_outbox --dry-run` verankert | [[runbook-zahlungslauf]], [[runbook-outbox-stau]] |
+| **CA-02** | **Worker-Parallelisierung (8 → 12)** | Verkürzung der Batch- & Aufholzeit für 2×-Ultimo-Lastspitzen (**R-01**) | [[change-request-01-batch-puffer]], [[lenkungsausschuss-protokoll-q2]] |
+| **CA-03** | **Standardisierung Postmortem** | Überführung des Berichtsformats in ein verbindliches Betriebs-Runbook | [[runbook-incident-postmortem-prozess]] |
+| **CA-04** | **Service-Desk-Drill** | Integration des Dry-Run-Szenarios in Schulungsmodul M-02 & M-03 | [[schulungsplan-fachbereich]], [[schulungsplan-filial-ops-teams]] |
+
+## 4. Revisionssicherheit & Wiederholungsplan
+- Das vollständige Simulationsprotokoll inklusive `replay_outbox --dry-run` Output, `trace_id`-Auswertung und Freigabevermerk von **K. Lindner** ist gemäß [[datenschutz-leitlinie]] für **12 Monate** im WORM-Speicher ([[audit-trail-revisionssicherheit]]) abgelegt.
+- Während der [[hypercare-schichtplan-oktober-2026]]-Phase überprüft das Betriebsteam täglich die Outbox-Warteschlange gegen die Warnschwelle aus [[monitoring-alerting-schwellen]].
+
+Verknüpft mit: [[runbook-outbox-stau]], [[runbook-zahlungslauf]], [[lenkungsausschuss-protokoll-q2]], [[change-request-01-batch-puffer]], [[monitoring-alerting-schwellen]], [[runbook-incident-postmortem-prozess]], [[adr-008-idempotenz-duplikatpruefung]].

@@ -3,7 +3,7 @@
 Zentrale Einstiegskarte für den Obsidian-Vault (`stufe-3-obsidian-vault`).
 Navigiere über die Kategorien, folge `[[Wikilinks]]` in `wiki/` und nutze `raw/` nur für Detailabgleiche.
 
-- **Gesamtbestand:** 68 Artikel (5 Lebensräume, 48 Tierarten, 15 ökologische Konzepte)
+- **Gesamtbestand:** 80 Artikel (7 Lebensräume, 54 Tierarten, 19 ökologische Konzepte)
 - **Such-Regel:** Immer zuerst hier starten, passende `[[Wikilinks]]` auswählen und Frontmatter (`category`, `habitat`, `status`, `tags`) nutzen.
 
 ## 1. Lebensräume (`wiki/lebensraeume/`)
@@ -13,6 +13,8 @@ Navigiere über die Kategorien, folge `[[Wikilinks]]` in `wiki/` und nutze `raw/
 - [[korallenriff|Korallenriff]] — Ein Korallenriff (auch „Regenwald der Meere“ wegen der sehr großen Artenvielfalt) ist eine von hermatypischen (riffbildenden) Nesseltieren gebildete Riffstruktur im Meer, die groß genug wird, um einen bedeutenden physikalischen und ökologischen Einfluss auf ihre Umgebung auszuüben.
 - [[alpen|Alpen]] — Die Alpen sind das höchste Hochgebirge in Europa.
 - [[savanne|Savanne]] — Als Savanne (über spanisch sabana aus einer karibischen Sprache entlehnt) wird im Allgemeinen ein tropischer oder subtropischer Vegetationstyp bezeichnet, der aus einer geschlossenen Krautschicht und einer eher offenen Gehölzschicht mit mehr oder weniger Bäumen besteht.
+- [[tiefsee|Tiefsee]] — Die Tiefsee umfasst die lichtlosen, unter hohem Druck stehenden Wasserschichten und Meeresböden der Ozeane unterhalb von etwa 200 Metern Tiefe bis in die Tiefseegräben über 10.000 Metern.
+- [[mangroven|Mangrovenwald]] — Mangrovenwälder sind salztolerante Gezeitenwälder an tropischen und subtropischen Küsten, Flussmündungen und Lagunen, die als Kinderstube für Meeresorganismen und natürlicher Küstenschutz dienen.
 
 ## 2. Tierarten nach Lebensraum (`wiki/tierarten/`)
 
@@ -66,6 +68,8 @@ Navigiere über die Kategorien, folge `[[Wikilinks]]` in `wiki/` und nutze `raw/
 - [[alpensalamander|Alpensalamander]] *(Nicht gefährdet (LC))* — Der Alpensalamander (Salamandra atra) ist eine schwarz gefärbte, landlebende Art der Schwanzlurche.
 - [[eurasischer-luchs|Eurasischer Luchs]] *(Nicht gefährdet (LC))* — Der Eurasische Luchs oder Nordluchs (Lynx lynx) ist eine in Eurasien verbreitete Art der Luchse.
 - [[alpenschneehuhn|Alpenschneehuhn]] *(Nicht gefährdet (LC))* — Das Alpenschneehuhn (Lagopus muta) ist eine Vogelart aus der Familie der Fasanenartigen (Phasianidae).
+- [[wanderfalke|Wanderfalke]] *(Nicht gefährdet (LC))* — Der Wanderfalke (Falco peregrinus) ist ein nahezu weltweit verbreiteter Greifvogel und erreicht im gezielten Sturzflug über 300 km/h – die höchste bekannte Fortbewegungsgeschwindigkeit eines Tieres.
+- [[biber|Europäischer Biber]] *(Nicht gefährdet (LC))* — Der Europäische Biber (Castor fiber) ist das größte Nagetier Europas und gestaltet als Ökosystemingenieur und Schlüsselart durch Dämme und Burgen ganze Fluss- und Auenlandschaften.
 
 ### Lebensraum: [[savanne|Savanne]]
 
@@ -79,20 +83,34 @@ Navigiere über die Kategorien, folge `[[Wikilinks]]` in `wiki/` und nutze `raw/
 - [[erdmaennchen|Erdmännchen]] *(Nicht gefährdet (LC))* — Das Erdmännchen (Suricata suricatta), auch Surikate oder veraltet Scharrtier genannt, ist eine Säugetierart aus der Familie der Mangusten (Herpestidae).
 - [[termiten|Termiten]] *(Artengruppe / Gattung (variiert je nach Art))* — Termiten (Termitoidae, Termitoidea oder Isoptera) sind eine staatenbildende, in warmen Erdregionen vorkommende Epifamilie der zu den Insekten gehörenden Schaben.
 
+### Lebensraum: [[tiefsee|Tiefsee]]
+
+- [[buckelwal|Buckelwal]] *(Nicht gefährdet (LC))* — Der Buckelwal (Megaptera novaeangliae) ist ein weltweit verbreiteter Bartenwal, der für seine langen Brustflossen, komplexen Gesänge, Blasenvorhang-Jagd und tausende Kilometer weiten Wanderungen bekannt ist.
+- [[orca|Schwertwal (Orca)]] *(Unzureichende Datengrundlage (DD))* — Der Schwertwal oder Orca (Orcinus orca) ist die größte Art der Delfine und ein weltweit in allen Ozeanen verbreiteter Spitzenprädator mit hochspezialisierten sozialen Ökotypen.
+- [[koenigspinguin|Königspinguin]] *(Nicht gefährdet (LC))* — Der Königspinguin (Aptenodytes patagonicus) ist der zweitgrößte Pinguin der Erde und jagt als ausdauernder Tieftaucher im Südpolarmeer vor allem Laternenfische bis in über 300 Meter Tiefe.
+
+### Lebensraum: [[mangroven|Mangrovenwald]]
+
+- [[komodowaran|Komodowaran]] *(Stark gefährdet (EN))* — Der Komodowaran (Varanus komodoensis) ist die größte lebende Echse der Erde und bewohnt als Spitzenprädator Savannen, Monsunwälder und Mangrovenküsten auf wenigen indonesischen Inseln.
+
 ## 3. Ökologische Konzepte (`wiki/konzepte/`)
 
 - [[symbiose|Symbiose]] — Symbiose (von altgriechisch σύν sýn, deutsch ‚zusammen‘ sowie altgriechisch βίος bíos, deutsch ‚Leben‘) bezeichnet die Vergesellschaftung von Individuen zweier unterschiedlicher Arten, die für beide Partner vorteilhaft ist. · Verknüpft: [[anemonenfische]], [[seeanemonen]], [[steinkorallen]]
-- [[nahrungskette|Nahrungskette]] — Eine Nahrungskette ist ein Modell für die linearen energetischen und stofflichen Beziehungen zwischen verschiedenen Arten von Lebewesen, wobei jede Art Nahrungsgrundlage einer anderen Art ist, ausgenommen die Art am Ende der Nahrungskette. · Verknüpft: [[raeuber-beute-beziehung]], [[eisbaer]], [[ringelrobbe]]
-- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] — Als Räuber-Beute-Beziehung oder seltener Räuber-Beute-Verhältnis wird die dynamische Wechselwirkung zwischen einer Räuber- und einer Beutepopulation über längere Zeiträume beschrieben. · Verknüpft: [[nahrungskette]], [[oekosystem]], [[schluesselart]]
-- [[tarnung-biologie|Tarnung (Biologie)]] — Tarnung, in der Verhaltensbiologie auch als Krypsis (von altgriechisch κρύψις krýpsis, deutsch ‚das Verbergen, Sichverbergen‘) bezeichnet, ist bei Tieren der Vorgang oder Zustand, der darauf abzielt, irreführende Signale an ein anderes Lebewesen zu senden. · Verknüpft: [[mimikry]], [[schneehase]], [[polarfuchs]]
-- [[mimikry|Mimikry]] — Die Mimikry bezeichnet in der Biologie eine Form der Nachahmung visueller, auditiver oder olfaktorischer Signale, die dazu führt, dass dem Nachahmer und Fälscher Vorteile durch die Täuschung des Signalempfängers entstehen. · Verknüpft: [[tarnung-biologie]], [[morphofalter]], [[baumsteigerfroesche]]
-- [[invasive-art|Biologische Invasion]] — Als biologische Invasion bezeichnet man allgemein die durch Menschen verursachte Ausbreitung einer gebietsfremden Art in einem Gebiet, in dem sie ursprünglich nicht heimisch war. · Verknüpft: [[biodiversitaet]], [[artensterben]], [[oekosystem]]
+- [[nahrungskette|Nahrungskette]] — Eine Nahrungskette ist ein Modell für die linearen energetischen und stofflichen Beziehungen zwischen verschiedenen Arten von Lebewesen, wobei jede Art Nahrungsgrundlage einer anderen Art ist, ausgenommen die Art am Ende der Nahrungskette. · Verknüpft: [[nahrungsnetz]], [[raeuber-beute-beziehung]], [[eisbaer]]
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] — Als Räuber-Beute-Beziehung oder seltener Räuber-Beute-Verhältnis wird die dynamische Wechselwirkung zwischen einer Räuber- und einer Beutepopulation über längere Zeiträume beschrieben. · Verknüpft: [[nahrungsnetz]], [[nahrungskette]], [[schluesselart]]
+- [[tarnung-biologie|Tarnung (Biologie)]] — Tarnung, in der Verhaltensbiologie auch als Krypsis (von altgriechisch κρύψις krýpsis, deutsch ‚das Verbergen, Sichverbergen‘) bezeichnet, ist bei Tieren der Vorgang oder Zustand, der darauf abzielt, irreführende Signale an ein anderes Lebewesen zu senden. · Verknüpft: [[mimikry]], [[polarfuchs]], [[schneehase]]
+- [[mimikry|Mimikry]] — Die Mimikry bezeichnet in der Biologie eine Form der Nachahmung visueller, auditiver oder olfaktorischer Signale, die dazu führt, dass dem Nachahmer und Fälscher Vorteile durch die Täuschung des Signalempfängers entstehen. · Verknüpft: [[tarnung-biologie]], [[baumsteigerfroesche]], [[morphofalter]]
+- [[invasive-art|Biologische Invasion]] — Als biologische Invasion bezeichnet man allgemein die durch Menschen verursachte Ausbreitung einer gebietsfremden Art in einem Gebiet, in dem sie ursprünglich nicht heimisch war. · Verknüpft: [[oekologische-nische]], [[biodiversitaet]], [[artensterben]]
 - [[artensterben|Aussterben]] — Aussterben (fachsprachlich auch Extinktion) bezeichnet das Ende einer evolutionären Stammlinie infolge des Tods aller Nachkommen. · Verknüpft: [[rote-liste-gefaehrdeter-arten]], [[biodiversitaet]], [[klimawandel]]
 - [[biodiversitaet|Biodiversität]] — Biodiversität oder biologische Vielfalt ist ein Konzept der Biowissenschaften für die Vielfalt und Variabilität des Lebens in einem bestimmten Landschaftsraum oder in einem geographisch begrenzten Gebiet (beispielsweise Rasterzelle oder Land). · Verknüpft: [[oekosystem]], [[tropischer-regenwald]], [[korallenriff]]
 - [[klimawandel|Klimawandel]] — Klimawandel, auch Klimaveränderung, Klimaänderung oder Klimawechsel, ist eine weltweit auftretende Veränderung des Klimas auf der Erde oder erdähnlichen Planeten oder Monden, die eine Atmosphäre besitzen. · Verknüpft: [[arktis]], [[eisbaer]], [[korallenbleiche]]
-- [[korallenbleiche|Korallenbleiche]] — Mit Korallenbleiche wird das Ausbleichen von Steinkorallen-Stöcken bezeichnet, das zum anschließenden Absterben der Korallen führen kann. · Verknüpft: [[korallenriff]], [[steinkorallen]], [[klimawandel]]
-- [[winterschlaf|Winterschlaf]] — Als Winterschlaf oder Hibernation bezeichnet man einen saisonalen mehrtägigen Torpor in manchen Säugetieren und einer Vogelart, der durch eine Herabsetzung der Stoffwechselaktivität und Körpertemperatur definiert ist. · Verknüpft: [[alpen]], [[alpenmurmeltier]], [[klimawandel]]
-- [[vogelzug|Vogelzug]] — Als Vogelzug bezeichnet man den alljährlichen Flug der Zugvögel von ihren Brutgebieten zu ihren Winterquartieren und wieder zurück. · Verknüpft: [[schneeeule]], [[klimawandel]], [[oekosystem]]
-- [[schluesselart|Schlüsselart]] — Als Schlüsselart oder Schlüsselspezies (in Anlehnung an die engl. Bezeichnung „Keystone Species“, eigentl. „Schlussstein-Art“) wird in der Ökologie eine Art bezeichnet, die im Vergleich zu ihrer geringen Häufigkeit einen unverhältnismäßig großen Einfluss auf die Artenvielfalt einer Lebensgemeinschaft ausübt. · Verknüpft: [[steinkorallen]], [[afrikanischer-elefant]], [[papageifische]]
-- [[oekosystem|Ökosystem]] — Ökosystem (altgriechisch οἶκος oikós, deutsch ‚Haus‘ und σύστημα sýstema, deutsch ‚das Zusammengestellte, das Verbundene‘) ist ein Fachbegriff der ökologischen Wissenschaften. · Verknüpft: [[raeuber-beute-beziehung]], [[biodiversitaet]], [[schluesselart]]
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] — Die Rote Liste gefährdeter Arten, auch nur Rote Liste oder im Original Red Data Book genannt, ist die von der IUCN (International Union for Conservation of Nature and Natural Resources) veröffentlichte Liste weltweit vom Aussterben gefährdeter Tier- und Pflanzenarten. · Verknüpft: [[artensterben]], [[eisbaer]], [[orang-utans]]
+- [[korallenbleiche|Korallenbleiche]] — Mit Korallenbleiche wird das Ausbleichen von Steinkorallen-Stöcken bezeichnet, das zum anschließenden Absterben der Korallen führen kann. · Verknüpft: [[korallenriff]], [[steinkorallen]], [[symbiose]]
+- [[winterschlaf|Winterschlaf]] — Als Winterschlaf oder Hibernation bezeichnet man einen saisonalen mehrtägigen Torpor in manchen Säugetieren und einer Vogelart, der durch eine Herabsetzung der Stoffwechselaktivität und Körpertemperatur definiert ist. · Verknüpft: [[alpen]], [[alpenmurmeltier]], [[biber]]
+- [[vogelzug|Vogelzug]] — Als Vogelzug bezeichnet man den alljährlichen Flug der Zugvögel von ihren Brutgebieten zu ihren Winterquartieren und wieder zurück. · Verknüpft: [[tierwanderung]], [[schneeeule]], [[wanderfalke]]
+- [[schluesselart|Schlüsselart]] — Als Schlüsselart oder Schlüsselspezies (in Anlehnung an die engl. Bezeichnung „Keystone Species“, eigentl. „Schlussstein-Art“) wird in der Ökologie eine Art bezeichnet, die im Vergleich zu ihrer geringen Häufigkeit einen unverhältnismäßig großen Einfluss auf die Artenvielfalt einer Lebensgemeinschaft ausübt. · Verknüpft: [[biber]], [[afrikanischer-elefant]], [[steinkorallen]]
+- [[oekosystem|Ökosystem]] — Ökosystem (altgriechisch οἶκος oikós, deutsch ‚Haus‘ und σύστημα sýstema, deutsch ‚das Zusammengestellte, das Verbundene‘) ist ein Fachbegriff der ökologischen Wissenschaften. · Verknüpft: [[nahrungsnetz]], [[oekologische-nische]], [[oekosystemleistung]]
+- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] — Die Rote Liste gefährdeter Arten, auch nur Rote Liste oder im Original Red Data Book genannt, ist die von der IUCN (International Union for Conservation of Nature and Natural Resources) veröffentlichte Liste weltweit vom Aussterben gefährdeter Tier- und Pflanzenarten. · Verknüpft: [[artensterben]], [[biodiversitaet]], [[komodowaran]]
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] — Ein Nahrungsnetz beschreibt die komplex verzweigten Fressbeziehungen zwischen Produzenten, Konsumenten verschiedener Trophieebenen und Destruenten innerhalb eines Ökosystems. · Verknüpft: [[nahrungskette]], [[raeuber-beute-beziehung]], [[schluesselart]]
+- [[tierwanderung|Tierwanderung & Migration]] — Tierwanderung (Migration) bezeichnet gerichtete, meist periodische Ortswechsel von Tieren über größere Entfernungen zwischen Fortpflanzungs-, Nahrungs- und Überwinterungsgebieten. · Verknüpft: [[vogelzug]], [[buckelwal]], [[koenigspinguin]]
+- [[oekosystemleistung|Ökosystemleistung]] — Ökosystemleistungen bezeichnen die direkten und indirekten Beiträge intakter Ökosysteme und Arten zum menschlichen Wohlergehen, etwa Küstenschutz, Kohlenstoffspeicherung, Bestäubung und Wasserregulierung. · Verknüpft: [[oekosystem]], [[biodiversitaet]], [[schluesselart]]
+- [[oekologische-nische|Ökologische Nische]] — Die ökologische Nische beschreibt die Gesamtheit aller biotischen und abiotischen Umweltfaktoren und Ansprüche, die eine Art zum Überleben und zur Fortpflanzung benötigt, sowie ihre Rolle im Ökosystem. · Verknüpft: [[oekosystem]], [[biodiversitaet]], [[schluesselart]]

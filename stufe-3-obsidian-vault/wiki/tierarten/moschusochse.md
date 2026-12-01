@@ -10,9 +10,11 @@ tags:
 summary: "Der Moschusochse (Ovibos moschatus), auch als Bisamochse oder Schafsochse bezeichnet, ist ein Paarhufer aus der Unterfamilie der Antilopinae; innerhalb derer gehört er in die Verwandtschaftsgruppe der Ziegenartigen (Caprini)."
 related:
   - arktis
-  - artensterben
+  - ren
   - eisbaer
-  - polarfuchs
+  - oekologische-nische
+  - klimawandel
+  - oekosystem
 source_file: "raw/moschusochse.md"
 ---
 
@@ -38,14 +40,28 @@ Der Moschusochse (Ovibos moschatus), auch als Bisamochse oder Schafsochse bezeic
 - Diese pleistozänen Moschusochsen unterscheiden sich von der heutigen Form durch größere Körpermaße und sonstige Merkmale und werden deshalb zoologisch meist als eigene Art (Ovibos pallantis im Gegensatz zu Ovibos moschatus) eingestuft.
 - Sein Überleben verdankt der Moschusochse offenbar der Anpassung an extrem kalte Standorte.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Ovibos moschatus (Ziegenartige) |
+| **Schulterhöhe** | Ca. 1,30–1,50 m; extrem dichtes Unterfell (Qiviut) |
+| **Verteidigung** | Herden bilden bei Gefahr einen geschlossenen Verteidigungskreis |
+| **Vorkommen** | Arktische Tundra Nordamerikas und Grönlands (wiederangesiedelt in Eurasien) |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Der [[moschusochse|Moschusochse]] ist ein hochangepasstes Eiszeitrelikt der [[arktis|Arktis]], das extrem tiefe Temperaturen übersteht, ohne [[winterschlaf|Winterschlaf]] zu halten. Zusammen mit dem [[ren|Ren]] besetzt er eine pflanzenfressende [[oekologische-nische|Ökologische Nische]] in der kargen Tundra, weidet aber gröbere Gräser und Seggen ab. Durch seine dichte Körpermasse und Kreisverteidigung schützt er Jungtiere effektiv vor Polarwölfen und gelegentlich dem [[eisbaer|Eisbären]], während [[klimawandel|Klimawandel]] und Vereisung die Winternahrung gefährden.
+
 > **Volltext-Quelle:** `raw/moschusochse.md`
 
 ## Vernetzte Themen im Vault
 
 - [[arktis|Arktis]] (Lebensraum · Arktis)
-- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[ren|Ren]] (Tierart · Arktis)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
-- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/moschusochse.md` · Wikipedia: https://de.wikipedia.org/wiki/Moschusochse

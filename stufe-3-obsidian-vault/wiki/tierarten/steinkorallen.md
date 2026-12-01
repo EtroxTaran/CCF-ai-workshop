@@ -10,10 +10,13 @@ tags:
 summary: "Steinkorallen (Scleractinia, früher Madreporaria) sind Tiere, die den Hauptanteil an der Entstehung der Korallenriffe haben, der artenreichsten marinen Lebensräume auf der Erde."
 related:
   - korallenriff
-  - korallenbleiche
   - symbiose
+  - korallenbleiche
+  - schluesselart
+  - papageifische
   - dornenkronenseestern
-  - seeanemonen
+  - klimawandel
+  - oekosystemleistung
 source_file: "raw/steinkorallen.md"
 ---
 
@@ -39,15 +42,30 @@ Steinkorallen (Scleractinia, früher Madreporaria) sind Tiere, die den Hauptante
 - Die meisten Steinkorallen leben aber bei Tiefen von 30 bis 50 Metern unter der Wasseroberfläche.
 - In europäischen Meeren gibt es Kaltwasserkorallen vor allem an der Küste Norwegens sowie am Kontinentalabhang unterhalb von 200 Metern.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Ordnung** | Scleractinia (Blumentiere, Nesseltiere) |
+| **Riffbau** | Scheiden Kalkskelette (Aragonit) ab; Basis aller tropischen Korallenriffe |
+| **Temperaturoptimum** | Riffbildende Arten meist bei etwa 20–29 °C Wassertemperatur |
+| **Symbiose** | Endosymbiose mit Zooxanthellen liefert bis zu 90 % der Energie |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (viele Arten bedroht) |
+
+[[steinkorallen|Steinkorallen]] sind die fundamentalen Baumeister und eine unverzichtbare [[schluesselart|Schlüsselart]] des [[korallenriff|Korallenriffs]]: Durch ihre Endosymbiose ([[symbiose|Symbiose]]) mit Zooxanthellen errichten sie Kalkstrukturen, die [[oekosystemleistung|Ökosystemleistungen]] wie Küstenschutz und Lebensraumvielfalt erst ermöglichen. Übersteigt das Meerwasser beim [[klimawandel|Klimawandel]] langfristig rund 29 °C, droht [[korallenbleiche|Korallenbleiche]]; zudem konkurrieren sie mit Algen (abgeweidet durch [[papageifische|Papageifische]]) und werden vom [[dornenkronenseestern|Dornenkronenseestern]] gefressen.
+
 > **Volltext-Quelle:** `raw/steinkorallen.md`
 
 ## Vernetzte Themen im Vault
 
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
-- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
 - [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[papageifische|Papageifische]] (Tierart · Korallenriff)
 - [[dornenkronenseestern|Dornenkronenseestern]] (Tierart · Korallenriff)
-- [[seeanemonen|Seeanemonen]] (Tierart · Korallenriff)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/steinkorallen.md` · Wikipedia: https://de.wikipedia.org/wiki/Steinkorallen

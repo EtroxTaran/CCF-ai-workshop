@@ -12,7 +12,11 @@ related:
   - oekosystem
   - tropischer-regenwald
   - korallenriff
-  - artensterben
+  - mangroven
+  - tiefsee
+  - oekologische-nische
+  - oekosystemleistung
+  - schluesselart
 source_file: "raw/biodiversitaet.md"
 ---
 
@@ -38,6 +42,17 @@ Biodiversität oder biologische Vielfalt ist ein Konzept der Biowissenschaften f
 - Für die Verteilung der Biodiversität eignet sich vor allem die Kartierung der Artenvielfalt der Pflanzen als häufigste und bestimmende Lebewesen nahezu aller Land-Ökosysteme.
 - Auf diese Weise wird die Vielfalt von Arten und Ökosystemen ins Verhältnis zur Fläche gesetzt.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Drei Ebenen** | Genetische Vielfalt, Artenvielfalt und Vielfalt der Ökosysteme |
+| **Hotspots** | Tropischer Regenwald, Korallenriffe und tropische Mangrovenwälder |
+| **Abkommen** | UN-Konvention über die biologische Vielfalt (CBD, Rio 1992) |
+| **Bedeutung** | Erhöht Stabilität, Resilienz und Ökosystemleistungen |
+
+[[biodiversitaet|Biodiversität]] beschreibt die gesamte Vielfalt des Lebens in einem [[oekosystem|Ökosystem]] und bestimmt maßgeblich dessen Widerstandsfähigkeit. Besonders artenreich sind [[tropischer-regenwald|Tropischer Regenwald]], [[korallenriff|Korallenriff]] und [[mangroven|Mangrovenwald]], doch auch extreme Lebensräume wie die [[tiefsee|Tiefsee]] und die [[alpen|Alpen]] beherbergen hochspezialisierte [[oekologische-nische|Ökologische Nischen]]. Wo [[schluesselart|Schlüsselarten]] wie [[biber|Europäischer Biber]], [[papageifische|Papageifische]] oder [[afrikanischer-elefant|Afrikanischer Elefant]] geschützt bleiben, stabilisieren sich Nahrungsnetze und [[oekosystemleistung|Ökosystemleistungen]].
+
 > **Volltext-Quelle:** `raw/biodiversitaet.md`
 
 ## Vernetzte Themen im Vault
@@ -45,7 +60,11 @@ Biodiversität oder biologische Vielfalt ist ein Konzept der Biowissenschaften f
 - [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
-- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
+- [[tiefsee|Tiefsee]] (Lebensraum · Tiefsee)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/biodiversitaet.md` · Wikipedia: https://de.wikipedia.org/wiki/Biodiversit%C3%A4t

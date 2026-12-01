@@ -717,7 +717,7 @@ export const RAG_MATURITY_LEVELS: RagMaturityLevel[] = [
     levelNum: "Stufe 3",
     label: "3 · Obsidian-Wiki + _index.md",
     tooltip: "Vernetzte Wissensbasis mit Inhaltsverzeichnis und [[Wikilinks]] für 25–500 Dokumente.",
-    whenUseful: "Wachsende Team- oder Projektwissensbasis (wie Kernbank 2026 mit 48 Dokumenten), bei der Querverweise entscheidend sind.",
+    whenUseful: "Wachsende Team- oder Projektwissensbasis (wie Kernbank 2026 mit 72 Dokumenten), bei der Querverweise entscheidend sind.",
     matchingTools: "Obsidian + Cursor, Windsurf, Google Antigravity, VS Code + Copilot, Claude Desktop",
     biggestTrap: "Ohne gepflegtes _index.md und regelmäßige Konsistenzprüfung veralten Links und einzelne Dokumente verwaisen.",
     recommendedForModes: ["ide"],
@@ -807,7 +807,7 @@ export const CONTRADICTION_DETECTIVE_CLUES_L1: ContradictionDetectiveClue[] = [
     docALabel: "alpensteinbock.md",
     docBSlug: "alpen",
     docBLabel: "alpen.md",
-    resolution: "Durch die Verknüpfung findet die KI beide Seiten einer Frage in 2 Sprüngen statt 68 Artikel blind durchzulesen.",
+    resolution: "Durch die Verknüpfung findet die KI beide Seiten einer Frage in 2 Sprüngen statt 80 Artikel blind durchzulesen.",
   },
 ];
 

@@ -11,9 +11,13 @@ summary: "Der Steinadler (Aquila chrysaetos) ist eine große Greifvogelart inner
 related:
   - alpen
   - alpenmurmeltier
-  - gaemse
   - schneehase
-  - nahrungskette
+  - alpenschneehuhn
+  - gaemse
+  - wanderfalke
+  - bartgeier
+  - oekologische-nische
+  - nahrungsnetz
 source_file: "raw/steinadler.md"
 ---
 
@@ -39,15 +43,31 @@ Der Steinadler (Aquila chrysaetos) ist eine große Greifvogelart innerhalb der F
 - Steinadler besiedeln offene und halboffene Landschaften aller Art, die ein ausreichendes Nahrungsangebot bieten und Felswände oder ältere Baumbestände für die Nestanlage aufweisen.
 - Die heutige starke Konzentration auf gebirgige Landschaften ist zumindest in Europa eine Folge der intensiven Verfolgung.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Aquila chrysaetos (Habichtartige) |
+| **Größe & Spannweite** | Körperlänge bis 90–100 cm, Spannweite ca. 190–230 cm |
+| **Gewicht** | Weibchen ca. 3,8–6,7 kg, Männchen ca. 2,8–4,6 kg |
+| **Jagd & Nahrung** | Alpenmurmeltiere, Schneehasen, junge Gämsen, Raufußhühner und Aas |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Der [[steinadler|Steinadler]] besetzt als mächtiger Greifvogel der [[alpen|Alpen]] eine komplementäre [[oekologische-nische|Ökologische Nische]] zum schnelleren Vogeljäger [[wanderfalke|Wanderfalke]] und zum Aasfresser [[bartgeier|Bartgeier]]. Über gezielte Suchflüge entlang von Hangaufwinden jagt er [[alpenmurmeltier|Alpenmurmeltiere]], [[schneehase|Schneehasen]], [[alpenschneehuhn|Alpenschneehühner]] sowie Kitze von [[gaemse|Gämse]] und [[alpensteinbock|Alpensteinbock]] und reguliert so mittlere Ebenen im alpinen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]].
+
 > **Volltext-Quelle:** `raw/steinadler.md`
 
 ## Vernetzte Themen im Vault
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
 - [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
-- [[gaemse|Gämse]] (Tierart · Alpen)
 - [[schneehase|Schneehase]] (Tierart · Alpen)
-- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
+- [[gaemse|Gämse]] (Tierart · Alpen)
+- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
+- [[bartgeier|Bartgeier]] (Tierart · Alpen)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/steinadler.md` · Wikipedia: https://de.wikipedia.org/wiki/Steinadler

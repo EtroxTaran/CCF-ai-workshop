@@ -10,9 +10,11 @@ tags:
 summary: "Seepferdchen (Hippocampus) sind Knochenfische, deren Gestalt und Lebensweise deutlich von der typischer Fische abweicht."
 related:
   - korallenriff
-  - anemonenfische
-  - seeanemonen
-  - gruene-meeresschildkroete
+  - mangroven
+  - tarnung-biologie
+  - nahrungsnetz
+  - biodiversitaet
+  - oekologische-nische
 source_file: "raw/seepferdchen.md"
 ---
 
@@ -38,14 +40,28 @@ Seepferdchen (Hippocampus) sind Knochenfische, deren Gestalt und Lebensweise deu
 - Da Seepferdchen keinen Magen besitzen, durchläuft die Nahrung ihr Verdauungssystem sehr schnell, weshalb sie fast ständig fressen müssen.
 - Die Weibchen legen je nach Art zwischen 150 und 2000 Eier in die Bruttasche der Männchen.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Gattung** | Hippocampus (Seenadeln, Knochenfische) |
+| **Besonderheit** | Männchen tragen befruchtete Eier in einer eigenen Bruttasche aus |
+| **Fortbewegung** | Aufrechte Haltung, Greifschwanz zum Festhalten an Seegras und Korallen |
+| **Nahrung** | Saugen winzige Krebstiere per Pipettenschnauze ein |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (viele Arten gefährdet) |
+
+[[seepferdchen|Seepferdchen]] bewohnen als schlechte Schwimmer vor allem Seegraswiesen, das [[korallenriff|Korallenriff]] und den [[mangroven|Mangrovenwald]], wo sie sich mit ihrem Greifschwanz verankern. Ihre Körperfärbung und Hautanhänge dienen perfekter [[tarnung-biologie|Tarnung (Biologie)]] zwischen Gorgonien und Seegras, während sie winzige Plankter im küstennahen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] erbeuten. Habitatverlust an Küsten und Handel für traditionelle Medizin setzen vielen Arten zu.
+
 > **Volltext-Quelle:** `raw/seepferdchen.md`
 
 ## Vernetzte Themen im Vault
 
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
-- [[anemonenfische|Anemonenfische]] (Tierart · Korallenriff)
-- [[seeanemonen|Seeanemonen]] (Tierart · Korallenriff)
-- [[gruene-meeresschildkroete|Grüne Meeresschildkröte]] (Tierart · Korallenriff)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/seepferdchen.md` · Wikipedia: https://de.wikipedia.org/wiki/Seepferdchen

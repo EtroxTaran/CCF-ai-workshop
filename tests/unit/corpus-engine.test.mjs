@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  compareRetrievalModes,
   lintVault,
   parseFrontmatter,
   searchCorpus,
@@ -70,13 +71,13 @@ test("parseFrontmatter handles hyphenated keys, inline YAML arrays, escaped quot
   assert.equal(body.trim(), "Inhalt hier.");
 });
 
-test("L1 & L2 corpora load with expected counts (68 / 48), slugs, and searchCorpus works", () => {
+test("L1 & L2 corpora load with expected counts (80 / 72), slugs, and searchCorpus works", () => {
   const l1 = loadArticlesFromDir(L1_DIR);
-  assert.equal(l1.length, 68);
+  assert.equal(l1.length, 80);
   assert.ok(l1.every((a) => a.slug && a.title && a.group && a.rel_path && a.source_file));
 
   const l2 = loadArticlesFromDir(L2_DIR);
-  assert.equal(l2.length, 48);
+  assert.equal(l2.length, 72);
   assert.ok(l2.every((a) => a.slug && a.title && a.group && a.rel_path && a.source_file));
 
   const hits = searchCorpus(l1, "Eisbär schwarze Haut Squalen", 5);
@@ -559,16 +560,16 @@ test("R1 #2/#3 & R3 regressions: L2 Q1/Q2 clauses, Euro/2026, wordsMatch, L1/L2 
     "widerspruch"
   );
 
-  // 7. R1 #3: lintVault on real L1 (68 docs + _index.md) -> 0 orphans, 0 brokenLinks, 0 conflicts
+  // 7. R1 #3: lintVault on real L1 (80 docs + _index.md) -> 0 orphans, 0 brokenLinks, 0 conflicts
   const l1Lint = lintVault(l1, {}, { indexMarkdown: l1Index });
-  assert.equal(l1Lint.totalArticles, 68);
+  assert.equal(l1Lint.totalArticles, 80);
   assert.equal(l1Lint.orphanCount, 0, `Unexpected L1 orphans: ${JSON.stringify(l1Lint.orphans)}`);
   assert.equal(l1Lint.brokenLinkCount, 0, `Unexpected L1 brokenLinks: ${JSON.stringify(l1Lint.brokenLinks)}`);
   assert.equal(l1Lint.conflictCount, 0, `Unexpected L1 conflicts: ${JSON.stringify(l1Lint.conflicts)}`);
 
-  // 8. R1 #3: lintVault on real L2 (48 docs + _index.md) -> 0 orphans, 0 brokenLinks, catches montags/sonntags & 6/4 RTO without false positives
+  // 8. R1 #3: lintVault on real L2 (72 docs + _index.md) -> 0 orphans, 0 brokenLinks, catches montags/sonntags & 6/4 RTO without false positives
   const l2Lint = lintVault(l2, {}, { indexMarkdown: l2Index });
-  assert.equal(l2Lint.totalArticles, 48);
+  assert.equal(l2Lint.totalArticles, 72);
   assert.equal(l2Lint.orphanCount, 0, `Unexpected L2 orphans: ${JSON.stringify(l2Lint.orphans)}`);
   assert.equal(l2Lint.brokenLinkCount, 0, `Unexpected L2 brokenLinks: ${JSON.stringify(l2Lint.brokenLinks)}`);
   assert.ok(l2Lint.conflictCount >= 1, "Expected L2 lintVault to detect lieferanten-mail-notiz vs sla-betriebsmodell");
@@ -605,4 +606,48 @@ test("R1 #2/#3 & R3 regressions: L2 Q1/Q2 clauses, Euro/2026, wordsMatch, L1/L2 
     assert.equal(mailNotiz.includes(needle), true, `lieferanten-mail-notiz.md missing '${needle}'`);
   }
   assert.equal(/veraltet|überholt/i.test(mailNotiz), false, "lieferanten-mail-notiz.md must not self-spoil with 'veraltet'/'überholt'");
+});
+
+test("FB-037: compareRetrievalModes separates keyword, vector, and graph retrieval on L1 & L2 and honors negative traps", () => {
+  const l1 = loadArticlesFromDir(L1_DIR);
+  const l2 = loadArticlesFromDir(L2_DIR);
+
+  // L2 synonym / semantic query without literal "RTO" keyword
+  const l2Syn = compareRetrievalModes(
+    l2,
+    "Wie lange darf das System nach einem Totalausfall stillstehen?",
+    5
+  );
+  assert.ok(l2Syn.vector.length > 0, "Expected vector hits for L2 Totalausfall synonym query");
+  assert.ok(
+    l2Syn.vector.some((hit) => Array.isArray(hit.matchedConcepts) && hit.matchedConcepts.length > 0),
+    "Expected semantic concept labels on vector hits"
+  );
+  assert.ok(
+    l2Syn.graph.some((hit) => hit.viaBridge && Array.isArray(hit.path) && hit.path.length >= 2),
+    "Expected graph bridge hits with hop path"
+  );
+  assert.ok(l2Syn.diff.takeaway.length > 20);
+
+  // L1 multi-hop ecological chain query
+  const l1Chain = compareRetrievalModes(
+    l1,
+    "Was passiert mit Clownfischen, wenn sich das Meer erwärmt?",
+    5
+  );
+  assert.ok(l1Chain.vector.length > 0, "Expected vector hits on L1 warming/reef chain");
+  assert.ok(l1Chain.graph.length > 0, "Expected graph hits on L1 warming/reef chain");
+  assert.ok(
+    l1Chain.graph.some((hit) => hit.viaBridge && hit.path.length >= 2),
+    "Expected multi-hop bridge hits in L1 graph retrieval"
+  );
+
+  // Negative traps must yield zero semantic/graph hallucinations
+  const l1Trap = compareRetrievalModes(l1, "Schneeleopard Nationalpark", 5);
+  assert.equal(l1Trap.vector.length, 0);
+  assert.equal(l1Trap.graph.length, 0);
+
+  const l2Trap = compareRetrievalModes(l2, "Krypto-Wallet Gebührenmodell", 5);
+  assert.equal(l2Trap.vector.length, 0);
+  assert.equal(l2Trap.graph.length, 0);
 });

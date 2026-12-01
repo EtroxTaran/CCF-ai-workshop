@@ -11,8 +11,12 @@ summary: "Der Afrikanische Elefant (Loxodonta africana), auch Afrikanischer Sava
 related:
   - savanne
   - schluesselart
-  - loewe
-  - biodiversitaet
+  - oekosystemleistung
+  - biber
+  - giraffen
+  - steppenzebra
+  - streifengnu
+  - rote-liste-gefaehrdeter-arten
 source_file: "raw/afrikanischer-elefant.md"
 ---
 
@@ -38,14 +42,30 @@ Der Afrikanische Elefant (Loxodonta africana), auch Afrikanischer Savannenelefan
 - Generell verbringt der Afrikanische Elefant einen großen Teil seiner Tagesaktivitäten mit der Nahrungsaufnahme.
 - Die Fortpflanzung erfolgt ganzjährig, regional gibt es Tendenzen zu einer stärkeren Saisonalisierung.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Loxodonta africana (Elefanten; größtes Landsäugetier) |
+| **Nahrungsbedarf** | Pflanzenfresser von Gräsern, Blättern, Zweigen und Rinde |
+| **Sozialstruktur** | Matriarchalische Familiengruppen mit ausgeprägtem Sozialgedächtnis |
+| **Ökosystemrolle** | Ökosystemingenieur: hält Savannen offen und gräbt Wasserlöcher |
+| **Schutzstatus (IUCN)** | Stark gefährdet (EN) |
+
+Der [[afrikanischer-elefant|Afrikanische Elefant]] ist eine klassische [[schluesselart|Schlüsselart]] der [[savanne|Savanne]]: Indem Herden Bäume entwurzeln, Wanderpfade schaffen und in Trockenzeiten Wasserlöcher graben, sichern sie den Lebensraum für [[steppenzebra|Steppenzebras]], [[streifengnu|Streifengnus]] und [[giraffen|Giraffen]] – eine lebenswichtige [[oekosystemleistung|Ökosystemleistung]]. Wie der [[biber|Europäische Biber]] im Feuchtgebiet gestaltet der Elefant sein [[oekosystem|Ökosystem]] aktiv um, steht jedoch durch Elfenbein-Wilderei und Lebensraumverlust auf der [[rote-liste-gefaehrdeter-arten|Roten Liste gefährdeter Arten]].
+
 > **Volltext-Quelle:** `raw/afrikanischer-elefant.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
 - [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[loewe|Löwe]] (Tierart · Savanne)
-- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[biber|Europäischer Biber]] (Tierart · Alpen)
+- [[giraffen|Giraffen]] (Tierart · Savanne)
+- [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
+- [[streifengnu|Streifengnu]] (Tierart · Savanne)
+- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/afrikanischer-elefant.md` · Wikipedia: https://de.wikipedia.org/wiki/Afrikanischer_Elefant

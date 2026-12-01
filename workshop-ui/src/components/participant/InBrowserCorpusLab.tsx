@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Download, FileWarning, Link2Off, SearchCheck, ShieldCheck, Wrench } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, FileWarning, GitFork, Link2Off, SearchCheck, ShieldCheck, Wrench } from "lucide-react";
 import { lintVault } from "@shared/corpus-engine.mjs";
 import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { McpPacketAnimatic } from "@/components/guidance/McpPacketAnimatic";
+import { RagRetrievalComparator } from "@/components/participant/RagRetrievalComparator";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -69,7 +70,7 @@ export function InBrowserCorpusLab({
     data.labPresets?.verifyDefaultClaim ||
     "Eisbärentalg enthält kein Squalen und verhindert dadurch das Gefrieren des Fells.";
 
-  const [labTab, setLabTab] = useState<"search" | "verify" | "lint">(
+  const [labTab, setLabTab] = useState<"search" | "compare" | "verify" | "lint">(
     () => labCtx?.defaultTab ?? "search"
   );
   useEffect(() => {
@@ -200,7 +201,7 @@ export function InBrowserCorpusLab({
     <div className="space-y-5">
       <McpPacketAnimatic
         activeHop={mcpActiveHop}
-        mode={labTab === "lint" ? "verify" : labTab}
+        mode={labTab === "lint" || labTab === "verify" ? "verify" : "search"}
         toolMode={toolMode}
         spec={{
           sampleWikilinks:
@@ -298,7 +299,7 @@ export function InBrowserCorpusLab({
 
         <Tabs
           value={labTab}
-          onValueChange={(v) => setLabTab(v as "search" | "verify" | "lint")}
+          onValueChange={(v) => setLabTab(v as "search" | "compare" | "verify" | "lint")}
           className="space-y-4"
         >
           <TabsList className="grid h-auto w-full grid-cols-1 gap-1 p-1 sm:inline-flex sm:w-auto sm:flex-wrap">
@@ -315,6 +316,14 @@ export function InBrowserCorpusLab({
                   {data.animatics?.mcpPacket?.searchToolName || "search_vault"}
                 </code>
               )}
+            </TabsTrigger>
+            <TabsTrigger
+              value="compare"
+              data-testid="lab-tab-compare"
+              className="justify-start gap-1.5 px-3 py-2 text-xs sm:text-sm"
+            >
+              <GitFork className="h-3.5 w-3.5 shrink-0" />
+              <span>3-Wege-RAG: Suche · Vektor · Graph</span>
             </TabsTrigger>
             <TabsTrigger
               value="verify"
@@ -396,6 +405,23 @@ export function InBrowserCorpusLab({
               })}
             </div>
 
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/45 bg-secondary/30 px-3.5 py-2.5 text-xs">
+              <span className="text-muted-foreground">
+                Reine Stichwortsuche übersieht Synonyme und verknüpfte Folgedokumente.
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                data-testid="lab-switch-to-compare"
+                onClick={() => setLabTab("compare")}
+                className="shrink-0 bg-card"
+              >
+                <GitFork className="h-3.5 w-3.5" />
+                <span>Warum findet Vektor/Graph mehr? Im 3-Wege-RAG-Vergleich testen →</span>
+              </Button>
+            </div>
+
             {mcpResults && (
               <div className="divide-y rounded-xl border bg-muted/20">
                 {mcpResults.length === 0 &&
@@ -462,6 +488,14 @@ export function InBrowserCorpusLab({
                 })}
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="compare" className="space-y-4">
+            <RagRetrievalComparator
+              data={data}
+              corpusIndex={corpusIndex}
+              ensureCorpusIndex={ensureCorpusIndex}
+            />
           </TabsContent>
 
           <TabsContent value="verify" className="space-y-4">

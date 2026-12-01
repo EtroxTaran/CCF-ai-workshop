@@ -10,11 +10,13 @@ tags:
 summary: "Der Schneehase (Lepus timidus) ist eine zur Familie der Hasen (Leporidae) gehörige Art."
 related:
   - alpen
-  - tarnung-biologie
+  - alpenschneehuhn
+  - polarfuchs
   - steinadler
   - eurasischer-luchs
-  - alpenschneehuhn
+  - tarnung-biologie
   - klimawandel
+  - nahrungsnetz
 source_file: "raw/schneehase.md"
 ---
 
@@ -40,16 +42,30 @@ Der Schneehase (Lepus timidus) ist eine zur Familie der Hasen (Leporidae) gehör
 - Eingeführte Population gibt es auf einigen schottischen Inseln, in England und auf den dänischen Faröer-Inseln.
 - Auch auf Spitzbergen wurden Schneehasen eingeführt, es konnte sich jedoch keine Population etablieren und sie starben dort wieder aus.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Lepus timidus (Hasen) |
+| **Größe** | Körperlänge ca. 40–60 cm; sehr große, dicht behaarte Schneepfoten |
+| **Fellwechsel** | Im Winter reinweiß mit schwarzen Ohrspitzen, im Sommer graubraun |
+| **Verbreitung** | Alpen (Eiszeitrelikt oberhalb ~1.300 m) sowie arktisch-boreale Zone |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Der [[schneehase|Schneehase]] teilt mit dem [[alpenschneehuhn|Alpenschneehuhn]] in den [[alpen|Alpen]] und dem [[polarfuchs|Polarfuchs]] in der [[arktis|Arktis]] die Strategie des saisonalen Fellwechsels zur [[tarnung-biologie|Tarnung (Biologie)]]. Als Pflanzenfresser dient er [[steinadler|Steinadler]] und [[eurasischer-luchs|Eurasischem Luchs]] als Beute im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]]. Weil die Schneeschmelze durch den [[klimawandel|Klimawandel]] früher einsetzt, fällt ein weißer Hase auf braunem Boden leichter auf – ein klassischer Tarnungs-Mismatch.
+
 > **Volltext-Quelle:** `raw/schneehase.md`
 
 ## Vernetzte Themen im Vault
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
-- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
+- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
 - [[steinadler|Steinadler]] (Tierart · Alpen)
 - [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
-- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
 - [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/schneehase.md` · Wikipedia: https://de.wikipedia.org/wiki/Schneehase

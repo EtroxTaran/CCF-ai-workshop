@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-01",
   "defaultModuleId": "prompt-werkstatt-tierwelt",
   "modules": [
     {
       "id": "prompt-werkstatt-tierwelt",
       "title": "Prompt-Werkstatt · Verlässliche KI-Systeme",
-      "subtitle": "Vom ungefilterten Chat zum belegten Wissensnetz (68 öffentliche Wikipedia-Artikel)",
+      "subtitle": "Vom ungefilterten Chat zum belegten Wissensnetz (80 öffentliche Wikipedia-Artikel)",
       "level": "L1",
       "badge": "Einstieg · Ohne Installation",
       "domainLabel": "Tierwelt & Ökosysteme",
@@ -15,7 +15,7 @@
         60,
         90
       ],
-      "articleCount": 68,
+      "articleCount": 80,
       "checklistTotal": 6,
       "goals": [
         "prompting",
@@ -38,7 +38,7 @@
     {
       "id": "context-engineering-projekt",
       "title": "Context Engineering · Projekt & Betrieb",
-      "subtitle": "Eigene Leitplanken, Skills & vernetzter Projekt-Vault an 48 synthetischen Dokumenten (Kernbank 2026)",
+      "subtitle": "Eigene Leitplanken, Skills & vernetzter Projekt-Vault an 72 synthetischen Dokumenten (Kernbank 2026)",
       "level": "L2",
       "badge": "Praxis · Synthetisches Projekt",
       "domainLabel": "Kernbank 2026 · Projekt, SLA & Governance",
@@ -48,7 +48,7 @@
         60,
         90
       ],
-      "articleCount": 48,
+      "articleCount": 72,
       "checklistTotal": 6,
       "goals": [
         "prompting",

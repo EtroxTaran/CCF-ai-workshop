@@ -12,9 +12,13 @@ related:
   - afrikanischer-elefant
   - loewe
   - gepard
+  - giraffen
   - steppenzebra
   - streifengnu
-  - schluesselart
+  - tuepfelhyaene
+  - termiten
+  - tierwanderung
+  - nahrungsnetz
 source_file: "raw/savanne.md"
 ---
 
@@ -41,6 +45,17 @@ Außerdem ist Savanne ein Sammelbegriff für die Vegetationszone zwischen dem tr
 - Savannen sind aufgrund der sommerlichen Regenzeit sommergrüne trockenkahle Pflanzengesellschaften.
 - Wie Wissenschaftler der Universität Lund feststellten, haben die Savannen und Steppen der Erde neben den tropischen Regenwäldern eine große Bedeutung als Kohlenstoffsenken und damit für das globale Klima.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Vegetationstyp** | Geschlossene Kraut- und Grasschicht mit lockerem Gehölzbestand |
+| **Klimazonen** | Tropisch bis subtropisch mit ausgeprägten Regen- und Trockenzeiten |
+| **Subtypen** | Feuchtsavanne, Trockensavanne und Dornbuschsavanne |
+| **Anteil Landoberfläche** | Rund 13–18 % der globalen Festlandsfläche |
+
+Die [[savanne|Savanne]] wird von einem dynamischen Wechselspiel aus großen Pflanzenfressern, Feuer, Niederschlag und Spitzenprädatoren geprägt. Herden von [[streifengnu|Streifengnu]] und [[steppenzebra|Steppenzebra]] unternehmen saisonale [[tierwanderung|Tierwanderungen]], während [[giraffen|Giraffen]] und der als [[schluesselart|Schlüsselart]] wirkende [[afrikanischer-elefant|Afrikanische Elefant]] die Gehölzdichte steuern. Raubtiere wie [[loewe|Löwe]], [[gepard|Gepard]] und [[tuepfelhyaene|Tüpfelhyäne]], wachsame [[erdmaennchen|Erdmännchen]] sowie [[termiten|Termiten]] als bodenbildende Destruenten verknüpfen alle Ebenen im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] und sichern wichtige [[oekosystemleistung|Ökosystemleistungen]].
+
 > **Volltext-Quelle:** `raw/savanne.md`
 
 ## Vernetzte Themen im Vault
@@ -48,9 +63,13 @@ Außerdem ist Savanne ein Sammelbegriff für die Vegetationszone zwischen dem tr
 - [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
 - [[loewe|Löwe]] (Tierart · Savanne)
 - [[gepard|Gepard]] (Tierart · Savanne)
+- [[giraffen|Giraffen]] (Tierart · Savanne)
 - [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
 - [[streifengnu|Streifengnu]] (Tierart · Savanne)
-- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
+- [[termiten|Termiten]] (Tierart · Savanne)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/savanne.md` · Wikipedia: https://de.wikipedia.org/wiki/Savanne

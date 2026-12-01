@@ -1,8 +1,13 @@
 ---
 title: Budget- & Kennzahlenbericht Q1–Q3 2026
+slug: budget-kennzahlen-2026
 category: dokument
 group: Planung & Scope
+status: Geprüft durch PMO
+updated: 30.09.2026
+owner: M. Berger
 tags: [budget, kennzahlen, controlling, q3, tabelle]
+related: [rfp-kernbank-2026, team-rollen-raci, risikoregister-q3, migrationsplan-phase1, datenschutz-leitlinie, vertrag-corevendor-lizenz-haftung, change-request-01-batch-puffer, change-request-02-reporting-export]
 summary: Quartalsbericht Q1–Q3 mit exakter Abstimmung des 1,8 Mio. EUR Phase-1-Budgets über 6 Arbeitspakete sowie Regel „Code statt Kopfrechnen“ für Finanztabellen.
 ---
 
@@ -42,6 +47,18 @@ AP-06_Risiko_Reserve,200000,0,175000,175000,-25000
 - **Verbindliches Muster für Summen & Varianzen:** Sobald Beträge, Spaltensummen oder prozentuale Abweichungen geprüft werden, rechnet das Team mit einem deterministischen Skript (z. B. Python oder JavaScript):
   - `ist_q1_q3_eur` summiert auf exakt **1.260.000 EUR** (**70,0 %** Ausschöpfung per Q3).
   - Der Netto-Mehraufwand aus `AP-02` (`+15.000 EUR`) und `AP-03` (`+15.000 EUR`) abzüglich Einsparung `AP-04` (`-5.000 EUR`) beträgt **+25.000 EUR** und wird vollständig aus `AP-06 Risiko-Reserve` gedeckt (**175.000 EUR** verbleibende Reserve bis Go-Live **15.10.2026**).
-- **Datenschutz bei Weitergabe:** Vor dem Hochladen in externe Chats gelten Token-Ersatz und lokale Faktor-Skalierung (Faktor strikt lokal halten, niemals in den Prompt einfügen) gemäß [[datenschutz-leitlinie]].
+- **Datenschutz bei Weitergabe:** Vor dem Hochladen in externe Chats gelten Token-Ersatz und lokale Faktor-Skalierung (Faktor strikt lokal halten, niemals in den Prompt einfügen) gemäß [[datenschutz-leitlinie]] und [[betriebsrat-mitbestimmung-ki-einsatz]].
 
-Verknüpft mit: [[rfp-kernbank-2026]], [[team-rollen-raci]], [[risikoregister-q3]], [[migrationsplan-phase1]], [[datenschutz-leitlinie]].
+## 4. Herkunft der Abweichungen & Governance-Freigaben
+
+| ID | Buchungspaket | Ursache / Beschluss | Auswirkung | Genehmigt in |
+|---|---|---|---|---|
+| **BK-01** | `AP-02 · Dual-Write & Cutover` | Umsetzung [[change-request-01-batch-puffer]] (Ausbau 8 auf 12 Worker) | +15.000 EUR | [[lenkungsausschuss-protokoll-q2]] |
+| **BK-02** | `AP-03 · Testautomatisierung` | Umsetzung [[change-request-02-reporting-export]] (`<LedgerChainHash>`) | +15.000 EUR | [[lenkungsausschuss-protokoll-q3]] |
+| **BK-03** | `AP-04 · Betriebshandbuch` | Synergien bei Runbook-Vorlagen und [[schulungsplan-fachbereich]] | -5.000 EUR | [[lenkungsausschuss-protokoll-q3]] |
+| **BK-04** | `AP-05 · DORA & Datenschutz` | Nachweise [[bafin-pruefungsleitfaden-marisk]], [[penetrationstest-bericht-q3]], [[outsourcing-register-dora-art28]] | 0 EUR Abweichung | Im Planbudget |
+| **BK-05** | `AP-06 · Risiko-Reserve` | Verrechnung Netto-Abweichung (**+25.000 EUR**), Restreserve **175.000 EUR** | Budgetneutral | [[abnahmekriterien-phase1]] (**K-06**) |
+
+- **Vertragliche Deckung:** Alle Lizenz- und Gewährleistungspflichten gegenüber CoreVendor gemäß [[vertrag-corevendor-lizenz-haftung]] sind vollständig in `AP-01` abgebildet; Phase-2-Themen aus [[phase2-ausblick-2027]] sind nicht enthalten.
+
+Verknüpft mit: [[rfp-kernbank-2026]], [[team-rollen-raci]], [[risikoregister-q3]], [[migrationsplan-phase1]], [[datenschutz-leitlinie]], [[lenkungsausschuss-protokoll-q3]], [[abnahmekriterien-phase1]].

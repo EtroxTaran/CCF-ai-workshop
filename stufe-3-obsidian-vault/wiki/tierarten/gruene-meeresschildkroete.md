@@ -10,8 +10,11 @@ tags:
 summary: "Die Grüne Meeresschildkröte (Chelonia mydas) ist ein Vertreter der Familie der Meeresschildkröten."
 related:
   - korallenriff
-  - anemonenfische
-  - seeanemonen
+  - mangroven
+  - tierwanderung
+  - oekosystemleistung
+  - klimawandel
+  - rote-liste-gefaehrdeter-arten
   - schwarzspitzen-riffhai
 source_file: "raw/gruene-meeresschildkroete.md"
 ---
@@ -39,13 +42,28 @@ Die Grüne Meeresschildkröte (Chelonia mydas) ist ein Vertreter der Familie der
 - Diese Schildkrötenart wird 40 bis 50 Jahre alt und erreicht die Geschlechtsreife mit 10 bis 15 Jahren.
 - Es werden ungefähr 100 Eier von Tischtennisballgröße pro Gelege gelegt.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Chelonia mydas (Meeresschildkröten) |
+| **Panzer & Gewicht** | Rückenpanzer bis ca. 120–140 cm, Gewicht häufig über 100–200 kg |
+| **Ernährung** | Als ausgewachsenes Tier vorwiegend Pflanzenfresser (Seegras und Algen) |
+| **Navigation** | Legt tausende Kilometer zur Eiablage am Geburtsstrand zurück |
+| **Schutzstatus (IUCN)** | Stark gefährdet (EN) |
+
+Die [[gruene-meeresschildkroete|Grüne Meeresschildkröte]] verbindet auf ihrer transozeanischen [[tierwanderung|Tierwanderung]] offene Meere, Seegraswiesen, das [[korallenriff|Korallenriff]] und den [[mangroven|Mangrovenwald]]. Indem ausgewachsene Tiere Seegras abweiden, halten sie die Bestände gesund und steigern die Produktivität – eine wichtige [[oekosystemleistung|Ökosystemleistung]] für Fischkinderstuben. Trotz Schutzstatus auf der [[rote-liste-gefaehrdeter-arten|Roten Liste gefährdeter Arten]] bedrohen Beifang, Plastikmüll, Erwärmung der Niststrände (Verschiebung des Geschlechterverhältnisses durch [[klimawandel|Klimawandel]]) sowie große Räuber wie Haie und [[orca|Schwertwale (Orcas)]] die Bestände.
+
 > **Volltext-Quelle:** `raw/gruene-meeresschildkroete.md`
 
 ## Vernetzte Themen im Vault
 
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
-- [[anemonenfische|Anemonenfische]] (Tierart · Korallenriff)
-- [[seeanemonen|Seeanemonen]] (Tierart · Korallenriff)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
 - [[schwarzspitzen-riffhai|Schwarzspitzen-Riffhai]] (Tierart · Korallenriff)
 
 ---

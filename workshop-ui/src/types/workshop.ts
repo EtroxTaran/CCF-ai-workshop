@@ -579,6 +579,38 @@ export interface EvidenceMatch {
   score: number;
 }
 
+export type RetrievalMode = "keyword" | "vector" | "graph";
+
+export interface RetrievalHit extends EvidenceMatch {
+  mode: RetrievalMode;
+  category?: string;
+  explanation: string;
+  similarity?: number;
+  similarityPct?: number;
+  matchedConcepts?: string[];
+  hop?: 0 | 1 | 2;
+  path?: string[];
+  pathTitles?: string[];
+  viaBridge?: boolean;
+}
+
+export interface RetrievalComparisonDiff {
+  sharedSlugs: string[];
+  vectorOnlySlugs: string[];
+  graphOnlySlugs: string[];
+  keywordOnlySlugs: string[];
+  takeaway: string;
+}
+
+export interface RetrievalComparisonResult {
+  query: string;
+  limit?: number;
+  keyword: RetrievalHit[];
+  vector: RetrievalHit[];
+  graph: RetrievalHit[];
+  diff: RetrievalComparisonDiff;
+}
+
 export interface VerifyClaimResult {
   status: "belegt" | "teilweise" | "nicht_belegt" | "widerspruch";
   label: string;

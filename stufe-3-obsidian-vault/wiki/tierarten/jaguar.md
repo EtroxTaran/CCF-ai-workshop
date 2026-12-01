@@ -10,9 +10,13 @@ tags:
 summary: "Der Jaguar (Panthera onca) ist eine Art aus der Familie der Katzen, die in der Neuen Welt verbreitet ist."
 related:
   - tropischer-regenwald
-  - tuepfelhyaene
-  - faultiere
-  - baumsteigerfroesche
+  - grosse-anakonda
+  - kapuzineraffen
+  - mangroven
+  - schluesselart
+  - nahrungsnetz
+  - tarnung-biologie
+  - biodiversitaet
 source_file: "raw/jaguar.md"
 ---
 
@@ -39,14 +43,30 @@ Einst war der Jaguar bis in die heutigen US-Bundesstaaten Kalifornien, New Mexic
 - Der alte indigene Begriff yaguar hat in etwa die Bedeutung „der Räuber, der seine Beute mit einem einzigen Sprung erlegt“.
 - Die Vorderpfote im Trittsiegel hat eine Breite von ca. 12 cm und die Hinterpfote von 7,6 cm.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Panthera onca (Großkatzen) |
+| **Körpermaße** | Kopf-Rumpf-Länge 112–185 cm, Gewicht häufig 60–100 kg (bis 158 kg) |
+| **Jagdtechnik** | Tötet Beute oft durch extrem kräftigen Biss in Schädel oder Panzer |
+| **Habitat-Affinität** | Starke Bindung an gewässerreiche Tiefland-Regenwälder und Feuchtgebiete |
+| **Schutzstatus (IUCN)** | Potenziell gefährdet (NT) |
+
+Der [[jaguar|Jaguar]] ist der größte terrestrische Spitzenprädator im [[tropischer-regenwald|Tropischen Regenwald]] Süd- und Mittelamerikas und wirkt dort als [[schluesselart|Schlüsselart]] im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]]. Neben Wasserschweinen, Tapiren und Kaimanen erbeutet er gelegentlich selbst [[grosse-anakonda|Große Anakondas]] oder am Boden wechselnde [[kapuzineraffen|Kapuzineraffen]], während sein geflecktes Fell als [[tarnung-biologie|Tarnung]] im Licht-Schatten-Spiel dient. Auch küstennahe [[mangroven|Mangrovenwälder]] nutzt er als Jagdrevier, während Entwaldung die [[biodiversitaet|Biodiversität]] seiner Reviere zerschneidet.
+
 > **Volltext-Quelle:** `raw/jaguar.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
-- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
-- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
-- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[grosse-anakonda|Große Anakonda]] (Tierart · Tropischer Regenwald)
+- [[kapuzineraffen|Kapuzineraffen]] (Tierart · Tropischer Regenwald)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
+- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/jaguar.md` · Wikipedia: https://de.wikipedia.org/wiki/Jaguar

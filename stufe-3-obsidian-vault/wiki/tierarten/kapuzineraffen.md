@@ -10,9 +10,12 @@ tags:
 summary: "Die Kapuzineraffen (Cebinae) sind eine Primatengruppe aus der Gruppe der Neuweltaffen."
 related:
   - tropischer-regenwald
+  - mangroven
+  - harpyie
   - jaguar
-  - faultiere
-  - baumsteigerfroesche
+  - riesentukan
+  - nahrungsnetz
+  - oekologische-nische
 source_file: "raw/kapuzineraffen.md"
 ---
 
@@ -38,14 +41,29 @@ Die Kapuzineraffen (Cebinae) sind eine Primatengruppe aus der Gruppe der Neuwelt
 - Beide Geschlechter etablieren eine Rangordnung, die unter anderem im Zugang zu Nahrungsressourcen und bei der Fortpflanzung zum Tragen kommt.
 - Das dominante Männchen ist das Zentrum der Gruppenaufmerksamkeit und führt die Gruppe an, legt also die Richtung bei der Nahrungssuche fest und bestimmt auch, ob die Gruppe wandert oder sich ausruht.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Unterfamilie** | Cebinae (Neuweltaffen in Mittel- und Südamerika) |
+| **Größe** | Kopf-Rumpf-Länge ca. 30–56 cm, etwa gleich langer Greifschwanz |
+| **Kognition** | Hohes Gehirn-Körper-Verhältnis; nutzen Steine als Werkzeuge zum Nüsseknacken |
+| **Ernährung** | Allesfresser: Früchte, Samen, Insekten, Eier und kleine Wirbeltiere |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
+
+[[kapuzineraffen|Kapuzineraffen]] nutzen im [[tropischer-regenwald|Tropischen Regenwald]] sowie mancherorts auch in küstennahen [[mangroven|Mangrovenwäldern]] vielfältige Nahrungsquellen vom Kronendach bis in den Uferbereich. Als Allesfresser verbinden sie mehrere Stufen im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]], konkurrieren bei Früchten teils mit dem [[riesentukan|Riesentukan]] und müssen ständig vor der [[harpyie|Harpyie (Vogel)]] und dem [[jaguar|Jaguar]] auf der Hut sein. Ihr Werkzeuggebrauch zeigt eine enorme Flexibilität innerhalb ihrer [[oekologische-nische|Ökologischen Nische]].
+
 > **Volltext-Quelle:** `raw/kapuzineraffen.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
+- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
+- [[harpyie|Harpyie (Vogel)]] (Tierart · Tropischer Regenwald)
 - [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
-- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
-- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[riesentukan|Riesentukan]] (Tierart · Tropischer Regenwald)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/kapuzineraffen.md` · Wikipedia: https://de.wikipedia.org/wiki/Kapuzineraffen

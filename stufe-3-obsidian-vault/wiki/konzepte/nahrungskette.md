@@ -9,11 +9,12 @@ tags:
   - oekologie
 summary: "Eine Nahrungskette ist ein Modell für die linearen energetischen und stofflichen Beziehungen zwischen verschiedenen Arten von Lebewesen, wobei jede Art Nahrungsgrundlage einer anderen Art ist, ausgenommen die Art am Ende der Nahrungskette."
 related:
+  - nahrungsnetz
   - raeuber-beute-beziehung
   - eisbaer
   - ringelrobbe
-  - alpenmurmeltier
-  - steinadler
+  - orca
+  - wanderfalke
   - oekosystem
 source_file: "raw/nahrungskette.md"
 ---
@@ -40,15 +41,27 @@ Eine Nahrungskette ist ein Modell für die linearen energetischen und stoffliche
 - Nahrungsketten sind deshalb in der Regel verzweigt, man spricht vom Nahrungsnetz.
 - Die Untersuchung von Nahrungsnetzen realer Ökosysteme ist wegen der extremen Komplexität, die bereits in artenarmen Ökosystemen auftreten kann, ein schwieriges Problem der Ökologie.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Grundprinzip** | Lineare Abfolge von Produzenten über Konsumenten bis zu Endkonsumenten |
+| **Trophische Stufen** | Meist 3 bis 5 Stufen wegen Energieverlusten zwischen den Ebenen |
+| **Stoffanreicherung** | Schadstoffe können sich nach oben anreichern (Biomagnifikation) |
+| **Erweiterung** | Reale Ökosysteme bilden verzweigte Nahrungsnetze |
+
+Die [[nahrungskette|Nahrungskette]] stellt einen einzelnen linearen Pfad aus einem realen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] dar – etwa Algen → Zooplankton → Polardorsch → [[ringelrobbe|Ringelrobbe]] → [[eisbaer|Eisbär]] in der [[arktis|Arktis]] oder Blattstreu → Pilze → [[baumsteigerfroesche|Baumsteigerfrösche]] im Regenwald. Zusammen mit der [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] erklärt sie, warum Spitzenprädatoren wie [[orca|Schwertwal (Orca)]] oder [[wanderfalke|Wanderfalke]] besonders empfindlich auf Umweltgifte und Lebensraumstörungen reagieren.
+
 > **Volltext-Quelle:** `raw/nahrungskette.md`
 
 ## Vernetzte Themen im Vault
 
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
 - [[ringelrobbe|Ringelrobbe]] (Tierart · Arktis)
-- [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
-- [[steinadler|Steinadler]] (Tierart · Alpen)
+- [[orca|Schwertwal (Orca)]] (Tierart · Tiefsee)
+- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
 - [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 
 ---

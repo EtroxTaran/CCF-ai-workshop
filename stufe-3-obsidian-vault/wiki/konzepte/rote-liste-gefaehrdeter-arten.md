@@ -10,9 +10,13 @@ tags:
 summary: "Die Rote Liste gefährdeter Arten, auch nur Rote Liste oder im Original Red Data Book genannt, ist die von der IUCN (International Union for Conservation of Nature and Natural Resources) veröffentlichte Liste weltweit vom Aussterben gefährdeter Tier- und Pflanzenarten."
 related:
   - artensterben
+  - biodiversitaet
+  - komodowaran
+  - afrikanischer-elefant
   - eisbaer
-  - orang-utans
-  - gepard
+  - buckelwal
+  - wanderfalke
+  - biber
 source_file: "raw/rote-liste-gefaehrdeter-arten.md"
 ---
 
@@ -39,14 +43,29 @@ Rote Listen gelten als wissenschaftliche Fachgutachten zum Aussterberisiko von A
 - Die Rote Liste der Brutvögel Deutschlands wird vom Nationalen Gremium Rote Liste Vögel im Auftrag des Deutschen Rats für Vogelschutz herausgegeben.
 - Hier sind die Roten Listen seit 1991 nach Artikel 14 Absatz 3 der Bundesverordnung über den Natur- und Heimatschutz ein rechtswirksames Instrument des Natur- und Landschaftsschutzes: „Biotope werden als schützenswert bezeichnet aufgrund (…) der gefährdeten und seltenen Pflanzen- und Tierarten, die in den vom BAFU erlassenen oder anerkannten Roten Listen aufgeführt sind“.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Herausgeber** | IUCN (International Union for Conservation of Nature) |
+| **Gefährdungsstufen** | LC (Nicht gefährdet), NT, VU (Gefährdet), EN (Stark gefährdet), CR, EW, EX |
+| **Zweck** | Wissenschaftliches Frühwarnsystem für Artenschutz und Politik |
+| **Bewertungsbasis** | Populationsgröße, Rückgangsrate, Arealgröße und Fragmentierung |
+
+Die [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] dokumentiert weltweit, welche Arten ohne Schutzmaßnahmen dem [[artensterben|Aussterben]] entgegensteuern. Im Vault reichen die Einstufungen von stark gefährdet (EN) – etwa [[afrikanischer-elefant|Afrikanischer Elefant]], [[gruene-meeresschildkroete|Grüne Meeresschildkröte]], [[riesenmanta|Riesenmanta]] und [[komodowaran|Komodowaran]] – über gefährdet (VU) wie [[eisbaer|Eisbär]], [[loewe|Löwe]], [[gepard|Gepard]] und [[harpyie|Harpyie (Vogel)]] bis zu erholten Erfolgsfällen wie [[buckelwal|Buckelwal]], [[wanderfalke|Wanderfalke]], [[alpensteinbock|Alpensteinbock]] und [[biber|Europäischem Biber]], die ihre Rolle für [[biodiversitaet|Biodiversität]] und [[oekosystemleistung|Ökosystemleistungen]] zurückgewinnen.
+
 > **Volltext-Quelle:** `raw/rote-liste-gefaehrdeter-arten.md`
 
 ## Vernetzte Themen im Vault
 
 - [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[komodowaran|Komodowaran]] (Tierart · Mangrovenwald)
+- [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
-- [[orang-utans|Orang-Utans]] (Tierart · Tropischer Regenwald)
-- [[gepard|Gepard]] (Tierart · Savanne)
+- [[buckelwal|Buckelwal]] (Tierart · Tiefsee)
+- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
+- [[biber|Europäischer Biber]] (Tierart · Alpen)
 
 ---
 Quelle (unverändert): `raw/rote-liste-gefaehrdeter-arten.md` · Wikipedia: https://de.wikipedia.org/wiki/Rote_Liste_gef%C3%A4hrdeter_Arten

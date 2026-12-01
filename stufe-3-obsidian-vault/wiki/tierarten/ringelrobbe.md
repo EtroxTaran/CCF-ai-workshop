@@ -11,8 +11,11 @@ summary: "Die Ringelrobbe (Pusa hispida, Syn.: Phoca hispida) ist die am häufig
 related:
   - arktis
   - eisbaer
-  - polarfuchs
+  - orca
+  - nahrungskette
+  - nahrungsnetz
   - raeuber-beute-beziehung
+  - klimawandel
 source_file: "raw/ringelrobbe.md"
 ---
 
@@ -38,14 +41,29 @@ Die Ringelrobbe (Pusa hispida, Syn.: Phoca hispida) ist die am häufigsten in de
 - Durch Zählung der Dentinjahresringe der Zähne wurde bislang als maximale Lebenserwartung 43 Jahre ermittelt.
 - Die Einnistung der befruchteten Eizelle erfolgt erst etwa 80 Tage später, und die anschließende Tragezeit beträgt neun Monate.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Pusa hispida (Hundsrobben) |
+| **Größe & Gewicht** | Ca. 135–140 cm lang, rund 70–100 kg schwer |
+| **Lebensraum-Bindung** | Hält Atemlöcher im arktischen Packeis offen; Geburt in Schneehöhlen |
+| **Lebenserwartung** | Bis über 40 Jahre (dokumentiert bis 43 Jahre) |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Die [[ringelrobbe|Ringelrobbe]] bildet eine zentrale mittlere Stufe im arktischen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]]: Sie frisst Polardorsch und Krebstiere und ist gleichzeitig die wichtigste Beute des [[eisbaer|Eisbären]] sowie im offenen Wasser des [[orca|Schwertwals (Orca)]]. Für die Aufzucht ihrer Jungtiere in Schneehöhlen auf dem Packeis der [[arktis|Arktis]] ist sie unmittelbar von stabiler Schneedecke und Meereis abhängig, was sie gegenüber dem [[klimawandel|Klimawandel]] verwundbar macht.
+
 > **Volltext-Quelle:** `raw/ringelrobbe.md`
 
 ## Vernetzte Themen im Vault
 
 - [[arktis|Arktis]] (Lebensraum · Arktis)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
-- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
+- [[orca|Schwertwal (Orca)]] (Tierart · Tiefsee)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/ringelrobbe.md` · Wikipedia: https://de.wikipedia.org/wiki/Ringelrobbe

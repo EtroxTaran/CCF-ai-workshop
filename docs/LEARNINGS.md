@@ -396,3 +396,15 @@ Dieses Dokument ist das lebende Lern-Logbuch für die **virtual7 CCF Prompt-Werk
   4. **Sauberes Markdown- & Tabellen-Rendering (`VaultMarkdownRenderer.tsx`):** Doppeltes führendes `# Titel` über `stripLeadingH1` entfernen, `[[slug|Label]]` in Tabellenzellen nicht am Pipe-Zeichen trennen, Backtick-wrapped `` `[[slug]]` `` auflösen und Links lesefreundlich ohne Bracket-Rauschen darstellen (weiterhin 100 % ohne `dangerouslySetInnerHTML`).
 - **Verknüpfte Guardrails:**
   - `scripts/lint_workshop_rules.mjs`: `FB-036/obsidian-vault-workbench`
+
+---
+
+## FB-037 · Reichhaltige vernetzte Wissensbasen (80/72 Dokumente) & 3-Wege-RAG-Vergleich (Stichwort · Vektor · Graph)
+
+- **Kontext / Beobachtung:** Für realitätsnahe RAG-, Faktencheck- und Graph-Experimente benötigten beide Wissensbasen substanziell mehr Inhalt, strukturierte Kennzahlen-Tabellen sowie dichte Verknüpfungen, und der Unterschied zwischen **Normaler Stichwort-Suche**, **Vektor-Suche (Semantik/Kosinus)** und **Graph-Verbindungen (Multi-Hop `[[Wikilinks]]`)** sollte interaktiv statt nur theoretisch erlebbar sein.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **Volle Wissensbasis-Tiefe:** L1 (`Tierwelt & Ökosysteme`, `80` Artikel, > 470 KB Volltext, > 1.350 Wikilinks) und L2 (`Kernbank 2026`, `72` synthetische Dokumente, > 318 KB, > 2.000 Wikilinks) halten `0` verwaiste Artikel, `0` defekte Links, saubere Negativfallen (`Schneeleopard` bzw. `Krypto-Wallet`) und konsistente Faktenbasis (`lieferanten-mail-notiz.md` bleibt einziger bewusster Widerspruchsträger).
+  2. **Saubere 3-Wege-Retrieval-Engine (`shared/corpus-engine.mjs`):** `searchKeywordCorpus` (reines TF-IDF/Lexikalisch), `searchVectorCorpus` (44 deutsche Konzept-Achsen + Subword-Kosinus-Ähnlichkeit mit Unbekannt-Begriffs-Guardrail + `WeakMap`-Index-Cache im Bereich `< 25 ms` warm) und `searchGraphCorpus` (1–2-Hop `[[Wikilink]]`-Traversierung inkl. Brücken-Nachweis) werden über `compareRetrievalModes` verglichen und per MCP (`mode`-Parameter in `search_vault`) bereitgestellt.
+  3. **Interaktiver 3-Wege-RAG-Vergleich (`RagRetrievalComparator.tsx`):** Im RAG-Pfad (`TrackChapterStep`) sowie im Faktenprüfer-Labor (`InBrowserCorpusLab`, Tab `compare`) sichtbar mit 4 Aha-Presets je Übungswelt, direkten Vault-Links und Hybrid-RAG-Spickzettel.
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-037/rag-three-mode-comparator`

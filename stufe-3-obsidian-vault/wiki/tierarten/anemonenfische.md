@@ -13,6 +13,9 @@ related:
   - seeanemonen
   - symbiose
   - steinkorallen
+  - korallenbleiche
+  - nahrungsnetz
+  - oekologische-nische
 source_file: "raw/anemonenfische.md"
 ---
 
@@ -39,6 +42,18 @@ Anemonenfische ernähren sich von Zooplankton, einige auch von Algen.
 - Die Anemonenfische nützen damit zu ihrem Schutz denselben Mechanismus der die Anemonen vor der Selbstvernesselung schützt.
 - Als ökologischer Generalist akzeptiert er auch alle Anemonen als Symbiosepartner.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Gattung** | Amphiprion (Riffbarsche / Clownfische) |
+| **Körperlänge** | Zwischen 8 und 16 cm lang |
+| **Schutzmechanismus** | Geringer Sialinsäure-Anteil der Schleimhaut verhindert Vernesselung |
+| **Ernährung** | Zooplankton und Algen in unmittelbarer Nähe der Wirtsanemone |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
+
+[[anemonenfische|Anemonenfische]] leben im [[korallenriff|Korallenriff]] in einer klassischen Ektosymbiose ([[symbiose|Symbiose]]) mit giftigen [[seeanemonen|Seeanemonen]]: Die geringe Sialinsäure-Konzentration ihrer Schleimhaut bewahrt sie vor den Nesselzellen, während sie selbst Fressfeinde der Anemone vertreiben. Im Unterschied zur Endosymbiose der [[steinkorallen|Steinkorallen]] bleiben beide Partner äußerlich getrennt; droht jedoch [[korallenbleiche|Korallenbleiche]], bleichen auch viele Wirtsanemonen aus und verlieren ihre Funktion im Riff-[[nahrungsnetz|Nahrungsnetz & Trophieebenen]].
+
 > **Volltext-Quelle:** `raw/anemonenfische.md`
 
 ## Vernetzte Themen im Vault
@@ -47,6 +62,9 @@ Anemonenfische ernähren sich von Zooplankton, einige auch von Algen.
 - [[seeanemonen|Seeanemonen]] (Tierart · Korallenriff)
 - [[symbiose|Symbiose]] (Konzept · Übergreifend)
 - [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/anemonenfische.md` · Wikipedia: https://de.wikipedia.org/wiki/Anemonenfische

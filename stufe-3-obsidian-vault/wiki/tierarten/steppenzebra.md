@@ -11,8 +11,11 @@ summary: "Das Steppenzebra (Equus quagga) oder Pferdezebra ist ein Zebra aus der
 related:
   - savanne
   - streifengnu
+  - tierwanderung
   - loewe
+  - tuepfelhyaene
   - tarnung-biologie
+  - nahrungsnetz
 source_file: "raw/steppenzebra.md"
 ---
 
@@ -38,14 +41,29 @@ Das Steppenzebra (Equus quagga) oder Pferdezebra ist ein Zebra aus der Gattung d
 - Die Zebraform zeichnet sich durch relativ kurze Beine und charakteristisch breite, pferdeartige Hufe aus.
 - Die Backenzähne weisen generell hohe Zahnkronen und viel Zahnzement auf, die Prämolaren ähneln den Molaren und sind dadurch deutlich molarisiert.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Equus quagga (Pferdeartige) |
+| **Größe & Gewicht** | Kopf-Rumpf-Länge bis ca. 230 cm, Schulterhöhe 110–145 cm, ~175–385 kg |
+| **Streifenmuster** | Individuelles Schwarz-Weiß-Muster (Tarnung, Verwirrung und Insektenschutz) |
+| **Nahrung** | Vorwiegend grobe, harte Gräser als Nicht-Wiederkäuer |
+| **Schutzstatus (IUCN)** | Potenziell gefährdet (NT) |
+
+Das [[steppenzebra|Steppenzebra]] bildet auf seinen großen saisonalen [[tierwanderung|Tierwanderungen]] durch die ostafrikanische [[savanne|Savanne]] häufig gemischte Herden mit dem [[streifengnu|Streifengnu]]. Da Zebras grobe, hohe Grashalme zuerst abfressen, bereiten sie weichere, nährstoffreiche Triebe für nachfolgende Wiederkäuer auf – ein anschauliches Beispiel für Ressourcen-Teilung im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]]. Das Streifenmuster erschwert über optische [[tarnung-biologie|Tarnung]] und Kontrastverwirrung zudem Angriffe durch [[loewe|Löwen]] und [[tuepfelhyaene|Tüpfelhyänen]].
+
 > **Volltext-Quelle:** `raw/steppenzebra.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
 - [[streifengnu|Streifengnu]] (Tierart · Savanne)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
 - [[loewe|Löwe]] (Tierart · Savanne)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
 - [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/steppenzebra.md` · Wikipedia: https://de.wikipedia.org/wiki/Steppenzebra

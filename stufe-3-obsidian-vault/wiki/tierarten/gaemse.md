@@ -11,8 +11,11 @@ summary: "Die (Alpen-)Gämse (Rupicapra rupicapra), vor der Rechtschreibreform G
 related:
   - alpen
   - alpensteinbock
-  - alpenmurmeltier
+  - eurasischer-luchs
   - steinadler
+  - bartgeier
+  - tierwanderung
+  - nahrungsnetz
 source_file: "raw/gaemse.md"
 ---
 
@@ -39,14 +42,29 @@ Die Gämse wurde von der Schutzgemeinschaft Deutsches Wild zum Wildtier des Jahr
 - Darüber hinaus gibt es eine Gämsenpopulation auf der Südinsel Neuseelands, die von acht Gämsen (zwei Männchen und sechs Weibchen, zwei davon trächtig) abstammt, die im Jahr 1907 aus Österreich per Schiff eingeführt und in der Region um den Aoraki/Mount Cook freigelassen wurden.
 - Nahrungsknappheit zwingt sie im Winter zum Abstieg in tiefere – bewaldete – Lagen.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftlicher Name** | Rupicapra rupicapra (Ziegenartige) |
+| **Größe & Gewicht** | Körperlänge ca. 110–130 cm, Schulterhöhe 70–85 cm, Gewicht 25–50 kg |
+| **Hörner** | Kleine, nach hinten hakenförmig gebogene „Krucken“ bei beiden Geschlechtern |
+| **Lebensraum** | Steile Felsregionen und Bergwälder zwischen ca. 800 und 3.000 m |
+| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
+
+Die [[gaemse|Gämse]] nutzt in den [[alpen|Alpen]] steile Waldsäume und felsige Hänge und weicht im Winter in tiefere Lagen aus (eine saisonale vertikale [[tierwanderung|Tierwanderung]]). Dadurch überlappt sie sich nur teilweise mit dem höher siedelnden [[alpensteinbock|Alpensteinbock]]. Im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] stellt sie eine zentrale Beute für den [[eurasischer-luchs|Eurasischen Luchs]] und bei Kitzen auch für den [[steinadler|Steinadler]] dar, während im Winter abgestürzte Tiere den [[bartgeier|Bartgeier]] ernähren.
+
 > **Volltext-Quelle:** `raw/gaemse.md`
 
 ## Vernetzte Themen im Vault
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
 - [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
-- [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
+- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
 - [[steinadler|Steinadler]] (Tierart · Alpen)
+- [[bartgeier|Bartgeier]] (Tierart · Alpen)
+- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/gaemse.md` · Wikipedia: https://de.wikipedia.org/wiki/G%C3%A4mse

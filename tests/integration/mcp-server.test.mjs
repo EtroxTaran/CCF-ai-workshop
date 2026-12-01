@@ -133,7 +133,11 @@ test("mcp-server L1 supports initialize, tools/list, search, verify (incl. wider
     });
     const sepaParsed = JSON.parse(sepaRes.result.content[0].text);
     assert.equal(sepaParsed.module, "context-engineering-projekt");
-    assert.equal(sepaParsed.matches?.[0]?.slug, "runbook-zahlungslauf");
+    assert.ok((sepaParsed.matches || []).length >= 1);
+    assert.ok(
+      sepaParsed.matches.some((m) => m.slug === "runbook-zahlungslauf"),
+      `Expected runbook-zahlungslauf among SEPA runbook matches, got: ${JSON.stringify(sepaParsed.matches.map((m) => m.slug))}`
+    );
 
     // Unknown category returns available_categories
     const unknownCatRes = await client.request("tools/call", {
@@ -174,8 +178,24 @@ test("mcp-server L1 supports initialize, tools/list, search, verify (incl. wider
     });
     const parsedL2 = JSON.parse(l2Switch.result.content[0].text);
     assert.equal(parsedL2.module, "context-engineering-projekt");
-    assert.equal(parsedL2.total_articles, 48);
+    assert.equal(parsedL2.total_articles, 72);
     assert.ok((parsedL2.matches || []).length > 0);
+
+    // 3-mode RAG compare via MCP search_vault
+    const compareRes = await client.request("tools/call", {
+      name: "search_vault",
+      arguments: {
+        query: "Wie lange darf das System nach einem Totalausfall stillstehen?",
+        module: "context-engineering-projekt",
+        mode: "compare",
+      },
+    });
+    const compareParsed = JSON.parse(compareRes.result.content[0].text);
+    assert.equal(compareParsed.mode, "compare");
+    assert.ok(Array.isArray(compareParsed.keyword));
+    assert.ok(Array.isArray(compareParsed.vector) && compareParsed.vector.length > 0);
+    assert.ok(Array.isArray(compareParsed.graph) && compareParsed.graph.length > 0);
+    assert.ok(typeof compareParsed.diff?.takeaway === "string" && compareParsed.diff.takeaway.length > 10);
   } finally {
     await client.close();
   }
@@ -202,7 +222,7 @@ test("mcp-server supports --module context-engineering-projekt and rejects nonex
 
     const resList = await l2Client.request("resources/list");
     const uris = (resList.result?.resources || []).map((r) => r.uri);
-    assert.equal(uris.length, 49);
+    assert.equal(uris.length, 73);
     assert.ok(uris.includes("vault://_index.md"));
     assert.ok(uris.some((u) => u.startsWith("vault://corpus/")));
     assert.equal(
@@ -219,8 +239,11 @@ test("mcp-server supports --module context-engineering-projekt and rejects nonex
       arguments: { query: "SEPA", category: "runbook" },
     });
     const parsedSearchL2 = JSON.parse(searchL2.result.content[0].text);
-    assert.equal(parsedSearchL2.total_articles, 48);
-    assert.equal(parsedSearchL2.matches?.[0]?.slug, "runbook-zahlungslauf");
+    assert.equal(parsedSearchL2.total_articles, 72);
+    assert.ok(
+      parsedSearchL2.matches.some((m) => m.slug === "runbook-zahlungslauf"),
+      `Expected runbook-zahlungslauf among SEPA runbook matches`
+    );
 
     // Defensive exclusion: reading AGENTS.md as article must return isError: true
     const agentsArticle = await l2Client.request("tools/call", {

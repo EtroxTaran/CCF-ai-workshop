@@ -10,9 +10,12 @@ tags:
 summary: "Die Faultiere (Folivora, auch Tardigrada oder Phyllophaga) bilden eine Unterordnung der zahnarmen Säugetiere (Pilosa) und sind mit den Ameisenbären und den Gürteltieren verwandt (Nebengelenktiere)."
 related:
   - tropischer-regenwald
-  - jaguar
-  - baumsteigerfroesche
   - harpyie
+  - jaguar
+  - symbiose
+  - tarnung-biologie
+  - oekologische-nische
+  - nahrungsnetz
 source_file: "raw/faultiere.md"
 ---
 
@@ -38,14 +41,29 @@ Die Faultiere (Folivora, auch Tardigrada oder Phyllophaga) bilden eine Unterordn
 - Erst in der zweiten Hälfte des 20. Jahrhunderts konnte dies – anfangs durch anatomische Untersuchungen, später auch durch molekulargenetische Analysen – widerlegt werden.
 - Daher sind die Anpassungen der heutigen Faultiere an die Lebensweise in den Bäumen als konvergente Entwicklung anzusehen.
 
+## Steckbrief & ökologische Vernetzung
+
+| Merkmal | Ausprägung / Kennzahl |
+|---|---|
+| **Wissenschaftliche Unterordnung** | Folivora (Nebengelenktiere; Zwei- und Dreifingerfaultiere) |
+| **Größe & Gewicht** | Ca. 50–70 cm lang, rund 4–9 kg schwer |
+| **Stoffwechsel** | Extrem langsam wegen energiearmer Blätternahrung; wechselhafte Körpertemperatur |
+| **Fell-Ökosystem** | Grünalgen im Fell sorgen für grünschimmernde Tarnung |
+| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
+
+[[faultiere|Faultiere]] bewohnen die Baumkronen im [[tropischer-regenwald|Tropischen Regenwald]] und zeigen eine ungewöhnliche [[symbiose|Symbiose]]: In ihren gefurchten Haaren wachsen Grünalgen, die zusammen mit Faultiermotten ein Mini-Ökosystem bilden und für [[tarnung-biologie|Tarnung]] gegen ihren gefährlichsten Luftfeind, die [[harpyie|Harpyie (Vogel)]], sowie den am Boden lauernden [[jaguar|Jaguar]] sorgen. Durch ihre langsame Energieverwertung besetzen sie eine einzigartige [[oekologische-nische|Ökologische Nische]] im Kronen-[[nahrungsnetz|Nahrungsnetz & Trophieebenen]].
+
 > **Volltext-Quelle:** `raw/faultiere.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
-- [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
-- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
 - [[harpyie|Harpyie (Vogel)]] (Tierart · Tropischer Regenwald)
+- [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/faultiere.md` · Wikipedia: https://de.wikipedia.org/wiki/Faultiere
