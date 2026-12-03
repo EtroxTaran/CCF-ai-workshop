@@ -103,15 +103,20 @@ test.describe("Subpath (/CCF-ai-workshop/), responsive layouts, zero console/net
     });
   }
 
-  test("1280x720 Beamer modes (0..4) and L2 Warm-Up have zero vertical or horizontal overflow", async ({
+  test("1280x720 Beamer modes (1..5), Demo Reveal 3/3, and L2 Warm-Up have zero vertical or horizontal overflow", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto("/#/beamer", { waitUntil: "networkidle" });
-    await expect(page.getByText(/Etappen-Timer/i)).toBeVisible();
+    await expect(page.getByTestId("beamer-room-badge")).toContainText(/ANKOMMEN/i);
 
-    for (const key of ["0", "1", "2", "3", "4"]) {
+    for (const key of ["1", "2", "3", "4", "5"]) {
       await page.keyboard.press(key);
+      if (key === "3") {
+        await page.keyboard.press("n");
+        await page.keyboard.press("n");
+        await page.keyboard.press("n");
+      }
       await page.waitForTimeout(150);
       const dims = await page.evaluate(() => ({
         hOverflow: document.documentElement.scrollWidth - window.innerWidth,
@@ -123,8 +128,8 @@ test.describe("Subpath (/CCF-ai-workshop/), responsive layouts, zero console/net
 
     // L2 Warm-Up 3-segment bcgStat grid at 1280x720
     await page.goto("/#/m/context-engineering-projekt/beamer", { waitUntil: "networkidle" });
-    await expect(page.getByText(/Etappen-Timer/i)).toBeVisible();
-    await page.keyboard.press("0");
+    await expect(page.getByTestId("beamer-room-badge")).toContainText(/ANKOMMEN/i);
+    await page.keyboard.press("2");
     await expect(page.getByText(/70 % Prozess & Change/i)).toBeVisible();
     const l2Dims = await page.evaluate(() => ({
       hOverflow: document.documentElement.scrollWidth - window.innerWidth,

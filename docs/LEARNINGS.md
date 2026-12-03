@@ -432,3 +432,17 @@ Dieses Dokument ist das lebende Lern-Logbuch für die **virtual7 CCF Prompt-Werk
   3. **Dokumentations- & E2E-Synchronisation:** Root-Docs, Wiki, NotebookLM-Leitfäden und Playwright-E2E-Erwartungen spiegeln durchgängig **5 Ziele × 4 Werkzeuge**, **80 L1 / 72 L2**, **Obsidian-Workbench**, **3-Wege-RAG-Vergleich** und **Beamer-Intro/Begleitkompass**. *(Hinweis zur `.pptx`: `scripts/build_presentation.py` wird lokal nicht ohne `python-pptx`-Rebuild geändert, da die CI Byte-für-Byte-Parität zur committeten `.pptx` prüft.)*
 - **Verknüpfte Guardrails:**
   - `scripts/lint_workshop_rules.mjs`: `FB-039/stage-and-doc-80-72-alignment`
+
+---
+
+## FB-040 · Trainer-Bühne 2.0 (Chronologisch 1→5, 1-Screen Presenter Console, Spoiler-freies Warm-Up & strikte 1280×720 Responsiveness)
+
+- **Kontext / Beobachtung:** In drei unabhängigen Audits (Live UX `5,0/10`, Presenter Console `5,5/10`, Code/Runbook-Architektur) zeigten sich bei `#/beamer` und `#/beamer-presenter` klare Praxishürden: (1) Unlogische Nummernfolge (`1: Stage`, `2: Demo`, `3: QR Join`, `0: Warm-Up`, `4: Outro`) mit Start direkt auf der Sprint-Folie statt `Ankommen & QR`; (2) Warm-Up mit 2 Runden (6 Aussagen), die spätere `Q1–Q4`- und `4h/6h RTO` / `Krypto-Wallet`-Übungen spoilerten; (3) überladene 6-Button-Demo-Leiste + abgeschnittene Graph-Ränder + Scroll-Überlauf bei `Reveal 3/3` auf `1280×720` sowie scrollende `#/beamer-presenter` im Tab *Live-Steuerung*; (4) falsche `4 Ziele`/`68 Dateien`/`Express-Paket`-Altlasten im Skript sowie ein veralteter Min.-12–27-Gleichschritt im `PRESENTER_RUNBOOK.md`.
+- **Verbindliche Regeln für künftige Arbeit:**
+  1. **Chronologische 5-Schritt-Führung (`STORY_STEP_ORDER = ["qr", "warmup", "demo", "stage", "outro"]`):** Beamer & Konsole starten standardmäßig auf `1 Ankommen` (`qrView: "qr"`). Hotkeys `1`–`5` schalten exakt chronologisch (`0` bleibt stiller Alias für `Warm-Up`), `Shift+1..6` steuern die Demo-Tabs.
+  2. **Klare Raum-Signale & Hands-On Sprint (`beamer-room-badge`):** `ANKOMMEN`, `🎯 WARM-UP`, `👀 ZUSCHAUEN` (Watch-Only `Q3 → Q4` plus `Zusatz-Demos ▾`), `💻 SELBST MACHEN` (38-Min.-Sprint über alle **5 Ziele** in `01 → 04` ohne Gleichschritt-Unterbrechung), `💬 GEMEINSAM` (`5 Abschluss` + Spickzettel `4.3`).
+  3. **Spoiler-freies 1-Runden-Warm-Up:** Genau 1 Runde mit 3 kurzen Aussagen je Modul (`wanderfalke`/`biber`/`komodowaran` für L1, `budget`/`bfsg`/`datenschutz` für L2) ohne Überschneidung zu `Q1–Q4`, Fangfragen oder `lieferanten-mail-notiz.md`.
+  4. **Strikte Projektor- & Konsole-Responsiveness:** `BeamerApp` nutzt `h-dvh w-full overflow-hidden`, 1-zeiligen Header/Footer, `⚙`-Popover für Settings und geclampte Ego-Graph-Labels (`ObsidianKnowledgeGraph` `nearLeftEdge`/`nearRightEdge`); `BeamerPresenterPage` bündelt die Steuerung in 3 Tabs mit 1-Screen-Live-Steuerung und Remote-Buttons `SET_QR_VIEW` / `SET_QR_MODE`.
+- **Verknüpfte Guardrails:**
+  - `scripts/lint_workshop_rules.mjs`: `FB-040/*`
+  - `tests/integration/module-contract.test.mjs`: Chronologische Runbook-Slots `00–05`, `05–07`, `07–12`, `12–50`, `50–60` sowie L1/L2 Warm-Up Anti-Spoiler-Assertions

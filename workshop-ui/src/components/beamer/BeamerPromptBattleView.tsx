@@ -118,18 +118,18 @@ export function BeamerPromptBattleView({
   const pctA = totalVotes > 0 ? Math.round((votesA / totalVotes) * 100) : 50;
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-4">
+    <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-hidden 2xl:gap-4">
       {/* Top Showdown Bar: Timer + Hallucination Bounty */}
-      <div className="grid gap-4 lg:grid-cols-12">
-        <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 lg:col-span-6">
+      <div className="grid shrink-0 gap-3 lg:grid-cols-12 2xl:gap-4">
+        <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-3 lg:col-span-6 2xl:p-4">
           <div className="flex items-center gap-3">
-            <Swords className="h-7 w-7 shrink-0 text-brand-ink" />
+            <Swords className="h-6 w-6 shrink-0 text-brand-ink 2xl:h-7 2xl:w-7" />
             <div>
               <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
                 Side-by-Side Showdown Timer
               </div>
               <div
-                className={`num-tabular font-mono text-4xl font-extrabold leading-none ${
+                className={`num-tabular font-mono text-3xl font-extrabold leading-none 2xl:text-4xl ${
                   secondsLeft === 0 ? "text-rose-600 dark:text-rose-400" : "text-foreground"
                 }`}
               >
@@ -188,9 +188,9 @@ export function BeamerPromptBattleView({
         </div>
 
         {/* Hallucination Bounty Live Score */}
-        <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 lg:col-span-6">
+        <div className="card-elevated flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-3 lg:col-span-6 2xl:p-4">
           <div className="flex items-center gap-3">
-            <Flame className="h-7 w-7 shrink-0 text-amber-600 dark:text-amber-400" />
+            <Flame className="h-6 w-6 shrink-0 text-amber-600 dark:text-amber-400 2xl:h-7 2xl:w-7" />
             <div>
               <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink">
                 Hallucination Bounty · Raum-Score
@@ -214,7 +214,7 @@ export function BeamerPromptBattleView({
             >
               <Minus className="h-4 w-4" />
             </Button>
-            <span className="num-tabular min-w-[3rem] text-center font-mono text-3xl font-extrabold text-brand-ink">
+            <span className="num-tabular min-w-[3rem] text-center font-mono text-2xl font-extrabold text-brand-ink 2xl:text-3xl">
               {bountyScore}
             </span>
             <Button
@@ -234,7 +234,7 @@ export function BeamerPromptBattleView({
       </div>
 
       {/* 2-Column Comparison: Tisch A vs Tisch B */}
-      <div className="grid flex-1 gap-4 md:grid-cols-2">
+      <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-2 2xl:gap-4">
         {[
           {
             side: "A",
@@ -259,32 +259,32 @@ export function BeamerPromptBattleView({
           return (
             <div
               key={col.side}
-              className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border border-t-4 border-t-brand-lime bg-card p-5"
+              className="card-elevated flex min-h-0 flex-col justify-between gap-2.5 overflow-hidden rounded-2xl border border-t-4 border-t-brand-lime bg-card p-3.5 2xl:gap-3 2xl:p-5"
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
+              <div className="flex min-h-0 flex-1 flex-col gap-2.5">
+                <div className="flex shrink-0 items-center justify-between gap-2">
                   <input
                     type="text"
                     value={col.label}
                     onChange={(e) => col.setLabel(e.target.value)}
                     aria-label={`Team ${col.side} Bezeichnung`}
-                    className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-0.5 font-display text-xl font-extrabold text-foreground focus:border-border focus:bg-muted/40 focus:outline-none"
+                    className="min-w-0 flex-1 rounded-lg border border-transparent bg-transparent px-1 py-0.5 font-display text-lg font-extrabold text-foreground focus:border-border focus:bg-muted/40 focus:outline-none 2xl:text-xl"
                   />
                   <Badge variant="lime" className="num-tabular font-mono text-sm font-extrabold">
-                    {col.votes} Stimmen
+                    {col.votes === 1 ? "1 Stimme" : `${col.votes} Stimmen`}
                   </Badge>
                 </div>
 
                 <textarea
                   value={col.output}
                   onChange={(e) => col.setOutput(e.target.value)}
-                  rows={5}
+                  rows={4}
                   aria-label={`Output ${col.label}`}
-                  className="w-full resize-none rounded-xl border bg-muted/35 p-4 text-[clamp(1.05rem,1.3vw,1.3rem)] font-medium leading-snug text-foreground focus:border-brand-lime focus:outline-none"
+                  className="min-h-[100px] w-full flex-1 resize-none rounded-xl border bg-muted/35 p-3 text-[clamp(0.95rem,1.2vw,1.25rem)] font-medium leading-snug text-foreground focus:border-brand-lime focus:outline-none 2xl:p-4"
                 />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+              <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t pt-2.5 2xl:pt-3">
                 <div
                   className={`flex items-center gap-1.5 text-sm font-semibold ${
                     compliance.status === "pass"
@@ -325,10 +325,12 @@ export function BeamerPromptBattleView({
       </div>
 
       {/* Crowd Vote Tally Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card px-5 py-3.5">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card px-4 py-2.5 2xl:gap-4 2xl:px-5 2xl:py-3.5">
         <div className="flex items-center gap-2 font-display text-base font-bold text-foreground sm:text-lg">
           <Award className="h-5 w-5 text-brand-ink" />
-          <span>Publikums-Voting ({totalVotes} Stimmen)</span>
+          <span>
+            Publikums-Voting ({totalVotes === 1 ? "1 Stimme" : `${totalVotes} Stimmen`})
+          </span>
         </div>
 
         <div className="flex min-w-[240px] flex-1 items-center gap-3">

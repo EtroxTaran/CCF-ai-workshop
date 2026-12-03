@@ -965,6 +965,128 @@ for (const file of fb005Files) {
   }
 }
 
+// Rule 26 (FB-040): Trainer-Bühne 2.0 chronologische 5-Schritt-Führung, spoilerfreies Warm-Up & 1-Screen-Konsole
+{
+  const beamerPath = path.join(ROOT, "workshop-ui/src/pages/BeamerApp.tsx");
+  const beamerText = fs.readFileSync(beamerPath, "utf8");
+  const presenterPath = path.join(ROOT, "workshop-ui/src/pages/BeamerPresenterPage.tsx");
+  const presenterText = fs.readFileSync(presenterPath, "utf8");
+  const demoSimPath = path.join(ROOT, "workshop-ui/src/components/BeamerDemoSimulator.tsx");
+  const demoSimText = fs.readFileSync(demoSimPath, "utf8");
+
+  if (!beamerText.includes('data-testid="beamer-room-badge"')) {
+    violations.push({
+      rule: "FB-040/trainer-stage-room-badge",
+      file: "workshop-ui/src/pages/BeamerApp.tsx",
+      line: 1,
+      message: "BeamerApp muss den Raum-Badge `data-testid=\"beamer-room-badge\"` für alle 5 Bühnen-Modi rendern.",
+    });
+  }
+  if (!beamerText.includes("ZUSCHAUEN") || !beamerText.includes("SELBST MACHEN")) {
+    violations.push({
+      rule: "FB-040/trainer-stage-cues",
+      file: "workshop-ui/src/pages/BeamerApp.tsx",
+      line: 1,
+      message: "BeamerApp muss die klaren Raum-Signale `ZUSCHAUEN` und `SELBST MACHEN` enthalten.",
+    });
+  }
+  for (const forbidden of ["4 Ziele", "68 Dateien"]) {
+    if (beamerText.includes(forbidden)) {
+      violations.push({
+        rule: "FB-040/trainer-stage-no-stale-counts",
+        file: "workshop-ui/src/pages/BeamerApp.tsx",
+        line: 1,
+        message: `BeamerApp enthält veralteten Begriff "${forbidden}" (erwartet 5 Ziele / 80 Dateien).`,
+      });
+    }
+  }
+  if (demoSimText.includes("68 Dateien")) {
+    violations.push({
+      rule: "FB-040/demo-sim-no-stale-counts",
+      file: "workshop-ui/src/components/BeamerDemoSimulator.tsx",
+      line: 1,
+      message: "BeamerDemoSimulator enthält veraltetes Literal \"68 Dateien\" statt dynamischer articleCount.",
+    });
+  }
+  if (!presenterText.includes("SET_QR_MODE") || !presenterText.includes("SET_QR_VIEW")) {
+    violations.push({
+      rule: "FB-040/presenter-qr-remote-controls",
+      file: "workshop-ui/src/pages/BeamerPresenterPage.tsx",
+      line: 1,
+      message: "BeamerPresenterPage muss Remote-Controls `SET_QR_MODE` und `SET_QR_VIEW` unterstützen.",
+    });
+  }
+  for (const forbidden of ["4 Ziele", "Kapitel 4.1 ein Ziel", "Express-Paket"]) {
+    if (presenterText.includes(forbidden)) {
+      violations.push({
+        rule: "FB-040/presenter-no-stale-script",
+        file: "workshop-ui/src/pages/BeamerPresenterPage.tsx",
+        line: 1,
+        message: `BeamerPresenterPage enthält veraltetes Skript-Literal "${forbidden}".`,
+      });
+    }
+  }
+
+  const l1Data = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "scripts/legacy-export/workshopData.json"), "utf8")
+  );
+  const l1Warmup = l1Data.liveFacilitatorConfig?.twoTruthsItems || [];
+  if (l1Warmup.length !== 1 || (l1Warmup[0]?.statements || []).length !== 3) {
+    violations.push({
+      rule: "FB-040/l1-warmup-single-round",
+      file: "scripts/legacy-export/workshopData.json",
+      line: 1,
+      message: `L1 twoTruthsItems muss genau 1 spoilerfreie Runde mit 3 Aussagen enthalten (gefunden: ${l1Warmup.length} Runde(n)).`,
+    });
+  }
+  if (/Squalen|Sialinsäure|38 Zähne|42 Zähne|Schneeleopard/i.test(JSON.stringify(l1Warmup))) {
+    violations.push({
+      rule: "FB-040/l1-warmup-no-spoilers",
+      file: "scripts/legacy-export/workshopData.json",
+      line: 1,
+      message: "L1 Warm-Up darf keine Aussagen aus den Q1–Q4 Demo-/Übungsfragen spoilern.",
+    });
+  }
+
+  const l1Spec = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "modules/prompt-werkstatt-tierwelt/module.json"), "utf8")
+  );
+  const l1SpecWarmup = l1Spec.liveFacilitatorConfig?.twoTruthsItems || [];
+  if (
+    l1SpecWarmup.length !== 1 ||
+    (l1SpecWarmup[0]?.statements || []).length !== 3 ||
+    /Squalen|Sialinsäure|38 Zähne|42 Zähne|Schneeleopard/i.test(JSON.stringify(l1SpecWarmup))
+  ) {
+    violations.push({
+      rule: "FB-040/l1-module-warmup-single-round",
+      file: "modules/prompt-werkstatt-tierwelt/module.json",
+      line: 1,
+      message: "L1 module.json twoTruthsItems muss ebenfalls genau 1 spoilerfreie Runde (3 Aussagen) enthalten.",
+    });
+  }
+
+  const l2Spec = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "modules/context-engineering-projekt/module.json"), "utf8")
+  );
+  const l2Stmts = l2Spec.liveFacilitatorConfig?.twoTruthsAndALie?.statements || [];
+  if (l2Stmts.length !== 3) {
+    violations.push({
+      rule: "FB-040/l2-warmup-three-statements",
+      file: "modules/context-engineering-projekt/module.json",
+      line: 1,
+      message: `L2 twoTruthsAndALie.statements muss genau 3 Aussagen enthalten (gefunden: ${l2Stmts.length}).`,
+    });
+  }
+  if (/Krypto-Wallet|50\.000|6 Stunden|4 Stunden|\bRTO\b|montags/i.test(JSON.stringify(l2Stmts))) {
+    violations.push({
+      rule: "FB-040/l2-warmup-no-spoilers",
+      file: "modules/context-engineering-projekt/module.json",
+      line: 1,
+      message: "L2 Warm-Up darf keine Aussagen aus den Kernbank-Demo-/Übungsfragen spoilern.",
+    });
+  }
+}
+
 if (violations.length > 0) {
   console.error(`\n[lint_workshop_rules] Found ${violations.length} violation(s):\n`);
   for (const v of violations) {
@@ -975,5 +1097,5 @@ if (violations.length > 0) {
 }
 
 console.log(
-  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-039 rules).`
+  `[lint_workshop_rules] OK (${allSrcFiles.length} source files checked, 0 violations across FB-001..FB-040 rules).`
 );

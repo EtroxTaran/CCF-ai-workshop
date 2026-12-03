@@ -643,7 +643,7 @@ export function ObsidianKnowledgeGraph({
   const canvasHeightClass = compactRightPane
     ? "h-[360px] lg:h-[460px]"
     : projectorMode
-      ? "h-[400px] sm:h-[500px] lg:h-[580px]"
+      ? "h-[320px] sm:h-[360px] lg:h-[min(42dvh,380px)] 2xl:h-[min(50dvh,500px)]"
       : "h-[360px] sm:h-[460px] lg:h-[510px]";
 
   const vaultBaseHref =
@@ -754,7 +754,7 @@ export function ObsidianKnowledgeGraph({
   return (
     <div className={`overflow-hidden rounded-2xl border ${theme.root}`}>
       {/* Clean 2-Row Graph Toolbar */}
-      <div className={`space-y-3 border-b p-4 ${theme.toolbar}`}>
+      <div className={`${projectorMode ? "space-y-2 border-b px-3.5 py-2.5" : "space-y-3 border-b p-4"} ${theme.toolbar}`}>
         {/* Row 1: 1-Sentence Purpose + Fokus/Alle Toggle + Graph/Liste/Index Toggle */}
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-2.5">
@@ -1326,10 +1326,15 @@ export function ObsidianKnowledgeGraph({
                         ? 11.5
                         : 10;
                   const isRovingFocus = node.slug === activeRovingSlug;
-                  const placeLeftInFocus =
-                    graphScope === "focus" && !isSelected && nx < WIDTH / 2 - 40;
+                  const nearLeftEdge = nx < 195;
+                  const nearRightEdge = nx > WIDTH - 195;
                   const placeBelowInFocus =
-                    graphScope === "focus" && isSelected;
+                    (graphScope === "focus" && isSelected) ||
+                    (graphScope === "focus" && !isSelected && (nearLeftEdge || nearRightEdge));
+                  const placeLeftInFocus =
+                    !placeBelowInFocus &&
+                    ((graphScope === "focus" && !isSelected && nx < WIDTH / 2 - 40) ||
+                      nearRightEdge);
 
                   return (
                     <g

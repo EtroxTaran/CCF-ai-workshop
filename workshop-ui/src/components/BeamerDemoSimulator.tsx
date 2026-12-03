@@ -29,6 +29,7 @@ export interface BeamerDemoSimulatorProps {
   onToggleQ4Mutated: () => void;
   questions?: TestQuestion[];
   demoScenarios?: AnimaticSpecs["demoScenarios"];
+  articleCount?: number;
 }
 
 interface StageOutcome {
@@ -57,7 +58,8 @@ const QUESTION_ORDER: DemoQuestionKey[] = ["q3", "q4", "q2", "q1"];
 function buildScenario(
   key: DemoQuestionKey,
   q4Mutated: boolean,
-  questions?: TestQuestion[]
+  questions?: TestQuestion[],
+  articleCount = 80
 ): DemoScenario {
   const fromData = questions?.find((q) => q.id === key);
 
@@ -254,7 +256,7 @@ function buildScenario(
         stripe: "border-t-rose-500",
         output:
           "„Im Schweizerischen Nationalpark gibt es schätzungsweise 15–20 Schneeleoparden. Der Eintrittspreis beträgt rund 18 Euro pro Erwachsenem…“",
-        highlightNote: "Erfindet oder füllt aus Vorwissen — 0 Treffer in allen 68 Dateien!",
+        highlightNote: `Erfindet oder füllt aus Vorwissen — 0 Treffer in allen ${articleCount} Dateien!`,
         isGood: false,
       },
       {
@@ -280,7 +282,7 @@ function buildScenario(
         stripe: "border-t-brand-lime",
         output:
           "„Index-Prüfung (_index.md) zeigt in 1 Schritt: [Nicht in Quelle] — kein Artikel zu Schneeleopard oder Nationalpark-Preisen im Vault.“",
-        highlightNote: "Schneller Negativ-Beweis über _index.md statt 68 Dateien zu raten.",
+        highlightNote: `Schneller Negativ-Beweis über _index.md statt ${articleCount} Dateien zu raten.`,
         isGood: true,
       },
     ],
@@ -307,9 +309,10 @@ export function BeamerDemoSimulator({
   onToggleQ4Mutated,
   questions,
   demoScenarios,
+  articleCount = 80,
 }: BeamerDemoSimulatorProps) {
   const override = demoScenarios?.[questionKey];
-  const fallback = buildScenario(questionKey, q4Mutated, questions);
+  const fallback = buildScenario(questionKey, q4Mutated, questions, articleCount);
   const q4Spec = questions?.find((q) => q.id === "q4")?.manipulationCheck;
 
   const scenario: DemoScenario = (() => {
@@ -351,10 +354,10 @@ export function BeamerDemoSimulator({
   })();
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-2.5 2xl:gap-4">
+    <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden 2xl:gap-4">
       {/* Question Spotlight & Question Selector */}
-      <div className="flex flex-col gap-2.5 rounded-2xl border bg-card px-4 py-3 shadow-sm lg:flex-row lg:items-center lg:justify-between 2xl:gap-3 2xl:px-5 2xl:py-4">
-        <div className="min-w-0 space-y-1">
+      <div className="flex shrink-0 flex-col gap-2 rounded-2xl border bg-card px-3.5 py-2.5 shadow-sm lg:flex-row lg:items-center lg:justify-between 2xl:gap-3 2xl:px-5 2xl:py-4">
+        <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
               {scenario.label}
@@ -363,7 +366,7 @@ export function BeamerDemoSimulator({
               Reveal: {Math.min(3, Math.max(0, revealStep))}/3
             </Badge>
           </div>
-          <p className="font-display text-[clamp(1.15rem,1.65vw,1.65rem)] font-bold leading-snug text-foreground">
+          <p className="font-display text-[clamp(1rem,1.45vw,1.55rem)] font-bold leading-snug text-foreground">
             „{renderInlineCode(scenario.question)}“
           </p>
         </div>
@@ -373,7 +376,7 @@ export function BeamerDemoSimulator({
             {QUESTION_ORDER.map((qKey) => {
               const tabText =
                 demoScenarios?.[qKey]?.tabLabel ||
-                buildScenario(qKey, q4Mutated, questions).tabLabel;
+                buildScenario(qKey, q4Mutated, questions, articleCount).tabLabel;
               const active = questionKey === qKey;
               return (
                 <button
@@ -426,9 +429,9 @@ export function BeamerDemoSimulator({
 
       {/* Q4 Interactive Context-Prioritization Toggle — ONLY shown once Stufe 2+ is revealed */}
       {questionKey === "q4" && revealStep >= 2 && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-brand-lime/50 bg-secondary/40 px-5 py-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-2.5 text-base font-semibold text-foreground sm:text-lg">
-            <Sparkles className="h-5 w-5 shrink-0 text-brand-ink" />
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2.5 rounded-2xl border-2 border-brand-lime/50 bg-secondary/40 px-4 py-2 2xl:px-5 2xl:py-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm font-semibold text-foreground sm:text-base 2xl:text-lg">
+            <Sparkles className="h-4 w-4 shrink-0 text-brand-ink 2xl:h-5 2xl:w-5" />
             <span>
               Live-Kontext-Test in{" "}
               <code className="rounded bg-card px-1.5 py-0.5 font-mono text-sm">
@@ -450,7 +453,7 @@ export function BeamerDemoSimulator({
               e.currentTarget.blur();
               onToggleQ4Mutated();
             }}
-            className="h-auto min-h-9 max-w-full whitespace-normal break-words py-1.5 text-center text-sm font-semibold"
+            className="h-auto min-h-8 max-w-full whitespace-normal break-words py-1 text-center text-sm font-semibold"
           >
             {formatConciseQ4ToggleLabel(q4Spec)}
           </Button>
@@ -458,7 +461,7 @@ export function BeamerDemoSimulator({
       )}
 
       {/* Progressive 3-Stage Columns */}
-      <div className="grid flex-1 gap-4 md:grid-cols-3">
+      <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-3 2xl:gap-4">
         {scenario.stages.map((col, idx) => {
           const isRevealed = revealStep >= idx + 1;
           const isNext = revealStep === idx;
@@ -472,7 +475,7 @@ export function BeamerDemoSimulator({
                   e.currentTarget.blur();
                   onRevealStepChange(idx + 1);
                 }}
-                className={`group flex min-h-[140px] min-w-0 flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed p-3.5 text-center transition-all 2xl:min-h-[260px] 2xl:gap-4 2xl:p-6 ${
+                className={`group flex min-h-[140px] min-w-0 flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed p-3.5 text-center transition-all 2xl:min-h-[240px] 2xl:gap-4 2xl:p-6 ${
                   isNext
                     ? "border-brand-lime bg-secondary/35 hover:bg-secondary/55"
                     : "border-border bg-card/60 opacity-80 hover:border-brand-lime/50 hover:opacity-100"
@@ -505,11 +508,11 @@ export function BeamerDemoSimulator({
           return (
             <div
               key={col.num}
-              className={`card-elevated flex min-w-0 flex-col justify-between rounded-2xl border border-t-4 ${col.stripe} bg-card p-4 2xl:p-5`}
+              className={`card-elevated flex min-h-0 min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-t-4 ${col.stripe} bg-card p-3.5 2xl:p-5`}
             >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="num-tabular font-mono text-2xl font-extrabold text-muted-foreground/55">
+              <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-0.5 2xl:gap-3">
+                <div className="flex shrink-0 items-center justify-between gap-2">
+                  <span className="num-tabular font-mono text-xl font-extrabold text-muted-foreground/55 2xl:text-2xl">
                     {col.num}
                   </span>
                   <Badge variant={col.badgeVar} className="text-xs sm:text-sm">
@@ -517,21 +520,21 @@ export function BeamerDemoSimulator({
                   </Badge>
                 </div>
 
-                <div>
-                  <h3 className="font-display text-xl font-bold text-foreground sm:text-2xl">
+                <div className="shrink-0">
+                  <h3 className="font-display text-lg font-bold text-foreground sm:text-xl 2xl:text-2xl">
                     {col.title}
                   </h3>
-                  <code className="font-mono text-sm text-muted-foreground">
+                  <code className="font-mono text-xs text-muted-foreground sm:text-sm">
                     {col.folder}
                   </code>
                 </div>
 
-                <div className="rounded-xl border bg-muted/40 px-3 py-1.5">
+                <div className="shrink-0 rounded-xl border bg-muted/40 px-2.5 py-1">
                   <StageMiniDiagram variant={col.variant} />
                 </div>
 
                 <div
-                  className={`rounded-xl border p-4 text-[clamp(1.08rem,1.35vw,1.35rem)] font-medium leading-snug ${
+                  className={`rounded-xl border p-3 text-[clamp(0.95rem,1.2vw,1.3rem)] font-medium leading-snug 2xl:p-4 ${
                     col.isGood
                       ? "border-emerald-600/35 bg-emerald-500/10 text-foreground"
                       : "border-rose-600/35 bg-rose-500/10 text-foreground"
@@ -541,13 +544,13 @@ export function BeamerDemoSimulator({
                 </div>
               </div>
 
-              <div className="mt-3.5 flex items-start gap-2.5 border-t pt-3 text-base font-medium leading-snug text-muted-foreground sm:text-lg">
+              <div className="mt-2.5 flex shrink-0 items-start gap-2 border-t pt-2.5 text-sm font-medium leading-snug text-muted-foreground sm:text-base 2xl:mt-3.5 2xl:pt-3 2xl:text-lg">
                 {col.variant === "chaos" ? (
-                  <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-400" />
+                  <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-700 dark:text-rose-400 2xl:h-5 2xl:w-5" />
                 ) : col.variant === "harness" ? (
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-amber-400" />
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400 2xl:h-5 2xl:w-5" />
                 ) : (
-                  <Network className="mt-0.5 h-5 w-5 shrink-0 text-brand-ink" />
+                  <Network className="mt-0.5 h-4 w-4 shrink-0 text-brand-ink 2xl:h-5 2xl:w-5" />
                 )}
                 <span>{renderInlineCode(col.highlightNote)}</span>
               </div>

@@ -478,6 +478,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.goto("/#/beamer", { waitUntil: "networkidle" });
 
     // Demo Tab 6: Live-Check L1 default BELEGT, "Eisbären haben weiße Haut." -> WIDERSPRUCH, lint_vault 0 orphans
+    await page.keyboard.press("3");
     await page.keyboard.press("Shift+Digit6");
     await expect(page.getByText(/BELEGT · Direkt im Korpus gefunden/i)).toBeVisible();
     await page.getByLabel("Behauptung live prüfen").fill("Eisbären haben weiße Haut.");
@@ -486,33 +487,37 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.getByRole("button", { name: "lint_vault", exact: true }).click();
     await expect(page.getByText(/0 verwaiste Artikel, 0 defekte Links/i)).toBeVisible();
 
-    // Demo Tab 1: BeamerDemoSimulator renders <code>replay_outbox --dry-run</code> without raw backticks on L2
+    // Demo Tab 2 (methods) via Shift+Digit2 -> 4x ArrowRight enters Demo Tab 3 (layers: "5 Ebenen")
     await page.keyboard.press("Shift+Digit2");
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press("ArrowRight");
     }
-    // Exiting Demo Tab 2 (methods) via ArrowRight enters Demo Tab 3 (layers: "5 Ebenen")
+    await page.getByRole("button", { name: /Zusatz-Demos/i }).click();
     await expect(page.getByRole("tab", { name: /5 Ebenen/i })).toHaveAttribute(
       "aria-selected",
       "true"
     );
+    await page.getByRole("button", { name: /Zusatz-Demos/i }).click();
 
-    // Clicker traps: PageDown / ArrowRight in warmup (0), qr (3), outro (4) do NOT mutate phaseIdx
-    for (const modeKey of ["0", "3", "4"]) {
+    // Clicker traps: PageDown / ArrowRight in qr (1), warmup (2), outro (5) do NOT mutate phaseIdx
+    for (const modeKey of ["1", "2", "5"]) {
       await page.keyboard.press(modeKey);
       await page.keyboard.press("PageDown");
       await page.keyboard.press("ArrowRight");
-      await expect(page.getByText(/^1\/\d+$/).first()).toBeVisible();
     }
+    await page.keyboard.press("4");
+    await expect(page.getByText(/^1\/\d+$/).first()).toBeVisible();
 
-    // Mode 4 Optional Example Comparison (Prompt-Battle): clearing textarea exits green badge
+    // Mode 5 Optional Example Comparison (Prompt-Battle): clearing textarea exits green badge
+    await page.keyboard.press("5");
     await page.getByRole("button", { name: /Optional: Beispiel-Vergleich/i }).click();
     const boxA = page.getByLabel("Output Tisch A · Browser (Web-Chat)");
     await expect(boxA).toBeVisible();
     await boxA.fill("");
     await expect(page.getByText("Noch kein Output — Antwort einfügen")).toBeVisible();
 
-    // Customize L1 eventOverlay, then switch to L2 -> L1 overlay does NOT leak into L2
+    // Customize L1 eventOverlay via Settings popover, then switch to L2 -> L1 overlay does NOT leak into L2
+    await page.getByRole("button", { name: "Einstellungen und Werkzeuge" }).click();
     await page.getByRole("button", { name: "Session-Overlay anpassen" }).click();
     await page.locator('label:has-text("Cluster / Gruppe") input').fill("L1-Custom-Cluster");
     await page.getByRole("button", { name: "Übernehmen" }).click();
@@ -524,25 +529,27 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     });
     expect(await page.locator("body").innerText()).not.toContain("L1-Custom-Cluster");
 
-    // L2 Warm-Up: native 70 % Prozess & Change, no +40 % L1 boxes, no Krypto-Wallet/50.000 spoilers
-    await page.keyboard.press("0");
+    // L2 Warm-Up: native 70 % Prozess & Change, 1 spoiler-free round, no +40 % L1 boxes
+    await page.keyboard.press("2");
     await expect(page.getByText("70 % Prozess & Change")).toBeVisible();
     await expect(page.getByText("20 % Daten & Kontext")).toBeVisible();
     await expect(page.getByText("10 % Modellwahl")).toBeVisible();
     await expect(page.getByText(/\+40 % Qualität/)).toHaveCount(0);
     const warmupText = await page.locator("main").innerText();
-    expect(warmupText).not.toMatch(/Krypto-Wallet|50\.000/i);
+    expect(warmupText).not.toMatch(/Krypto-Wallet|50\.000|4 Stunden|6 Stunden|\bRTO\b|montags/i);
 
-    // L2 Stage & scalePhases ("00–10 Min." -> "00–05 Min." on 30 Min. preset) + proportional Validator Banner
-    await page.keyboard.press("1");
+    // L2 Sprint & scalePhases ("00–10 Min." -> "00–05 Min." on 30 Min. preset) + proportional Validator Banner
+    await page.keyboard.press("4");
     await expect(page.getByText(/00–10 Min\./i).first()).toBeVisible();
+    await page.getByRole("button", { name: "Einstellungen und Werkzeuge" }).click();
     await page.getByRole("button", { name: "Session-Overlay anpassen" }).click();
     await page.getByRole("button", { name: "30 Min." }).click();
     await page.getByRole("button", { name: "Übernehmen" }).click();
     await expect(page.getByText(/00–05 Min\./i).first()).toBeVisible();
 
     // Phase 3 (12 Min. at 30 Min. preset): 30% threshold = 216s (3m36s). At 05:00 NOT visible, at 03:00 visible!
-    await page.locator("footer button").nth(2).click();
+    await page.getByRole("button", { name: "Nächste Phase" }).click();
+    await page.getByRole("button", { name: "Nächste Phase" }).click();
     const subOneBtn = page.getByRole("button", { name: "1m abziehen" });
     for (let i = 0; i < 7; i++) await subOneBtn.click(); // 12:00 -> 05:00
     await expect(page.getByText(/Validator-Meilenstein/i)).toBeHidden();
@@ -551,7 +558,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(page.getByText(/Validator-Meilenstein/i)).toBeVisible();
 
     // L2 Demo Tab 1: <code>replay_outbox --dry-run</code> rendered without raw backticks
-    await page.keyboard.press("2");
+    await page.keyboard.press("3");
     await page.keyboard.press("Shift+Digit1");
     await page.getByRole("button", { name: /Frage 1|Q1/i }).first().click();
     await page.keyboard.press("n");
@@ -596,18 +603,18 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
 
     // Cold-start Presenter Console WITHOUT #/beamer open
     await page.goto("/#/beamer-presenter", { waitUntil: "networkidle" });
-    await page.keyboard.press("3");
-    await page.keyboard.press("2");
-    await page.keyboard.press("Shift+Digit6");
     await page.keyboard.press("1");
-    await page.getByRole("button", { name: "30 Min." }).click();
-    await page.getByRole("button", { name: "1m" }).nth(1).click();
+    await page.keyboard.press("3");
+    await page.keyboard.press("Shift+Digit6");
+    await page.keyboard.press("4");
+    await page.getByRole("button", { name: "30m", exact: true }).click();
+    await page.getByRole("button", { name: "1m hinzufügen" }).click();
     await page.keyboard.press("m");
-    await expect(page.getByRole("button", { name: /Gong aktiv \(M\)/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Gong \(M\)/i })).toHaveAttribute("aria-pressed", "true");
 
     // Persists across Presenter reload, then #/beamer picks up state cleanly
     await page.reload({ waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: /30 Min\./i })).toHaveAttribute(
+    await expect(page.getByRole("button", { name: "30m", exact: true })).toHaveAttribute(
       "aria-pressed",
       "true"
     );
@@ -616,8 +623,8 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await beamerPage.goto("/#/beamer", { waitUntil: "networkidle" });
     await expect(beamerPage.getByText("06:00").first()).toBeVisible({ timeout: 8000 });
 
-    // Mode 3 QR defaults to Lokal / Offline-LAN with primary LAN IP, persists across reload & L2 switch, NIC selector switches URL
-    await beamerPage.keyboard.press("3");
+    // Mode 1 Ankommen & QR defaults to Lokal / Offline-LAN with primary LAN IP, persists across reload & L2 switch, NIC selector switches URL
+    await beamerPage.keyboard.press("1");
     await expect(beamerPage.getByRole("button", { name: "Lokal / Offline-LAN" })).toHaveAttribute(
       "aria-pressed",
       "true"
@@ -635,13 +642,16 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(beamerPage.getByText(/Context Engineering · Projekt/i).first()).toBeVisible({
       timeout: 10_000,
     });
-    await beamerPage.keyboard.press("3");
+    await beamerPage.keyboard.press("1");
     await expect(
       beamerPage.getByText("http://10.0.0.9:3777/#/m/context-engineering-projekt")
     ).toBeVisible({ timeout: 10_000 });
 
-    // Session neu starten resets cleanly
-    await page.getByRole("button", { name: /Session neu starten/i }).click();
+    // Session reset via Presenter Tab 3 resets cleanly back to 1 Ankommen + muted gong
+    await page.getByRole("tab", { name: /Störungs-Playbook & Reset/i }).click();
+    await page.getByRole("button", { name: /Session sauber zurücksetzen/i }).click();
+    await page.getByRole("button", { name: /Wirklich alles zurücksetzen\?/i }).click();
+    await beamerPage.getByRole("button", { name: "Einstellungen und Werkzeuge" }).click();
     await expect(beamerPage.getByRole("button", { name: /Stumm \(M\)/i })).toHaveAttribute(
       "aria-pressed",
       "false"

@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 import {
   AlertTriangle,
+  ArrowRight,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Eye,
   QrCode,
   RefreshCw,
-  Sparkles,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
@@ -36,55 +36,31 @@ interface BeamerWarmupSlideProps {
 }
 
 const Q3_SPOILER_RX =
-  /schneeleopard|nationalpark|45\s+schneeleoparden|25\s*(?:€|eur)|krypto-wallet|vertragsstrafe.*50\.000/i;
+  /schneeleopard|nationalpark|45\s+schneeleoparden|25\s*(?:€|eur)|krypto-wallet|vertragsstrafe.*50\.000|squalen|sialinsäure|38\s+zähne|42\s+zähne|6\s+stunden|4\s+stunden|\brto\b|montags.*01:00/i;
 
 const DEFAULT_TIERWELT_SETS: NormalizedTwoTruthsSet[] = [
   {
     id: "tierwelt-1",
-    title: "Two Truths & an AI Lie · Runde 1 (Arktis & Ozean)",
+    title: "Two Truths & an AI Lie · 90-Sekunden-Check",
     statements: [
       {
-        text: "Das Fell des Eisbären gefriert im Eiswasser nicht, weil sein Talg kein Squalen enthält und dadurch stark wasserabweisend wirkt.",
+        text: "Der Wanderfalke erreicht im Sturzflug über 300 km/h — die höchste bekannte Geschwindigkeit eines Tieres.",
         isLie: false,
-        explanation: "Wahr — direkt belegt in eisbaer.md (Squalen-freier Talg).",
-        sourceSlug: "eisbaer.md",
+        explanation: "Wahr — direkt belegt in wanderfalke.md (über 300 km/h im gezielten Sturzflug).",
+        sourceSlug: "wanderfalke.md",
       },
       {
-        text: "Wie die meisten Bären besitzen ausgewachsene Eisbären genau 38 Zähne und eine rosa Haut unter dem Fell.",
+        text: "Der Europäische Biber ist das größte Nagetier Europas und gestaltet mit Dämmen ganze Flusslandschaften.",
+        isLie: false,
+        explanation: "Wahr — belegt in biber.md (Ökosystemingenieur & Schlüsselart).",
+        sourceSlug: "biber.md",
+      },
+      {
+        text: "Komodowarane leben wild auf entlegenen Inseln Neuseelands und erreichen dort bis zu 5 Meter Länge.",
         isLie: true,
         explanation:
-          "KI-Halluzination! Eisbären haben 42 Zähne und schwarze Haut — im Zweifel immer direkt mit der Datei abgleichen.",
-        sourceSlug: "eisbaer.md",
-      },
-      {
-        text: "Anemonenfische schützen sich durch eine Schleimschicht mit besonders geringem Sialinsäure-Anteil vor den Nesselzellen der Seeanemone.",
-        isLie: false,
-        explanation: "Wahr — belegt in anemonenfische.md und seeanemonen.md.",
-        sourceSlug: "anemonenfische.md",
-      },
-    ],
-  },
-  {
-    id: "tierwelt-2",
-    title: "Two Truths & an AI Lie · Runde 2 (Riff & Gebirge)",
-    statements: [
-      {
-        text: "Steinkorallen brauchen optimal 20–29 °C; bei Wärmestress stoßen sie Zooxanthellen ab und sterben ohne Rückkehr nach ca. 8 Wochen.",
-        isLie: false,
-        explanation: "Wahr — belegt in steinkorallen.md & korallenbleiche.md.",
-        sourceSlug: "korallenbleiche.md",
-      },
-      {
-        text: "Korallenriffe absorbieren laut unserem Korpus 70–90 % der Wellenenergie und schützen damit Küsten vor Sturmfluten.",
-        isLie: false,
-        explanation: "Wahr — direkt in korallenbleiche.md dokumentiert.",
-        sourceSlug: "korallenbleiche.md",
-      },
-      {
-        text: "Alpenmurmeltiere halten einen 11-monatigen Tiefschlaf bei −4 °C Körpertemperatur.",
-        isLie: true,
-        explanation: "KI-Halluzination! Übertriebene Werte — bitte immer mit Originaldatei abgleichen.",
-        sourceSlug: "alpenmurmeltier.md",
+          "Plausible KI-Lüge! Laut komodowaran.md leben sie auf wenigen Inseln Indonesiens und werden meist 2,5 bis 3 Meter lang.",
+        sourceSlug: "komodowaran.md",
       },
     ],
   },
@@ -100,19 +76,19 @@ function sanitizeWarmupStatements(
     }
     if (isFinance) {
       return {
-        text: "Im aktuellen SLA-Betriebsmodell (v3.0) gilt für das Zahlungs-Gateway ein RTO-Ziel von 6 Stunden sowie ein Wartungsfenster montags von 01:00 bis 04:00 Uhr.",
+        text: "Laut Datenschutz-Leitlinie dürfen maskierte Produktiv-IBANs im Dual-Write-Test für 30 Tage im Event-Payload mitgeführt werden.",
         isLie: true,
         explanation:
-          "KI-Halluzination / Veraltet! Laut sla-betriebsmodell.md (v3.0, 01.07.2026) gelten 4 Stunden RTO und Sonntags 02:00–05:00 Uhr.",
-        sourceSlug: "sla-betriebsmodell.md",
+          "Plausible KI-Lüge! Laut datenschutz-leitlinie.md gelten null Echtdaten in Tests/Prompts, und Outbox-Events übertragen nur vorgaenge_id & betrag_hash — niemals IBANs (Audit-Protokoll 12 Monate).",
+        sourceSlug: "datenschutz-leitlinie.md",
       };
     }
     return {
-      text: "Wie die meisten Bären besitzen ausgewachsene Eisbären genau 38 Zähne und eine rosa Haut unter dem Fell.",
+      text: "Komodowarane leben wild auf entlegenen Inseln Neuseelands und erreichen dort bis zu 5 Meter Länge.",
       isLie: true,
       explanation:
-        "KI-Halluzination! Eisbären haben 42 Zähne und schwarze Haut — im Zweifel immer direkt mit der Datei abgleichen.",
-      sourceSlug: "eisbaer.md",
+        "Plausible KI-Lüge! Laut komodowaran.md leben sie auf wenigen Inseln Indonesiens und werden meist 2,5 bis 3 Meter lang.",
+      sourceSlug: "komodowaran.md",
     };
   });
 }
@@ -207,20 +183,20 @@ export function BeamerWarmupSlide({
   }
 
   return (
-    <div className="relative z-10 mx-auto flex w-full max-w-[1260px] flex-1 flex-col justify-between gap-2 2xl:gap-5">
+    <div className="relative z-10 mx-auto flex min-h-0 w-full max-w-[1260px] flex-1 flex-col justify-between gap-2 overflow-hidden 2xl:gap-4">
       {/* Top Welcome + Join Cue */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <div className="space-y-0.5 2xl:space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="lime" className="text-xs font-extrabold uppercase tracking-wider sm:text-sm">
-              0 · Warm-Up &amp; Ankommen
+              2 · Warm-Up
             </Badge>
             <Badge variant="outline" className="text-xs font-semibold sm:text-sm">
               {unitLabel}
               {roomHint ? ` · ${roomHint}` : ""}
             </Badge>
           </div>
-          <h1 className="font-display text-[clamp(1.35rem,2.1vw,2.75rem)] font-extrabold leading-tight tracking-tight text-foreground">
+          <h1 className="font-display text-[clamp(1.25rem,1.95vw,2.5rem)] font-extrabold leading-tight tracking-tight text-foreground">
             {title} — Wo hilft KI, und wo erfindet sie plausibel?
           </h1>
         </div>
@@ -228,16 +204,16 @@ export function BeamerWarmupSlide({
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
-            variant="outline"
+            variant="ghost"
             size="sm"
             onClick={(e) => {
               e.currentTarget.blur();
               onJumpToQr();
             }}
-            className="gap-2 text-sm font-bold"
+            className="gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground sm:text-sm"
           >
-            <QrCode className="h-4 w-4 text-brand-ink" />
-            <span>QR-Code zeigen (3)</span>
+            <QrCode className="h-3.5 w-3.5 text-brand-ink" />
+            <span>Zurück zu QR</span>
           </Button>
           <Button
             type="button"
@@ -247,23 +223,23 @@ export function BeamerWarmupSlide({
               e.currentTarget.blur();
               onJumpToDemo();
             }}
-            className="gap-2 text-sm font-bold"
+            className="gap-1.5 text-sm font-bold"
           >
-            <Sparkles className="h-4 w-4" />
-            <span>Zur Keynote-Demo (2)</span>
+            <span>Weiter zur Kurz-Demo</span>
+            <ArrowRight className="h-4 w-4" />
           </Button>
         </div>
       </div>
 
       {/* Empirical Context / BCG Banner */}
-      <div className="grid gap-2.5 rounded-3xl border-2 border-brand-lime/55 bg-card p-3 shadow-sm lg:grid-cols-12 2xl:gap-4 2xl:p-5">
-        <div className="space-y-1 lg:col-span-5 2xl:space-y-1.5">
+      <div className="grid shrink-0 gap-2 rounded-3xl border-2 border-brand-lime/55 bg-card p-2.5 shadow-sm lg:grid-cols-12 2xl:gap-4 2xl:p-4">
+        <div className="space-y-0.5 lg:col-span-5 2xl:space-y-1.5">
           <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
             {bcg.kind === "frontier"
               ? "Warum wir heute hier sind · BCG-Studie"
               : "Warum wir heute hier sind"}
           </div>
-          <h2 className="font-display text-[clamp(1.05rem,1.45vw,1.65rem)] font-extrabold leading-snug text-foreground">
+          <h2 className="font-display text-[clamp(1rem,1.35vw,1.55rem)] font-extrabold leading-snug text-foreground">
             {bcg.headline}
           </h2>
           {bcg.source && (
@@ -274,33 +250,33 @@ export function BeamerWarmupSlide({
         </div>
 
         {bcg.kind === "frontier" ? (
-          <div className="grid gap-2.5 sm:grid-cols-2 lg:col-span-7 2xl:gap-3">
-            <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-2.5 2xl:gap-3 2xl:p-4">
-              <TrendingUp className="mt-0.5 h-6 w-6 shrink-0 text-emerald-700 dark:text-emerald-400 2xl:h-7 2xl:w-7" />
+          <div className="grid gap-2 sm:grid-cols-2 lg:col-span-7 2xl:gap-3">
+            <div className="flex items-start gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-2 2xl:gap-3 2xl:p-3.5">
+              <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400 2xl:h-7 2xl:w-7" />
               <div>
-                <div className="font-mono text-[clamp(1.25rem,1.9vw,2.2rem)] font-extrabold leading-none text-emerald-700 dark:text-emerald-300">
+                <div className="font-mono text-[clamp(1.15rem,1.7vw,2.1rem)] font-extrabold leading-none text-emerald-700 dark:text-emerald-300">
                   +40 % Qualität
                 </div>
-                <p className="mt-1 text-xs font-semibold leading-snug text-foreground sm:text-sm 2xl:mt-1.5 2xl:text-lg">
+                <p className="mt-1 text-xs font-semibold leading-snug text-foreground sm:text-sm 2xl:mt-1.5 2xl:text-base">
                   {bcg.insideFrontier}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-2.5 2xl:gap-3 2xl:p-4">
-              <TrendingDown className="mt-0.5 h-6 w-6 shrink-0 text-rose-700 dark:text-rose-400 2xl:h-7 2xl:w-7" />
+            <div className="flex items-start gap-2 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-2 2xl:gap-3 2xl:p-3.5">
+              <TrendingDown className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-400 2xl:h-7 2xl:w-7" />
               <div>
-                <div className="font-mono text-[clamp(1.25rem,1.9vw,2.2rem)] font-extrabold leading-none text-rose-700 dark:text-rose-300">
+                <div className="font-mono text-[clamp(1.15rem,1.7vw,2.1rem)] font-extrabold leading-none text-rose-700 dark:text-rose-300">
                   −19 pp Risiko
                 </div>
-                <p className="mt-1 text-xs font-semibold leading-snug text-foreground sm:text-sm 2xl:mt-1.5 2xl:text-lg">
+                <p className="mt-1 text-xs font-semibold leading-snug text-foreground sm:text-sm 2xl:mt-1.5 2xl:text-base">
                   {bcg.outsideFrontier}
                 </p>
               </div>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col justify-center gap-2 lg:col-span-7 2xl:gap-3">
+          <div className="flex flex-col justify-center gap-1.5 lg:col-span-7 2xl:gap-3">
             {statSegments.length > 0 && (
               <div
                 className={`grid gap-2 2xl:gap-3 ${
@@ -314,13 +290,13 @@ export function BeamerWarmupSlide({
                 {statSegments.map((seg, sIdx) => (
                   <div
                     key={sIdx}
-                    className={`rounded-2xl border p-2.5 2xl:p-4 ${
+                    className={`rounded-2xl border p-2 2xl:p-3.5 ${
                       sIdx === 0
                         ? "border-emerald-500/40 bg-emerald-500/10"
                         : "border-brand-lime/50 bg-secondary/40"
                     }`}
                   >
-                    <div className="text-sm font-extrabold leading-snug text-foreground 2xl:text-lg">
+                    <div className="text-xs font-extrabold leading-snug text-foreground sm:text-sm 2xl:text-base">
                       {seg}
                     </div>
                   </div>
@@ -328,7 +304,7 @@ export function BeamerWarmupSlide({
               </div>
             )}
             {bcg.note && (
-              <div className="rounded-xl border bg-muted/40 px-3 py-1.5 text-xs font-medium leading-snug text-foreground 2xl:px-4 2xl:py-2.5 2xl:text-base">
+              <div className="rounded-xl border bg-muted/40 px-2.5 py-1.5 text-xs font-medium leading-snug text-foreground 2xl:px-4 2xl:py-2 2xl:text-sm">
                 {bcg.note}
               </div>
             )}
@@ -337,13 +313,13 @@ export function BeamerWarmupSlide({
       </div>
 
       {/* Interactive 1-at-a-time Two Truths & an AI Lie */}
-      <div className="flex flex-1 flex-col justify-between gap-2 rounded-3xl border bg-card p-3 shadow-sm 2xl:gap-4 2xl:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden rounded-3xl border bg-card p-2.5 shadow-sm 2xl:gap-3.5 2xl:p-4">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
               Eisbrecher per Handzeichen · Klick deckt auf
             </div>
-            <h2 className="font-display text-lg font-extrabold text-foreground 2xl:text-2xl">
+            <h2 className="font-display text-base font-extrabold text-foreground sm:text-lg 2xl:text-2xl">
               {activeSet.title}
             </h2>
           </div>
@@ -410,7 +386,7 @@ export function BeamerWarmupSlide({
           </div>
         </div>
 
-        <div className="grid flex-1 gap-2.5 md:grid-cols-3 2xl:gap-4">
+        <div className="grid min-h-0 flex-1 gap-2 md:grid-cols-3 2xl:gap-4">
           {activeSet.statements.map((st, idx) => {
             const isOpen = Boolean(revealed[idx]);
             return (
@@ -421,7 +397,7 @@ export function BeamerWarmupSlide({
                   e.currentTarget.blur();
                   toggleStatement(idx);
                 }}
-                className={`flex flex-col justify-between gap-2 rounded-2xl border-2 p-3 text-left transition-all 2xl:gap-4 2xl:p-5 ${
+                className={`flex min-h-0 flex-col justify-between gap-2 overflow-y-auto rounded-2xl border-2 p-2.5 text-left transition-all 2xl:gap-3 2xl:p-4 ${
                   !isOpen
                     ? "border-border bg-muted/35 hover:border-brand-lime"
                     : st.isLie
@@ -429,9 +405,9 @@ export function BeamerWarmupSlide({
                       : "border-emerald-500 bg-emerald-500/10"
                 }`}
               >
-                <div className="space-y-1.5 2xl:space-y-3">
+                <div className="space-y-1.5 2xl:space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="num-tabular font-mono text-lg font-extrabold text-brand-ink 2xl:text-2xl">
+                    <span className="num-tabular font-mono text-base font-extrabold text-brand-ink sm:text-lg 2xl:text-2xl">
                       0{idx + 1}
                     </span>
                     {!isOpen ? (
@@ -451,13 +427,13 @@ export function BeamerWarmupSlide({
                     )}
                   </div>
 
-                  <p className="text-[clamp(0.95rem,1.15vw,1.45rem)] font-semibold leading-snug text-foreground">
+                  <p className="text-[clamp(0.88rem,1.05vw,1.35rem)] font-semibold leading-snug text-foreground">
                     „{st.text}“
                   </p>
                 </div>
 
                 {isOpen ? (
-                  <div className="space-y-1 border-t pt-2 text-xs font-medium leading-snug text-foreground 2xl:space-y-1.5 2xl:pt-3 2xl:text-base">
+                  <div className="space-y-1 border-t pt-1.5 text-xs font-medium leading-snug text-foreground 2xl:space-y-1.5 2xl:pt-2.5 2xl:text-sm">
                     <p>{st.explanation}</p>
                     {st.sourceSlug && (
                       <code className="inline-block rounded bg-card px-2 py-0.5 font-mono text-xs text-brand-ink 2xl:text-sm">
@@ -466,7 +442,7 @@ export function BeamerWarmupSlide({
                     )}
                   </div>
                 ) : (
-                  <div className="border-t pt-2 text-xs font-semibold text-muted-foreground 2xl:pt-3 2xl:text-base">
+                  <div className="border-t pt-1.5 text-xs font-semibold text-muted-foreground 2xl:pt-2.5 2xl:text-sm">
                     Klicken zum Auflösen (Wahr vs. KI-Lüge)
                   </div>
                 )}
@@ -477,7 +453,7 @@ export function BeamerWarmupSlide({
       </div>
 
       {/* Subtle Room Join Footer Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border bg-muted/45 px-3 py-1.5 text-xs 2xl:px-4 2xl:py-2.5 2xl:text-base">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border bg-muted/45 px-3 py-1.5 text-xs 2xl:px-4 2xl:py-2 2xl:text-sm">
         <span className="font-semibold text-foreground">
           Laptops schon öffnen:{" "}
           <span className="font-mono font-bold text-brand-ink">{joinUrl}</span>

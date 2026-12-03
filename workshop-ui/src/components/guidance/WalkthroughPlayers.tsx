@@ -215,7 +215,7 @@ const DEFAULT_STAGE3_STEPS = [
     num: 1,
     title: "Lies _index.md",
     detail:
-      "Statt alle 68 Dateien (332 KB) zu durchsuchen, öffnet die KI zuerst das kompakte Inhaltsverzeichnis _index.md (~17 KB).",
+      "Statt alle 80 Dateien (~475 KB) zu durchsuchen, öffnet die KI zuerst das kompakte Inhaltsverzeichnis _index.md (~17 KB).",
     chips: [] as string[],
   },
   {
@@ -245,7 +245,7 @@ export function Stage3AgentWalkPlayer({
   onSelectSlug,
   steps,
   walkLabel,
-  articleCount = 68,
+  articleCount = 80,
   className,
 }: Stage3AgentWalkPlayerProps) {
   const prefersReduced = useReducedMotion();

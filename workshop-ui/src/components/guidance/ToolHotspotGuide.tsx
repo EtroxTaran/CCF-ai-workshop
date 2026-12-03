@@ -169,7 +169,7 @@ function ModeSchematic({
   activeId,
   onSelect,
   spec: hotspotSpec,
-  articleCount = 68,
+  articleCount = 80,
   folders,
 }: {
   toolMode: ToolMode;
@@ -417,7 +417,7 @@ function ModeSchematic({
 export function ToolHotspotGuide({
   toolMode,
   spec: hotspotSpec,
-  articleCount = 68,
+  articleCount = 80,
   stageFolders = {
     stufe1: "stufe-1-chaos",
     stufe2: "stufe-2-skills-guardrails",

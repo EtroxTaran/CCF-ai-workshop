@@ -450,14 +450,17 @@ test("R1 #5, #9 & #10 regressions: stage isolation, root configs, Stage-3 lint_v
   assert.doesNotMatch(l1Data.eventOverlay?.outroBanner || "", /13:00|Unit-Programm/i);
   assert.equal(l2Data.animatics?.demoScenarios?.q1?.stages?.[1]?.folder, "stufe-2-regeln/");
 
+  const l1WarmupJson = JSON.stringify(l1Data.liveFacilitatorConfig?.twoTruthsItems || []);
+  assert.doesNotMatch(l1WarmupJson, /Squalen|Sialinsäure|38 Zähne|42 Zähne|Schneeleopard/);
+
   const l2WarmupJson = JSON.stringify({
     spec: l2Spec.liveFacilitatorConfig?.twoTruthsAndALie?.statements || [],
     data: l2Data.liveFacilitatorConfig?.twoTruthsAndALie?.statements || [],
   });
-  assert.doesNotMatch(l2WarmupJson, /Krypto-Wallet|50\.000/);
+  assert.doesNotMatch(l2WarmupJson, /Krypto-Wallet|50\.000|6 Stunden|4 Stunden|\bRTO\b|montags/);
 
   const runbook = fs.readFileSync(path.join(ROOT, "PRESENTER_RUNBOOK.md"), "utf8");
-  for (const slot of ["00–03", "03–05", "05–12", "12–27", "27–50", "50–60"]) {
+  for (const slot of ["00–05", "05–07", "07–12", "12–50", "50–60"]) {
     assert.equal(runbook.includes(slot), true, `PRESENTER_RUNBOOK.md missing schedule slot ${slot}`);
   }
   assert.doesNotMatch(runbook, /auch nach jedem Reload!/);

@@ -100,7 +100,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: "Wissensbasis (Korpus)",
     aliases: ["Korpus", "Wissensbasis"],
     category: "Basis",
-    short: "Die kuratierte Sammlung an Beispieldokumenten im jeweiligen Modul (z. B. 68 öffentliche Tierwelt-Artikel oder 48 synthetische Projektdokumente).",
+    short: "Die kuratierte Sammlung an Beispieldokumenten im jeweiligen Modul (z. B. 80 öffentliche Tierwelt-Artikel oder 72 synthetische Projektdokumente).",
     everydayExample: "Absolut sicheres Übungsmaterial mit 0 Kundendaten — kompakte Pakete bündeln die wichtigsten Fokus-Texte.",
   },
   {
@@ -261,7 +261,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     aliases: ["Stufenweises Nachladen", "Index-First"],
     category: "Technik (Code-Agent)",
     short: "Dem Modell erst eine kompakte Übersicht (_index.md, unter ~30 Zeilen AGENTS.md) geben und Detail-Dateien/Skills nur bei Bedarf gezielt nachladen.",
-    everydayExample: "Statt 68 Dateien auf einmal einzukippen, liest die KI erst das Inhaltsverzeichnis und öffnet nur die 2 passenden Artikel.",
+    everydayExample: "Statt 80 Dateien auf einmal einzukippen, liest die KI erst das Inhaltsverzeichnis und öffnet nur die 2 passenden Artikel.",
   },
   {
     id: "stop-hook",
@@ -276,7 +276,7 @@ export const GLOSSARY_ENTRIES: GlossaryEntry[] = [
     term: "L1 / L2 / L3 (Workshop-Level)",
     aliases: ["L1", "L2", "L3", "Level"],
     category: "Basis",
-    short: "L1 ist das Einstiegsmodul ohne Fachjargon (Tierwelt, 68 öffentliche Artikel). L2 vertieft dieselbe Methode an realistischen, fiktiven Projekt- & Betriebsdaten (Kernbank 2026). L3 sind geplante Experten-Themen im Backlog.",
+    short: "L1 ist das Einstiegsmodul ohne Fachjargon (Tierwelt, 80 öffentliche Artikel). L2 vertieft dieselbe Methode an realistischen, fiktiven Projekt- & Betriebsdaten (Kernbank 2026). L3 sind geplante Experten-Themen im Backlog.",
     everydayExample: "Starte in L1 für den schnellen Aha-Effekt oder wechsle direkt in L2, wenn du gleich mit SLAs, Budgets und Runbooks üben möchtest.",
   },
   {

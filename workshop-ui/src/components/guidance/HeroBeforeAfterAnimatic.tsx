@@ -20,12 +20,12 @@ const DEFAULT_HERO_SPEC: NonNullable<AnimaticSpecs["heroBeforeAfter"]> = {
   guardedAnswer: "„Nicht in den vorliegenden Dokumenten enthalten.“",
   guardedTag: "Guardrail aktiv",
   factsAnswer: "Belegt: Eisbär hat 42 Zähne (eisbaer.md)",
-  factsTag: "68 Artikel",
+  factsTag: "80 Artikel",
 };
 
 export function HeroBeforeAfterAnimatic({
   spec,
-  articleCount = 68,
+  articleCount = 80,
   className,
 }: HeroBeforeAfterAnimaticProps) {
   const s = spec || DEFAULT_HERO_SPEC;

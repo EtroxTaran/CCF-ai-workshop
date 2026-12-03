@@ -47,6 +47,14 @@ export interface BeamerSyncState {
   updatedAt: number;
 }
 
+export const STORY_STEP_ORDER: BeamerSyncState["stageMode"][] = [
+  "qr",
+  "warmup",
+  "demo",
+  "stage",
+  "outro",
+];
+
 export type WarmupSyncAction =
   | { type: "SET_ROUND"; roundIdx: number }
   | { type: "TOGGLE_STATEMENT"; idx: number }
@@ -67,6 +75,8 @@ export type BeamerSyncAction =
   | "TOGGLE_RUN"
   | "PREV_PHASE"
   | "NEXT_PHASE"
+  | "STEP_NEXT"
+  | "STEP_PREV"
   | "ADD_MIN"
   | "SUB_MIN"
   | "RESET_TIMER"
@@ -133,6 +143,21 @@ function readSharedRoomPrefs(storage: Storage): SharedRoomPrefs | null {
   }
 }
 
+function sanitizePersistedModuleState(
+  moduleState: Partial<BeamerSyncState>
+): Partial<BeamerSyncState> {
+  const sanitized: Partial<BeamerSyncState> = {
+    ...moduleState,
+    solutionOpen: false,
+    blankScreen: false,
+    qrView: moduleState.qrView === "overview" ? "overview" : "qr",
+  };
+  if (sanitized.secondsLeft === 0 && !sanitized.running) {
+    delete sanitized.secondsLeft;
+  }
+  return sanitized;
+}
+
 /**
  * Reads persisted Beamer state for `moduleId` and merges strictly room-wide shared prefs
  * (`roomHint`, `organizerNote`, `durationPresetMin`, `audioMuted`, `qrMode`, `qrModeExplicit`,
@@ -152,7 +177,7 @@ export function readPersistedBeamerState(moduleId: string): Partial<BeamerSyncSt
     if (raw) {
       const parsed = JSON.parse(raw) as unknown;
       if (parsed && typeof parsed === "object") {
-        moduleState = parsed as Partial<BeamerSyncState>;
+        moduleState = sanitizePersistedModuleState(parsed as Partial<BeamerSyncState>);
       }
     }
   } catch {
@@ -165,6 +190,9 @@ export function readPersistedBeamerState(moduleId: string): Partial<BeamerSyncSt
     return sharedPrefs
       ? {
           moduleId: safeId,
+          solutionOpen: false,
+          blankScreen: false,
+          qrView: "qr",
           ...(typeof sharedPrefs.audioMuted === "boolean"
             ? { audioMuted: sharedPrefs.audioMuted }
             : {}),
@@ -247,7 +275,13 @@ export function writePersistedBeamerState(
 
   const safeId = (moduleId || state.moduleId || "prompt-werkstatt-tierwelt").trim();
   try {
-    storage.setItem(`${STORAGE_STATE_PREFIX}${safeId}`, JSON.stringify(state));
+    const persistedSnapshot: BeamerSyncState = {
+      ...state,
+      solutionOpen: false,
+      blankScreen: false,
+      qrView: state.qrView === "overview" ? "overview" : "qr",
+    };
+    storage.setItem(`${STORAGE_STATE_PREFIX}${safeId}`, JSON.stringify(persistedSnapshot));
     if (!options?.skipShared) {
       const nextShared: SharedRoomPrefs = {
         roomHint: state.overlay?.roomHint ?? "",

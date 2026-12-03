@@ -277,49 +277,25 @@
     "twoTruthsItems": [
       {
         "id": "tierwelt-1",
-        "title": "Two Truths & an AI Lie · Runde 1 (Arktis & Ozean)",
+        "title": "Two Truths & an AI Lie · 90-Sekunden-Check",
         "statements": [
           {
-            "text": "Eisbärentalg enthält kein Squalen, sodass Wasser vom Fell abperlt und nicht zu Eis gefriert.",
+            "text": "Der Wanderfalke erreicht im Sturzflug über 300 km/h — die höchste bekannte Geschwindigkeit eines Tieres.",
             "isLie": false,
-            "explanation": "Wahr — belegt in eisbaer.md (Fehlen von Squalen und hydrophobe Lipide verhindern Eisnukleation).",
-            "sourceSlug": "eisbaer.md"
+            "explanation": "Wahr — direkt belegt in wanderfalke.md (über 300 km/h im gezielten Sturzflug).",
+            "sourceSlug": "wanderfalke.md"
           },
           {
-            "text": "Anemonenfische schützen sich durch eine Schleimschicht mit besonders geringem Sialinsäure-Anteil vor den Nesselzellen der Seeanemone.",
+            "text": "Der Europäische Biber ist das größte Nagetier Europas und gestaltet mit Dämmen ganze Flusslandschaften.",
             "isLie": false,
-            "explanation": "Wahr — belegt in anemonenfische.md und seeanemonen.md.",
-            "sourceSlug": "anemonenfische.md"
+            "explanation": "Wahr — belegt in biber.md (Ökosystemingenieur & Schlüsselart).",
+            "sourceSlug": "biber.md"
           },
           {
-            "text": "Wie die meisten Bären besitzen ausgewachsene Eisbären genau 38 Zähne und eine rosa Haut unter dem Fell.",
+            "text": "Komodowarane leben wild auf entlegenen Inseln Neuseelands und erreichen dort bis zu 5 Meter Länge.",
             "isLie": true,
-            "explanation": "KI-Halluzination (2 Fehler): Laut eisbaer.md besitzen Eisbären 42 Zähne und ausgewachsene Tiere haben schwarze Haut.",
-            "sourceSlug": "eisbaer.md"
-          }
-        ]
-      },
-      {
-        "id": "tierwelt-2",
-        "title": "Two Truths & an AI Lie · Runde 2 (Riff & Gebirge)",
-        "statements": [
-          {
-            "text": "Korallenriffe absorbieren 70 bis 90 % der lokal auftretenden Wellenenergie und schützen so Küsten.",
-            "isLie": false,
-            "explanation": "Wahr — belegt in korallenbleiche.md (Abschnitt Bedeutung von Korallenriffen).",
-            "sourceSlug": "korallenbleiche.md"
-          },
-          {
-            "text": "Steinkorallen brauchen optimal 20–29 °C; bei Wärmestress stoßen sie Zooxanthellen ab und sterben ohne Rückkehr nach ca. 8 Wochen.",
-            "isLie": false,
-            "explanation": "Wahr — belegt in steinkorallen.md und korallenbleiche.md.",
-            "sourceSlug": "korallenbleiche.md"
-          },
-          {
-            "text": "Alpenmurmeltiere halten einen 11-monatigen Tiefschlaf bei −4 °C Körpertemperatur.",
-            "isLie": true,
-            "explanation": "KI-Halluzination! Laut alpenmurmeltier.md dauert der Winterschlaf 6–7 Monate — Zahlen immer direkt gegen die Quelldatei prüfen.",
-            "sourceSlug": "alpenmurmeltier.md"
+            "explanation": "Plausible KI-Lüge! Laut komodowaran.md leben sie auf wenigen Inseln Indonesiens und werden meist 2,5 bis 3 Meter lang.",
+            "sourceSlug": "komodowaran.md"
           }
         ]
       }

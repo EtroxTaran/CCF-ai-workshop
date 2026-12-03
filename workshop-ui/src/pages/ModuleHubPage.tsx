@@ -161,14 +161,14 @@ export function ModuleHubPage() {
                     <ul className="space-y-1.5 leading-relaxed text-muted-foreground">
                       <li>
                         <strong className="text-foreground">Übungswelt 1 · Einstieg (L1):</strong>{" "}
-                        Ohne Installation im Browser mit 68 öffentlichen Tierwelt-Artikeln — ideal
+                        Ohne Installation im Browser mit 80 öffentlichen Tierwelt-Artikeln — ideal
                         für den ersten Aha-Effekt.
                       </li>
                       <li>
                         <strong className="text-foreground">
                           Übungswelt 2 · Praxis-Fallstudie (L2):
                         </strong>{" "}
-                        Vertiefung mit 48 synthetischen Projekt-, SLA-, Budget- und
+                        Vertiefung mit 72 synthetischen Projekt-, SLA-, Budget- und
                         Runbook-Dokumenten (<em>Kernbank 2026</em>).
                       </li>
                     </ul>

@@ -864,7 +864,7 @@ function VaultReaderInner({
           >
             <HintTooltip
               side="bottom"
-              content="Wechselt zur Übungswelt 1 (Tierwelt · 68 öffentliche Wissensartikel)."
+              content="Wechselt zur Übungswelt 1 (Tierwelt · 80 öffentliche Wissensartikel)."
             >
               <button
                 type="button"
@@ -884,7 +884,7 @@ function VaultReaderInner({
             </HintTooltip>
             <HintTooltip
               side="bottom"
-              content="Wechselt zur Übungswelt 2 (Kernbank 2026 · 48 synthetische Enterprise-Dokumente)."
+              content="Wechselt zur Übungswelt 2 (Kernbank 2026 · 72 synthetische Enterprise-Dokumente)."
             >
               <button
                 type="button"

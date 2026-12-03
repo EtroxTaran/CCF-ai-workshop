@@ -81,7 +81,7 @@ export function McpPacketAnimatic({
   compact = false,
   projectorMode = false,
   triggerPulse,
-  articleCount = 68,
+  articleCount = 80,
   articles,
   searchIndex,
   spec,

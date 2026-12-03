@@ -182,12 +182,27 @@
       "note": "Nicht das größere Sprachmodell entscheidet über prüfsichere SLA- und Budgetberichte, sondern klare Leitplanken (AGENTS.md), saubere Daten (Anonymisierung vor dem Upload) und deterministisches Nachrechnen."
     },
     "twoTruthsAndALie": {
-      "title": "Two Truths & an AI Lie (Finance-Edition)",
-      "prompt": "Welche dieser 3 Aussagen zu Kernbank 2026 ist eine typische KI-Halluzination?",
+      "title": "Two Truths & an AI Lie · 90-Sekunden-Check (Kernbank 2026)",
+      "prompt": "Welche dieser 3 Aussagen zu Kernbank 2026 ist eine plausible KI-Lüge?",
       "statements": [
-        { "text": "Für den SEPA-Zahlungslauf gelten 4 Stunden RTO, 15 Minuten RPO und Eskalation nach 30 Minuten an K. Lindner.", "isTruth": true, "source": "sla-betriebsmodell.md, team-rollen-raci.md" },
-        { "text": "Das Phase-1-Maximalbudget beträgt 1,8 Mio. EUR bei Go-Live am 15.10.2026 nach 14 Tagen Dual-Write.", "isTruth": true, "source": "rfp-kernbank-2026.md, migrationsplan-phase1.md" },
-        { "text": "Im aktuellen SLA-Betriebsmodell (v3.0) gilt für das Zahlungs-Gateway ein RTO-Ziel von 6 Stunden sowie ein Wartungsfenster montags von 01:00 bis 04:00 Uhr.", "isTruth": false, "source": "sla-betriebsmodell.md (v3.0, 01.07.2026: 4 Stunden RTO & Sonntags 02:00–05:00 Uhr; 6h/montags stammt aus veraltetem Entwurf lieferanten-mail-notiz.md)" }
+        {
+          "text": "Das Phase-1-Budget von Kernbank 2026 liegt bei 1,8 Mio. EUR — Endkunden-Apps sind bewusst nicht Teil von Phase 1.",
+          "isTruth": true,
+          "explanation": "Wahr — direkt belegt in budget-kennzahlen-2026.md und barrierefreiheit-bfsg-pruefbericht.md.",
+          "source": "budget-kennzahlen-2026.md, barrierefreiheit-bfsg-pruefbericht.md"
+        },
+        {
+          "text": "Nach dem Go-Live am 15.10.2026 begleitet ein fester 14-tägiger Hypercare-Schichtplan das nächtliche Batch-Fenster.",
+          "isTruth": true,
+          "explanation": "Wahr — belegt in hypercare-schichtplan-oktober-2026.md.",
+          "source": "hypercare-schichtplan-oktober-2026.md"
+        },
+        {
+          "text": "Laut Datenschutz-Leitlinie dürfen maskierte Produktiv-IBANs im Dual-Write-Test für 30 Tage im Event-Payload mitgeführt werden.",
+          "isTruth": false,
+          "explanation": "Plausible KI-Lüge! Laut datenschutz-leitlinie.md gelten null Echtdaten in Tests/Prompts, und Outbox-Events übertragen nur vorgaenge_id & betrag_hash — niemals IBANs (Audit-Protokoll 12 Monate).",
+          "source": "datenschutz-leitlinie.md"
+        }
       ]
     },
     "hallucinationBounty": {

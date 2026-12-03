@@ -393,7 +393,7 @@ function ParticipantAppInner({
                         {!isL2Active && <Check className="h-3.5 w-3.5 shrink-0 text-brand-ink" />}
                       </div>
                       <p className="text-[11px] font-normal text-muted-foreground">
-                        Einstieg (L1) · 68 öffentliche Wissensartikel
+                        Einstieg (L1) · 80 öffentliche Wissensartikel
                       </p>
                     </div>
                   </button>
@@ -422,7 +422,7 @@ function ParticipantAppInner({
                         {isL2Active && <Check className="h-3.5 w-3.5 shrink-0 text-brand-ink" />}
                       </div>
                       <p className="text-[11px] font-normal text-muted-foreground">
-                        Finance-Praxis (L2) · 48 SLA-, Budget- &amp; Runbook-Doks
+                        Finance-Praxis (L2) · 72 SLA-, Budget- &amp; Runbook-Doks
                       </p>
                     </div>
                   </button>

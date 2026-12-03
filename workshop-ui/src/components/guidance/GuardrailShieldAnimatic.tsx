@@ -45,7 +45,7 @@ export function GuardrailShieldAnimatic({
   activeStageIdx,
   onSelectStage,
   spec,
-  articleCount = 68,
+  articleCount = 80,
   className,
 }: GuardrailShieldAnimaticProps) {
   const prefersReduced = useReducedMotion();
