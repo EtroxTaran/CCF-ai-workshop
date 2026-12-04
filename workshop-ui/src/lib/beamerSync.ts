@@ -25,7 +25,6 @@ export interface BeamerSyncState {
   helpBannerVisible: boolean;
   audioMuted: boolean;
   solutionOpen: boolean;
-  outroView: "debrief" | "battle";
   qrMode: "online" | "local";
   qrView?: "qr" | "overview";
   qrModeExplicit?: boolean;
@@ -85,7 +84,6 @@ export type BeamerSyncAction =
   | "TOGGLE_HELP_BANNER"
   | "TOGGLE_MUTE"
   | "TOGGLE_SOLUTION"
-  | "SET_OUTRO_VIEW"
   | "SET_QR_MODE"
   | "SET_QR_VIEW"
   | "SET_LAN_URL"
@@ -146,8 +144,19 @@ function readSharedRoomPrefs(storage: Storage): SharedRoomPrefs | null {
 function sanitizePersistedModuleState(
   moduleState: Partial<BeamerSyncState>
 ): Partial<BeamerSyncState> {
+  const sanitizedOverlay = moduleState.overlay
+    ? {
+        ...moduleState.overlay,
+        outroBanner: /72h-Anker|Montagmorgen|Stunde 1 von 10/i.test(
+          moduleState.overlay.outroBanner || ""
+        )
+          ? ""
+          : moduleState.overlay.outroBanner,
+      }
+    : undefined;
   const sanitized: Partial<BeamerSyncState> = {
     ...moduleState,
+    ...(sanitizedOverlay ? { overlay: sanitizedOverlay } : {}),
     solutionOpen: false,
     blankScreen: false,
     qrView: moduleState.qrView === "overview" ? "overview" : "qr",

@@ -664,7 +664,7 @@ export function buildTimeSaverPrompt(taskText: string): string {
   const cleanTask =
     taskText.trim() ||
     "Wiederkehrende wöchentliche Aufgabe (z. B. Statusbericht oder Meeting-Protokoll)";
-  return `Hilf mir, eine wiederverwendbare Montagmorgen-Vorlage für diese wiederkehrende Aufgabe zu bauen:
+  return `Hilf mir, eine wiederverwendbare Praxis-Vorlage für diese wiederkehrende Aufgabe zu bauen:
 Aufgabe: ${cleanTask}
 
 Erstelle für mich:

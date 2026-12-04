@@ -76,9 +76,9 @@ Die **5 Ziel-Pfade** (alle komplett von Schritt 02 bis 4.5 durchgängig zugeschn
 - **KI im Alltag:** Kontext & Struktur im Tagesgeschäft (02) → Datenschutz-/Fakten-Leitplanken (03) → Anonymisierung (`[BANK_A]`, Skalierung `× 0,73`), Satz-für-Satz-Gegenprüfung (*Redlining*) & Tabellen-Skript statt Kopfrechnen (04).
 - **RAG & Wissensbasis:** Interaktiver **3-Wege-RAG-Vergleich** (*Stichwort · Vektor · Graph*) in Schritt 02 & Kapitel 4.4 → Reifegrad-Kompass (`Ordner → Regeln → Obsidian-Vault → MCP`), Widerspruchs-Detektiv (`lieferanten-mail-notiz.md` vs. `sla-betriebsmodell.md`) & `_index.md`-Vorlage (04).
 
-### Minute 50–60 · Abschluss & Transfer (`5 Abschluss` · Taste `5` · Raum-Badge `💬 GEMEINSAM`)
+### Minute 50–60 · Abschluss & Spickzettel (`5 Abschluss` · Taste `5` · Raum-Badge `💬 GEMEINSAM`)
 - **Min. 50–55:** 2–3 Personen teilen kurz ihren besten Aha-Moment (z. B. eine gestoppte Zahl, einen Graph-Sprung oder ein Vektor-Treffer ohne exaktes Wort).
-- **Min. 55–60:** Alle exportieren in **Kapitel 4.3** ihren **„Mein Spickzettel & Regel-Vorlage“** (`Alles kopieren` oder `.md`) und wählen **eine** Aufgabe für Montagmorgen *(optional: kurzer Prompt-Battle per Klick in `5 Abschluss` aufrufbar)*.
+- **Min. 55–60:** Alle exportieren in **Kapitel 4.3** ihren **„Mein Spickzettel & Regel-Vorlage“** (`Alles kopieren` oder `.md`) und wählen **eine** konkrete Aufgabe aus dem Arbeitsalltag.
 
 ---
 
@@ -86,7 +86,7 @@ Die **5 Ziel-Pfade** (alle komplett von Schritt 02 bis 4.5 durchgängig zugeschn
 
 ### Grundhaltung: Coach statt Dozent
 - **Keine Angst vor Fehlern am Beamer:** Wenn die KI trotz Regel auf Stufe 2 einmal rät, ist das **Gold wert**: Frage in die Runde *„Warum hat sie hier geraten? Stand ‚Kein Vorwissen‘ oben? War es ein alter Chat?“*
-- **Goldene Tastatur-Regel:** Wenn du durch die Reihen gehst, **fasse niemals fremde Tastaturen oder Mäuse an**! Zeige mit dem Finger auf Schritt 1/2/3 oder stelle eine Frage — wer selbst klickt, merkt es sich für Montagmorgen.
+- **Goldene Tastatur-Regel:** Wenn du durch die Reihen gehst, **fasse niemals fremde Tastaturen oder Mäuse an**! Zeige mit dem Finger auf Schritt 1/2/3 oder stelle eine Frage — wer selbst klickt, merkt es sich nachhaltig.
 - **Statt sofort zu lösen, stelle 1 der 5 Coaching-Fragen:**
   1. *„Hast du vor dieser Frage einen wirklich frischen Chat (`+ Neuer Chat`) aufgemacht?“*
   2. *„Steht in deiner Prompt-Vorlage noch der Platzhalter `--- HIER EINFÜGEN ---` oder hängen die Quellen schon als `.md` dran?“*
@@ -126,7 +126,7 @@ Gehe nicht ziellos umher, sondern drehe genau **4 kurze, bewusste Runden** *(auc
 ## 8. Optionale Extras & Offline-Notfall-Backup
 
 - **Optionales Warm-Up (`2 Warm-Up` · Taste `2` / `0`):** 1 kompakte, spoilerfreie Runde *„2 Wahrheiten & 1 KI-Lüge“* (per Handzeichen abstimmen oder direkt überspringen).
-- **Optionaler Prompt-Battle (`5 Abschluss` → Button „Optional: Prompt-Battle“)** & **Zusatz-Demos (`3 Demo` → Dropdown `Zusatz-Demos ▾` bzw. `Shift+1..6`)**.
+- **Zusatz-Demos (`3 Demo` → Dropdown `Zusatz-Demos ▾` bzw. `Shift+1..6`):** `4 Prompt-Methoden`, `5 Ebenen`, `Wissens-Graph`, `MCP-Fluss` & `Live-Check`.
 - **Beamer-Tastenkürzel (`#/beamer`):** `1`–`5` (chronologische Schritte `Ankommen` → `Warm-Up` → `Demo` → `Sprint` → `Abschluss`; `0` bleibt als Alias für `Warm-Up`), `Shift+1`–`Shift+6` (Demo-Tabs), `Space`/`N`/`PageDown` (Aufdecken & Clicker), `B` (Pause schwarz), `S` (Lösung), `T` (Hell/Dunkel), `M` (Gong), `P` (Notizen), `?` (Hilfe), `F` (Vollbild), `-1m`/`+1m` oder `R` (Timer).
 - **Offline-Backup ohne Internet:** `start-beamer.bat --lan` (Windows) bzw. `./start-beamer.sh --lan` (macOS/Linux) → in `1 Ankommen` auf *Lokal / Offline-LAN* wechseln (alternativ PowerPoint in `presentation/CCF_HandsOn_Prompt_Werkstatt.pptx`).
 

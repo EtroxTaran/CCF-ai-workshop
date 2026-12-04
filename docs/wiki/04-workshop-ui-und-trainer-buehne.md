@@ -36,7 +36,7 @@ Die Teilnehmer-Ansicht führt über vier Schritte und speichert den Fortschritt 
 4. **Schritt 04 (`Step04GoalLab.tsx`):** Fünf auf das gewählte Ziel (`GoalId`) zugeschnittene Kapitel **`4.1` bis `4.5`** ohne Ziel-Umschalter mitten im Kapitel:
    - **`4.1` Praxis-Übung & Check:** Ziel-Labor mit Kopierpaketen bis maximal 7.500 Zeichen (`compactPacks.ts`), Werkzeug-Hotspots (`ToolHotspotGuide`), dem deterministischen `OutputValidatorWidget` und der Ziel-Checkliste (`GoalRubricCard`).
    - **`4.2` Sicherheit & Anonymisierung:** *Lethal-Trifecta*- und Anonymisierungs-Übung (`LethalTrifectaCard`, `AnonymizationDrillCard`) mit track-spezifischen Risiken (`step04TrackContext.ts`).
-   - **`4.3` Hausregel & Spickzettel:** Regel-Baukasten `ByouRuleBuilder`, `2×2`-Montagmorgen-Matrix (`MondayWorkflowAuditCard`), 6 Qualitäts-Nachweise (`OutcomeGatesDrawer`) sowie „Alles kopieren“ und `.md`/`.json`-Export (`WorkshopSummaryExport`).
+   - **`4.3` Hausregel & Spickzettel:** Regel-Baukasten `ByouRuleBuilder`, 6 Qualitäts-Nachweise (`OutcomeGatesDrawer`) sowie „Alles kopieren“ und `.md`-Export (`WorkshopSummaryExport`).
    - **`4.4` Faktenprüfer-Labor:** Lokaler Browser-Faktenprüfer (`InBrowserCorpusLab`) mit Volltextsuche, Behauptungsprüfung, `lint_vault`-Prüfung und integriertem **3-Wege-RAG-Vergleich (`RagRetrievalComparator`: `Stichwort · Vektor · Graph`)**.
    - **`4.5` MCP-Setup:** Lokale MCP-Konfigurationshilfe (`McpConfigTabs` mit `McpPacketAnimatic`) für IDEs, Desktop- und Code-Agenten.
 
@@ -59,7 +59,7 @@ Fünf Modi decken den gesamten Workshop-Ablauf ab.
 - **`1: Stage`:** Großer Phasen-Timer mit proportionaler Skalierung (`scalePhases.ts`) und optionaler Lösungseinblendung (`S`).
 - **`2: Demo`:** Sechs Tabs (`Shift+1` bis `Shift+6`). `Stufe 1 nach 2 nach 3` (Reifegrade) startet direkt auf Fangfrage `q3` und wechselt über `q3`, `q4`, `q2`, `q1` mit automatischem Reset des Reveal-Zustands auf `0` beim Fragenwechsel. Hinzu kommen `4 Prompt-Methoden`, `5 Ebenen`, `Wissens-Graph`, `MCP-Fluss` sowie `Live-Check` (`BeamerLiveFactCheckTab` mit `verify_claim` und `lint_vault`).
 - **`3: QR Join`:** Raum-QR-Code plus Umschalter zwischen GitHub Pages und lokalem LAN-Modus sowie der zusätzliche Tab **`Intro: Überblick, Bedienung & Obsidian`** (5-Minuten-Intro mit Ablauf `01 → 04`, 4 Bedien-Tipps, 3-Wege-RAG und direktem Link zur Obsidian-Workbench `#/vault`).
-- **`4: Outro`:** Abschlussrunde (*What / So What / Now What* und Montagmorgen-Anker) sowie per Button ein optionaler Beispiel-Vergleich (`BeamerPromptBattleView`; Audio-Feintuning je nach Raumtechnik noch zu prüfen).
+- **`5 Abschluss`:** Gemeinsame Abschlussrunde (*What / So What / Now What*) mit Verweis auf den Spickzettel-Export in Kapitel `4.3`.
 
 Wichtige Tastenkürzel auf `#/beamer`: `0` bis `4` für die Modi, `Space` oder `N` für Timer/Reveal, `PageUp`/`PageDown` für Funk-Presenter, `-1m`/`+1m` bzw. `R` (doppelt bei laufendem Timer) für Zeitkorrektur, `B` oder `.` für Blank Screen, `P` für Sprechernotizen, `?` für die Hilfe-Übersicht, `F` für Vollbild und `M` für den Bühnen-Gong. Neue Sessions starten aus Sicherheitsgründen stumm, danach bleibt der Zustand von `M` über Reloads hinweg erhalten. Die Dual-Screen-Ansicht `#/beamer-presenter` synchronisiert sich über `workshop-ui/src/lib/beamerSync.ts` direkt mit dem Beamer-Tab und ergänzt einen privaten **`Moderations- & Begleit-Kompass`** (abhakbare 5-Minuten-Intro-Checkliste, 4 Raum-Runden und 3 Coaching-Regeln) neben Störungs-Playbook, Sprecher-Cues und Lösungen.
 

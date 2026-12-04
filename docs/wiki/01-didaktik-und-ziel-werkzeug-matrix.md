@@ -60,11 +60,11 @@ Die vier unterstützten Werkzeuge bilden die reale Tool-Landschaft im Projektges
 3. **IDE & Editor:** Google Antigravity, Cursor, Windsurf und VS Code mit GitHub Copilot. Arbeitet direkt auf Workspace-Dateien mit `AGENTS.md` und lokalen Skills.
 4. **Code-Agent:** Claude Code, Codex CLI, Gemini CLI und OpenCode (inklusive OpenRouter-Free-Tier-Brücke für Teilnehmende ohne eigenes Abo). Steuert Dateien und den lokalen 5-Tool-MCP-Server im Terminal.
 
-## Ergebnis-Validierung und Montagmorgen-Transfer
+## Ergebnis-Validierung und Spickzettel-Transfer
 
 Nach dem letzten Prompt folgt in Schritt 04 (aufgeteilt in die zielspezifischen Kapitel `4.1` bis `4.5`) direkt die messbare Abnahme des eigenen Ergebnisses (je nach Raumzeit, soweit die Gruppe noch Puffer hat):
 
 - **Deterministischer Ergebnis-Validator (`OutputValidator`):** Prüft eingefügte KI-Antworten offline im Browser auf echte Dateinamen `(datei.md)` und `[[Artikelname]]`-Verweise, erkennt erfundene Dateinamen, kontrolliert auf `[Nicht in Quelle]` bei Lücken und gleicht Zahlen- sowie Negationsaussagen über `verifyClaim` gegen den Korpus ab.
 - **Definition of Done und 6 Qualitäts-Nachweise:** Zielspezifische Checklisten und ein durchgängiger Statuszähler (`OutcomeGatesDrawer`) zeigen auf einen Blick, welche Nachweise bereits erfüllt sind.
 - **4-Säulen-Regelwerk-Werkbank:** Mit dem `ByouRuleBuilder` entsteht eine eigene `AGENTS.md` über die vier Säulen *Rolle & Scope*, *Quellen & Belege*, *Nicht-Wissen* und *Format*, die gegen vier binäre Checks (unter anderem eine eigene Fangfrage mit mindestens 20 Zeichen und Fragezeichen) geprüft wird.
-- **`2×2`-Montagmorgen-Plan und Export:** Zum Abschluss ordnen Teilnehmende mindestens eine eigene Aufgabe in das `2×2`-Raster aus *Häufigkeit* und *Fehler-Risiko* ein, halten ein 72-Stunden-Commitment fest und laden ihr komplettes Paket als Markdown (`.md`) oder JSON (`.json`) herunter.
+- **Spickzettel-Export (`4.3`):** Zum Abschluss prüfen und kopieren Teilnehmende ihre eigene Hausregel, Test-Fangfrage und Alltagscheckliste oder laden ihr komplettes Paket als Markdown (`.md`) herunter.

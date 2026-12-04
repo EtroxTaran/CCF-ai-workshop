@@ -22,7 +22,6 @@ import {
   ShieldAlert,
   Sparkles,
   Sun,
-  Swords,
   Users,
   Volume2,
   VolumeX,
@@ -57,7 +56,7 @@ import type {
   WorkshopDataset,
 } from "@/types/workshop";
 
-const DEFAULT_NEUTRAL_OUTRO_BANNER = "72h-Anker & eigene Team-Regel für den nächsten Werktag";
+const DEFAULT_NEUTRAL_OUTRO_BANNER = "Eigene Hausregel & Spickzettel (Kapitel 4.3) direkt mitnehmen";
 const DEFAULT_RAG_COUNT = 6;
 const INTRO_CHECKS_STORAGE_KEY = "v7-ccf-presenter-intro-checks-v1";
 
@@ -125,7 +124,7 @@ const STORY_STEP_META: Record<BeamerStageMode, StoryStepMeta> = {
     label: "5 · Abschluss",
     shortLabel: "Abschluss",
     hotkey: "5",
-    hint: "Debrief, Spickzettel 4.3 & 72h-Anker (Taste 5).",
+    hint: "Debrief, Sicherheit (4.2) & Spickzettel (4.3) (Taste 5).",
   },
 };
 
@@ -286,7 +285,6 @@ function buildDefaultBeamerState(
     helpBannerVisible: Boolean(p.helpBannerVisible),
     audioMuted: typeof p.audioMuted === "boolean" ? p.audioMuted : true,
     solutionOpen: Boolean(p.solutionOpen),
-    outroView: p.outroView === "battle" ? "battle" : "debrief",
     qrMode: p.qrMode === "local" ? "local" : "online",
     qrView: p.qrView === "overview" ? "overview" : "qr",
     qrModeExplicit: Boolean(p.qrModeExplicit),
@@ -476,7 +474,7 @@ function buildTeleprompterCue(
           "Sichert zum Schluss in Kapitel 4.3 euren Spickzettel & eure Regel-Vorlage per „Alles kopieren“ oder .md.",
         ],
         nextTitle: nextMeta?.label || "5 · Abschluss",
-        nextSummary: "Ergebnisse teilen, Sicherheit (4.2) checken & 72h-Montagmorgen-Anker setzen.",
+        nextSummary: "Ergebnisse teilen, Sicherheit (4.2) checken & Spickzettel (4.3) sichern.",
       };
     }
     return {
@@ -493,26 +491,13 @@ function buildTeleprompterCue(
   }
 
   // mode === "outro"
-  if (state.outroView === "battle") {
-    return {
-      subContext: "Optional: Beispiel-Vergleich",
-      participantScreen: "Kapitel 4.1 & 4.3 · Ergebnis-Check & Spickzettel",
-      sentences: [
-        "Seht noch einmal den direkten Vorher-/Nachher-Unterschied zwischen Roh-Prompt und klarer Regel.",
-        "Genau diese Vorlage liegt jetzt als euer Spickzettel in Kapitel 4.3 bereit.",
-      ],
-      nextTitle: "Abschlussrunde & Transfer",
-      nextSummary: "Zurück auf „Abschlussrunde“ wechseln für den 72h-Montagmorgen-Anker.",
-    };
-  }
-
   return {
     subContext: "Abschlussrunde & Spickzettel",
     participantScreen: "Kapitel 4.2 & 4.3 · Sicherheit & Spickzettel sichern",
     sentences: [
       "Wer mag kurz teilen: Was hat heute am besten funktioniert oder wo musste die Regel nachgeschärft werden?",
       "Denkt in Kapitel 4.2 an Anonymisierung vor jedem Upload und sichert jetzt in Kapitel 4.3 euren Spickzettel per Copy oder .md.",
-      "Nehmt euch genau EINEN wiederkehrenden Task für die nächsten 72 Stunden ab Montagmorgen vor — heute war Stunde 1 von 10.",
+      "Überlegt euch direkt die nächste konkrete Aufgabe aus eurem Alltag, bei der ihr eure Regel und Fangfrage einsetzt.",
     ],
     nextTitle: "Workshop-Ende",
     nextSummary: "Bei Bedarf „Blank (B)“ drücken oder im Playbook-Tab die Session für die nächste Gruppe zurücksetzen.",
@@ -685,9 +670,9 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
       {
         id: "outro",
         badge: `Min. ${pad(t4)}–${pad(t5)} (${outroMin} Min.) · 5 · Abschluss & Spickzettel 4.3`,
-        title: "Ergebnisse, Sicherheit (4.2) & 72h-Anker",
+        title: "Ergebnisse, Sicherheit (4.2) & Spickzettel (4.3)",
         script:
-          "„Kurz in die Runde: Was hat den größten Qualitäts-Sprung gebracht? In Kapitel 4.2 kurz Sicherheit & Anonymisierung ansprechen, dann in Kapitel 4.3 ‚Mein Spickzettel & Regel-Vorlage‘ per ‚Alles kopieren‘ oder .md sichern und 1 Task für Montagmorgen (72h-Anker) festlegen.“",
+          "„Kurz in die Runde: Was hat den größten Qualitäts-Sprung gebracht? In Kapitel 4.2 kurz Sicherheit & Anonymisierung ansprechen und in Kapitel 4.3 ‚Mein Spickzettel & Regel-Vorlage‘ per ‚Alles kopieren‘ oder .md für den Alltag sichern.“",
       },
     ];
   }, [groupMins.total]);
@@ -793,9 +778,6 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
           next.running = false;
           next.overtimeSeconds = 0;
           next.secondsLeft = (scaledPhases[base.phaseIdx]?.durationMin || 10) * 60;
-        }
-        if (action === "SET_OUTRO_VIEW" && payload?.outroView) {
-          next.outroView = payload.outroView;
         }
         if (action === "SET_QR_MODE" && payload?.qrMode) {
           next.qrMode = payload.qrMode;
@@ -2406,49 +2388,11 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
                 {effectiveState.stageMode === "outro" && (
                   <div className="space-y-3">
                     <div className="text-xs font-bold uppercase tracking-wider text-brand-ink">
-                      Abschluss · Ansicht &amp; Session-Steuerung
+                      Abschluss · Session-Steuerung
                     </div>
-                    <div
-                      role="group"
-                      aria-label="Abschluss-Ansicht wählen"
-                      className="flex flex-wrap gap-1.5"
-                    >
-                      <HintTooltip content="Zeigt die 3 Reflexions-Impulse & den 72h-Montagmorgen-Anker.">
-                        <button
-                          type="button"
-                          aria-pressed={effectiveState.outroView === "debrief"}
-                          onClick={(e) => {
-                            e.currentTarget.blur();
-                            sendCommand("SET_OUTRO_VIEW", { payload: { outroView: "debrief" } });
-                          }}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-bold ${
-                            effectiveState.outroView === "debrief"
-                              ? "border-brand-lime bg-brand-lime text-brand-obsidian"
-                              : "bg-muted/40 text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          Abschlussrunde
-                        </button>
-                      </HintTooltip>
-                      <HintTooltip content="Zeigt den direkten Vorher-/Nachher-Beispiel-Vergleich auf dem Beamer.">
-                        <button
-                          type="button"
-                          aria-pressed={effectiveState.outroView === "battle"}
-                          onClick={(e) => {
-                            e.currentTarget.blur();
-                            sendCommand("SET_OUTRO_VIEW", { payload: { outroView: "battle" } });
-                          }}
-                          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-bold ${
-                            effectiveState.outroView === "battle"
-                              ? "border-brand-lime bg-brand-lime text-brand-obsidian"
-                              : "bg-muted/40 text-muted-foreground hover:text-foreground"
-                          }`}
-                        >
-                          <Swords className="h-3.5 w-3.5" />
-                          <span>Optional: Beispiel-Vergleich</span>
-                        </button>
-                      </HintTooltip>
-                    </div>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      Auf dem Beamer laufen die 3 gemeinsamen Abschluss-Impulse sowie der Hinweis auf den Spickzettel-Export (Kapitel 4.3).
+                    </p>
 
                     <div className="flex flex-wrap items-center gap-2 border-t pt-2.5">
                       <Button

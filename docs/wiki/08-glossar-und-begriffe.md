@@ -23,7 +23,7 @@ Dieses Glossar fasst die verbindlichen Fachbegriffe und Eigennamen der **virtual
 | **Praxis-Pfad / Ziel-Labor** | Der 30-minütige Vertiefungsteil in Schritt 04 (`4.1–4.5`), in dem jede Person anhand ihres eigenen Ziels (`Besser Prompten`, `App bauen`, `Präsentation bauen`, `KI im Alltag`, `RAG & Wissensbasis`) und Werkzeugs an konkreten Arbeitsaufgaben übt. |
 | **Live Focus Lanes (optional)** | Optionale Trennung während des Praxis-Sprints zwischen Browser-Nutzern und IDE-/Code-Agent-Nutzern bei identischen Prüfkriterien. |
 | **Werkzeug-Hilfe** | Umschaltbare Übersetzung von Prompts und Bedienhinweisen auf die vier Arbeitsumgebungen `Web-Chat`, `Desktop & Ordner`, `IDE & Editor` und `Code-Agent`. |
-| **Transfer-Brücke** | Schritt vom Workshop in den Arbeitsalltag über eigene `AGENTS.md`-Regeln, das `2×2`-Montagmorgen-Raster und das 72-Stunden-Commitment (*Hour 1 of 10*). |
+| **Transfer-Brücke** | Schritt vom Workshop in den Arbeitsalltag über eigene `AGENTS.md`-Regeln, Test-Fangfrage und Spickzettel-Export (`4.3`). |
 
 ## Prompting, Methoden und Schutzregeln
 

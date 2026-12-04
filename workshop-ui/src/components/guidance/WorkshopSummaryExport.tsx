@@ -1,9 +1,8 @@
 import { useId } from "react";
-import { CalendarCheck2, CheckCircle2, Download, ShieldCheck } from "lucide-react";
+import { CheckCircle2, Download, ShieldCheck } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { MondayPlanSnapshot } from "@/components/guidance/MondayWorkflowAuditCard";
 import { downloadMarkdownFile } from "@/lib/exportCorpusMd";
 import type { RulebookFormat } from "@/lib/outputValidator";
 import type { GoalId, ToolMode } from "@/types/workshop";
@@ -12,13 +11,6 @@ const RULEBOOK_FORMAT_LABELS: Record<RulebookFormat, string> = {
   "agents-md": "AGENTS.md / CLI",
   "custom-instructions": "Projects / Gems / Custom Instructions",
   "ide-rules": "Antigravity / Cursor / Windsurf / VS Code",
-};
-
-const QUADRANT_LABELS: Record<MondayPlanSnapshot["quadrant"], string> = {
-  delegate: "Delegieren (Niedrige Urteilskraft · Ad-hoc)",
-  collaborate: "Kollaborieren (Hohe Urteilskraft · Ad-hoc)",
-  sparring: "Sparring (Hohe Urteilskraft · Wiederkehrend)",
-  automate: "Automatisieren / Skript (Niedrige Urteilskraft · Wiederkehrend)",
 };
 
 export interface OutcomeGateStatus {
@@ -48,7 +40,6 @@ export interface WorkshopSummaryExportProps {
   generatedAgentsMd?: string;
   generatedTrapQuestion?: string;
   generatedRuleFormat?: RulebookFormat;
-  mondayPlan?: MondayPlanSnapshot | null;
   validatedOutput?: ValidatedOutputSummary | null;
   onResetToStart: () => void;
 }
@@ -62,7 +53,6 @@ export function WorkshopSummaryExport({
   generatedAgentsMd,
   generatedTrapQuestion,
   generatedRuleFormat = "agents-md",
-  mondayPlan = null,
   validatedOutput = null,
   onResetToStart,
 }: WorkshopSummaryExportProps) {
@@ -108,23 +98,13 @@ export function WorkshopSummaryExport({
       );
     }
 
-    lines.push("## 3. Mein Montagmorgen-Plan (72h-Anker)", "");
-    if (mondayPlan) {
-      lines.push(
-        `- **Modus:** ${QUADRANT_LABELS[mondayPlan.quadrant] || mondayPlan.quadrant}`,
-        `- **Wann (Trigger in 72h):** ${mondayPlan.trigger || "—"}`,
-        `- **3-Min.-Routine:** ${mondayPlan.microHabit || "—"}`,
-        `- **Prüf-Stopp (Leitplanke):** ${mondayPlan.guardrail || "—"}`,
-        ""
-      );
-    } else {
-      lines.push(
-        "1. Dokumente oder Meeting-Notizen vor dem Upload anonymisieren (Platzhalter + lokaler Faktor).",
-        "2. Klare Struktur (CO-STAR / SCQA / Mini-Spec) + Quellenpflicht vorgeben.",
-        "3. Immer eine Fangfrage testen und im frischen Chat gegenprüfen.",
-        ""
-      );
-    }
+    lines.push("## 3. Kurz-Checkliste für den Arbeitsalltag", "");
+    lines.push(
+      "1. Dokumente oder Meeting-Notizen vor dem Upload anonymisieren (Platzhalter + lokaler Faktor).",
+      "2. Klare Struktur (CO-STAR / SCQA / Mini-Spec) + Quellenpflicht vorgeben.",
+      "3. Immer eine Fangfrage testen und im frischen Chat gegenprüfen.",
+      ""
+    );
 
     if (validatedOutput && validatedOutput.input.trim() && !validatedOutput.isDemoResult) {
       lines.push(
@@ -153,7 +133,7 @@ export function WorkshopSummaryExport({
           <div className="flex flex-wrap items-center gap-2">
             <Badge aria-live="polite" variant={allCorePassed ? "success" : "outline"}>
               {allCorePassed
-                ? "Workshop-Ziel validiert & bereit für Montag!"
+                ? "Workshop-Ziel validiert & einsatzbereit!"
                 : `${passedCount} von ${gates.length} Checks erfüllt (Details oben im Header)`}
             </Badge>
           </div>
@@ -161,9 +141,9 @@ export function WorkshopSummaryExport({
             Mein Spickzettel &amp; Regel-Vorlage
           </h2>
           <p className="text-xs text-muted-foreground">
-            Enthält nur das, was du am Montagmorgen wirklich brauchst: deine Hausregel, deine
-            Test-Fangfrage, deinen Montagmorgen-Plan und optional deinen geprüften Entwurf — direkt
-            fertig für OneNote, Teams, Custom Instructions oder <code>AGENTS.md</code>.
+            Enthält deine Hausregel, deine Test-Fangfrage, deine Kurz-Checkliste und optional deinen
+            geprüften Entwurf — direkt fertig für OneNote, Teams, Custom Instructions oder{" "}
+            <code>AGENTS.md</code>.
           </p>
         </div>
 
@@ -179,7 +159,7 @@ export function WorkshopSummaryExport({
           <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
           <span>
             <strong>Enthalten:</strong> Hausregel ({ruleFormatLabel}) · Test-Fangfrage ·
-            Montagmorgen-Plan
+            Kurz-Checkliste
             {validatedOutput && validatedOutput.input.trim() && !validatedOutput.isDemoResult
               ? " · geprüfter Entwurf"
               : ""}
@@ -189,34 +169,6 @@ export function WorkshopSummaryExport({
           {passedCount}/{gates.length} erledigt
         </span>
       </div>
-
-      {mondayPlan && (
-        <div className="space-y-1.5 rounded-xl border border-brand-lime/40 bg-card p-3.5 text-xs">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
-              <CalendarCheck2 className="h-3.5 w-3.5 text-brand-ink" />
-              <span>Mein Montagmorgen-Plan (72h-Anker)</span>
-            </span>
-            <Badge variant="outline" className="text-[10px]">
-              {QUADRANT_LABELS[mondayPlan.quadrant] || mondayPlan.quadrant}
-            </Badge>
-          </div>
-          <div className="grid gap-2 text-[11px] text-muted-foreground sm:grid-cols-3">
-            <div>
-              <strong className="text-foreground">Trigger: </strong>
-              {mondayPlan.trigger || "—"}
-            </div>
-            <div>
-              <strong className="text-foreground">3-Min.-Routine: </strong>
-              {mondayPlan.microHabit || "—"}
-            </div>
-            <div>
-              <strong className="text-foreground">Leitplanke: </strong>
-              {mondayPlan.guardrail || "—"}
-            </div>
-          </div>
-        </div>
-      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-3">
         <div className="flex flex-wrap items-center gap-2">

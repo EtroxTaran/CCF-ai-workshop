@@ -195,7 +195,7 @@ test.describe("Presenter Dress Rehearsal (#/beamer & #/beamer-presenter)", () =>
 
     // Mode switch command from Presenter Console switches #/beamer to 5 · Abschluss live
     await presenterPage.getByRole("button", { name: /5\s*·?\s*Abschluss/i }).click();
-    await expect(page.getByText(/Was nehmt ihr in den Montagmorgen mit\?/i)).toBeVisible();
+    await expect(page.getByText(/Was nehmt ihr heute mit\?/i)).toBeVisible();
 
     await presenterPage.close();
   });

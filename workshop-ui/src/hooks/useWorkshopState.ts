@@ -27,13 +27,6 @@ import type {
   WorkshopStepId,
 } from "@/types/workshop";
 
-export interface MondayPlanSnapshot {
-  quadrant: "delegate" | "collaborate" | "sparring" | "automate";
-  trigger: string;
-  microHabit: string;
-  guardrail: string;
-}
-
 const VALID_STEPS = new Set<WorkshopStepId>(["start", "methods", "stages", "paths"]);
 const VALID_MODES = new Set<ToolMode>(["web", "desktop", "ide", "agent"]);
 const VALID_GOALS = new Set<GoalId>([
@@ -58,7 +51,6 @@ interface PersistedUiState {
   reflections: Record<string, boolean>;
   showAllQuestions: boolean;
   activeStageIdx: number;
-  mondayPlan: MondayPlanSnapshot | null;
 }
 
 export const M365_COMPACT_STORAGE_KEY = "v7-ccf-m365-compact-v1";
@@ -172,7 +164,6 @@ function readInitialUiState(
     reflections: {},
     showAllQuestions: false,
     activeStageIdx: 0,
-    mondayPlan: null,
   };
   if (typeof window === "undefined") return defaults;
   try {
@@ -213,9 +204,6 @@ function readInitialUiState(
       }
       if (typeof parsed.showAllQuestions === "boolean") {
         defaults.showAllQuestions = parsed.showAllQuestions;
-      }
-      if (parsed.mondayPlan && typeof parsed.mondayPlan === "object") {
-        defaults.mondayPlan = parsed.mondayPlan as MondayPlanSnapshot;
       }
     }
   } catch {
@@ -326,7 +314,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     initialState.showAllQuestions
   );
   const [activeStageIdx, setActiveStageIdx] = useState<number>(initialState.activeStageIdx);
-  const [mondayPlan, setMondayPlan] = useState<MondayPlanSnapshot | null>(initialState.mondayPlan);
 
   const [checklistOpen, setChecklistOpen] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -419,7 +406,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
         label: "6. Eigene Hausregel validiert",
         passed: rulebookPassed,
         detail: rulebookPassed
-          ? "4/4 Leitplanken + Negativtest bereit für Montag"
+          ? "4/4 Leitplanken + Negativtest einsatzbereit"
           : "In Schritt 04 eigene Regel & Fangfrage prüfen",
       },
     ];
@@ -462,7 +449,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
           gates: gatesMap,
           reflections,
           showAllQuestions,
-          mondayPlan,
         })
       );
     } catch {
@@ -488,7 +474,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     gatesMap,
     reflections,
     showAllQuestions,
-    mondayPlan,
     step,
     activeStageIdx,
   ]);
@@ -741,7 +726,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     setGraphSelectedSlug(undefined);
     setQ4SimulatedMutated(true);
     setRevealQ4Answer(false);
-    setMondayPlan(null);
     setResetEpoch((e) => e + 1);
     setStep("start");
     if (
@@ -860,8 +844,6 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     setShowAllQuestions,
     activeStageIdx,
     setActiveStageIdx,
-    mondayPlan,
-    setMondayPlan,
     checklistOpen,
     setChecklistOpen,
     confirmReset,

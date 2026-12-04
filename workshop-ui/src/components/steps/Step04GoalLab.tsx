@@ -39,10 +39,6 @@ import {
   WISSENS_TUEV_RULES,
 } from "@/data/trackUpgrades";
 import {
-  MondayWorkflowAuditCard,
-  type MondayPlanSnapshot,
-} from "@/components/guidance/MondayWorkflowAuditCard";
-import {
   OutputValidatorWidget,
   readStoredValidatorDraft,
   type ValidatorDraftSnapshot,
@@ -181,8 +177,6 @@ export interface Step04GoalLabProps {
   }) => void;
   rulebookSnapshot: { agentsMd: string; trapQuestion: string; format: RulebookFormat };
   outcomeGates: OutcomeGateStatus[];
-  mondayPlan: MondayPlanSnapshot | null;
-  setMondayPlan: (plan: MondayPlanSnapshot) => void;
   onGoToStep: (step: WorkshopStepId) => void;
   corpusIndex: CorpusSearchIndex | null;
   ensureCorpusIndex: () => Promise<CorpusSearchIndex>;
@@ -223,8 +217,6 @@ export function Step04GoalLab({
   onRulebookChange,
   rulebookSnapshot,
   outcomeGates,
-  mondayPlan,
-  setMondayPlan,
   onGoToStep,
   corpusIndex,
   ensureCorpusIndex,
@@ -628,7 +620,7 @@ export function Step04GoalLab({
                         <div className="space-y-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <Badge variant="lime" className="font-mono text-[11px]">
-                              Schritt {gStep.num} · Mein Montag-Transfer
+                              Schritt {gStep.num} · Praxis-Vorlage
                             </Badge>
                             <h3 className="flex items-center gap-1.5 font-display text-base font-bold text-foreground">
                               <Clock className="h-4 w-4 text-brand-ink" />
@@ -637,7 +629,7 @@ export function Step04GoalLab({
                           </div>
                           <p className="text-xs leading-relaxed text-muted-foreground">
                             Wähle deinen größten wöchentlichen Zeitfresser (oder tippe ihn in 1 Zeile
-                            ein) — der Prompt baut dir sofort eine wiederverwendbare Montagmorgen-Vorlage.
+                            ein) — der Prompt baut dir sofort eine wiederverwendbare Praxis-Vorlage.
                           </p>
                         </div>
 
@@ -711,7 +703,7 @@ export function Step04GoalLab({
                             setTimeSaverInput(e.target.value);
                             setActiveTimeSaverPresetId(null);
                           }}
-                          placeholder="z. B. Montags-Statusbericht aus 5 Team-Notizen für die Abteilungsleitung"
+                          placeholder="z. B. Wochen-Statusbericht aus 5 Team-Notizen für die Abteilungsleitung"
                           className="text-xs"
                         />
                       </div>
@@ -890,7 +882,7 @@ export function Step04GoalLab({
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
                     <Share2 className="h-3.5 w-3.5" />
-                    <span>Am Montag teilen — ohne IT-Ticket</span>
+                    <span>Im Team teilen — ohne IT-Ticket</span>
                   </div>
                   <h2 className="font-display text-base font-bold text-foreground">
                     So nutzt dein Team deine fertige Mini-App sofort im Arbeitsalltag
@@ -1182,7 +1174,7 @@ export function Step04GoalLab({
           />
         </TabsContent>
 
-        {/* 4.3: Rulebook Builder + Monday Workflow Audit + Spickzettel Export + Transfer-Brücke */}
+        {/* 4.3: Rulebook Builder + Spickzettel Export + Transfer-Brücke */}
         <TabsContent value="rulebook" forceMount className="space-y-8 data-[state=inactive]:hidden">
           <ByouRuleBuilder
             key={`${moduleId}-${resetEpoch}`}
@@ -1192,14 +1184,6 @@ export function Step04GoalLab({
             rolePresets={data.transferBridge}
             toolMode={toolMode}
             onRulebookChange={onRulebookChange}
-          />
-
-          <MondayWorkflowAuditCard
-            key={`monday-${moduleId}-${resetEpoch}`}
-            moduleId={moduleId}
-            goalId={goalId}
-            goalLabel={activeGoalTrack.shortLabel}
-            onChange={setMondayPlan}
           />
 
           <WorkshopSummaryExport
@@ -1213,7 +1197,6 @@ export function Step04GoalLab({
             generatedAgentsMd={rulebookSnapshot.agentsMd}
             generatedTrapQuestion={rulebookSnapshot.trapQuestion}
             generatedRuleFormat={rulebookSnapshot.format}
-            mondayPlan={mondayPlan}
             validatedOutput={
               validatedDraft?.result
                 ? {

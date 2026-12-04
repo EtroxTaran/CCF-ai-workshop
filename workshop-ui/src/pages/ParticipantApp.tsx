@@ -964,8 +964,6 @@ function ParticipantAppInner({
                       onRulebookChange={ws.handleRulebookChange}
                       rulebookSnapshot={ws.rulebookSnapshot}
                       outcomeGates={ws.outcomeGates}
-                      mondayPlan={ws.mondayPlan}
-                      setMondayPlan={ws.setMondayPlan}
                       onGoToStep={ws.goToStep}
                       corpusIndex={corpusIndex}
                       ensureCorpusIndex={ensureCorpusIndex}

@@ -46,7 +46,7 @@ Von Minute 25 bis 50 setzt jede Person ihr gewähltes Ziel aus Schritt 01 (`Bess
 
 ## Optionale Extras (bewusst getrennt vom Standard)
 
-Wer möchte, kann gezielt Zusatzbausteine zuschalten, etwa das optionale Warm-Up (`0: Warm-Up` mit *Two Truths & an AI Lie* und der BCG-Zahl zur *Jagged Frontier*), den Beispiel-Vergleich im Abschluss (`Optional: Beispiel-Vergleich`), den spontanen `Live-Check` (`verify_claim` und `lint_vault` in Demo-Tab 6), einen Blick in die **Obsidian-Workbench (`#/vault`)** und den **3-Wege-RAG-Vergleich (`Stichwort · Vektor · Graph`)**, die Dual-Screen-Ansicht `#/beamer-presenter` mit privatem **`Moderations- & Begleit-Kompass`** (inkl. abhakbarer 5-Minuten-Intro-Checkliste, 4 Raum-Runden und 3 Coaching-Regeln) oder bei komplett fehlendem Internet das lokale LAN-Backup (`start-beamer.bat --lan` bzw. `./start-beamer.sh --lan`) und die 6-Folien-PowerPoint `presentation/CCF_HandsOn_Prompt_Werkstatt.pptx`.
+Wer möchte, kann gezielt Zusatzbausteine zuschalten, etwa das optionale Warm-Up (`2 Warm-Up` mit 1 spoilerfreien Runde *Two Truths & an AI Lie*), die `Zusatz-Demos` (`Live-Check` mit `verify_claim` und `lint_vault`), einen Blick in die **Obsidian-Workbench (`#/vault`)** und den **3-Wege-RAG-Vergleich (`Stichwort · Vektor · Graph`)**, die Dual-Screen-Ansicht `#/beamer-presenter` mit privatem **`Moderations- & Begleit-Kompass`** (inkl. abhakbarer 5-Minuten-Intro-Checkliste, 4 Raum-Runden und 3 Coaching-Regeln) oder bei komplett fehlendem Internet das lokale LAN-Backup (`start-beamer.bat --lan` bzw. `./start-beamer.sh --lan`) und die 6-Folien-PowerPoint `presentation/CCF_HandsOn_Prompt_Werkstatt.pptx`.
 
 ## Kurzfassung des Störungs-Playbooks
 

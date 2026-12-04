@@ -163,10 +163,10 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await humanBoxes.nth(1).click();
     await expect(humanCheck).toContainText("2/2 geprüft");
 
-    // Switch to Step 04 Chapter 4.3 "Hausregel & Spickzettel": BYOU + Monday 2x2 + 72h commitment
+    // Switch to Step 04 Chapter 4.3 "Hausregel & Spickzettel": BYOU + Spickzettel export
     await page.getByTestId("step4-tab-rulebook").click();
     await expect(page.getByTestId("byou-rule-builder")).toBeVisible();
-    await expect(page.getByTestId("monday-workflow-audit")).toBeVisible();
+    await expect(page.getByTestId("monday-workflow-audit")).toHaveCount(0);
 
     // Anti-rubberstamp: confirm button stays disabled until customized
     await expect(page.getByTestId("byou-confirm-btn")).toBeDisabled();
@@ -174,13 +174,6 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(page.getByTestId("byou-confirm-btn")).toBeEnabled();
     await page.getByTestId("byou-confirm-btn").click();
     await expect(nachweiseBtn).toContainText("5/6");
-
-    // Customize Monday 2x2 + 72h commitment
-    const mondayCard = page.getByTestId("monday-workflow-audit");
-    await mondayCard.getByRole("button", { name: /Sparring/i }).click();
-    await mondayCard.getByLabel(/1\. Trigger/i).fill("Montag 08:30 vor Team-Sync");
-    await mondayCard.getByLabel(/2\. Mikro-Gewohnheit/i).fill("CO-STAR + frischer Prüfer-Chat");
-    await mondayCard.getByLabel(/3\. Leitplanke/i).fill("[Nicht in Quelle] + 1 Fangfrage");
 
     // FB-014: Dead-end JSON export removed; Spickzettel (.md) + Copy Alles active
     await expect(page.getByTestId("workshop-summary-export")).toBeVisible();
@@ -192,9 +185,8 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     ]);
     expect(mdDownload.suggestedFilename()).toMatch(/^mein-ki-spickzettel-.*\.md$/);
     const mdContent = fs.readFileSync((await mdDownload.path())!, "utf8");
-    expect(mdContent).toContain("Mein Montagmorgen-Plan");
-    expect(mdContent).toContain("Sparring");
-    expect(mdContent).toContain("Montag 08:30 vor Team-Sync");
+    expect(mdContent).toContain("Kurz-Checkliste für den Arbeitsalltag");
+    expect(mdContent).not.toContain("72h-Anker");
     expect(mdContent).not.toContain("Erreichte Nachweise:");
   });
 

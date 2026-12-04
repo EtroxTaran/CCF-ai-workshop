@@ -397,7 +397,7 @@ export function ByouRuleBuilder({
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
             <Sparkles className="h-3.5 w-3.5" />
-            <span>Eigene Regel &amp; Fangfrage bauen (für Montagmorgen)</span>
+            <span>Eigene Regel &amp; Fangfrage bauen (für den Alltag)</span>
             <GlossaryTip id="compound-engineering" label="Compound Engineering?" />
           </div>
           <h3 className="font-display text-lg font-bold text-foreground">

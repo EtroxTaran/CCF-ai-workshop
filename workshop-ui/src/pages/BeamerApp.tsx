@@ -22,7 +22,6 @@ import {
   ExternalLink,
   Eye,
   EyeOff,
-  Flame,
   Hand,
   HelpCircle,
   Layers,
@@ -44,7 +43,6 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
-  Swords,
   Users,
   Volume2,
   VolumeX,
@@ -89,7 +87,6 @@ import {
   fetchModuleData,
   fetchModuleSearchIndex,
 } from "@/lib/moduleLoader";
-import { normalizeLiveFacilitatorConfig } from "@/lib/normalizeFacilitator";
 import { computePhaseGroupMinutes, scalePhasesExact } from "@/lib/scalePhases";
 import {
   isSoundMuted,
@@ -127,12 +124,6 @@ const LazyWarmupSlide = lazy(() =>
 const LazyLiveFactCheckTab = lazy(() =>
   import("@/components/beamer/BeamerLiveFactCheckTab").then((m) => ({
     default: m.BeamerLiveFactCheckTab,
-  }))
-);
-
-const LazyPromptBattleView = lazy(() =>
-  import("@/components/beamer/BeamerPromptBattleView").then((m) => ({
-    default: m.BeamerPromptBattleView,
   }))
 );
 
@@ -213,7 +204,7 @@ const STORY_STEP_META: Record<BeamerStageMode, { num: string; label: string; tip
   outro: {
     num: "5",
     label: "Abschluss",
-    tip: "Gemeinsame Abschlussrunde & Montagmorgen-Transfer (Taste 5).",
+    tip: "Gemeinsame Abschlussrunde & Spickzettel sichern (Taste 5).",
   },
 };
 
@@ -273,7 +264,7 @@ const GOLDEN_RULES = [
   },
 ];
 
-const DEFAULT_NEUTRAL_OUTRO_BANNER = "72h-Anker & eigene Team-Regel für den nächsten Werktag";
+const DEFAULT_NEUTRAL_OUTRO_BANNER = "Eigene Hausregel & Spickzettel (Kapitel 4.3) direkt mitnehmen";
 
 function openPresenterWindow(href: string) {
   if (typeof window === "undefined") return;
@@ -299,9 +290,9 @@ const OUTRO_PROMPTS = [
   },
   {
     num: "03",
-    title: "Now What? · Montagmorgen",
+    title: "Now What? · Nächster Einsatz",
     prompt:
-      "2×2-Matrix & 72h-Anker: Welchen EINEN wiederkehrenden Task testest du innerhalb von 72 Stunden ab Montag? (Heute war Stunde 1 von 10.)",
+      "Bei welcher konkreten Aufgabe im Alltag setzt du deine neue Regel & Fangfrage als Erstes ein?",
   },
 ];
 
@@ -317,9 +308,9 @@ const OUTRO_TAKEAWAYS = [
       "Verbindliche Regeln + Quellenpflicht zwingen die KI zu belegbaren Aussagen – oder einem ehrlichen „[Nicht in Quelle]“.",
   },
   {
-    title: "Stunde 1 von 10",
+    title: "Regel statt Zufall",
     detail:
-      "Verlässliche KI-Routine entsteht in ~10 Praxisstunden — heute war Stunde 1 von 10.",
+      "Verlässliche KI-Ergebnisse entstehen durch klare Leitplanken, frische Chats und eine kurze Fangfrage zum Prüfen.",
   },
 ];
 
@@ -598,9 +589,6 @@ function BeamerAppInner({
   );
   const [customLanUrl, setCustomLanUrl] = useState<string>(
     () => persistedInit?.customLanUrl || ""
-  );
-  const [outroView, setOutroView] = useState<"debrief" | "battle">(() =>
-    persistedInit?.outroView === "battle" ? "battle" : "debrief"
   );
   const [warmupRoundIdx, setWarmupRoundIdx] = useState<number>(() =>
     typeof persistedInit?.warmupRoundIdx === "number" ? persistedInit.warmupRoundIdx : 0
@@ -888,7 +876,6 @@ function BeamerAppInner({
       helpBannerVisible,
       audioMuted,
       solutionOpen,
-      outroView,
       qrMode,
       qrView,
       qrModeExplicit,
@@ -933,7 +920,6 @@ function BeamerAppInner({
       mcpTriggerPulse,
       methodSpotlightRevealed,
       moduleId,
-      outroView,
       overtimeSeconds,
       overlay,
       phaseIdx,
@@ -1144,7 +1130,6 @@ function BeamerAppInner({
     setAudioMuted(true);
     setSoundMuted(true);
     setSolutionOpen(false);
-    setOutroView("debrief");
     setQrModeExplicit(false);
     setQrView("qr");
     setQrMode(lanInfo?.isLanBound ? "local" : "online");
@@ -1465,7 +1450,6 @@ function BeamerAppInner({
       if (typeof p.helpBannerVisible === "boolean") setHelpBannerVisible(p.helpBannerVisible);
       if (typeof p.audioMuted === "boolean") setAudioMuted(p.audioMuted);
       if (typeof p.solutionOpen === "boolean") setSolutionOpen(p.solutionOpen);
-      if (p.outroView) setOutroView(p.outroView);
       if (p.qrMode) setQrMode(p.qrMode);
       if (p.qrView) setQrView(p.qrView);
       if (typeof p.qrModeExplicit === "boolean") setQrModeExplicit(p.qrModeExplicit);
@@ -1530,9 +1514,6 @@ function BeamerAppInner({
         break;
       case "TOGGLE_SOLUTION":
         setSolutionOpen((v) => !v);
-        break;
-      case "SET_OUTRO_VIEW":
-        if (msg.payload?.outroView) setOutroView(msg.payload.outroView);
         break;
       case "SET_QR_MODE":
         if (msg.payload?.qrMode) {
@@ -3626,7 +3607,7 @@ function BeamerAppInner({
           </motion.div>
         )}
 
-        {/* STEP 5: ABSCHLUSS / DEBRIEF & OPTIONAL PROMPT BATTLE */}
+        {/* STEP 5: ABSCHLUSS / DEBRIEF */}
         {stageMode === "outro" && (
           <motion.div
             key="mode-outro"
@@ -3642,152 +3623,82 @@ function BeamerAppInner({
                   <span>Moderierter Abschluss · {overlay.unitLabel || data.meta.cluster}</span>
                 </div>
                 <h1 className="font-display text-[clamp(1.5rem,2.7vw,2.6rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground">
-                  {outroView === "battle"
-                    ? "Side-by-Side Prompt Battle & Hallucination Bounty"
-                    : "Was nehmt ihr in den Montagmorgen mit?"}
+                  Was nehmt ihr heute mit?
                 </h1>
-              </div>
-
-              {/* Showdown Toggle */}
-              <div
-                role="group"
-                aria-label="Outro-Ansicht wählen"
-                className="inline-flex rounded-xl border bg-muted p-1"
-              >
-                <HintTooltip content="Zeigt die gemeinsamen Leitfragen für die Abschlussrunde und den Transfer in den Montagmorgen.">
-                  <button
-                    type="button"
-                    aria-pressed={outroView === "debrief"}
-                    onClick={(e) => {
-                      e.currentTarget.blur();
-                      setOutroView("debrief");
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition-colors sm:text-sm ${
-                      outroView === "debrief"
-                        ? "bg-card text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <Hand className="h-3.5 w-3.5 text-brand-ink" />
-                    <span>Abschlussrunde</span>
-                  </button>
-                </HintTooltip>
-                <HintTooltip content="Optionaler Side-by-Side-Vergleich zweier KI-Antworten aus dem Publikum inkl. Halluzinations-Check.">
-                  <button
-                    type="button"
-                    aria-pressed={outroView === "battle"}
-                    onClick={(e) => {
-                      e.currentTarget.blur();
-                      setOutroView("battle");
-                    }}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold transition-colors sm:text-sm ${
-                      outroView === "battle"
-                        ? "bg-brand-lime text-brand-obsidian shadow-sm"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    <Swords className="h-3.5 w-3.5" />
-                    <span>Optional: Beispiel-Vergleich</span>
-                  </button>
-                </HintTooltip>
               </div>
             </div>
 
-            {outroView === "battle" ? (
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-                <Suspense
-                  fallback={
-                    <div className="flex flex-1 items-center justify-center text-base text-muted-foreground">
-                      Prompt-Battle wird geladen…
+            <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-y-auto">
+              {/* 3 Moderated Debrief Cards */}
+              <div className="grid gap-2.5 md:grid-cols-3 2xl:gap-4">
+                {outroPrompts.map((item) => (
+                  <div
+                    key={item.num}
+                    className="card-elevated flex flex-col justify-between rounded-2xl border border-t-4 border-t-brand-lime bg-card p-3.5 2xl:p-5"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="num-tabular font-mono text-xl font-extrabold text-brand-ink">
+                          {item.num}
+                        </span>
+                        <Badge variant="lime" className="text-xs">
+                          {item.title}
+                        </Badge>
+                      </div>
+                      <p className="text-[clamp(1rem,1.25vw,1.35rem)] font-semibold leading-snug text-foreground">
+                        {item.prompt}
+                      </p>
                     </div>
-                  }
-                >
-                  <LazyPromptBattleView
-                    moduleId={moduleId}
-                    hallucinationPrompt={
-                      normalizeLiveFacilitatorConfig(data.liveFacilitatorConfig).hallucinationBounty
-                        ?.prompt
-                    }
-                  />
-                </Suspense>
+                  </div>
+                ))}
               </div>
-            ) : (
-              <div className="flex min-h-0 flex-1 flex-col justify-between gap-2.5 overflow-y-auto">
-                {/* 3 Moderated Debrief Cards */}
-                <div className="grid gap-2.5 md:grid-cols-3 2xl:gap-4">
-                  {outroPrompts.map((item) => (
-                    <div
-                      key={item.num}
-                      className="card-elevated flex flex-col justify-between rounded-2xl border border-t-4 border-t-brand-lime bg-card p-3.5 2xl:p-5"
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="num-tabular font-mono text-xl font-extrabold text-brand-ink">
-                            {item.num}
-                          </span>
-                          <Badge variant="lime" className="text-xs">
-                            {item.title}
-                          </Badge>
-                        </div>
-                        <p className="text-[clamp(1rem,1.25vw,1.35rem)] font-semibold leading-snug text-foreground">
-                          {item.prompt}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
 
-                {/* 3 Concise Key Take-aways */}
-                <div className="grid gap-2.5 md:grid-cols-3 2xl:gap-4">
-                  {outroTakeaways.map((tk) => (
-                    <div
-                      key={tk.title}
-                      className="flex items-start gap-2.5 rounded-2xl border bg-muted/55 p-3 2xl:p-4"
-                    >
-                      <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
-                      <div>
-                        <h2 className="font-display text-base font-bold text-foreground sm:text-lg">
-                          {tk.title}
-                        </h2>
-                        <p className="mt-0.5 text-xs font-medium leading-snug text-muted-foreground sm:text-sm">
-                          {tk.detail}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Ausblick Banner + Kapitel 4.3 Spickzettel Reminder */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-brand-lime bg-brand-lime/15 px-4 py-2.5 2xl:px-6 2xl:py-3.5">
-                  <div className="flex items-center gap-3">
-                    <Compass className="h-6 w-6 shrink-0 text-brand-ink" />
+              {/* 3 Concise Key Take-aways */}
+              <div className="grid gap-2.5 md:grid-cols-3 2xl:gap-4">
+                {outroTakeaways.map((tk) => (
+                  <div
+                    key={tk.title}
+                    className="flex items-start gap-2.5 rounded-2xl border bg-muted/55 p-3 2xl:p-4"
+                  >
+                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400" />
                     <div>
-                      <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-brand-ink sm:text-xs">
-                        Ausblick{overlay.roomHint ? ` · ${overlay.roomHint}` : ""}
-                      </div>
-                      <div className="font-display text-base font-extrabold text-foreground sm:text-xl">
-                        {overlay.outroBanner ||
-                          data.eventOverlay?.outroBanner ||
-                          DEFAULT_NEUTRAL_OUTRO_BANNER}
-                      </div>
+                      <h2 className="font-display text-base font-bold text-foreground sm:text-lg">
+                        {tk.title}
+                      </h2>
+                      <p className="mt-0.5 text-xs font-medium leading-snug text-muted-foreground sm:text-sm">
+                        {tk.detail}
+                      </p>
                     </div>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="outline" className="gap-1.5 bg-card px-2.5 py-1 text-xs font-bold">
-                      <BookOpen className="h-3.5 w-3.5 text-brand-ink" />
-                      <span>Kapitel 4.3 Spickzettel („Alles kopieren“ / .md)</span>
-                    </Badge>
-                    <Badge variant="outline" className="gap-1.5 bg-card px-2.5 py-1 text-xs font-bold">
-                      <Flame className="h-3.5 w-3.5 text-brand-ink" />
-                      <span>Stunde 1 von 10</span>
-                    </Badge>
-                    <Badge variant="lime" className="px-3 py-1 text-xs font-extrabold">
-                      {data.transferBridge.length}-Rollen Transfer-Brücke
-                    </Badge>
+                ))}
+              </div>
+
+              {/* Ausblick Banner + Kapitel 4.3 Spickzettel Reminder */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-brand-lime bg-brand-lime/15 px-4 py-2.5 2xl:px-6 2xl:py-3.5">
+                <div className="flex items-center gap-3">
+                  <Compass className="h-6 w-6 shrink-0 text-brand-ink" />
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-[0.1em] text-brand-ink sm:text-xs">
+                      Ausblick{overlay.roomHint ? ` · ${overlay.roomHint}` : ""}
+                    </div>
+                    <div className="font-display text-base font-extrabold text-foreground sm:text-xl">
+                      {overlay.outroBanner ||
+                        data.eventOverlay?.outroBanner ||
+                        DEFAULT_NEUTRAL_OUTRO_BANNER}
+                    </div>
                   </div>
                 </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline" className="gap-1.5 bg-card px-2.5 py-1 text-xs font-bold">
+                    <BookOpen className="h-3.5 w-3.5 text-brand-ink" />
+                    <span>Kapitel 4.3 Spickzettel („Alles kopieren“ / .md)</span>
+                  </Badge>
+                  <Badge variant="lime" className="px-3 py-1 text-xs font-extrabold">
+                    {data.transferBridge.length}-Rollen Transfer-Brücke
+                  </Badge>
+                </div>
               </div>
-            )}
+            </div>
           </motion.div>
         )}
       </main>

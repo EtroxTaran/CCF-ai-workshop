@@ -374,12 +374,6 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.getByTestId("step4-active-track-banner")).toContainText("App bauen");
 
-    // MondayWorkflowAuditCard is NOT persisted on mount before user interaction
-    const mondayBefore = await page.evaluate(() =>
-      localStorage.getItem("v7-monday-audit-v1:prompt-werkstatt-tierwelt")
-    );
-    expect(mondayBefore).toBeNull();
-
     // Gate 4 demo-sample bypass blocked
     await page.getByTestId("validator-sample-pass").click();
     await expect(page.getByTestId("validator-result")).toContainText(/Demo-Vorschau/i);
@@ -436,9 +430,9 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await drawer.getByRole("button", { name: "Öffnen →" }).nth(5).click();
     await expect(page.getByTestId("byou-rule-builder")).toBeVisible();
 
-    // Before Gate 6 passes, allCorePassed badge must NOT say "Workshop-Ziel validiert & bereit für Montag!"
+    // Before Gate 6 passes, allCorePassed badge must NOT say "Workshop-Ziel validiert & einsatzbereit!"
     await expect(page.getByTestId("workshop-summary-export")).not.toContainText(
-      "Workshop-Ziel validiert & bereit für Montag!"
+      "Workshop-Ziel validiert & einsatzbereit!"
     );
 
     // BYOU failing pillars & disabled Confirm when !ruleValidation.passed
@@ -458,7 +452,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     // Now Gate 4 AND Gate 6 passed -> allCorePassed badge appears!
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("6/6");
     await expect(page.getByTestId("workshop-summary-export")).toContainText(
-      "Workshop-Ziel validiert & bereit für Montag!"
+      "Workshop-Ziel validiert & einsatzbereit!"
     );
 
     // Reload preserves rulebookSnapshot & ByouRuleBuilder fields
@@ -468,7 +462,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
       validTrap
     );
     await expect(page.getByTestId("workshop-summary-export")).toContainText(
-      "Workshop-Ziel validiert & bereit für Montag!"
+      "Workshop-Ziel validiert & einsatzbereit!"
     );
   });
 
@@ -508,13 +502,10 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.keyboard.press("4");
     await expect(page.getByText(/^1\/\d+$/).first()).toBeVisible();
 
-    // Mode 5 Optional Example Comparison (Prompt-Battle): clearing textarea exits green badge
+    // Mode 5 Abschluss renders cleanly without Prompt Battle or 72h anchor
     await page.keyboard.press("5");
-    await page.getByRole("button", { name: /Optional: Beispiel-Vergleich/i }).click();
-    const boxA = page.getByLabel("Output Tisch A · Browser (Web-Chat)");
-    await expect(boxA).toBeVisible();
-    await boxA.fill("");
-    await expect(page.getByText("Noch kein Output — Antwort einfügen")).toBeVisible();
+    await expect(page.getByText(/Was nehmt ihr heute mit\?/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Optional: Beispiel-Vergleich/i })).toHaveCount(0);
 
     // Customize L1 eventOverlay via Settings popover, then switch to L2 -> L1 overlay does NOT leak into L2
     await page.getByRole("button", { name: "Einstellungen und Werkzeuge" }).click();

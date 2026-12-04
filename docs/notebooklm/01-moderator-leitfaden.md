@@ -67,7 +67,7 @@ Jetzt arbeitet jede Person 25 Minuten lang an einer praktischen Aufgabe passend 
 
 ### Minute 50 bis 60: Gemeinsamer Abschluss (`4: Outro`)
 1. **Ergebnisse kurz anschauen (5 Minuten):** Frage in die Runde, wer etwas Spannendes zeigen möchte. Zwei oder drei Kolleginnen und Kollegen teilen kurz ihre Erfahrung, was gut geklappt hat oder welche Regel eine Halluzination (also ein frei erfundenes Faktum) verhindert hat.
-2. **Sichern und Mitnehmen (5 Minuten):** In **Kapitel 4.3 („Mein Spickzettel & Regel-Vorlage“)** kopiert sich jeder alles per **„Alles kopieren“** oder lädt es als `.md`-Datei herunter und notiert sich **eine** wiederkehrende Aufgabe für den Montagmorgen-Plan.
+2. **Sichern und Mitnehmen (5 Minuten):** In **Kapitel 4.3 („Mein Spickzettel & Regel-Vorlage“)** kopiert sich jeder alles per **„Alles kopieren“** oder lädt es als `.md`-Datei herunter.
 
 ## Die wichtigsten Lösungs-Fakten für L1 (Spickzettel für dich)
 
@@ -89,7 +89,7 @@ Jetzt arbeitet jede Person 25 Minuten lang an einer praktischen Aufgabe passend 
 Diese Bausteine gehören ausdrücklich **nicht** in den Standard-Ablauf, stehen dir aber in der App zur Verfügung, wenn du sie einmal gezielt einsetzen möchtest:
 
 1. **Optionales Warm-Up (`0: Warm-Up` in `#/beamer`):** Zeigt das kleine Ratespiel *Two Truths & an AI Lie* (zwei belegte Fakten, eine erfundene KI-Aussage) sowie eine Zahl aus der BCG-Studie (*Jagged Frontier*: +40 Prozent Qualität innerhalb der KI-Stärken, minus 19 Prozentpunkte außerhalb bei unkritischem Vertrauen).
-2. **Optionaler Beispiel-Vergleich im Abschluss (`4: Outro` → Button „Optional: Beispiel-Vergleich“):** Zeigt auf Wunsch zwei Ergebnisse nebeneinander, um zu vergleichen, welche Regel einen Fehler gestoppt hat.
+2. **Zusatz-Demos (`3 Demo` → Dropdown `Zusatz-Demos`):** Zeigt auf Wunsch den Live-Faktenprüfer (`Live-Check`), den Obsidian-Graphen oder den MCP-Paketfluss.
 3. **Optionale Security-Vertiefung (Kapitel 4.2):** Enthält eine kurze Übung zum *Dreiklang-Risiko* (der gefährlichen Kombination aus internen Daten, fremden ungeprüften Texten und Außenwirkung wie E-Mail-Versand) sowie die Zusatz-Aufgabe, die eigene Regel selbst mit einer Umgehungsfrage zu testen.
 4. **Spontaner Live-Check am Beamer (`2: Demo` → Tab `Live-Check`):** Du kannst dort einen frei zugerufenen Satz aus dem Raum direkt gegen alle Artikel prüfen lassen (`verify_claim`) oder die Wissensbasis auf Widersprüche scannen (`lint_vault`).
 5. **Vertiefungsmodul L2 (*Kernbank 2026*):** Über den Workshop-Hub (`#/hub`) erreichst du ein zweites Modul mit **72 synthetischen Projektdokumenten** (`~318 KB`, rund `2.000` `[[Wikilinks]]`, inklusive bewusstem Vorentwurf-Konflikt `lieferanten-mail-notiz.md` vs. `sla-betriebsmodell.md`) zu Ausschreibung, Budget, Runbook und Risikoregister für eine mögliche Folge-Session.

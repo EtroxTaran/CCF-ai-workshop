@@ -325,13 +325,13 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
         {
           id: "p-step-3",
           num: "03",
-          title: "Feinschliff, Zweitprüfer & Montag-Vorlage",
+          title: "Feinschliff, Zweitprüfer & Praxis-Vorlage",
           durationMin: 10,
           includeCorpusBundle: false,
           instruction:
             "Öffne einen komplett FRISCHEN Chat (damit die KI ihren eigenen Entwurf nicht blind verteidigt), lass den skeptischen Zweitprüfer deinen Entwurf aus Schritt 2 prüfen und validiere das Ergebnis im 3-Schritt-Qualitäts-Check.",
           promptsByMode: {
-            web: `Du bist ein extrem skeptischer interner Prüfer. Deine Aufgabe ist NICHT, mir zuzustimmen. Prüfe meinen Entwurf aus Schritt 2 kritisch:\n1. Welche Zahl oder Aussage ist vage, geschönt oder nicht wörtlich durch eine echte Quelldatei (datei.md) gedeckt?\n2. Wurde ein Widerspruch übersehen oder heimlich Vorwissen ergänzt (z. B. bei ${q4File} oder „${trapTopic}“)?\n3. Gib mir eine bereinigte, gehärtete Endfassung mit exakten (datei.md)-Belegen und „[Nicht in Quelle]“ sowie 1 knappe Hausregel für Montagmorgen.\n\n--- HIER DEINEN ENTWURF AUS SCHRITT 2 EINFÜGEN ---\n[Füge hier dein Briefing bzw. deine Matrix aus Schritt 2 ein]`,
+            web: `Du bist ein extrem skeptischer interner Prüfer. Deine Aufgabe ist NICHT, mir zuzustimmen. Prüfe meinen Entwurf aus Schritt 2 kritisch:\n1. Welche Zahl oder Aussage ist vage, geschönt oder nicht wörtlich durch eine echte Quelldatei (datei.md) gedeckt?\n2. Wurde ein Widerspruch übersehen oder heimlich Vorwissen ergänzt (z. B. bei ${q4File} oder „${trapTopic}“)?\n3. Gib mir eine bereinigte, gehärtete Endfassung mit exakten (datei.md)-Belegen und „[Nicht in Quelle]“ sowie 1 knappe Hausregel für den Alltag.\n\n--- HIER DEINEN ENTWURF AUS SCHRITT 2 EINFÜGEN ---\n[Füge hier dein Briefing bzw. deine Matrix aus Schritt 2 ein]`,
             desktop: `Agiere als skeptischer Zweitprüfer für den Projektordner (${stage2Dir}/): Prüfe den folgenden Entwurf aus Schritt 2 auf fehlende (datei.md)-Belege, übersehene Widersprüche und stilles Vorwissen, und liefere eine gehärtete Endfassung plus 1 knappe Regel für meine Projekt-Anweisungen.\n\n--- HIER DEINEN ENTWURF AUS SCHRITT 2 EINFÜGEN ---\n[Füge hier deinen Entwurf aus Schritt 2 ein]`,
             ide: `Nutze @AGENTS.md als skeptischer Zweitprüfer: Prüfe den folgenden Entwurf aus Schritt 2 auf unbelegte Zahlen, Widersprüche und Lücken und liefere die bereinigte Fassung plus 1 konkrete Regelzeile für AGENTS.md.\n\n--- HIER DEINEN ENTWURF AUS SCHRITT 2 EINFÜGEN ---\n[Füge hier deinen Entwurf aus Schritt 2 ein]`,
             agent: `Agiere in ${stage3Dir}/ als skeptischer Prüfer: Verifiziere jede Sachaussage im folgenden Entwurf aus Schritt 2 per verify_claim, korrigiere Schwachstellen und schlage 1 präzise Leitplanke für AGENTS.md vor.\n\n--- HIER DEINEN ENTWURF AUS SCHRITT 2 EINFÜGEN ---\n[Füge hier deinen Entwurf aus Schritt 2 ein]`,
@@ -854,12 +854,12 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
           includeCorpusBundle: false,
           actionTargetId: "output-validator-section",
           instruction:
-            "Prüfe dein Aktionsprotokoll direkt im 3-Schritt-Qualitäts-Check, übe in Kapitel 4.2 die Vorher/Nachher-Anonymisierung (Startfaktor × 0,73) & die 3 Sicherheits-Fallen und sichere in Kapitel 4.3 deine eigene Hausregel + deinen Montag-Spickzettel.",
+            "Prüfe dein Aktionsprotokoll direkt im 3-Schritt-Qualitäts-Check, übe in Kapitel 4.2 die Vorher/Nachher-Anonymisierung (Startfaktor × 0,73) & die 3 Sicherheits-Fallen und sichere in Kapitel 4.3 deine eigene Hausregel + deinen Spickzettel.",
           promptsByMode: {
-            web: "1) Füge dein Aktionsprotokoll aus Schritt 1 oder 2 in den 3-Schritt-Qualitäts-Check ein.\n2) Wechsle zu Kapitel 4.2 „Sicherheit & Anonymisierung“ und teste die Vorher/Nachher-Maskierung (× 0,73) sowie die 3 Sicherheits-Fallen.\n3) Erstelle in Kapitel 4.3 „Hausregel & Spickzettel“ deine dauerhafte Hausregel und wähle genau 1 Aufgabe für Montagmorgen.",
+            web: "1) Füge dein Aktionsprotokoll aus Schritt 1 oder 2 in den 3-Schritt-Qualitäts-Check ein.\n2) Wechsle zu Kapitel 4.2 „Sicherheit & Anonymisierung“ und teste die Vorher/Nachher-Maskierung (× 0,73) sowie die 3 Sicherheits-Fallen.\n3) Erstelle in Kapitel 4.3 „Hausregel & Spickzettel“ deine dauerhafte Hausregel für den nächsten Praxiseinsatz.",
             desktop:
-              "Prüfe dein Ergebnis im 3-Schritt-Qualitäts-Check, geh kurz durch Kapitel 4.2 „Sicherheit & Anonymisierung“ (× 0,73) und sichere in Kapitel 4.3 deine Hausregel + deinen Montag-Spickzettel für dein Projekt/Gem.",
-            ide: "Prüfe dein Ergebnis im 3-Schritt-Qualitäts-Check, prüfe Kapitel 4.2 „Sicherheit & Anonymisierung“ und sichere in Kapitel 4.3 deine getestete AGENTS.md + Montag-Spickzettel.",
+              "Prüfe dein Ergebnis im 3-Schritt-Qualitäts-Check, geh kurz durch Kapitel 4.2 „Sicherheit & Anonymisierung“ (× 0,73) und sichere in Kapitel 4.3 deine Hausregel + deinen Spickzettel für dein Projekt/Gem.",
+            ide: "Prüfe dein Ergebnis im 3-Schritt-Qualitäts-Check, prüfe Kapitel 4.2 „Sicherheit & Anonymisierung“ und sichere in Kapitel 4.3 deine getestete AGENTS.md + Spickzettel.",
             agent:
               "Prüfe dein Ergebnis im 3-Schritt-Qualitäts-Check, prüfe Kapitel 4.2 „Sicherheit & Anonymisierung“ und sichere in Kapitel 4.3 deine getestete AGENTS.md + Fangfrage im Spickzettel.",
           },
@@ -872,10 +872,10 @@ export function buildGoalTracksForModule(data: WorkshopDataset): GoalTrackSpec[]
           },
           expectedGoodSignals: [
             "3-Schritt-Qualitäts-Check grün und Vorher/Nachher-Anonymisierung (× 0,73) in Kapitel 4.2 verstanden.",
-            "Hausregel (4/4 Säulen) & Montag-Spickzettel in Kapitel 4.3 gesichert.",
+            "Hausregel (4/4 Säulen) & Spickzettel in Kapitel 4.3 gesichert.",
           ],
           commonPitfalls: [
-            "Zu viel auf einmal vornehmen statt genau 1 wiederkehrende Aufgabe am Montagmorgen sauber umzusetzen.",
+            "Zu viel auf einmal vornehmen statt genau 1 wiederkehrende Aufgabe im Alltag sauber umzusetzen.",
           ],
         },
       ],

@@ -342,7 +342,15 @@ test("L1/L2 regression contracts: zero L1 leaks in L2, aligned q1/q3/q4/q3 phase
   assert.equal(l2TrapTerms.includes("25,000"), false);
   assert.equal(/0,73/.test(l2Data.liveFacilitatorConfig?.anonymizationSample?.after || ""), false);
   assert.ok((l2Data.animatics?.outroPrompts || []).some((p) => /What\?/i.test(p.title || "")));
-  assert.ok((l2Data.animatics?.outroTakeaways || []).some((t) => /Stunde 1 von 10/i.test(`${t.title} ${t.detail}`)));
+  assert.ok((l2Data.animatics?.outroTakeaways || []).some((t) => /Regel statt Zufall/i.test(`${t.title} ${t.detail}`)));
+  assert.doesNotMatch(
+    JSON.stringify({
+      l1Banner: l1Data.eventOverlay?.outroBanner || "",
+      l2Prompts: l2Data.animatics?.outroPrompts || [],
+      l2Takeaways: l2Data.animatics?.outroTakeaways || [],
+    }),
+    /72h-Anker|Montagmorgen|Stunde 1 von 10/i
+  );
 
   // M1-BEAMER-09: repoUrl ends with .git
   assert.match(l2Data.meta?.repoUrl || "", /\.git$/);

@@ -24,9 +24,9 @@
     "transcript": "Schalte nacheinander durch Stufe 1, 2 und 3 und starte pro Stufe immer einen frischen Chat. Stelle zuerst die Fangfrage: Ohne Regeln (Stufe 1) rät die KI oft Zahlen dazu. Ab Stufe 2 greifen feste Hausregeln — sie lehnt ehrlich ab."
   },
   "step-04": {
-    "title": "Ziel-Labor, Output-Validator & Playbook in 25 Sekunden",
+    "title": "Ziel-Labor, Qualitäts-Check & Spickzettel in 25 Sekunden",
     "durationLabel": "0:25",
-    "tts": "Schritt vier ist dein dreißigminütiges Ziel-Labor! Wähle genau eines der vier Ziele: Besseres Prompting, Anwendung bauen, Präsentationen bauen oder KI im Arbeitsalltag. Arbeite deinen Dreischritt-Fahrplan durch, prüfe das fertige Ergebnis im Output-Validator auf echte Quellen und Lücken, und exportiere dein persönliches Montagmorgen-Playbook samt Regelwerk.",
-    "transcript": "Wähle dein konkretes Ziel aus den 4 Tracks: Besser Prompten, App bauen, Präsentation bauen oder KI im Alltag. Prüfe dein fertiges KI-Ergebnis anschließend im 3-Schritt-Qualitäts-Check auf echte Quellenbelege und „[Nicht in Quelle]“ und speichere deinen persönlichen Spickzettel samt Hausregel und Montagmorgen-Plan."
+    "tts": "Schritt vier ist dein dreißigminütiges Ziel-Labor! Wähle genau eines der fünf Ziele: Besser Prompten, App bauen, Präsentationen bauen, KI im Alltag oder RAG und Wissensbasis. Arbeite deinen Fahrplan durch, prüfe das Ergebnis im Output-Validator auf echte Quellen und Lücken, und exportiere deinen persönlichen Spickzettel samt Regelwerk.",
+    "transcript": "Wähle dein konkretes Ziel aus den 5 Zielen: Besser Prompten, App bauen, Präsentation bauen, KI im Alltag oder RAG & Wissensbasis. Prüfe dein fertiges KI-Ergebnis anschließend im 3-Schritt-Qualitäts-Check auf echte Quellenbelege und „[Nicht in Quelle]“ und speichere deinen persönlichen Spickzettel samt Hausregel und Test-Fangfrage."
   }
 }

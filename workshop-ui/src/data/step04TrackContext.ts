@@ -1,6 +1,5 @@
 import type { GoalId, ToolMode } from "@/types/workshop";
 import type { Step04ChapterMeta } from "@/components/steps/Step04GoalLab";
-import type { MondayPlanSnapshot } from "@/components/guidance/MondayWorkflowAuditCard";
 
 export interface Step04TrackContext {
   security: {
@@ -20,7 +19,7 @@ export interface Step04TrackContext {
     trapQuestion: string;
   };
   monday: {
-    recommendedQuadrant: MondayPlanSnapshot["quadrant"];
+    recommendedQuadrant: "delegate" | "collaborate" | "sparring" | "automate";
     trigger: string;
     microHabit: string;
     guardrail: string;

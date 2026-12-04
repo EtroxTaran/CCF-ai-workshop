@@ -924,8 +924,8 @@
       },
       {
         "num": "03",
-        "title": "Now What? · Montagmorgen",
-        "prompt": "Welchen EINEN wiederkehrenden Task anonymisierst und testest du innerhalb von 72 Stunden ab Montag mit eigener Hausregel + Fangfrage?"
+        "title": "Now What? · Nächster Einsatz",
+        "prompt": "Bei welcher konkreten Projektaufgabe setzt du ab sofort deine eigene Hausregel + Fangfrage ein?"
       }
     ],
     "outroTakeaways": [
@@ -938,8 +938,8 @@
         "detail": "Mit _index.md, [[Wikilinks]] und lint_vault bleiben ADR, Runbook, RACI und Migrationsplan konsistent."
       },
       {
-        "title": "Stunde 1 von 10",
-        "detail": "Verlässliche KI-Routine entsteht in ~10 Praxisstunden — heute war Stunde 1 von 10 (jeden neuen Task immer mit einer Fangfrage testen)."
+        "title": "Regel statt Zufall",
+        "detail": "Verlässliche KI-Ergebnisse entstehen durch klare Leitplanken, frische Chats und eine Fangfrage zum Prüfen."
       }
     ]
   },
