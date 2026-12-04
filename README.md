@@ -39,7 +39,7 @@
 Jeder Ziel-Track (`GoalId`) läuft durchgängig von Schritt 02 bis Schritt 04 mit passend zugeschnittenen Kapiteln **`4.1–4.5`** durch (ohne verwirrenden Ziel-Umschalter mitten in Schritt 04). In jedem Werkzeug steht in der App die **Kurztext-Hilfe** bereit (optional erweiterbar durch modulbezogene Audiodateien unter `public/audio/<modulId>/<clipId>.mp3`). Hinweise zur sauberen Trennung der Übungsstufen über alle IDEs, CLIs und Cloud-Hubs findest du im [Isolations-Leitfaden (`docs/ISOLATION_GUIDE.md`)](docs/ISOLATION_GUIDE.md).
 
 ### Obsidian-Workbench & 3-Wege-RAG-Vergleich
-- **Obsidian-Workbench (`#/vault` & `#/m/context-engineering-projekt/vault`):** 3-Spalten-Arbeitsbereich mit `Strg+K` Quick-Switcher, Zurück/Vor-Verlauf, Light/Dark-Theme-Umschalter, lokalem Ego-Graph + Full-Canvas-Graph, Backlinks/Outgoing-Snippets (`Links`) und Gliederung (`Inhalt`).
+- **Obsidian-Workbench (`#/vault` & `#/m/context-engineering-projekt/vault`):** 3-Spalten-Arbeitsbereich mit Quick-Switcher (`Taste /` / `Alt+K`), Zurück/Vor-Verlauf, Light/Dark-Theme-Umschalter, lokalem Ego-Graph + Full-Canvas-Graph, Backlinks/Outgoing-Snippets (`Links`) und Gliederung (`Inhalt`).
 - **3-Wege-RAG-Vergleich (`Stichwort · Vektor · Graph`):** Sowohl im Pfad **RAG & Wissensbasis** (Schritt 02) als auch im **Faktenprüfer-Labor** (Kapitel `4.4`) zeigt der Live-Vergleich auf allen **80** L1- bzw. **72** L2-Dokumenten die Unterschiede zwischen exakter Wortsuche, semantischer Vektor-Suche, `[[Wikilink]]`-Graph-Traversierung sowie Hybrid-RAG inkl. Fangfragen-Test.
 
 ---

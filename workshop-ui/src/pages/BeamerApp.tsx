@@ -2424,45 +2424,50 @@ function BeamerAppInner({
                 data-testid="beamer-intro-overview"
                 className="grid min-h-0 flex-1 items-stretch gap-4 lg:grid-cols-3"
               >
-                {/* Card 1: Ablauf */}
+                {/* Card 1: Wissensbasis zuerst */}
                 <div className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border bg-card p-5 2xl:p-7">
                   <div className="space-y-3">
                     <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink sm:text-sm">
                       <Compass className="h-4 w-4" />
-                      <span>1. Ablauf: 01 → 04 (5 Ziele)</span>
+                      <span>1. Unsere Wissensbasis ({data.vaultArticles.length} Dateien)</span>
                     </div>
                     <h2 className="font-display text-2xl font-extrabold leading-tight text-foreground 2xl:text-3xl">
-                      Ziel wählen, testen &amp; absichern
+                      {moduleId === "context-engineering-projekt"
+                        ? "72 fiktive Kernbank-Dokus"
+                        : `${data.vaultArticles.length} Tierwelt-Artikel im Vault`}
                     </h2>
                     <p className="text-base font-medium leading-relaxed text-foreground/90 sm:text-lg 2xl:text-xl">
-                      Schritt 01 startet mit Ziel &amp; Werkzeug, 02–03 zeigen den Aha-Kern und 04 prüft euer Ergebnis ({data.vaultArticles.length} Dateien).
+                      Jede Demo &amp; Übung prüft heute genau diese Dateien — was fehlt, muss die KI mit <code>[Nicht in Quelle]</code> ablehnen.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    {["Prompten", "App", "Präsentation", "Alltag", "RAG"].map((goal) => (
-                      <Badge key={goal} variant="secondary" className="text-xs font-bold">
-                        {goal}
+                    {(moduleId === "context-engineering-projekt"
+                      ? ["sla-betriebsmodell.md", "budget-kennzahlen-2026.md", "datenschutz-leitlinie.md"]
+                      : ["eisbaer.md", "anemonenfische.md", "korallenriff.md"]
+                    ).map((docName) => (
+                      <Badge key={docName} variant="secondary" className="font-mono text-xs font-bold">
+                        {docName}
                       </Badge>
                     ))}
                   </div>
                 </div>
 
-                {/* Card 2: 3 Goldene Regeln */}
+                {/* Card 2: Ablauf & 3 Regeln */}
                 <div className="card-elevated flex flex-col justify-between gap-3 rounded-2xl border bg-card p-5 2xl:p-7">
                   <div className="space-y-3">
                     <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-ink sm:text-sm">
                       <Sparkles className="h-4 w-4" />
-                      <span>2. 3 Goldene Regeln</span>
+                      <span>2. Ablauf (01 → 04) &amp; 3 Regeln</span>
                     </div>
                     <h2 className="font-display text-2xl font-extrabold leading-tight text-foreground 2xl:text-3xl">
-                      Ruhig arbeiten am Platz
+                      5 Ziele · Ruhig arbeiten am Platz
                     </h2>
                     <p className="text-base font-medium leading-relaxed text-foreground/90 sm:text-lg 2xl:text-xl">
                       Split-Screen öffnen · Weg A: <code>.md</code> einmal anhängen · Vor jeder neuen Übung <code>+ Neuer Chat</code>.
                     </p>
                   </div>
                   <div className="rounded-xl border bg-muted/45 px-3 py-2 text-xs font-semibold text-muted-foreground sm:text-sm">
-                    Ohne Login? Direkt im Browser-Labor (4.4) mitarbeiten.
+                    Ohne KI-Login? Direkt im Browser-Labor (4.4) mitarbeiten.
                   </div>
                 </div>
 
@@ -2477,7 +2482,7 @@ function BeamerAppInner({
                       Lesen, Graph &amp; Tabellen
                     </h2>
                     <p className="text-base font-medium leading-relaxed text-foreground/90 sm:text-lg 2xl:text-xl">
-                      <code>Strg+K</code> findet jedes Dokument · Graph zeigt Vernetzung · Leisten einklappen gibt Platz für Tabellen.
+                      Taste <code>/</code> (oder <code>Alt+K</code>) öffnet die Schnellsuche · Graph zeigt Vernetzung · Leisten einklappen für breite Tabellen.
                     </p>
                   </div>
                   <div className="rounded-xl border border-brand-lime/45 bg-secondary/45 px-3 py-2 text-xs font-semibold text-foreground sm:text-sm">
@@ -2635,16 +2640,19 @@ function BeamerAppInner({
                   <div className="grid gap-2 text-left sm:grid-cols-3">
                     {[
                       {
-                        n: "01",
+                        n: "01 · WISSENSBASIS",
+                        t:
+                          moduleId === "context-engineering-projekt"
+                            ? `${data.vaultArticles.length} fiktive Kernbank-Dokus (z. B. sla-betriebsmodell.md, budget-kennzahlen-2026.md)`
+                            : `${data.vaultArticles.length} öffentliche Tierwelt-Artikel (z. B. eisbaer.md, korallenriff.md)`,
+                      },
+                      {
+                        n: "02 · MITMACHEN",
                         t: "QR scannen, Ziel (5 Pfade) & Werkzeug wählen — Split-Screen öffnen",
                       },
                       {
-                        n: "02",
-                        t: `Obsidian-Reader (${data.vaultArticles.length} Dok.) & 3-Wege-RAG live testen`,
-                      },
-                      {
-                        n: "03",
-                        t: `${phaseGroupMins.total} Min. · Aha-Kern + Ziel-Labor + Qualitäts-Check`,
+                        n: "03 · ABLAUF",
+                        t: `Erst 5 Min. Demo zuschauen — dann ${phaseGroupMins.total} Min. Paket im eigenen Tempo testen`,
                       },
                     ].map((st) => (
                       <div key={st.n} className="card-elevated rounded-xl border bg-card/90 p-2.5 2xl:p-3.5">
@@ -2675,6 +2683,7 @@ function BeamerAppInner({
             >
               <LazyWarmupSlide
                 moduleId={moduleId}
+                articleCount={data.vaultArticles.length}
                 title={data.meta.title}
                 unitLabel={overlay.unitLabel || data.meta.cluster}
                 roomHint={overlay.roomHint}
@@ -2702,15 +2711,31 @@ function BeamerAppInner({
           >
             {/* Clean Demo Bar */}
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-2.5">
                 {demoTab === "stages" ? (
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-xs">
-                      Kern-Demo · Progressive Enthüllung (Space / N / Weiter →)
-                    </div>
-                    <h1 className="font-display text-lg font-extrabold tracking-tight text-foreground sm:text-2xl">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h1 className="font-display text-lg font-extrabold tracking-tight text-foreground sm:text-xl">
                       Kern-Demo: Stufe 1 → 2 → 3
                     </h1>
+                    <Badge variant="outline" className="font-mono text-xs font-bold">
+                      Datengrundlage:{" "}
+                      {moduleId === "context-engineering-projekt"
+                        ? `${data.vaultArticles.length} fiktive Kernbank-Dokus`
+                        : `${data.vaultArticles.length} Tierwelt-Artikel`}
+                    </Badge>
+                    <a
+                      href={
+                        moduleId === DEFAULT_MODULE_ID
+                          ? "#/vault"
+                          : `#/m/${encodeURIComponent(moduleId)}/vault`
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-lg border border-brand-lime/55 bg-card px-2 py-0.5 text-xs font-bold text-foreground transition-colors hover:bg-secondary"
+                    >
+                      <BookOpen className="h-3.5 w-3.5 text-brand-ink" />
+                      <span>Obsidian ↗</span>
+                    </a>
                   </div>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -2818,6 +2843,7 @@ function BeamerAppInner({
               {/* Sub-tab 1: Stufe 1 -> 2 -> 3 Simulator */}
               {demoTab === "stages" && (
                 <BeamerDemoSimulator
+                  moduleId={moduleId}
                   questionKey={demoQuestionKey}
                   onSelectQuestion={(nextKey) => {
                     setDemoQuestionKey(nextKey);

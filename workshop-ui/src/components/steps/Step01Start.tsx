@@ -380,7 +380,7 @@ export function Step01Start({
             <div className="rounded-xl border bg-muted/25 p-3">
               <div className="font-bold text-foreground">3 · Obsidian-Reader (#/vault) nutzen</div>
               <p className="mt-1 leading-relaxed text-muted-foreground">
-                Mit <code>Strg+K</code> blitzschnell suchen, Seitenleisten für breite Tabellen
+                Mit Taste <code>/</code> (oder <code>Alt+K</code>) blitzschnell suchen, Seitenleisten für breite Tabellen
                 einklappen, rechts zwischen <em>Graph</em> (lokal + Vollbild), <em>Links</em>{" "}
                 (Backlinks mit Auszug) und <em>Inhalt</em> (Gliederung) wechseln.
               </p>

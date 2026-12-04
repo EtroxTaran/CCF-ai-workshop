@@ -22,7 +22,7 @@ Das Frontend nutzt React 19 mit TypeScript 5.8 und Vite 7 (`base: "./"`, damit R
 | `#/` (sowie `#/methods`, `#/stages`, `#/paths`) | `ParticipantApp` | Geführter Start im Standardmodul L1 |
 | `#/hub` | `ModuleHubPage` | Katalog aller Live-Module (`catalog.json`), Filter und Themen-Backlog |
 | `#/m/<moduleId>` | `ParticipantApp` | Teilnehmer-App gezielt für ein Modul (z. B. L2 `context-engineering-projekt`) |
-| `#/vault` und `#/m/<moduleId>/vault` | `VaultReaderPage` | 3-Spalten-Obsidian-Workbench mit `Strg+K`-Quick-Switcher, Theme-Umschalter, Verlauf, Ego-/Full-Canvas-Graph, Backlinks und Gliederung |
+| `#/vault` und `#/m/<moduleId>/vault` | `VaultReaderPage` | 3-Spalten-Obsidian-Workbench mit Quick-Switcher (`Taste /` / `Alt+K`), Theme-Umschalter, Verlauf, Ego-/Full-Canvas-Graph, Backlinks und Gliederung |
 | `#/beamer` und `#/m/<moduleId>/beamer` | `BeamerApp` | Tageslicht-Projektionsfläche für den Workshop-Raum |
 | `#/beamer-presenter` und `#/m/<moduleId>/beamer-presenter` | `BeamerPresenterPage` | Zweitbildschirm-Steuerung mit Notizen, `Moderations- & Begleit-Kompass`, nächstem Cue und Gong |
 
@@ -48,7 +48,7 @@ Die kleine Hilfekarte `AudioGuideChip.tsx` trägt solange das ehrliche Label **�
 - **Links (Explorer):** Kategorisierter Ordner- und Datei-Explorer mit Echtzeit-Volltextsuche über Titel und Inhalte.
 - **Mitte (Lesefläche & Full-Canvas-Graph):** Großzügige Markdown-Leseansicht mit anklickbaren `[[Wikilinks]]`, Status-Badges (z. B. Entwurfswarnungen in L2), Zurück/Vor-Verlauf (`Alt+←` / `Alt+→`) sowie umschaltbarem **Full-Canvas-Graph** (`ObsidianKnowledgeGraph`).
 - **Rechts (Inspektor):** Drei Tabs für den **lokalen Ego-Graph** (`VaultLocalGraph`), **`Links`** (eingehende Backlinks inklusive Textauszug/Snippets sowie ausgehende Links) und **`Inhalt`** (Dokument-Gliederung zum direkten Anspringen).
-- **Komfort-Funktionen:** `Strg+K` (bzw. `Cmd+K`) öffnet den **Quick-Switcher** über alle Dateien und Inhalte; ein Light/Dark-Theme-Umschalter wechselt zwischen hellem Tageslicht-Reader und dunklem Obsidian-Graphite-Design (persistiert in `v7-vault-theme-v1`).
+- **Komfort-Funktionen:** Die Taste `/` (bzw. `Alt+K`) öffnet den **Quick-Switcher** über alle Dateien und Inhalte ohne Browser-Hotkey-Konflikt; ein Light/Dark-Theme-Umschalter wechselt zwischen hellem Tageslicht-Reader und dunklem Obsidian-Graphite-Design (persistiert in `v7-vault-theme-v1`).
 
 ## Trainer-Bühne (`BeamerApp.tsx`) und Presenter Console
 

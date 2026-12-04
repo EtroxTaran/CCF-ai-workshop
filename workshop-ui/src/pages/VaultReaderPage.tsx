@@ -659,7 +659,7 @@ function VaultReaderInner({
           target.tagName === "TEXTAREA" ||
           target.isContentEditable);
 
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      if (e.altKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setQuickQuery("");
         setQuickCursor(0);
@@ -693,8 +693,9 @@ function VaultReaderInner({
 
       if (!isInput && e.key === "/") {
         e.preventDefault();
-        setLeftOpen(true);
-        window.requestAnimationFrame(() => searchInputRef.current?.focus());
+        setQuickQuery("");
+        setQuickCursor(0);
+        setQuickSwitcherOpen(true);
       }
     }
 
@@ -836,8 +837,8 @@ function VaultReaderInner({
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5">
-          {/* Quick Switcher (Ctrl+K) */}
-          <HintTooltip side="bottom" content="Schnellsuche über alle Dateien & Inhalte öffnen (Strg+K)">
+          {/* Quick Switcher (Taste / oder Alt+K) */}
+          <HintTooltip side="bottom" content="Schnellsuche über alle Dateien & Inhalte öffnen (Taste / oder Alt+K)">
             <button
               type="button"
               data-testid="vault-quick-switcher-btn"
@@ -850,8 +851,8 @@ function VaultReaderInner({
             >
               <Search className="h-3.5 w-3.5" />
               <span className="hidden xl:inline">Schnell öffnen</span>
-              <kbd className={`hidden rounded px-1 font-mono text-[10px] sm:inline ${isDark ? "bg-[#232B20] text-[#CBD5C0]" : "bg-muted text-muted-foreground"}`}>
-                Strg+K
+              <kbd className={`hidden rounded px-1.5 font-mono text-[10px] sm:inline ${isDark ? "bg-[#232B20] text-[#CBD5C0]" : "bg-muted text-muted-foreground"}`}>
+                /
               </kbd>
             </button>
           </HintTooltip>
@@ -1700,7 +1701,7 @@ function VaultReaderInner({
         </aside>
       </div>
 
-      {/* Quick Switcher Modal (Ctrl+K / Cmd+K) */}
+      {/* Quick Switcher Modal (Taste / oder Alt+K) */}
       {quickSwitcherOpen && (
         <div
           role="dialog"

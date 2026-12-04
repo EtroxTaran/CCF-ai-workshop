@@ -17,7 +17,7 @@ Dieses Verzeichnis `docs/wiki/` bündelt das gesamte Projektwissen in neun in si
 |---|---|---|---|
 | Workshop-App (Guided Start) | `https://etroxtaran.github.io/CCF-ai-workshop/` | `http://127.0.0.1:3777/` | Geführter Einstieg mit 5×4-Auswahl (5 Ziele × 4 Werkzeuge) und Schritt-04-Labor (`4.1–4.5`) |
 | Workshop-Hub | `https://etroxtaran.github.io/CCF-ai-workshop/#/hub` | `http://127.0.0.1:3777/#/hub` | Übersicht über alle Live-Module und den Themen-Backlog |
-| Obsidian-Workbench | `https://etroxtaran.github.io/CCF-ai-workshop/#/vault` | `http://127.0.0.1:3777/#/vault` | 3-Spalten-Reader mit Quick-Switcher (`Strg+K`), Ego-/Full-Canvas-Graph und Backlinks |
+| Obsidian-Workbench | `https://etroxtaran.github.io/CCF-ai-workshop/#/vault` | `http://127.0.0.1:3777/#/vault` | 3-Spalten-Reader mit Quick-Switcher (`Taste /` / `Alt+K`), Ego-/Full-Canvas-Graph und Backlinks |
 | Trainer-Bühne | `https://etroxtaran.github.io/CCF-ai-workshop/#/beamer` | `http://127.0.0.1:3777/#/beamer` | Tageslicht-Projektion mit Timer, Intro-Tab, Live-Demo, QR-Join und Outro |
 | Presenter Console | `https://etroxtaran.github.io/CCF-ai-workshop/#/beamer-presenter` | `http://127.0.0.1:3777/#/beamer-presenter` | Zweitbildschirm für Moderator:innen mit Notizen, Moderations-Kompass und Gong |
 

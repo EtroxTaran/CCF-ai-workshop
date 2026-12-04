@@ -46,7 +46,7 @@ Alle Teilnehmenden brauchen **keine lokale Installation** — sie öffnen die Wo
      3. **`+ Neuer Chat`:** Vor jeder neuen Übung einen frischen Chat öffnen (sonst überdeckt alter Text die Regeln).
      4. **`M365-Safe`:** Wer mit M365 Copilot arbeitet, nutzt den kompakten `M365-Safe`-Schalter; der eigene Fortschritt bleibt automatisch lokal gespeichert.
 3. **30-Sekunden-Kurztour im Obsidian-Reader (`#/vault`):** Klicke rechts auf **`Obsidian-Reader live öffnen ↗`**, damit alle im Raum sehen, wo sie selbst **lesen, prüfen und Verbindungen verstehen** können:
-   - **Explorer & Schnellsuche (`Strg+K`):** Alle **80 / 72** Dokumente geordnet nach Kategorie; `←` / `→` im Verlauf.
+   - **Explorer & Schnellsuche (`Taste /` bzw. `Alt+K`):** Alle **80 / 72** Dokumente geordnet nach Kategorie; `←` / `→` im Verlauf.
    - **Breite Tabellen (`Strg+\`):** Links & rechts einklappen, oben rechts **Hell & Dunkel** umschalten.
    - **Rechter 3-Tab-Inspektor:** **Graph** (Ego-Netz + `Alle 80/72`), **Links** (Backlinks mit Fundstellen-Auszug) & **Inhalt** (Gliederung).
 
@@ -91,7 +91,7 @@ Die **5 Ziel-Pfade** (alle komplett von Schritt 02 bis 4.5 durchgängig zugeschn
   1. *„Hast du vor dieser Frage einen wirklich frischen Chat (`+ Neuer Chat`) aufgemacht?“*
   2. *„Steht in deiner Prompt-Vorlage noch der Platzhalter `--- HIER EINFÜGEN ---` oder hängen die Quellen schon als `.md` dran?“*
   3. *„Welche der drei Methoden in Kapitel 4.4 / im 3-Wege-RAG hätte diesen Zusammenhang gefunden — Stichwort, Vektor oder Graph?“*
-  4. *„Schau mal kurz im Obsidian-Reader (`Strg+K`) direkt ins Dokument — steht die Zahl dort wirklich so?“*
+  4. *„Schau mal kurz im Obsidian-Reader (`Taste /`) direkt ins Dokument — steht die Zahl dort wirklich so?“*
   5. *„Welchen einen Satz müsstest du oben in deine Regel aufnehmen, damit dieser Fehler nie wieder passiert?“*
 
 ### Die 4-Runden-Raumstrategie während des 38-Minuten-Hands-On-Sprints (`Min. 12–50`)

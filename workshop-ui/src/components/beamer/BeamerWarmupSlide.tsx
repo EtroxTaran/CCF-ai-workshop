@@ -20,6 +20,7 @@ import type { LiveFacilitatorConfig } from "@/types/workshop";
 
 interface BeamerWarmupSlideProps {
   moduleId?: string;
+  articleCount?: number;
   title: string;
   unitLabel: string;
   roomHint?: string;
@@ -93,6 +94,7 @@ function sanitizeWarmupStatements(
 
 export function BeamerWarmupSlide({
   moduleId,
+  articleCount,
   title,
   unitLabel,
   roomHint,
@@ -109,6 +111,7 @@ export function BeamerWarmupSlide({
     moduleId === "context-engineering-projekt" ||
     Boolean(liveFacilitatorConfig?.bcgStat) ||
     Boolean(liveFacilitatorConfig?.twoTruthsAndALie);
+  const corpusCount = articleCount ?? (isFinance ? 72 : 80);
 
   const normalized = useMemo(
     () => normalizeLiveFacilitatorConfig(liveFacilitatorConfig),
@@ -182,7 +185,9 @@ export function BeamerWarmupSlide({
             {title} — Wo hilft KI, und wo erfindet sie plausibel?
           </h1>
           <p className="text-sm font-medium text-muted-foreground 2xl:text-base">
-            90-Sekunden-Eisbrecher: Zwei Aussagen stammen direkt aus unseren Dokumenten — eine hat die KI plausibel erfunden.
+            {isFinance
+              ? `Unsere Wissensbasis heute: ${corpusCount} fiktive Kernbank-Dokumente (u. a. budget-kennzahlen-2026.md, datenschutz-leitlinie.md) — zwei Aussagen stehen so drin, eine ist erfunden.`
+              : `Unsere Wissensbasis heute: ${corpusCount} öffentliche Tierwelt-Artikel (u. a. wanderfalke.md, biber.md, komodowaran.md) — zwei Aussagen stehen so drin, eine ist erfunden.`}
           </p>
         </div>
 

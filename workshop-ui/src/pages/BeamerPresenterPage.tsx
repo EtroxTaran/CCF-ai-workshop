@@ -153,7 +153,7 @@ const INTRO_CHECKLIST_ITEMS = [
   { id: "split", label: "Split-Screen erklären: Links App, rechts KI-Chat (oder ohne Login in 4.4)" },
   { id: "goals", label: "5 Ziele + L1 (80) ↔ L2 (72) Übungswelt oben im Header zeigen" },
   { id: "wega", label: "Weg A betonen: .md einmal anhängen + vor jeder neuen Übung „+ Neuer Chat“" },
-  { id: "obsidian", label: "30-Sek.-Obsidian-Tour: Strg+K, Seitenleisten einklappen, Tabs Graph / Links / Inhalt" },
+  { id: "obsidian", label: "30-Sek.-Obsidian-Tour: Taste /, Seitenleisten einklappen, Tabs Graph / Links / Inhalt" },
   { id: "rag3", label: "3-Wege-RAG kurz zeigen: Stichwort vs. Vektor (%) vs. Graph-Sprünge" },
 ];
 
@@ -208,7 +208,7 @@ const TROUBLESHOOTING_ITEMS: TriageCard[] = [
     id: "obsidian-tables",
     title: "Breite Tabellen oder Orientierung im Obsidian-Reader (#/vault)",
     action:
-      "Oben links & rechts im Obsidian-Reader beide Seitenleisten einklappen — mit Strg+K springt man sofort in jedes Dokument, rechts unter „Inhalt“ in jede Überschrift.",
+      "Oben links & rechts im Obsidian-Reader beide Seitenleisten einklappen — mit Taste / (oder Alt+K) springt man sofort in jedes Dokument, rechts unter „Inhalt“ in jede Überschrift.",
   },
   {
     id: "rag-explain",
@@ -348,7 +348,7 @@ function buildTeleprompterCue(
         sentences: [
           "Oben im Header wechselt ihr bei Bedarf zwischen L1 (Tierwelt, 80 Artikel) und L2 (Kernbank, 72 Dokumente).",
           "Wählt in Schritt 01 eins der 5 Ziele, hängt über Weg A die .md-Gesamtdatei einmal an und nutzt vor jeder neuen Übung „+ Neuer Chat“.",
-          "Mit Strg+K springt ihr im Obsidian-Reader (#/vault) in jedes Dokument und nutzt rechts Graph, Links und Inhalt.",
+          "Mit Taste / springt ihr im Obsidian-Reader (#/vault) sofort in jedes Dokument und nutzt rechts Graph, Links und Inhalt.",
         ],
         nextTitle: nextMeta?.label || "2 · Warm-Up",
         nextSummary: "Kurzes Handzeichen-Ratespiel: Welche Aussage hat die KI frei erfunden?",
