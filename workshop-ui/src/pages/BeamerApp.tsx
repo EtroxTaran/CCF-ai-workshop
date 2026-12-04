@@ -198,7 +198,7 @@ const STORY_STEP_META: Record<BeamerStageMode, { num: string; label: string; tip
   warmup: {
     num: "2",
     label: "Warm-Up",
-    tip: "90-Sekunden-Ratespiel & Jagged Frontier als Einstieg (Taste 2 / 0).",
+    tip: "90-Sekunden-Ratespiel (2 Wahrheiten & 1 KI-Lüge) als Einstieg (Taste 2 / 0).",
   },
   demo: {
     num: "3",

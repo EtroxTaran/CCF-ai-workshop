@@ -8,8 +8,6 @@ import {
   Eye,
   QrCode,
   RefreshCw,
-  TrendingDown,
-  TrendingUp,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -150,22 +148,6 @@ export function BeamerWarmupSlide({
   const activeSet = sets[setIdx % sets.length] || sets[0];
   const allRevealed = activeSet.statements.every((_, i) => revealed[i]);
 
-  const bcg = normalized.bcg || {
-    kind: "frontier" as const,
-    headline: "BCG-Studie (758 Consultants): Die „Jagged Frontier“ der KI",
-    insideFrontier: "+40 % höhere Qualität innerhalb der KI-Grenze",
-    outsideFrontier: "−19 pp schlechtere Ergebnisse außerhalb der Grenze (blindes Vertrauen)",
-    source: "Dell’Acqua et al. / BCG (758 Consultants) — Kontext & Prüfung entscheiden",
-  };
-
-  const statSegments = useMemo(() => {
-    if (bcg.kind !== "stat" || !bcg.stat) return [];
-    return bcg.stat
-      .split(/\s*·\s*/)
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }, [bcg.kind, bcg.stat]);
-
   function toggleStatement(idx: number) {
     updateRevealed({ ...revealed, [idx]: !revealed[idx] });
   }
@@ -199,6 +181,9 @@ export function BeamerWarmupSlide({
           <h1 className="font-display text-[clamp(1.25rem,1.95vw,2.5rem)] font-extrabold leading-tight tracking-tight text-foreground">
             {title} — Wo hilft KI, und wo erfindet sie plausibel?
           </h1>
+          <p className="text-sm font-medium text-muted-foreground 2xl:text-base">
+            90-Sekunden-Eisbrecher: Zwei Aussagen stammen direkt aus unseren Dokumenten — eine hat die KI plausibel erfunden.
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -231,89 +216,8 @@ export function BeamerWarmupSlide({
         </div>
       </div>
 
-      {/* Empirical Context / BCG Banner */}
-      <div className="grid shrink-0 gap-2 rounded-3xl border-2 border-brand-lime/55 bg-card p-2.5 shadow-sm lg:grid-cols-12 2xl:gap-4 2xl:p-4">
-        <div className="space-y-0.5 lg:col-span-5 2xl:space-y-1.5">
-          <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
-            {bcg.kind === "frontier"
-              ? "Warum wir heute hier sind · BCG-Studie"
-              : "Warum wir heute hier sind"}
-          </div>
-          <h2 className="font-display text-[clamp(1rem,1.35vw,1.55rem)] font-extrabold leading-snug text-foreground">
-            {bcg.headline}
-          </h2>
-          {bcg.source && (
-            <p className="text-xs font-medium text-muted-foreground sm:text-sm 2xl:text-base">
-              {bcg.source}
-            </p>
-          )}
-        </div>
-
-        {bcg.kind === "frontier" ? (
-          <div className="grid gap-2 sm:grid-cols-2 lg:col-span-7 2xl:gap-3">
-            <div className="flex items-start gap-2 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-2 2xl:gap-3 2xl:p-3.5">
-              <TrendingUp className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700 dark:text-emerald-400 2xl:h-7 2xl:w-7" />
-              <div>
-                <div className="font-mono text-[clamp(1.15rem,1.7vw,2.1rem)] font-extrabold leading-none text-emerald-700 dark:text-emerald-300">
-                  +40 % Qualität
-                </div>
-                <p className="mt-1 text-xs font-semibold leading-snug text-foreground sm:text-sm 2xl:mt-1.5 2xl:text-base">
-                  {bcg.insideFrontier}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2 rounded-2xl border border-rose-500/40 bg-rose-500/10 p-2 2xl:gap-3 2xl:p-3.5">
-              <TrendingDown className="mt-0.5 h-5 w-5 shrink-0 text-rose-700 dark:text-rose-400 2xl:h-7 2xl:w-7" />
-              <div>
-                <div className="font-mono text-[clamp(1.15rem,1.7vw,2.1rem)] font-extrabold leading-none text-rose-700 dark:text-rose-300">
-                  −19 pp Risiko
-                </div>
-                <p className="mt-1 text-xs font-semibold leading-snug text-foreground sm:text-sm 2xl:mt-1.5 2xl:text-base">
-                  {bcg.outsideFrontier}
-                </p>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col justify-center gap-1.5 lg:col-span-7 2xl:gap-3">
-            {statSegments.length > 0 && (
-              <div
-                className={`grid gap-2 2xl:gap-3 ${
-                  statSegments.length >= 3
-                    ? "sm:grid-cols-3"
-                    : statSegments.length > 1
-                      ? "sm:grid-cols-2"
-                      : ""
-                }`}
-              >
-                {statSegments.map((seg, sIdx) => (
-                  <div
-                    key={sIdx}
-                    className={`rounded-2xl border p-2 2xl:p-3.5 ${
-                      sIdx === 0
-                        ? "border-emerald-500/40 bg-emerald-500/10"
-                        : "border-brand-lime/50 bg-secondary/40"
-                    }`}
-                  >
-                    <div className="text-xs font-extrabold leading-snug text-foreground sm:text-sm 2xl:text-base">
-                      {seg}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-            {bcg.note && (
-              <div className="rounded-xl border bg-muted/40 px-2.5 py-1.5 text-xs font-medium leading-snug text-foreground 2xl:px-4 2xl:py-2 2xl:text-sm">
-                {bcg.note}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
       {/* Interactive 1-at-a-time Two Truths & an AI Lie */}
-      <div className="flex min-h-0 flex-1 flex-col justify-between gap-2 overflow-hidden rounded-3xl border bg-card p-2.5 shadow-sm 2xl:gap-3.5 2xl:p-4">
+      <div className="flex min-h-0 flex-1 flex-col justify-between gap-3 overflow-hidden rounded-3xl border bg-card p-4 shadow-sm 2xl:gap-5 2xl:p-6">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-xs font-bold uppercase tracking-[0.08em] text-brand-ink sm:text-sm">
@@ -386,7 +290,7 @@ export function BeamerWarmupSlide({
           </div>
         </div>
 
-        <div className="grid min-h-0 flex-1 gap-2 md:grid-cols-3 2xl:gap-4">
+        <div className="grid min-h-0 flex-1 gap-3 md:grid-cols-3 2xl:gap-5">
           {activeSet.statements.map((st, idx) => {
             const isOpen = Boolean(revealed[idx]);
             return (
@@ -397,7 +301,7 @@ export function BeamerWarmupSlide({
                   e.currentTarget.blur();
                   toggleStatement(idx);
                 }}
-                className={`flex min-h-0 flex-col justify-between gap-2 overflow-y-auto rounded-2xl border-2 p-2.5 text-left transition-all 2xl:gap-3 2xl:p-4 ${
+                className={`flex min-h-0 flex-col justify-between gap-3 overflow-y-auto rounded-2xl border-2 p-4 text-left transition-all 2xl:gap-4 2xl:p-6 ${
                   !isOpen
                     ? "border-border bg-muted/35 hover:border-brand-lime"
                     : st.isLie
@@ -427,13 +331,13 @@ export function BeamerWarmupSlide({
                     )}
                   </div>
 
-                  <p className="text-[clamp(0.88rem,1.05vw,1.35rem)] font-semibold leading-snug text-foreground">
+                  <p className="text-[clamp(1.05rem,1.35vw,1.65rem)] font-bold leading-snug text-foreground">
                     „{st.text}“
                   </p>
                 </div>
 
                 {isOpen ? (
-                  <div className="space-y-1 border-t pt-1.5 text-xs font-medium leading-snug text-foreground 2xl:space-y-1.5 2xl:pt-2.5 2xl:text-sm">
+                  <div className="space-y-2 border-t pt-3 text-sm font-medium leading-relaxed text-foreground 2xl:text-base">
                     <p>{st.explanation}</p>
                     {st.sourceSlug && (
                       <code className="inline-block rounded bg-card px-2 py-0.5 font-mono text-xs text-brand-ink 2xl:text-sm">
@@ -442,7 +346,7 @@ export function BeamerWarmupSlide({
                     )}
                   </div>
                 ) : (
-                  <div className="border-t pt-1.5 text-xs font-semibold text-muted-foreground 2xl:pt-2.5 2xl:text-sm">
+                  <div className="border-t pt-3 text-sm font-semibold text-muted-foreground 2xl:text-base">
                     Klicken zum Auflösen (Wahr vs. KI-Lüge)
                   </div>
                 )}

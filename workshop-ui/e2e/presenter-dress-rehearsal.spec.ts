@@ -48,12 +48,11 @@ test.describe("Presenter Dress Rehearsal (#/beamer & #/beamer-presenter)", () =>
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("beamer-shortcuts-dialog")).toBeHidden();
 
-    // 2: Warm-Up mode (key "2" or alias "0") renders 1 spoiler-free round
+    // 2: Warm-Up mode (key "2" or alias "0") renders 1 spoiler-free round without BCG banner
     await page.keyboard.press("2");
     await expect(page.getByTestId("beamer-room-badge")).toContainText(/WARM-UP/i);
-    await expect(page.getByText(/BCG-Studie/i).first()).toBeVisible();
-    await expect(page.getByText(/\+40 % Qualität/i).first()).toBeVisible();
-    await expect(page.getByText(/−19 pp Risiko/i).first()).toBeVisible();
+    await expect(page.getByText(/BCG-Studie/i)).toHaveCount(0);
+    await expect(page.getByText(/\+40 % Qualität/i)).toHaveCount(0);
     await expect(page.getByText(/Two Truths & an AI Lie/i).first()).toBeVisible();
     await page.getByRole("button", { name: /Alle 3 auflösen/i }).click();
     await expect(page.getByText(/KI-Lüge \/ Halluzination/i).first()).toBeVisible();

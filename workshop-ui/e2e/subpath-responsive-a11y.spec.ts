@@ -126,11 +126,11 @@ test.describe("Subpath (/CCF-ai-workshop/), responsive layouts, zero console/net
       expect(dims.vOverflow, `Beamer mode ${key} vertical overflow @ 1280x720`).toBeLessThanOrEqual(2);
     }
 
-    // L2 Warm-Up 3-segment bcgStat grid at 1280x720
+    // L2 Warm-Up 3-card quiz layout at 1280x720
     await page.goto("/#/m/context-engineering-projekt/beamer", { waitUntil: "networkidle" });
     await expect(page.getByTestId("beamer-room-badge")).toContainText(/ANKOMMEN/i);
     await page.keyboard.press("2");
-    await expect(page.getByText(/70 % Prozess & Change/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Alle 3 auflösen/i })).toBeVisible();
     const l2Dims = await page.evaluate(() => ({
       hOverflow: document.documentElement.scrollWidth - window.innerWidth,
       vOverflow: document.documentElement.scrollHeight - window.innerHeight,

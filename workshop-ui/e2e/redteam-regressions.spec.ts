@@ -529,11 +529,11 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     });
     expect(await page.locator("body").innerText()).not.toContain("L1-Custom-Cluster");
 
-    // L2 Warm-Up: native 70 % Prozess & Change, 1 spoiler-free round, no +40 % L1 boxes
+    // L2 Warm-Up: clean 1-round L2 quiz without BCG/+40% banner or RTO/Wallet spoilers
     await page.keyboard.press("2");
-    await expect(page.getByText("70 % Prozess & Change")).toBeVisible();
-    await expect(page.getByText("20 % Daten & Kontext")).toBeVisible();
-    await expect(page.getByText("10 % Modellwahl")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Alle 3 auflösen/i })).toBeVisible();
+    await expect(page.getByText(/Datenschutz-Leitlinie|Hypercare/i).first()).toBeVisible();
+    await expect(page.getByText(/BCG-Studie/i)).toHaveCount(0);
     await expect(page.getByText(/\+40 % Qualität/)).toHaveCount(0);
     const warmupText = await page.locator("main").innerText();
     expect(warmupText).not.toMatch(/Krypto-Wallet|50\.000|4 Stunden|6 Stunden|\bRTO\b|montags/i);
