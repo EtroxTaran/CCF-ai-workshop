@@ -361,8 +361,10 @@ export function RagRetrievalComparator({
         </div>
       </div>
 
-      {/* Query Input + Submit */}
+      {/* Query Input + Submit (Declarative WebMCP enabled) */}
       <form
+        toolname="rag_compare_modes"
+        tooldescription={`Vergleicht Stichwort-, semantische Vektor- und [[Wikilink]]-Graph-Suche über alle ${data.vaultArticles.length} ${unitLabel}.`}
         onSubmit={(e) => {
           e.preventDefault();
           setExpandedCards({});
@@ -372,7 +374,9 @@ export function RagRetrievalComparator({
       >
         <Input
           data-testid="rag-compare-input"
+          name="query"
           aria-label="Suchfrage für 3-Wege-RAG-Vergleich"
+          toolparamdescription="Suchfrage oder Fachbegriff für den 3-Wege-RAG-Vergleich"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

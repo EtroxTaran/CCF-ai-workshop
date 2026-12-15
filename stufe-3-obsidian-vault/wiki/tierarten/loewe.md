@@ -2,7 +2,7 @@
 title: "Löwe"
 category: tierart
 habitat: "Savanne"
-status: "Gefährdet (VU)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - raubkatze
@@ -10,19 +10,26 @@ tags:
 summary: "Der Löwe (Panthera leo) ist neben dem Tiger eine der beiden größten Arten aus der Familie der Katzen."
 related:
   - savanne
-  - tuepfelhyaene
-  - gepard
-  - streifengnu
   - steppenzebra
-  - nahrungsnetz
+  - streifengnu
+  - tuepfelhyaene
   - raeuber-beute-beziehung
-  - oekologische-nische
+  - afrikanischer-elefant
+  - gepard
+  - giraffen
+  - erdmaennchen
+  - termiten
+  - symbiose
+  - nahrungskette
+  - tarnung-biologie
+  - mimikry
+  - invasive-art
 source_file: "raw/loewe.md"
 ---
 
 # Löwe
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Gefährdet (VU) · **Volltext-Quelle:** `raw/loewe.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/loewe.md`
 
 ## Kurzüberblick
 
@@ -42,30 +49,25 @@ Der Löwe (Panthera leo) ist neben dem Tiger eine der beiden größten Arten aus
 - Die größten Löwen leben heute im südlichen Afrika, die kleinsten in Asien.
 - Die Autoren dieser Untersuchung schließen aus den Ergebnissen, dass die Überlebensbedingungen weißer Löwen von Natur aus nicht schlechter sind als die normal gefärbter und dass heute deswegen keine erwachsenen weißen Löwen mehr in freier Natur beobachtet werden, weil diese von Trophäenjägern ausgerottet werden.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Panthera leo (Großkatzen) |
-| **Sozialleben** | Einzige dauerhaft in sozialen Rudeln lebende Katzenart |
-| **Trophische Position** | Spitzenprädator der afrikanischen Savannen und Grasländer |
-| **Beutespektrum** | Mittelgroße bis große Huftiere wie Zebras, Gnus und Büffel |
-| **Schutzstatus (IUCN)** | Gefährdet (VU) |
-
-Der [[loewe|Löwe]] steht in der [[savanne|Savanne]] als sozial jagender Spitzenprädator an der Spitze des [[nahrungsnetz|Nahrungsnetzes & Trophieebenen]]. Seine Rudel steuern über [[raeuber-beute-beziehung|Räuber-Beute-Beziehungen]] Populationen von [[streifengnu|Streifengnu]] und [[steppenzebra|Steppenzebra]] und stehen in direkter Konkurrenz zur [[tuepfelhyaene|Tüpfelhyäne]], während sie dem deutlich leichteren Sprintspezialisten [[gepard|Gepard]] häufig Beute abjagen (Nischentrennung über [[oekologische-nische|Ökologische Nische]]). Mensch-Wildtier-Konflikte lassen die Bestände schrumpfen.
-
 > **Volltext-Quelle:** `raw/loewe.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
-- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
-- [[gepard|Gepard]] (Tierart · Savanne)
-- [[streifengnu|Streifengnu]] (Tierart · Savanne)
 - [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[streifengnu|Streifengnu]] (Tierart · Savanne)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
+- [[gepard|Gepard]] (Tierart · Savanne)
+- [[giraffen|Giraffen]] (Tierart · Savanne)
+- [[erdmaennchen|Erdmännchen]] (Tierart · Savanne)
+- [[termiten|Termiten]] (Tierart · Savanne)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/loewe.md` · Wikipedia: https://de.wikipedia.org/wiki/L%C3%B6we

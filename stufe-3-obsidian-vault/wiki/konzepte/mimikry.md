@@ -10,12 +10,20 @@ tags:
 summary: "Die Mimikry bezeichnet in der Biologie eine Form der Nachahmung visueller, auditiver oder olfaktorischer Signale, die dazu führt, dass dem Nachahmer und Fälscher Vorteile durch die Täuschung des Signalempfängers entstehen."
 related:
   - tarnung-biologie
-  - baumsteigerfroesche
   - morphofalter
-  - kraken
-  - tropischer-regenwald
-  - korallenriff
+  - baumsteigerfroesche
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - invasive-art
+  - artensterben
   - biodiversitaet
+  - klimawandel
+  - korallenbleiche
+  - winterschlaf
+  - vogelzug
+  - schluesselart
+  - oekosystem
 source_file: "raw/mimikry.md"
 ---
 
@@ -41,28 +49,25 @@ Die Mimikry bezeichnet in der Biologie eine Form der Nachahmung visueller, audit
 - Während viele Insektenarten diese „Blüte“ nur als für sie vermeintlich harmlosen Ruheplatz anfliegen (Mimese), werden andere Arten von ihrem vermeintlichen Futterplatz angelockt (Peckham’sche Mimikry) – und gefressen.
 - Diese Unterscheidung macht deutlich, dass die Art der Interpretation des Signals durch den jeweiligen Empfänger maßgeblich ist, ob das Signal als Mimese oder als Mimikry klassifiziert wird.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Grundprinzip** | Nachahmung von Warnsignalen anderer Arten zur Täuschung von Empfängern |
-| **Bates’sche Mimikry** | Harmlose Art imitiert wehrhafte/giftige Vorbildart |
-| **Müller’sche Mimikry** | Mehrere wehrhafte Arten teilen dasselbe Warnsignal |
-| **Signalformen** | Visuell (Warnfarben), akustisch oder chemisch/olfaktorisch |
-
-[[mimikry|Mimikry]] ergänzt die [[tarnung-biologie|Tarnung (Biologie)]] als evolutionäre Signalstrategie im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]]: Während Kryptik auf Unsichtbarkeit setzt, nutzt Mimikry gezielt auffällige Reize – etwa Warnmuster rund um giftige [[baumsteigerfroesche|Baumsteigerfrösche]], Augenflecken bei Schmetterlingen wie dem [[morphofalter|Blauen Morphofalter]] oder Verhaltensnachahmung bei [[kraken|Kraken]]. In artenreichen Lebensräumen wie [[tropischer-regenwald|Tropischem Regenwald]] und [[korallenriff|Korallenriff]] fördert dies die [[biodiversitaet|Biodiversität]].
-
 > **Volltext-Quelle:** `raw/mimikry.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
-- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
 - [[morphofalter|Blauer Morphofalter]] (Tierart · Tropischer Regenwald)
-- [[kraken|Kraken]] (Tierart · Korallenriff)
-- [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
-- [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
+- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
+- [[artensterben|Aussterben]] (Konzept · Übergreifend)
 - [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
+- [[vogelzug|Vogelzug]] (Konzept · Übergreifend)
+- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/mimikry.md` · Wikipedia: https://de.wikipedia.org/wiki/Mimikry

@@ -107,8 +107,8 @@ function buildScenario(
           badgeVar: "warning",
           stripe: "border-t-amber-500",
           output:
-            "„Eisbärentalg (ohne Squalen, hydrophob) verhindert Eisbildung. Ausgewachsen: schwarze Haut (Babys rosa), 5–10 cm Fett, 42 Zähne (docs/eisbaer.md).“",
-          highlightNote: "Quellenpflicht erzwingt exakte Fachbegriffe und Dateizitat (docs/eisbaer.md).",
+            "„Eisbärentalg (ohne Squalen, hydrophob) verhindert Eisbildung. Ausgewachsen: schwarze Haut (Babys rosa), 5–10 cm Fett, 42 Zähne (eisbaer.md).“",
+          highlightNote: "Quellenpflicht erzwingt exakte Fachbegriffe und Dateizitat (eisbaer.md).",
           isGood: true,
         },
         {

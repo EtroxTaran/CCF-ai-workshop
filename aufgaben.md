@@ -1,6 +1,6 @@
 # Praxisaufgaben: Prompting, Guardrails & Wissensbasis (Selbstlernen & Gruppen)
 
-Dieses Dokument ergänzt die interaktive **Workshop-App** (`https://etroxtaran.github.io/CCF-ai-workshop/`), den **Workshop-Hub** (`https://etroxtaran.github.io/CCF-ai-workshop/#/hub`) und die **Obsidian-Workbench** (`https://etroxtaran.github.io/CCF-ai-workshop/#/vault` bzw. L2 `#/m/context-engineering-projekt/vault`) auf Branch **`main`** für alle, die ohne Live-Moderation oder direkt im Editor/Terminal arbeiten.
+Dieses Dokument ergänzt die interaktive **Workshop-App** (`https://etroxtaran.github.io/CCF-ai-workshop/`), die **Web-Präsentation** (`https://etroxtaran.github.io/CCF-ai-workshop/#/slides`), den **Workshop-Hub** (`https://etroxtaran.github.io/CCF-ai-workshop/#/hub`) und die **Obsidian-Workbench** (`https://etroxtaran.github.io/CCF-ai-workshop/#/vault` bzw. L2 `#/m/context-engineering-projekt/vault`) auf Branch **`main`** für alle, die ohne Live-Moderation oder direkt im Editor/Terminal arbeiten.
 
 > [!TIP]
 > **Zero-Install auf jedem Windows-PC:** Du brauchst **kein Git, kein Node.js und kein Python** — öffne einfach die **Workshop-App** auf GitHub Pages und nutze 1-Klick-Kopierpakete (`<= 7.500` Zeichen) oder den 1-Klick-Download als **`.md`** bzw. **`.zip`** für Desktop-/IDE-Ordner. **Node.js 18+** ist nur für den optionalen lokalen `stdio`-MCP-Server erforderlich.
@@ -34,13 +34,15 @@ Wähle **1 Ziel** (aus **5 Zielen**) und **1 Werkzeug** (aus **4 Werkzeugen**) f
 
 ---
 
-## Teil A — 15 Min. Aha-Kern (Pflicht für alle)
+## Teil A — Basis & Aha-Kern (Pflicht, ca. 25–35 Min.)
 
-### Aufgabe A1: Roh-Prompt vs. strukturierte Prompt-Methode (CO-STAR, Few-Shot, RISEN)
+> **Hinweis zum Zeitbudget & Direkt-Einstieg:** Plane für Selbstlerner realistisch **25–35 Min.** für Teil A und **30–40 Min.** für Teil B/C ein (im Live-Workshop werden gekürzte Etappen begleitet). Wer die Grundlagen schon kennt, kann in der Sidebar direkt zu **Schritt 04** springen.
+
+### Aufgabe A1: Roh-Prompt vs. strukturierte Prompt-Methode (CO-STAR)
 1. Stelle deinem KI-Tool in `stufe-1-chaos/` zuerst ohne Vorgaben die kurze Frage:
    > *„Welche Auswirkungen hat der Klimawandel laut unseren Dokumenten auf Eisbären in der Arktis und auf Steinkorallen im Korallenriff?“*
-2. Stelle danach die gleiche Frage mit **CO-STAR** (`Context`, `Objective`, `Style`, `Tone`, `Audience`, `Response`), **Few-Shot** (zwei Input-Output-Beispiele) oder **RISEN + Chain-of-Thought** (`Role`, `Instructions`, `Steps`, `End Goal`, `Narrowing`) und expliziter Quellenbindung `(datei.md)` an den lokalen Korpus.
-3. Vergleiche Struktur, Nachvollziehbarkeit, exakte Kennzahlen (`2030`, `20–29 °C`, `acht Wochen`, `70–90 %`) und Quellenangaben.
+2. Stelle danach die gleiche Frage mit **CO-STAR** (`Context`, `Objective`, `Style`, `Tone`, `Audience`, `Response`) — oder als Vertiefung mit **Few-Shot** / **RISEN + Chain-of-Thought** — und expliziter Quellenbindung `(datei.md)` an den lokalen Korpus.
+3. Vergleiche Struktur, Nachvollziehbarkeit, exakte Kennzahlen (`2030` in `arktis.md`, `20 °C Unter- / 29 °C Obergrenze` in `steinkorallen.md`, `acht Wochen` & `70–90 %` in `korallenbleiche.md`) sowie die offene Lücke (`[Nicht in Quelle]`, falls zwei Fakten nur getrennt belegt sind).
 
 ### Aufgabe A2: Die drei Reifestufen erleben (L1)
 1. **`stufe-1-chaos/`**: Minimaler Prompt auf **80** flachen Dateien (`docs/`) — prüfe, ob unmarkierte Aussagen aus Trainingswissen einfließen.
@@ -62,7 +64,7 @@ Falls du im L2-Modul (`modules/context-engineering-projekt/`) arbeitest:
 
 ---
 
-## Teil B — 30 Min. Praxis-Pfad (Dein Ziel-Labor)
+## Teil B — Praxis-Pfad im Ziel-Labor (Pflicht für dein gewähltes Ziel, ca. 30–40 Min.)
 
 Wähle in **Kapitel 4.1** der Workshop-App dein gewähltes Ziel (und passe das Szenario bei Bedarf im Szenario-Anpasser an):
 - **Besser Prompten:**
@@ -88,13 +90,11 @@ Wähle in **Kapitel 4.1** der Workshop-App dein gewähltes Ziel (und passe das S
 
 ---
 
-## Teil C — 3-Schritt-Qualitäts-Check & Abschluss (Kapitel 4.1–4.5, 5 Minuten)
+## Teil C — Prüfung, Sicherheit & Abschluss (Kapitel 4.1–4.5, ca. 10 Min.)
 
-1. Kopiere das letzte Ergebnis deiner KI in **Kapitel 4.1** in den **3-Schritt-Qualitäts-Check** (und teste gerne kurz den **Fake-Datei Live-Test**!).
-2. Überprüfe:
-   - Wurden mindestens 1–2 belegte Quellen (`(datei.md)` oder `[[Artikelname]]`) ohne erfundene Dateinamen zitiert?
-   - Wurden nicht belegte Aussagen ehrlich mit **`[Nicht in Quelle]`** markiert statt geraten?
-   - Wurden echte Korpus-Widersprüche über `verifyClaim` sauber vermieden (`0` Widersprüche)?
-3. Beantworte die **2 Urteilsfragen** im Qualitäts-Check und schau kurz in **Kapitel 4.2** (Sicherheit & Anonymisierung).
-4. Baue in **Kapitel 4.3** deine eigene Hausregel, ergänze deinen **Montagmorgen-Plan** und sichere unter **„Mein Spickzettel & Regel-Vorlage“** alles per **„Alles kopieren“** oder als **`.md`-Datei**.
-5. Teste im **Faktenprüfer-Labor (Kapitel 4.4)** den **3-Wege-RAG-Vergleich** (`Stichwort · Vektor · Graph`) sowie `lint_vault` — und nutze bei Bedarf **Kapitel 4.5** für die lokale `stdio`-MCP-Einrichtung.
+Verbindlichkeit in Schritt 04 *(identisch in der Web-App gekennzeichnet)*:
+- **Kapitel 4.1 (Pflicht):** Praxis-Übung & **3-Schritt-Qualitäts-Check** (inkl. Fake-Datei Live-Test und 2 Urteilsfragen).
+- **Kapitel 4.2 (Optional / Pflicht bei „KI im Alltag“ & „RAG“):** Sicherheit, Anonymisierung (`[BANK_A]`, `× 0,73`) & *Dreiklang-Risiko*.
+- **Kapitel 4.3 (Pflicht):** Eigene Hausregel bauen (`Rolle & Scope`, `Quellen & Belege`, `Nicht-Wissen`, `Format`), **Montagmorgen-Plan** ergänzen und unter **„Mein Spickzettel & Regel-Vorlage“** alles per **„Alles kopieren“** oder als **`.md`-Datei** sichern.
+- **Kapitel 4.4 (Optional / Pflicht bei „RAG“):** In-Browser-**Faktenprüfer-Labor** mit **3-Wege-RAG-Vergleich** (`Stichwort · Vektor · Graph`) sowie `lint_vault`.
+- **Kapitel 4.5 (Optional / Vertiefung):** Lokales `stdio`-MCP-Setup & **WebMCP-Inspektor**.

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useMemo, useState } from "react";
 import {
   AlertTriangle,
+  ChevronDown,
   Download,
   Eye,
   FolderArchive,
@@ -11,13 +12,10 @@ import {
 } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { StageArtifactsSheet } from "@/components/StageArtifactsSheet";
-import { StageMiniDiagram } from "@/components/StageMiniDiagram";
-import { AudioGuideChip } from "@/components/guidance/AudioGuideChip";
-import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { GuardrailDebugChallenge } from "@/components/guidance/GuardrailDebugChallenge";
-import { GuardrailShieldAnimatic } from "@/components/guidance/GuardrailShieldAnimatic";
 import { REPO_ZIP_URL } from "@/components/guidance/HelpFaqSheet";
 import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
+import { TaskCard } from "@/components/participant/TaskCard";
 import {
   Accordion,
   AccordionContent,
@@ -26,6 +24,11 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
 import {
   compactToCharLimit,
@@ -83,6 +86,7 @@ export interface Step03StagesProps {
   data: WorkshopDataset;
   moduleId: string;
   toolMode: ToolMode;
+  noUploadMode?: boolean;
   currentToolModeSpec: ToolModeSpec;
   activeStageIdx: number;
   setActiveStageIdx: (idx: number) => void;
@@ -118,8 +122,8 @@ type WebTestScenario = "trap" | "sycophancy" | "fidelity";
 
 export function Step03Stages({
   data,
-  moduleId,
   toolMode,
+  noUploadMode = false,
   currentToolModeSpec,
   activeStageIdx,
   setActiveStageIdx,
@@ -147,6 +151,7 @@ export function Step03Stages({
 }: Step03StagesProps) {
   const [m365Compact, setM365Compact] = useM365CompactMode();
   const [webScenario, setWebScenario] = useState<WebTestScenario>("trap");
+  const [chainOpen, setChainOpen] = useState(false);
   const copyLimit = m365Compact ? MAX_M365_COPILOT_CHARS : MAX_SAFE_CLIPBOARD_CHARS;
   const qTrap = data.testQuestions.find((q) => q.isTrap) || data.testQuestions[2] || data.testQuestions[0];
   const q4Spec = data.testQuestions.find((q) => q.id === "q4") || data.testQuestions[3];
@@ -242,13 +247,10 @@ export function Step03Stages({
     );
 
     return (
-      <div className="space-y-8">
-        {/* Step 03 Header (Honest Web-Chat Framing, zero Markdown-RAG jargon) */}
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-            <span>Schritt 03 von 4 · Aha-Kern 2</span>
-            <GlossaryTip id="guardrails" label="Guardrails?" />
-            <GlossaryTip id="wissensbasis" label="Wissensbasis?" />
+      <div className="space-y-7">
+        <div className="space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+            Schritt 03 von 4 · Basis &amp; Aha-Kern 2
           </div>
           <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
             Ohne Regeln vs. Mit Leitplanken (Web-Chat)
@@ -258,34 +260,29 @@ export function Step03Stages({
             frischen Chats — und sieh sofort, wie <code>[Nicht in Quelle]</code> stilles Raten
             stoppt.
           </p>
-          <div className="rounded-2xl border border-brand-lime/45 bg-secondary/30 p-3.5 text-xs">
-            <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
-              Was du hier tust · 1 → 2 → 3
-            </div>
-            <ol className="grid gap-1.5 text-foreground sm:grid-cols-3">
-              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-                <strong className="font-mono text-brand-ink">1.</strong>{" "}
-                <strong>Test A (Ohne Regeln)</strong> &amp; <strong>Test B (Mit Leitplanken)</strong>{" "}
-                jeweils im frischen Chat mit deiner <code>.md</code>-Datei testen.
-              </li>
-              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-                <strong className="font-mono text-brand-ink">2.</strong> Den kurzen{" "}
-                <strong>Regel-Debug</strong> direkt darunter lösen.
-              </li>
-              <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-                <strong className="font-mono text-brand-ink">3.</strong> Optional den Ausblick auf{" "}
-                <strong>Stufe 3 (Wissensnetz)</strong> öffnen → dann{" "}
-                <strong>Weiter zu Schritt 04</strong>.
-              </li>
-            </ol>
-          </div>
-          <AudioGuideChip
-            clipId="step-03"
-            moduleId={moduleId}
-            audioGuides={data.audioGuides}
-            toolMode={toolMode}
-          />
         </div>
+
+        <TaskCard
+          eyebrow="Übung 03 · Leitplanken-Beweis"
+          title="Test A (ohne Regeln) gegen Test B (mit Leitplanken) prüfen"
+          goalSummary="Erleben, wie eine explizite Quellenpflicht Raten verhindert und fehlende Fakten als [Nicht in Quelle] markiert."
+          actionInstructions={
+            noUploadMode ? (
+              <span>
+                Öffne zwei frische Chats (<code>+ Neuer Chat</code>). Kopiere zuerst das{" "}
+                <strong>Kompakt-Paket Test A</strong>, danach im zweiten Chat{" "}
+                <strong>Test B</strong> und löse darunter den kurzen Regel-Debug.
+              </span>
+            ) : (
+              <span>
+                Öffne jeweils einen frischen Chat mit deiner <code>.md</code>-Datei aus Schritt 01.
+                Teste zuerst <strong>Test A (Ohne Regeln)</strong> und danach{" "}
+                <strong>Test B (Mit Leitplanken)</strong>, und löse dann den kurzen Regel-Debug.
+              </span>
+            )
+          }
+          successCriteria="Test B lehnt die Fangfrage sauber mit [Nicht in Quelle] ab und übernimmt geänderte Testwerte wortgetreu."
+        />
 
         {/* BLOCK 1: Honest 2-Prompt Live Comparison */}
         <section
@@ -462,7 +459,10 @@ export function Step03Stages({
                         Neuer Chat #2
                       </Badge>
                     </div>
-                    <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border bg-card p-3 font-mono text-[11px] leading-relaxed text-foreground">
+                    <pre
+                      tabIndex={0}
+                      className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-xl border bg-card p-3 font-mono text-[11px] leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                    >
                       {trapGuardedPrompt}
                     </pre>
                     <p className="text-xs leading-relaxed text-muted-foreground">
@@ -725,12 +725,10 @@ export function Step03Stages({
 
   // NON-WEB MODES (desktop / ide / agent): Full 3-Stage Folder Flow
   return (
-    <div className="space-y-8">
-      <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-          <span>Schritt 03 von 4 · Aha-Kern 2</span>
-          <GlossaryTip id="guardrails" label="Guardrails?" />
-          <GlossaryTip id="rag" label="Wissensbasis?" />
+    <div className="space-y-7">
+      <div className="space-y-2">
+        <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+          Schritt 03 von 4 · Basis &amp; Aha-Kern 2
         </div>
         <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
           Stufe 1 → Stufe 2 → Stufe 3
@@ -739,32 +737,15 @@ export function Step03Stages({
           Erlebe an denselben Testfragen den Sprung von ungefiltertem Raten (Stufe 1) über
           verbindliche Regeln (Stufe 2) hin zum verknüpften Wissensnetz (Stufe 3).
         </p>
-        <div className="rounded-2xl border border-brand-lime/45 bg-secondary/30 p-3.5 text-xs">
-          <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
-            Was du hier tust · 1 → 2 → 3
-          </div>
-          <ol className="grid gap-1.5 text-foreground sm:grid-cols-3">
-            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">1.</strong> Stufe 1 → 2 → 3 nacheinander
-              wählen &amp; pro Stufe einen <strong>neuen Chat / Ordner</strong> öffnen.
-            </li>
-            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">2.</strong> Die 2 Fokus-Fragen (inkl.
-              Fangfrage) testen &amp; Unterschiede beobachten.
-            </li>
-            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">3.</strong> Mini-Debug lösen → dann{" "}
-              <strong>Weiter zu Schritt 04</strong>.
-            </li>
-          </ol>
-        </div>
-        <AudioGuideChip
-          clipId="step-03"
-          moduleId={moduleId}
-          audioGuides={data.audioGuides}
-          toolMode={toolMode}
-        />
       </div>
+
+      <TaskCard
+        eyebrow="Übung 03 · Reifegrad-Vergleich"
+        title="Die 3 Reifegrade nacheinander mit der Fangfrage testen"
+        goalSummary="Verstehen, warum Ordner-Regeln (AGENTS.md) und Index (_index.md) zuverlässiger arbeiten als flache Dateihaufen."
+        actionInstructions="Wähle Stufe 1 → 2 → 3 nacheinander, öffne pro Stufe einen frischen Chat im jeweiligen Ordner und löse danach den kurzen Mini-Debug."
+        successCriteria="Stufe 2 & 3 lehnen fehlende Fakten als [Nicht in Quelle] ab und finden verknüpfte Dokumente zielsicher."
+      />
 
       {/* 1. 3-Stage Selector Cards */}
       <div className="grid gap-3 md:grid-cols-3">
@@ -793,7 +774,6 @@ export function Step03Stages({
                   {toolMode === "desktop" ? st.beginnerBadge : st.badge}
                 </Badge>
               </div>
-              <StageMiniDiagram variant={idx === 0 ? "chaos" : idx === 1 ? "harness" : "vault"} />
               <div className="text-xs font-semibold text-foreground">
                 {st.title.split(" · ")[1]}
               </div>
@@ -1150,7 +1130,7 @@ export function Step03Stages({
         );
       })()}
 
-      {/* 5. Guardrail Debug Challenge (Gate 3) & Conceptual Shield Animatic */}
+      {/* 5. Guardrail Debug Challenge (Gate 3) & Collapsible 3-Turn Chain */}
       {data.guardrailDebugChallenge && (
         <GuardrailDebugChallenge
           challenge={data.guardrailDebugChallenge}
@@ -1159,12 +1139,25 @@ export function Step03Stages({
         />
       )}
 
-      <GuardrailShieldAnimatic
-        activeStageIdx={activeStageIdx}
-        onSelectStage={setActiveStageIdx}
-        spec={data.animatics?.guardrailShield}
-        articleCount={data.vaultArticles.length}
-      />
+      <Collapsible open={chainOpen} onOpenChange={setChainOpen} className="rounded-2xl border bg-card">
+        <div className="flex items-center justify-between px-5 py-3.5">
+          <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
+            <GitBranch className="h-4 w-4 text-brand-ink" />
+            <span>Vertiefung (Optional): 3-Züge-Verfeinerungskette ansehen</span>
+          </div>
+          <CollapsibleTrigger asChild>
+            <Button type="button" variant="outline" size="sm" className="gap-1 text-xs">
+              <span>{chainOpen ? "Ausblenden" : "Anzeigen"}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${chainOpen ? "rotate-180" : ""}`}
+              />
+            </Button>
+          </CollapsibleTrigger>
+        </div>
+        <CollapsibleContent className="border-t p-4">
+          {renderRefinementChainCard()}
+        </CollapsibleContent>
+      </Collapsible>
 
       {/* 6. Natural Stufe 3 Reveal: ObsidianKnowledgeGraph in Daylight Theme */}
       {activeStageIdx === 2 || showGraphEarly ? (

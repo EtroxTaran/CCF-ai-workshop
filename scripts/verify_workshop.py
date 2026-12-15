@@ -636,6 +636,47 @@ def check_corpus_and_vault(
     if broken_links:
         errors.append(f"Broken wikilinks ({len(broken_links)}): {broken_links[:10]}")
 
+    # Grounding check: L1 wiki articles must not invent IUCN codes or unbacked Steckbrief sections absent in raw/
+    iucn_re = re.compile(r"\((LC|NT|VU|EN|CR|DD)\)")
+    for wf in wiki_files:
+        slug = wf.stem
+        raw_p = root / "stufe-3-obsidian-vault" / "raw" / f"{slug}.md"
+        if not raw_p.is_file():
+            continue
+        wiki_txt = wf.read_text(encoding="utf-8")
+        raw_txt = raw_p.read_text(encoding="utf-8")
+        if "## Steckbrief" in wiki_txt and "## Steckbrief" not in raw_txt:
+            errors.append(f"Ungrounded '## Steckbrief' section in {wf.relative_to(root)}")
+        for m in iucn_re.finditer(wiki_txt):
+            code = m.group(1)
+            raw_l = raw_txt.lower()
+            has_literal_code = f"({code.lower()})" in raw_l
+            has_iucn_ctx = "iucn" in raw_l or "rote liste" in raw_l
+            has_iucn_status = any(
+                kw in raw_l
+                for kw in (
+                    "gefährdet",
+                    "bedroht",
+                    "datengrundlage",
+                    "datenlage",
+                    "vorwarnliste",
+                    "aussterben",
+                )
+            )
+            if not (has_literal_code or (has_iucn_ctx and has_iucn_status)):
+                errors.append(f"Ungrounded IUCN code ({code}) in {wf.relative_to(root)} missing in raw/{slug}.md")
+
+    # Guard against stale '68 Dateien' / '68 raw-Dateien' / '68 Artikel' in active skills & instructions
+    stale_count_re = re.compile(r"\b68\s+(?:raw-)?(?:dateien|artikel)\b", re.IGNORECASE)
+    for stage_dir_name in ("stufe-2-skills-guardrails", "stufe-3-obsidian-vault"):
+        s_dir = root / stage_dir_name
+        if not s_dir.is_dir():
+            continue
+        for md_p in s_dir.rglob("*.md"):
+            rel_p = md_p.relative_to(root)
+            if stale_count_re.search(md_p.read_text(encoding="utf-8")):
+                errors.append(f"Stale L1 count ('68 ...') in {rel_p}")
+
     # Q1-Q4 evidence & Q3 trap checks across docs/ and wiki/
     def read_lower(path: Path) -> str:
         return path.read_text(encoding="utf-8").lower() if path.is_file() else ""

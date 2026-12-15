@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 import { Virtual7Logo } from "@/components/Virtual7Logo";
+import { PresenterSlidesTab } from "@/components/slides/PresenterSlidesTab";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
@@ -60,7 +61,7 @@ const DEFAULT_NEUTRAL_OUTRO_BANNER = "Eigene Hausregel & Spickzettel (Kapitel 4.
 const DEFAULT_RAG_COUNT = 6;
 const INTRO_CHECKS_STORAGE_KEY = "v7-ccf-presenter-intro-checks-v1";
 
-type PresenterTab = "live" | "compass" | "playbook";
+type PresenterTab = "live" | "compass" | "playbook" | "slides";
 
 interface LanInterfaceEntry {
   address: string;
@@ -1426,6 +1427,22 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
             >
               Störungs-Playbook &amp; Reset
             </button>
+            <button
+              id="presenter-tab-slides"
+              data-testid="presenter-tab-slides"
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "slides"}
+              aria-controls="presenter-panel-slides"
+              onClick={() => setActiveTab("slides")}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                activeTab === "slides"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              Folien &amp; Notizen
+            </button>
           </div>
 
           <span className="hidden font-mono text-[11px] text-muted-foreground xl:inline">
@@ -2787,6 +2804,12 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
               <span>Schnell-Navigation für Moderation:</span>
               <div className="flex items-center gap-3 font-semibold">
                 <a
+                  href="#/slides"
+                  className="inline-flex items-center gap-1 text-foreground hover:underline"
+                >
+                  <span>Web-Präsentation (#/slides)</span>
+                </a>
+                <a
                   href="#/hub"
                   className="inline-flex items-center gap-1 text-foreground hover:underline"
                 >
@@ -2810,6 +2833,9 @@ export function BeamerPresenterPage({ moduleId }: { moduleId: string }) {
             </div>
           </div>
         )}
+
+        {/* TAB 4: Integrierte Web-Präsentation (#/slides) & Notizen */}
+        {activeTab === "slides" && <PresenterSlidesTab moduleId={safeModuleId} />}
       </main>
     </div>
   );

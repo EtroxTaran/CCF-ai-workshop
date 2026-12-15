@@ -350,25 +350,29 @@ export function InBrowserCorpusLab({
           </TabsList>
 
           <TabsContent value="search" className="space-y-4">
-            <div className="flex flex-col gap-2 sm:flex-row">
+            <form
+              toolname="corpus_search_articles"
+              tooldescription={`Durchsucht alle ${data.vaultArticles.length} ${unitPlural} nach Stichwörtern.`}
+              onSubmit={(e) => {
+                e.preventDefault();
+                runOfflineSearch();
+              }}
+              className="flex flex-col gap-2 sm:flex-row"
+            >
               <Input
+                name="query"
+                toolparamdescription="Suchbegriff für die lokale Wissensbasis"
                 value={mcpQuery}
                 onChange={(e) => {
                   setMcpQuery(e.target.value);
                   if (searchEmptyHint) setSearchEmptyHint(false);
                 }}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    runOfflineSearch();
-                  }
-                }}
                 placeholder="Suchbegriff eingeben…"
               />
-              <Button type="button" onClick={() => runOfflineSearch()} className="shrink-0">
+              <Button type="submit" className="shrink-0">
                 Wissensbasis durchsuchen
               </Button>
-            </div>
+            </form>
 
             {searchEmptyHint && (
               <div
@@ -499,34 +503,46 @@ export function InBrowserCorpusLab({
           </TabsContent>
 
           <TabsContent value="verify" className="space-y-4">
-            <Textarea
-              value={verifyClaim}
-              onChange={(e) => {
-                setVerifyClaim(e.target.value);
-                if (verifyEmptyHint) setVerifyEmptyHint(false);
+            <form
+              toolname="corpus_verify_claim"
+              tooldescription={`Prüft eine Aussage gegen alle ${data.vaultArticles.length} ${unitPlural} auf Beleg, Widerspruch oder [Nicht in Quelle].`}
+              onSubmit={(e) => {
+                e.preventDefault();
+                runOfflineVerify();
               }}
-              placeholder={`Behauptung zum Prüfen gegen alle ${data.vaultArticles.length} ${unitPlural} eingeben…`}
-              aria-label="Behauptung gegen Wissensbasis prüfen"
-              rows={2}
-            />
-            <div className="flex flex-wrap gap-2">
-              <Button type="button" onClick={() => runOfflineVerify()}>
-                Behauptung prüfen
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  runOfflineVerify(
-                    data.labPresets?.verifyTrapClaim ||
-                      "Im Schweizerischen Nationalpark leben 45 Schneeleoparden und das Ticket kostet 25 Euro."
-                  )
-                }
-              >
-                Fangfrage testen
-              </Button>
-            </div>
+              className="space-y-3"
+            >
+              <Textarea
+                name="claim"
+                toolparamdescription="Zu prüfende Aussage oder Kennzahl"
+                value={verifyClaim}
+                onChange={(e) => {
+                  setVerifyClaim(e.target.value);
+                  if (verifyEmptyHint) setVerifyEmptyHint(false);
+                }}
+                placeholder={`Behauptung zum Prüfen gegen alle ${data.vaultArticles.length} ${unitPlural} eingeben…`}
+                aria-label="Behauptung gegen Wissensbasis prüfen"
+                rows={2}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit">
+                  Behauptung prüfen
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    runOfflineVerify(
+                      data.labPresets?.verifyTrapClaim ||
+                        "Im Schweizerischen Nationalpark leben 45 Schneeleoparden und das Ticket kostet 25 Euro."
+                    )
+                  }
+                >
+                  Fangfrage testen
+                </Button>
+              </div>
+            </form>
 
             {verifyEmptyHint && (
               <div

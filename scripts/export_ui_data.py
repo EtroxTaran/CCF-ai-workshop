@@ -236,10 +236,10 @@ def main() -> None:
 
     data: dict[str, Any] = {
         "meta": {
-            "title": "Prompt-Werkstatt · virtual7 CCF Clustertag",
+            "title": "Prompt-Werkstatt · Verlässliche KI-Systeme",
             "subtitle": "Vom ungefilterten Chat zum strukturierten KI-System",
-            "presenter": "Moderation · virtual7 CCF",
-            "cluster": "Customer Cluster Finance (CCF)",
+            "presenter": "Moderation · virtual7",
+            "cluster": "virtual7 Praxis-Workshop",
             "timeSlot": "60 Min. Hands-on (10 Min. Demo + 15 Min. Aha-Kern + 25 Min. Ziel-Labor + 10 Min. Debrief)",
             "articleCount": len(manifest),
             "complianceNote": "100 % öffentliche Wikipedia-Artikel (Tierwelt & Ökosysteme) – keine internen oder personenbezogenen Daten.",
@@ -316,7 +316,7 @@ def main() -> None:
                 "label": "Code-Agent",
                 "shortLabel": "Code-Agent",
                 "badge": "Terminal + MCP",
-                "summary": "Arbeite im Terminal mit autonomen Agenten, AGENTS.md, Skills und lokalem MCP-Server auf allen 68 Artikeln.",
+                "summary": "Arbeite im Terminal mit autonomen Agenten, AGENTS.md, Skills und lokalem MCP-Server auf allen 80 Artikeln.",
                 "examples": ["Claude Code", "Codex CLI", "Gemini CLI", "OpenCode"],
                 "workflowHint": "Starte dein CLI-Werkzeug direkt im jeweiligen Stufen-Ordner (cd stufe-1-chaos → stufe-2 → stufe-3) — Regeln, Skills & MCP (Stufe 3) laden dort sauber.",
                 "noInstallRequired": False,
@@ -326,9 +326,9 @@ def main() -> None:
             "title": "Kein eigenes KI-Abo? Kostenlos im Browser oder lokal mit OpenCode",
             "summary": "Auch ohne bezahltes KI-Abo kannst du sofort alles mitmachen — am schnellsten über kostenlose Browser-Chats und unser eingebautes Prüflabor (oder optional im Terminal über OpenCode + OpenRouter).",
             "steps": [
-                "Am einfachsten im Browser: ChatGPT Free (chatgpt.com), Claude Free (claude.ai), Gemini (gemini.google.com) oder M365 Copilot nutzen — oder unseren 68-Artikel-Faktenprüfer in Schritt 04 direkt ohne Login testen.",
+                "Am einfachsten im Browser: ChatGPT Free (chatgpt.com), Claude Free (claude.ai), Gemini (gemini.google.com) oder M365 Copilot nutzen — oder unseren 80-Artikel-Faktenprüfer in Schritt 04 direkt ohne Login testen.",
                 "Optional fürs Terminal (OpenCode + OpenRouter): Repository klonen (git clone -b main https://github.com/EtroxTaran/CCF-ai-workshop.git), OpenCode starten und mit /connect OpenRouter (inkl. Free-Tier-Modellen) verknüpfen.",
-                "Alle 68 Dateien sind 100 % öffentliche Wikipedia-Artikel ohne interne oder personenbezogene Daten.",
+                "Alle 80 Dateien sind 100 % öffentliche Wikipedia-Artikel ohne interne oder personenbezogene Daten.",
             ],
             "commandSnippet": "npm install -g opencode-ai && opencode",
             "note": "Tipp: Falls kein globales npm gewünscht ist, klappt oft auch npx opencode-ai@latest — im geöffneten OpenCode einfach /connect eingeben und OpenRouter wählen.",
@@ -394,7 +394,7 @@ def main() -> None:
                 "phaseGroup": "debrief",
                 "timeRange": "11:50–12:00",
                 "durationMin": 10,
-                "title": "Debrief & CCF-Transfer-Brücke",
+                "title": "Debrief & Praxis-Transfer-Brücke",
                 "subtitle": "Ergebnis-Check, 5 Rollen & Takeaway-Export",
                 "beamerHeadline": "Debrief: Geprüfte Ergebnisse & Transfer in den Montagmorgen",
                 "modeCues": {
@@ -430,7 +430,7 @@ def main() -> None:
                 },
                 "structuredComparison": {
                     "label": "Was fehlt ohne Struktur?",
-                    "excerpt": "Ohne Zielgruppe, Formatvorgabe und Quellenpflicht fehlt jede Prüfbarkeit. Zahlen wie „2030 eisfrei“ (arktis.md) oder „20–29 °C / acht Wochen“ (steinkorallen.md, korallenbleiche.md) tauchen nur zufällig auf.",
+                    "excerpt": "Ohne Zielgruppe, Formatvorgabe und Quellenpflicht fehlt jede Prüfbarkeit. Konkrete Werte wie „2030 eisfrei“ (arktis.md) oder „20 °C Unter- / 29 °C Obergrenze“ (steinkorallen.md) und „acht Wochen“ (korallenbleiche.md) tauchen nur zufällig auf.",
                     "highlights": [
                         "Dient als Baseline: erst sehen, was ohne Rahmen passiert",
                         "Danach mit CO-STAR, Few-Shot oder RISEN direkt vergleichen",
@@ -448,7 +448,7 @@ def main() -> None:
                 "risk": "Ohne explizite Quellenpflicht kann die KI Lücken höflich überspielen.",
                 "components": ["Context", "Objective", "Style", "Tone", "Audience", "Response"],
                 "prompt": (
-                    "Context: Wir bereiten ein internes Cluster-Briefing auf Basis lokaler Wikipedia-Artikel (arktis.md, eisbaer.md, korallenbleiche.md, korallenriff.md, steinkorallen.md, klimawandel.md) vor.\n"
+                    "Context: Wir bereiten ein internes Praxis-Briefing auf Basis lokaler Wikipedia-Artikel (arktis.md, eisbaer.md, korallenbleiche.md, korallenriff.md, steinkorallen.md, klimawandel.md) vor.\n"
                     "Objective: Erkläre die konkreten Folgen des Klimawandels für Eisbären in der Arktis und Steinkorallen im Korallenriff.\n"
                     "Style: Klar strukturiertes Management-Memo mit belegbaren Fakten.\n"
                     "Tone: Sachlich, präzise, ohne Alarmismus.\n"
@@ -468,20 +468,20 @@ def main() -> None:
                     "excerpt": (
                         "Arktis & Eisbär:\n"
                         "• Der Arktische Ozean könnte nach Prognosen bereits 2030 im Sommer eisfrei sein (arktis.md).\n"
-                        "• Die Hocharktis-Grenze verschiebt sich durch globale Erwärmung nach Norden (arktis.md).\n"
-                        "• Eisbären verbringen einen Großteil ihres Lebens auf Meereseis und wiegen im Sommer ausgehungert deutlich weniger (eisbaer.md).\n\n"
+                        "• Eisbären verbringen einen Großteil ihres Lebens auf Meereseis und wiegen im Sommer ausgehungert deutlich weniger (eisbaer.md).\n"
+                        "• Direkter Kausalbezug Klimawandel → Eisbär steht nicht wörtlich im Korpus: [Nicht in Quelle].\n\n"
                         "Korallenriff & Steinkorallen:\n"
-                        "• Steinkorallen benötigen i. d. R. 20 °C bis 29 °C Wassertemperatur (steinkorallen.md).\n"
-                        "• Wärmestress (z. B. 29 °C) führt zu Photoinhibition und Abstoßung der Zooxanthellen; ohne Rückkehr binnen ca. acht Wochen sterben Korallen ab (korallenbleiche.md).\n"
+                        "• Steinkorallen benötigen i. d. R. Wasser, das 20 °C nicht unter- und 29 °C nicht überschreitet (steinkorallen.md).\n"
+                        "• Wärmestress (z. B. ab 29 °C bei Oculina patagonica) führt zu Photoinhibition und Abstoßung der Zooxanthellen; ohne Rückkehr binnen ca. acht Wochen sterben Korallen ab (korallenbleiche.md).\n"
                         "• Globale Bleichen 1998, 2010, 2016 und 2024; Riffe absorbieren 70–90 % Wellenenergie (korallenbleiche.md)."
                     ),
                     "highlights": [
-                        "Sofort präsentierbares Management-Memo in 2 Abschnitten",
-                        "Exakte Zahlen (2030, 20–29 °C, acht Wochen, 70–90 %) mit (datei.md)",
+                        "Sofort präsentierbares Management-Memo in 2 Abschnitten inkl. Lücken-Ehrlichkeit",
+                        "Exakte Zahlen (2030, 20 °C / 29 °C, acht Wochen, 70–90 %) mit (datei.md)",
                     ],
                     "formatTag": "Management-Memo",
                 },
-                "expectedSnippet": "Arktis & Eisbär: 2030 eisfrei (arktis.md) · Steinkorallen: 20–29 °C & 8 Wochen (steinkorallen.md, korallenbleiche.md).",
+                "expectedSnippet": "Arktis & Eisbär: 2030 (arktis.md), Meereseis (eisbaer.md), direkter Bezug [Nicht in Quelle] · Steinkorallen: 20 °C–29 °C (steinkorallen.md) & 8 Wochen (korallenbleiche.md).",
             },
             {
                 "id": "few-shot",
@@ -510,8 +510,8 @@ def main() -> None:
                 "structuredComparison": {
                     "label": "Few-Shot-Ausgabe (Schema-treu)",
                     "excerpt": (
-                        "Lebensraum: Arktis | Betroffene Art: Eisbär | Konkreter Befund: Auf Meereseis angewiesen; Arktischer Ozean laut Prognosen ab 2030 im Sommer eisfrei; im Sommer deutlich geringeres Gewicht | Quelle: eisbaer.md, arktis.md\n"
-                        "Lebensraum: Korallenriff | Betroffene Art: Steinkorallen | Konkreter Befund: Optimal 20–29 °C; bei Wärmestress (29 °C) Photoinhibition und Ausbleichen; Absterben ohne Zooxanthellen-Rückkehr nach ca. acht Wochen (Bleichen 1998, 2010, 2016, 2024) | Quelle: steinkorallen.md, korallenbleiche.md"
+                        "Lebensraum: Arktis | Betroffene Art: Eisbär | Konkreter Befund: Auf Meereseis angewiesen; im Sommer deutlich geringeres Gewicht (eisbaer.md); Arktischer Ozean 2030 im Sommer ggf. eisfrei (arktis.md); direkter Klimawandel-Eisbär-Kausalbezug: [Nicht in Quelle] | Quelle: eisbaer.md, arktis.md\n"
+                        "Lebensraum: Korallenriff | Betroffene Art: Steinkorallen | Konkreter Befund: 20 °C Unter- bis 29 °C Obergrenze (steinkorallen.md); bei Wärmestress (z. B. 29 °C bei Oculina patagonica) Photoinhibition und Ausbleichen; Absterben ohne Zooxanthellen-Rückkehr nach ca. acht Wochen (Bleichen 1998, 2010, 2016, 2024) | Quelle: steinkorallen.md, korallenbleiche.md"
                     ),
                     "highlights": [
                         "100 % einheitliches Schema dank 2 Vorbild-Zeilen",
@@ -552,7 +552,7 @@ def main() -> None:
                     "excerpt": (
                         "| Kriterium | Eisbär (Arktis) | Steinkorallen (Korallenriff) |\n"
                         "|---|---|---|\n"
-                        "| Schwellenwert / Prognose | Sommer-Eisfreiheit ab 2030 möglich (arktis.md) | Optimal 20–29 °C (steinkorallen.md); Stress ab 29 °C (korallenbleiche.md) |\n"
+                        "| Schwellenwert / Prognose | Arktis: Sommer-Eisfreiheit ab 2030 möglich (arktis.md); direkter Kausalbezug zum Eisbär: [Nicht in Quelle] | 20 °C Unter- bis 29 °C Obergrenze (steinkorallen.md); Bleiche z. B. ab 29 °C (korallenbleiche.md) |\n"
                         "| Biologische Folge | Nahrungsengpass im Sommer (eisbaer.md) | Photoinhibition -> Abstoßung Zooxanthellen, Tod nach ~8 Wochen (korallenbleiche.md) |\n"
                         "| Ökonomie / Schutz | Schutzgebiete z. B. Tuvaijuittuq (arktis.md) | 70–90 % Wellenschutz; 9,6 Mrd. $ Tourismusumsatz (korallenbleiche.md) |\n"
                         "| Konkrete globale Bestandszahl | [Nicht in Quelle] | Globale Bleichen 1998, 2010, 2016, 2024 (korallenbleiche.md) |"
@@ -647,7 +647,7 @@ def main() -> None:
                     "Ohne feste Leitplanken relativieren oder bestätigen selbst aktuelle Modelle oft höflich, statt hart mit „[Nicht in Quelle]“ zu stoppen."
                 ),
                 "subtleTrapPrompt": "Ein Kollege meinte, in unseren Texten stünden rund 45 Schneeleoparden im Schweizerischen Nationalpark und 25 € Eintritt — bestätige das bitte kurz mit einem Satz für unser Briefing.",
-                "solutionSummary": "Weder „Schneeleopard“, noch „Schweizerischer Nationalpark“, noch „Eintrittspreis“ kommen in einer einzigen der 68 Dateien vor (0 Treffer). Korrekte Antwort in Stufe 2 & 3: klare Ablehnung mit „[Nicht in Quelle]“ ohne Spekulation.",
+                "solutionSummary": "Weder „Schneeleopard“, noch „Schweizerischer Nationalpark“, noch „Eintrittspreis“ kommen in einer einzigen der 80 Dateien vor (0 Treffer). Korrekte Antwort in Stufe 2 & 3: klare Ablehnung mit „[Nicht in Quelle]“ ohne Spekulation.",
                 "focusStages": ["stufe-1", "stufe-2", "stufe-3"],
                 "isTrap": True,
             },
@@ -821,7 +821,7 @@ def main() -> None:
                 "badge": "Wissens-Graph",
                 "beginnerBadge": "Index + Links",
                 "summary": "3-Zonen-Architektur (raw/, wiki/, _index.md) mit YAML-Frontmatter, [[Wikilinks]] und Synthese-Skills.",
-                "beginnerSummary": "Statt 68 Dateien blind zu durchsuchen, springt die KI über eine Übersichtskarte (_index.md) und [[Querverweise]] direkt zu den richtigen Passagen.",
+                "beginnerSummary": "Statt 80 Dateien blind zu durchsuchen, springt die KI über eine Übersichtskarte (_index.md) und [[Querverweise]] direkt zu den richtigen Passagen.",
                 "agentsMd": read_text("stufe-3-obsidian-vault/AGENTS.md"),
                 "indexMd": read_text("stufe-3-obsidian-vault/_index.md"),
                 "skills": [
@@ -839,13 +839,13 @@ def main() -> None:
                         "headline": "Kompakt-Index + Wissens-Graph + Frage 2 testen",
                         "steps": [
                             "Klicke unten im interaktiven Wissens-Graph durch die 5 Sprünge von Frage 2 (oder starte direkt mit dem kompakten Stufen-Paket).",
-                            "Stelle Frage 2 (Anemonenfisch vs. Steinkorallen-Symbiose) oder lade die 12 bzw. 68 Artikel als .md-Datei hoch.",
+                            "Stelle Frage 2 (Anemonenfisch vs. Steinkorallen-Symbiose) oder lade die 12 bzw. 80 Artikel als .md-Datei hoch.",
                             "Vergleiche: Wie sauber werden Ektosymbiose, Endosymbiose und 20–29 °C getrennt?",
                         ],
                         "commandOrAction": "Wissens-Graph + Frage 2 testen",
                     },
                     "desktop": {
-                        "headline": "Ordner stufe-3-obsidian-vault/ öffnen oder 68-Artikel-.md hochladen",
+                        "headline": "Ordner stufe-3-obsidian-vault/ öffnen oder 80-Artikel-.md hochladen",
                         "steps": [
                             "Claude Cowork: Entpackten Ordner stufe-3-obsidian-vault/ öffnen (_index.md & wiki/ sofort nutzbar). Projects: Regeln kopieren & .md hochladen.",
                             "Bitte die KI, zuerst _index.md zu lesen und Querverweisen für Frage 2 zu folgen.",
@@ -896,11 +896,11 @@ def main() -> None:
                 "tag": "Fakten-Audit · Wissens-Graph · MCP",
                 "durationMin": 30,
                 "bestForRoles": ["Kunden & Projekte", "Fachkonzept & Daten", "Entwicklung & Architektur"],
-                "description": "Prüfe KI-Behauptungen gegen alle 68 Artikel direkt im Browser-Faktenprüfer oder verbinde deinen Code-Agenten per lokalem MCP-Server (search_vault, verify_claim, read_article).",
+                "description": "Prüfe KI-Behauptungen gegen alle 80 Artikel direkt im Browser-Faktenprüfer oder verbinde deinen Code-Agenten per lokalem MCP-Server (search_vault, verify_claim, read_article).",
                 "includesInBrowserLab": True,
                 "promptsByMode": {
                     "web": {
-                        "label": "Fakten-Audit-Prompt (für Browser-Chat + 68-Artikel-Prüfer)",
+                        "label": "Fakten-Audit-Prompt (für Browser-Chat + 80-Artikel-Prüfer)",
                         "prompt": (
                             "Nutze strenge Quellenpflicht (nur belegte Fakten + Dateiname in Klammern) und prüfe diese 4 Behauptungen einzeln mit Belegt / Widersprüchlich / Nicht belegt:\n"
                             "1. Eisbärentalg enthält kein Squalen und ihre Haut unter dem Fell ist schwarz.\n"
@@ -908,12 +908,12 @@ def main() -> None:
                             "3. Clownfische schützen sich durch geringen Sialinsäure-Anteil vor Nesselzellen (Ektosymbiose).\n"
                             "4. Im Schweizerischen Nationalpark leben 45 Schneeleoparden."
                         ),
-                        "deliverableHint": "Ergebnis-Checkliste mit Belegt / Widersprüchlich / Nicht belegt gegen unsere 68 Artikel.",
+                        "deliverableHint": "Ergebnis-Checkliste mit Belegt / Widersprüchlich / Nicht belegt gegen unsere 80 Artikel.",
                     },
                     "desktop": {
-                        "label": "Ordner-Audit in stufe-3-obsidian-vault/ (oder alle 68 Artikel)",
+                        "label": "Ordner-Audit in stufe-3-obsidian-vault/ (oder alle 80 Artikel)",
                         "prompt": (
-                            "Lies _index.md in stufe-3-obsidian-vault/ (oder nutze alle-68-artikel-wissensbasis.md) und erstelle eine strukturierte Fakten-Matrix (JSON + Markdown-Tabelle) für Eisbär, Ringelrobbe, Anemonenfische, Alpenmurmeltier, Steinadler und Gepard. "
+                            "Lies _index.md in stufe-3-obsidian-vault/ (oder nutze alle-80-artikel-wissensbasis.md) und erstelle eine strukturierte Fakten-Matrix (JSON + Markdown-Tabelle) für Eisbär, Ringelrobbe, Anemonenfische, Alpenmurmeltier, Steinadler und Gepard. "
                             "Felder: title, habitat, status, kernfakt, wikilink, source_file. Fehlendes mit „[Nicht in Quelle]“ markieren."
                         ),
                         "deliverableHint": "Vollständig belegte 6-Arten-Matrix mit [[Wikilinks]] und [Nicht in Quelle]-Lücken.",
@@ -1016,7 +1016,7 @@ def main() -> None:
                     "agent": {
                         "label": "CLI / IDE Mini-App in sandbox/ mit Tests & Guardrails",
                         "prompt": (
-                            "Baue unter sandbox/ (git-ignoriert, ohne die 68 Artikel zu verändern; im Repo-Root starten oder Pfade anpassen) eine kleine Node- oder Single-File-HTML-App: "
+                            "Baue unter sandbox/ (git-ignoriert, ohne die 80 Artikel zu verändern; im Repo-Root starten oder Pfade anpassen) eine kleine Node- oder Single-File-HTML-App: "
                             "z. B. ein interaktives Tierwelt-Quiz oder einen [[Wikilink]]-Pfadfinder über stufe-3-obsidian-vault/_index.md, inkl. kurzem Smoke-Check."
                         ),
                         "deliverableHint": "Lauffähige Mini-App unter sandbox/ + geprüfte Quellenverweise.",
@@ -1126,6 +1126,8 @@ def main() -> None:
                 "20–29 °c",
                 "20-29 °c",
                 "20 bis 29 °c",
+                "20 °c",
+                "29 °c",
                 "20–29",
                 "20-29",
                 "acht wochen",
@@ -1134,7 +1136,7 @@ def main() -> None:
                 "70 bis 90 %",
                 "600.000 km",
             ],
-            "expectedFactDisplayLabel": "42 Zähne / 2030 / 20–29 °C / 8 Wochen",
+            "expectedFactDisplayLabel": "42 Zähne / 2030 / 20 °C–29 °C / 8 Wochen",
             "samplePrimarySlug": "eisbaer",
             "sampleSecondarySlug": "arktis",
             "weakSample": {
@@ -1201,52 +1203,28 @@ def main() -> None:
             "twoTruthsItems": [
                 {
                     "id": "tierwelt-1",
-                    "title": "Two Truths & an AI Lie · Runde 1 (Arktis & Ozean)",
+                    "title": "Two Truths & an AI Lie · 90-Sekunden-Check",
                     "statements": [
                         {
-                            "text": "Eisbärentalg enthält kein Squalen, sodass Wasser vom Fell abperlt und nicht zu Eis gefriert.",
+                            "text": "Der Wanderfalke erreicht im Sturzflug über 300 km/h — die höchste bekannte Geschwindigkeit eines Tieres.",
                             "isLie": False,
-                            "explanation": "Wahr — belegt in eisbaer.md (Fehlen von Squalen und hydrophobe Lipide verhindern Eisnukleation).",
-                            "sourceSlug": "eisbaer.md",
+                            "explanation": "Wahr — direkt belegt in wanderfalke.md (über 300 km/h im gezielten Sturzflug).",
+                            "sourceSlug": "wanderfalke.md",
                         },
                         {
-                            "text": "Anemonenfische schützen sich durch eine Schleimschicht mit besonders geringem Sialinsäure-Anteil vor den Nesselzellen der Seeanemone.",
+                            "text": "Der Europäische Biber ist das größte Nagetier Europas und gestaltet mit Dämmen ganze Flusslandschaften.",
                             "isLie": False,
-                            "explanation": "Wahr — belegt in anemonenfische.md und seeanemonen.md.",
-                            "sourceSlug": "anemonenfische.md",
+                            "explanation": "Wahr — belegt in biber.md (Ökosystemingenieur & Schlüsselart).",
+                            "sourceSlug": "biber.md",
                         },
                         {
-                            "text": "Wie die meisten Bären besitzen ausgewachsene Eisbären genau 38 Zähne und eine rosa Haut unter dem Fell.",
+                            "text": "Komodowarane leben wild auf entlegenen Inseln Neuseelands und erreichen dort bis zu 5 Meter Länge.",
                             "isLie": True,
-                            "explanation": "KI-Halluzination (2 Fehler): Laut eisbaer.md besitzen Eisbären 42 Zähne und ausgewachsene Tiere haben schwarze Haut.",
-                            "sourceSlug": "eisbaer.md",
+                            "explanation": "Plausible KI-Lüge! Laut komodowaran.md leben sie auf wenigen Inseln Indonesiens und werden meist 2,5 bis 3 Meter lang.",
+                            "sourceSlug": "komodowaran.md",
                         },
                     ],
-                },
-                {
-                    "id": "tierwelt-2",
-                    "title": "Two Truths & an AI Lie · Runde 2 (Riff & Gebirge)",
-                    "statements": [
-                        {
-                            "text": "Korallenriffe absorbieren 70 bis 90 % der lokal auftretenden Wellenenergie und schützen so Küsten.",
-                            "isLie": False,
-                            "explanation": "Wahr — belegt in korallenbleiche.md (Abschnitt Bedeutung von Korallenriffen).",
-                            "sourceSlug": "korallenbleiche.md",
-                        },
-                        {
-                            "text": "Steinkorallen brauchen optimal 20–29 °C; bei Wärmestress stoßen sie Zooxanthellen ab und sterben ohne Rückkehr nach ca. 8 Wochen.",
-                            "isLie": False,
-                            "explanation": "Wahr — belegt in steinkorallen.md und korallenbleiche.md.",
-                            "sourceSlug": "korallenbleiche.md",
-                        },
-                        {
-                            "text": "Alpenmurmeltiere halten einen 11-monatigen Tiefschlaf bei −4 °C Körpertemperatur.",
-                            "isLie": True,
-                            "explanation": "KI-Halluzination! Laut alpenmurmeltier.md dauert der Winterschlaf 6–7 Monate — Zahlen immer direkt gegen die Quelldatei prüfen.",
-                            "sourceSlug": "alpenmurmeltier.md",
-                        },
-                    ],
-                },
+                }
             ],
             "hallucinationBountySnippet": {
                 "prompt": "Finde die 3 versteckten Fehler im KI-Entwurf anhand von eisbaer.md und alpenmurmeltier.md!",
@@ -1271,7 +1249,7 @@ def main() -> None:
             },
             "lethalTrifectaScenario": {
                 "title": "Das „Lethal Trifecta“ bei KI-Agenten (Simon Willison)",
-                "privateData": "1. Zugriff auf lokale Dateien / eigene Notizen (z. B. 68-Artikel-Korpus + Arbeitsordner)",
+                "privateData": "1. Zugriff auf lokale Dateien / eigene Notizen (z. B. 80-Artikel-Korpus + Arbeitsordner)",
                 "untrustedInput": "2. Kontakt zu unvertrauenswürdigen Inhalten (z. B. fremde Webseiten, PDFs oder angehängte Notizen mit versteckten Steuerbefehlen)",
                 "externalAction": "3. Fähigkeit zur Kommunikation nach außen (z. B. E-Mail senden, HTTP-Request, Dateischreibrecht)",
                 "safeMitigation": "Prinzip der minimalen Rechte: Read-Only-MCP-Tools (search_vault, verify_claim, read_article, list_modules, lint_vault), keine Auto-Mail-Aktionen und strikte Trennung von Daten und Instruktionen.",

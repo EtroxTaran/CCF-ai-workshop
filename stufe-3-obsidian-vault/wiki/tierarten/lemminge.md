@@ -12,10 +12,18 @@ related:
   - arktis
   - polarfuchs
   - schneeeule
+  - nahrungskette
+  - eisbaer
+  - ringelrobbe
+  - walross
+  - narwal
+  - ren
+  - moschusochse
+  - weisswal
+  - symbiose
   - raeuber-beute-beziehung
-  - nahrungsnetz
-  - klimawandel
-  - schluesselart
+  - tarnung-biologie
+  - mimikry
 source_file: "raw/lemminge.md"
 ---
 
@@ -50,18 +58,6 @@ Das folgende Kladogramm zeigt die verwandtschaftlichen Beziehungen von fünf der
 - Diese Wanderungen und die ebenfalls beobachteten heftigen Schwankungen in der Populationsdichte führten in Skandinavien zu einer Theorie des „Massenselbstmords“.
 - „Wie die Lemminge“ ist ein verbreiteter umgangssprachlicher Ausdruck für unüberlegtes mitläuferisches Verhalten, das ins Verderben führt.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftliche Gattung** | Lemmus (Echte Lemminge, Wühlmäuse) |
-| **Verbreitung** | Tundra und Taiga der nördlichen Polarregion |
-| **Populationsdynamik** | Ausgeprägte mehrjährige Massenvermehrungs- und Zusammenbruchszyklen |
-| **Lebensweise** | Unter der Schneedecke im Winter aktiv (kein Winterschlaf) |
-| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
-
-[[lemminge|Echte Lemminge]] bilden ein Scharnier im arktischen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]]: Weil sie in Spitzenjahren enorme Biomasse aufbauen, treiben ihre zyklischen [[raeuber-beute-beziehung|Räuber-Beute-Beziehungen]] unmittelbar den Bruterfolg von [[polarfuchs|Polarfuchs]] und [[schneeeule|Schneeeule]] in der [[arktis|Arktis]]. Im Winter graben sie geschützte Gänge unter der Schneedecke, weshalb durch den [[klimawandel|Klimawandel]] vereiste Schneebasen ihre Überwinterung – anders als beim im Bau schlafenden [[alpenmurmeltier|Alpenmurmeltier]] – empfindlich stören.
-
 > **Volltext-Quelle:** `raw/lemminge.md`
 
 ## Vernetzte Themen im Vault
@@ -69,10 +65,18 @@ Das folgende Kladogramm zeigt die verwandtschaftlichen Beziehungen von fünf der
 - [[arktis|Arktis]] (Lebensraum · Arktis)
 - [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
 - [[schneeeule|Schneeeule]] (Tierart · Arktis)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[eisbaer|Eisbär]] (Tierart · Arktis)
+- [[ringelrobbe|Ringelrobbe]] (Tierart · Arktis)
+- [[walross|Walross]] (Tierart · Arktis)
+- [[narwal|Narwal]] (Tierart · Arktis)
+- [[ren|Ren]] (Tierart · Arktis)
+- [[moschusochse|Moschusochse]] (Tierart · Arktis)
+- [[weisswal|Weißwal]] (Tierart · Arktis)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/lemminge.md` · Wikipedia: https://de.wikipedia.org/wiki/Echte_Lemminge

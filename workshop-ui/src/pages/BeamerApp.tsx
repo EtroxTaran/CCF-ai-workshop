@@ -1956,7 +1956,6 @@ function BeamerAppInner({
           >
             <button
               type="button"
-              aria-label={running ? "Timer pausieren" : "Timer starten"}
               aria-pressed={running}
               onClick={(e) => {
                 e.currentTarget.blur();
@@ -1970,6 +1969,9 @@ function BeamerAppInner({
                     : "bg-muted/70 text-foreground hover:bg-muted"
               }`}
             >
+              <span className="sr-only">
+                {running ? "Timer pausieren " : "Timer starten "}
+              </span>
               {running ? (
                 <Pause className="h-3.5 w-3.5 text-brand-ink" />
               ) : (
@@ -2179,6 +2181,15 @@ function BeamerAppInner({
                     <HelpCircle className="h-3.5 w-3.5" />
                     <span>Tastenkürzel (?)</span>
                   </Button>
+
+                  <a
+                    href={moduleId === DEFAULT_MODULE_ID ? "#/slides" : `#/m/${moduleId}/slides`}
+                    data-testid="beamer-to-slides-link"
+                    onClick={() => setToolsMenuOpen(false)}
+                    className="col-span-2 inline-flex h-8 items-center justify-center gap-1.5 rounded-md border bg-brand-lime/20 px-3 text-xs font-bold text-foreground hover:bg-brand-lime/35"
+                  >
+                    <span>Master-Web-Präsentation öffnen (#/slides)</span>
+                  </a>
                 </div>
 
                 <div className="space-y-1.5 border-t pt-2.5">
@@ -2734,8 +2745,6 @@ function BeamerAppInner({
                       <span>Zurück zur Kern-Demo</span>
                     </Button>
                     <div
-                      role="tab"
-                      aria-selected="true"
                       className="inline-flex items-center gap-2 rounded-xl border border-brand-lime/55 bg-card px-3 py-1 text-sm font-extrabold text-foreground"
                     >
                       <span className="text-xs font-bold uppercase tracking-wider text-brand-ink">

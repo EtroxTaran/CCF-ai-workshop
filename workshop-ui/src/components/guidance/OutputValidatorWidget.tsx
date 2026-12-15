@@ -317,9 +317,18 @@ export function OutputValidatorWidget({
         </li>
       </ol>
 
-      {/* Drag & Drop + Textarea Wrapper */}
-      <div
-        onDragOver={(e) => {
+      {/* Declarative WebMCP Form + Drag & Drop */}
+      <form
+        toolname="workshop_validate_output"
+        tooldescription="Prüft eine KI-Antwort deterministisch auf echte Quellen-Zitate, ehrliches [Nicht in Quelle] und Widersprüche zur Wissensbasis."
+        onSubmit={(e) => {
+          e.preventDefault();
+          runCheck(input, false);
+        }}
+        className="space-y-3"
+      >
+        <div
+          onDragOver={(e) => {
           e.preventDefault();
           if (!isDragging) setIsDragging(true);
         }}
@@ -359,6 +368,8 @@ export function OutputValidatorWidget({
           </div>
         )}
         <Textarea
+          name="outputText"
+          toolparamdescription="Vollständiger Antwort-Entwurf der KI zum Qualitäts-Check"
           value={input}
           onChange={(e) => {
             const val = e.target.value;
@@ -391,9 +402,8 @@ export function OutputValidatorWidget({
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            type="button"
+            type="submit"
             size="sm"
-            onClick={() => runCheck(input, false)}
             data-testid="validator-run-btn"
           >
             <Sparkles className="h-3.5 w-3.5" />
@@ -478,6 +488,7 @@ export function OutputValidatorWidget({
           <span>Dateien bleiben zu 100 % auf deinem Gerät (kein Server-Upload).</span>
         </div>
       </div>
+      </form>
 
       {/* Automated Traffic-Light Scorecard */}
       {result && (

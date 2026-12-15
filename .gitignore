@@ -20,4 +20,6 @@ presentation/_preview_pngs/
 sandbox/
 workshop-ui/test-results/
 workshop-ui/playwright-report/
+debug.log
+workshop-ui/debug.log
 *.tsbuildinfo

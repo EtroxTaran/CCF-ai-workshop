@@ -9,13 +9,21 @@ tags:
   - voegel
 summary: "Als Vogelzug bezeichnet man den alljährlichen Flug der Zugvögel von ihren Brutgebieten zu ihren Winterquartieren und wieder zurück."
 related:
-  - tierwanderung
   - schneeeule
-  - wanderfalke
-  - koenigspinguin
   - klimawandel
-  - biodiversitaet
   - oekosystem
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
+  - invasive-art
+  - artensterben
+  - biodiversitaet
+  - korallenbleiche
+  - winterschlaf
+  - schluesselart
+  - rote-liste-gefaehrdeter-arten
 source_file: "raw/vogelzug.md"
 ---
 
@@ -43,28 +51,25 @@ Das Gegenstück zum Zugvogel ist der Standvogel. Vogelarten, bei denen nur ein T
 - Systematische Zugbeobachtungen am Randecker Maar ergaben dort Flughöhen von 100–200 m über dem Boden für die Mehrzahl der Mäusebussarde und für 94 % der gesamten beobachteten Arten Flughöhen unter 200 m.
 - Die von Schmaljohann et al. (2007) beobachteten, im Herbst von Europa nach Süden und im Frühjahr wieder nach Norden ziehenden Vögel halten sich zumeist tagsüber in Bodennähe auf und ziehen überwiegend nachts.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Definition** | Alljährliche saisonale Wanderung zwischen Brut- und Überwinterungsgebieten |
-| **Umfang** | Schätzungsweise rund 50 Milliarden Vögel ziehen jährlich weltweit |
-| **Orientierung** | Sonnen-, Sternen- und Erdmagnetfeld-Kompass sowie Landmarken |
-| **Sonderform** | Zugverhalten teils genetisch programmiert, teils sozial erlernt |
-
-Der [[vogelzug|Vogelzug]] bildet die wohl bekannteste Form der [[tierwanderung|Tierwanderung]] und verbindet Ökosysteme über Kontinente hinweg. Zu den Zugvögeln im Vault gehören arktische Greife wie die [[schneeeule|Schneeeule]] bei Lemmingknappheit sowie nördliche Populationen des [[wanderfalke|Wanderfalken]], während flugunfähige Seevögel wie der [[koenigspinguin|Königspinguin]] weite Schwimmzüge unternehmen. Der Verlust von Rastgebieten und Klimaverschiebungen ([[klimawandel|Klimawandel]]) gefährden die globale [[biodiversitaet|Biodiversität]] ziehender Arten.
-
 > **Volltext-Quelle:** `raw/vogelzug.md`
 
 ## Vernetzte Themen im Vault
 
-- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
 - [[schneeeule|Schneeeule]] (Tierart · Arktis)
-- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
-- [[koenigspinguin|Königspinguin]] (Tierart · Tiefsee)
 - [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 - [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
+- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
+- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/vogelzug.md` · Wikipedia: https://de.wikipedia.org/wiki/Vogelzug

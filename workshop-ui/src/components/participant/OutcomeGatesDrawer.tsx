@@ -27,6 +27,8 @@ export interface OutcomeGatesDrawerProps {
   completedCount: number;
   progressPct: number;
   goalId: GoalId;
+  otherGoalsSummary?: Array<{ goalId: GoalId; label: string; completed: number; total: number }>;
+  onSelectGoal?: (goal: GoalId) => void;
   onGoToStep: (step: WorkshopStepId) => void;
   onResetProgress: () => void;
 }
@@ -40,6 +42,8 @@ export function OutcomeGatesDrawer({
   completedCount,
   progressPct,
   goalId,
+  otherGoalsSummary,
+  onSelectGoal,
   onGoToStep,
   onResetProgress,
 }: OutcomeGatesDrawerProps) {
@@ -70,9 +74,9 @@ export function OutcomeGatesDrawer({
       </SheetTrigger>
       <SheetContent side="right" className="overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Ergebnis-Nachweise ({progressPct}%)</SheetTitle>
+          <SheetTitle>Ergebnis-Nachweise · {GOAL_LABELS[goalId]} ({completedCount}/{outcomeGates.length})</SheetTitle>
           <SheetDescription>
-            Echte Qualitäts-Nachweise statt bloßer Klicks — Ziel: {GOAL_LABELS[goalId]}.
+            Nachweise werden pro Ziel getrennt gezählt ({progressPct} % für „{GOAL_LABELS[goalId]}“).
           </SheetDescription>
         </SheetHeader>
         <div className="mt-5 space-y-5">
@@ -158,6 +162,35 @@ export function OutcomeGatesDrawer({
               );
             })}
           </div>
+
+          {otherGoalsSummary && otherGoalsSummary.length > 0 && (
+            <div className="space-y-1.5 rounded-xl border bg-muted/20 p-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Weitere bereits bearbeitete Ziele
+              </div>
+              <div className="space-y-1">
+                {otherGoalsSummary.map((item) => (
+                  <div key={item.goalId} className="flex items-center justify-between text-xs">
+                    <span className="font-medium">{item.label}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-muted-foreground">
+                        {item.completed}/{item.total}
+                      </span>
+                      {onSelectGoal && (
+                        <button
+                          type="button"
+                          onClick={() => onSelectGoal(item.goalId)}
+                          className="rounded border bg-card px-1.5 py-0.5 text-[10px] font-semibold text-brand-ink hover:bg-secondary"
+                        >
+                          Wechseln
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           <Separator />
           {!confirmReset ? (

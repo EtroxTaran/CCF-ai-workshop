@@ -9,12 +9,21 @@ tags:
   - oekologie
 summary: "Als biologische Invasion bezeichnet man allgemein die durch Menschen verursachte Ausbreitung einer gebietsfremden Art in einem Gebiet, in dem sie ursprünglich nicht heimisch war."
 related:
-  - oekologische-nische
   - biodiversitaet
   - artensterben
   - oekosystem
-  - nahrungsnetz
-  - komodowaran
+  - oekologische-nische
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
+  - klimawandel
+  - korallenbleiche
+  - winterschlaf
+  - vogelzug
+  - schluesselart
+  - rote-liste-gefaehrdeter-arten
 source_file: "raw/invasive-art.md"
 ---
 
@@ -42,27 +51,25 @@ Biologische Invasionen sind Forschungsgegenstand der Invasionsbiologie. Dieser Z
 - Wichtig in dem Zusammenhang sind auch temporäre Landbrücken, wie die Beringstraße, welche in der letzten Kaltzeit die Besiedlung Amerikas ermöglichte.
 - Genauso führte die Bildung des Isthmus von Panama zum sog. Großen Amerikanischen Faunenaustausch und zum Verschwinden von Taxa wie der Terrorvögel.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Definition** | Durch Menschen verbreitete gebietsfremde Art mit ökologischen/ökonomischen Folgen |
-| **Auslöser** | Globaler Handel, Schiffs-Ballastwasser, Aquaristik, fehlende Fressfeinde |
-| **Wirkung** | Verdrängung heimischer Arten aus ihrer ökologischen Nische, Hybridisierung |
-| **Bezugsrahmen** | Zählt weltweit zu den Haupttreibern von Biodiversitätsverlust |
-
-Eine [[invasive-art|Biologische Invasion]] verändert bestehende [[oekosystem|Ökosysteme]] oft tiefgreifend, weil Neuankömmlinge ohne lokale Fressfeinde freie oder besetzte [[oekologische-nische|Ökologische Nischen]] einnehmen und ganze [[nahrungsnetz|Nahrungsnetze & Trophieebenen]] umbauen. Auf isolierten Inseln – ähnlich empfindlich wie die Habitate des [[komodowaran|Komodowarans]] – sowie in gestörten Korallen- und Küstengewässern beschleunigen Neobiota den Verlust an [[biodiversitaet|Biodiversität]] und erhöhen das Risiko für [[artensterben|Aussterben]].
-
 > **Volltext-Quelle:** `raw/invasive-art.md`
 
 ## Vernetzte Themen im Vault
 
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
 - [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 - [[artensterben|Aussterben]] (Konzept · Übergreifend)
 - [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
-- [[komodowaran|Komodowaran]] (Tierart · Mangrovenwald)
+- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
+- [[vogelzug|Vogelzug]] (Konzept · Übergreifend)
+- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/invasive-art.md` · Wikipedia: https://de.wikipedia.org/wiki/Biologische_Invasion

@@ -171,7 +171,7 @@ test.describe("Subpath (/CCF-ai-workshop/), responsive layouts, zero console/net
     await freshPage.unroute("**/CCF-ai-workshop/beamer/");
 
     await expect(freshPage).toHaveURL(/\/CCF-ai-workshop\/#\/beamer$/);
-    await expect(freshPage.getByText(/Etappen-Timer/i)).toBeVisible();
+    await expect(freshPage.getByTestId("beamer-room-badge")).toBeVisible();
     expect(failedAssetResponses).toEqual([]);
     await freshCtx.close();
   });

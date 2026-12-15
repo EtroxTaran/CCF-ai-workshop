@@ -22,10 +22,10 @@ Die **Werkzeug-Hilfe** passt Kopiervorlagen, Hinweise und Schritt-für-Schritt-A
 - **IDE & Editor** (Google Antigravity, Cursor, Windsurf, VS Code + GitHub Copilot mit Workspace-Kontext)
 - **Code-Agent** (Claude Code, Codex CLI, Gemini CLI, OpenCode — Terminal & **5 kanonische MCP-Tools**: `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault`)
 
-Kombiniert mit **4 Zielen** im **Ziel-Labor**:
-- `Besser Prompten` · `App bauen` · `Präsentation bauen` · `KI im Alltag`
+Kombiniert mit **5 Zielen** im **Ziel-Labor**:
+- `Besser Prompten` · `App bauen` · `Präsentation bauen` · `KI im Alltag` · `RAG & Wissensbasis`
 
 ## Daten- & Compliance-Garantie
-- **L1 (`prompt-werkstatt-tierwelt`):** 68 **100 % öffentliche** Wikipedia-Artikel (Tierwelt & Ökosysteme).
-- **L2 (`context-engineering-projekt`):** 12 **100 % synthetische** Projektdokumente (~30 KB, *Kernbank 2026*, inkl. `budget-kennzahlen-2026.md` für deterministisches Rechnen und `lieferanten-mail-notiz.md` für `lint_vault` & *Lethal Trifecta*) sowie isolierter Stage-2-Unterordner `modules/context-engineering-projekt/stufe-2-regeln/`.
+- **L1 (`prompt-werkstatt-tierwelt`):** 80 **100 % öffentliche** Wikipedia-Artikel (Tierwelt & Ökosysteme).
+- **L2 (`context-engineering-projekt`):** 72 **100 % synthetische** Projektdokumente (~318 KB, *Kernbank 2026*, inkl. `budget-kennzahlen-2026.md` für deterministisches Rechnen und `lieferanten-mail-notiz.md` für `lint_vault` & *Lethal Trifecta*) sowie isolierter Stage-2-Unterordner `modules/context-engineering-projekt/stufe-2-regeln/`.
 - Keinerlei interne, personenbezogene oder vertrauliche Kundendaten.

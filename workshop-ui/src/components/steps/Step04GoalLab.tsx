@@ -19,10 +19,9 @@ import {
 } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
 import { AnonymizationDrillCard } from "@/components/guidance/AnonymizationDrillCard";
-import { AudioGuideChip } from "@/components/guidance/AudioGuideChip";
 import { ByouRuleBuilder } from "@/components/guidance/ByouRuleBuilder";
-import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { GoalScenarioCustomizer } from "@/components/guidance/GoalScenarioCustomizer";
+import { WebMcpInspectorCard } from "@/components/participant/WebMcpInspectorCard";
 import { LethalTrifectaCard } from "@/components/guidance/LethalTrifectaCard";
 import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
 import { applyScenarioToPrompt } from "@/data/goalTracks";
@@ -111,42 +110,18 @@ export const STEP04_CHAPTERS: Step04ChapterMeta[] = [
   {
     id: "corpus",
     num: "4.4",
-    label: "4.4 · Faktenprüfer-Labor (Optional)",
-    shortLabel: "Faktenprüfer-Labor",
+    label: "4.4 · Faktenprüfer & 3-Wege-RAG",
+    shortLabel: "Faktenprüfer & 3-Wege-RAG",
     optional: true,
   },
   {
     id: "mcp",
     num: "4.5",
-    label: "4.5 · MCP-Setup (Optional)",
-    shortLabel: "MCP-Setup",
+    label: "4.5 · MCP-Setup & WebMCP",
+    shortLabel: "MCP-Setup & WebMCP",
     optional: true,
   },
 ];
-
-const GOAL_GLOSSARY_CHIPS: Record<GoalId, Array<{ id: string; label: string }>> = {
-  prompting: [
-    { id: "sycophancy", label: "Ja-Sager-Effekt?" },
-    { id: "reverse-prompting", label: "Reverse Prompting?" },
-    { id: "compound-engineering", label: "Compound Engineering?" },
-  ],
-  "app-building": [{ id: "definition-of-done", label: "Definition of Done?" }],
-  presentations: [
-    { id: "scqa", label: "SCQA?" },
-    { id: "action-title", label: "Action-Title?" },
-    { id: "ghost-deck", label: "Rohgliederung?" },
-  ],
-  "everyday-ai": [
-    { id: "redlining", label: "Redlining?" },
-    { id: "pii-anonymisierung", label: "PII-Schutz?" },
-    { id: "prompt-injection", label: "Prompt Injection?" },
-  ],
-  rag: [
-    { id: "rag", label: "RAG?" },
-    { id: "context-rot", label: "Context Rot?" },
-    { id: "mcp", label: "MCP?" },
-  ],
-};
 
 export interface Step04GoalLabProps {
   data: WorkshopDataset;
@@ -183,8 +158,8 @@ export interface Step04GoalLabProps {
   resetEpoch: number;
   activeSection: Step04Section;
   onSelectSection: (section: Step04Section) => void;
-  showWebMcp: boolean;
-  onToggleWebMcp: () => void;
+  showWebMcp?: boolean;
+  onToggleWebMcp?: () => void;
   selectedPresetId?: string | null;
   customTopic?: string;
   onSelectPreset?: (preset: { id: string; label: string; promptContext: string } | null) => void;
@@ -223,8 +198,6 @@ export function Step04GoalLab({
   resetEpoch,
   activeSection,
   onSelectSection,
-  showWebMcp,
-  onToggleWebMcp,
   selectedPresetId: controlledPresetId,
   customTopic: controlledCustomTopic,
   onSelectPreset: controlledOnSelectPreset,
@@ -234,7 +207,6 @@ export function Step04GoalLab({
 }: Step04GoalLabProps) {
   const prefersReduced = useReducedMotion();
   const [m365Compact, setM365Compact] = useM365CompactMode();
-  const canShowMcpTab = toolMode !== "web" || goalId === "rag" || showWebMcp;
 
   const [validatedDraft, setValidatedDraft] = useState<ValidatorDraftSnapshot | null>(() =>
     readStoredValidatorDraft(moduleId, goalId)
@@ -306,7 +278,6 @@ export function Step04GoalLab({
 
   const activeGoalValidation = outputValidations[goalId];
   const anyGoalValidated = Object.values(outputValidations).some((v) => Boolean(v?.passed));
-  const goalGlossaryChips = GOAL_GLOSSARY_CHIPS[goalId] || [];
   const trackCtx = STEP04_TRACK_CONTEXT[goalId];
   const chapters = useMemo(
     () => getStep04Chapters(goalId, toolMode, activeGoalTrack.shortLabel),
@@ -316,17 +287,11 @@ export function Step04GoalLab({
     chapters.find((c) => c.id === id) || STEP04_CHAPTERS.find((c) => c.id === id)!;
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-3">
+    <div className="space-y-7">
+      <div className="space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-            <span>Schritt 04 von 4 · Praxis &amp; Abschluss</span>
-            {goalGlossaryChips.map((chip) => (
-              <GlossaryTip key={chip.id} id={chip.id} label={chip.label} />
-            ))}
-            {(toolMode === "agent" || toolMode === "ide") && (
-              <GlossaryTip id="mcp" label="MCP?" />
-            )}
+          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+            Schritt 04 von 4 · Praxis &amp; Abschluss
           </div>
 
           <Badge
@@ -337,9 +302,7 @@ export function Step04GoalLab({
           >
             {activeGoalValidation?.passed
               ? `${activeGoalTrack.shortLabel}: geprüft (${activeGoalValidation.score}/4)`
-              : anyGoalValidated
-                ? `${activeGoalTrack.shortLabel}: Vorschau (noch nicht geprüft)`
-                : `${activeGoalTrack.shortLabel}: noch offen`}
+              : `${activeGoalTrack.shortLabel}: noch offen`}
           </Badge>
         </div>
 
@@ -350,58 +313,20 @@ export function Step04GoalLab({
           {activeGoalTrack.outcomeSummary} (Werkzeug:{" "}
           <strong className="text-foreground">{currentToolModeSpec.label}</strong>)
         </p>
-        <div className="rounded-2xl border border-brand-lime/45 bg-secondary/30 p-3.5 text-xs">
-          <div className="mb-1.5 font-semibold uppercase tracking-[0.06em] text-brand-ink">
-            Was du hier tust · {goalId === "rag" ? "4.1 → 4.2 → 4.3 → 4.4" : "4.1 → 4.2 → 4.3"}
-          </div>
-          <ol
-            className={`grid gap-1.5 text-foreground ${
-              goalId === "rag" ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"
-            }`}
-          >
-            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">4.1</strong> Praxis-Übung für{" "}
-              <strong>{activeGoalTrack.shortLabel}</strong> im 3-Schritt-Qualitäts-Check prüfen.
-            </li>
-            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">4.2</strong>{" "}
-              {trackCtx.security.anonymizationHint}
-            </li>
-            <li className="rounded-lg border bg-card/85 px-2.5 py-1.5">
-              <strong className="font-mono text-brand-ink">4.3</strong> Eigene{" "}
-              <strong>{trackCtx.rulebook.presetBadge.split("(")[0].trim()}</strong> &amp;
-              Spickzettel sichern.
-            </li>
-            {goalId === "rag" && (
-              <li className="rounded-lg border border-brand-lime/50 bg-card px-2.5 py-1.5">
-                <strong className="font-mono text-brand-ink">4.4</strong> Live-Suche,
-                Faktenprüfer &amp; <strong>Vault-Lint</strong> direkt testen.
-              </li>
-            )}
-          </ol>
-        </div>
-        <AudioGuideChip
-          clipId="step-04"
-          moduleId={moduleId}
-          audioGuides={data.audioGuides}
-          toolMode={toolMode}
-        />
       </div>
 
-      {/* FB-034: Clear Active-Track Banner instead of confusing mid-Step-04 Goal Switcher */}
+      {/* Clear Active-Track Banner */}
       <div
         data-testid="step4-active-track-banner"
         className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-lime/45 bg-card px-4 py-3 text-xs shadow-sm"
       >
         <div className="min-w-0 space-y-0.5">
           <div className="font-display text-xs font-bold text-foreground">
-            Aktiver Pfad: {activeGoalTrack.shortLabel} · Abschluss-Kapitel 4.1–
-            {canShowMcpTab ? "4.5" : "4.4"}
+            Aktiver Pfad: {activeGoalTrack.shortLabel} · Kapitel 4.1–4.5
           </div>
           <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Alle Kapitel 4.1 bis {canShowMcpTab ? "4.5" : "4.4"} gehören direkt zu deinem Pfad{" "}
-            <strong className="text-foreground">{activeGoalTrack.shortLabel}</strong> (Feinschliff
-            &amp; Check, Sicherheit, Hausregel/Spickzettel &amp; Faktenprüfer).
+            Kapitel mit Badge <strong className="text-foreground">Pflicht</strong> bilden deinen
+            Kernabschluss; <strong className="text-foreground">Optional</strong> vertieft bei Bedarf.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -427,7 +352,7 @@ export function Step04GoalLab({
         </div>
       </div>
 
-      {/* FB-022: Clear Numbered Chapter Header Bar (4.1 -> 4.2 -> 4.3 -> 4.4 [+ 4.5]) */}
+      {/* Numbered Chapter Bar: ALWAYS shows 4.1 - 4.5 for every Goal */}
       <Tabs
         value={activeSection}
         onValueChange={(v) => onSelectSection(v as Step04Section)}
@@ -445,6 +370,9 @@ export function Step04GoalLab({
             >
               <Sparkles className="h-3.5 w-3.5 text-brand-ink" />
               <span>{chapById("lab").label}</span>
+              <Badge variant={chapById("lab").optional ? "outline" : "lime"} className="px-1.5 py-0 text-[9px]">
+                {chapById("lab").optional ? "Optional" : "Pflicht"}
+              </Badge>
             </TabsTrigger>
             <TabsTrigger
               value="security"
@@ -453,6 +381,9 @@ export function Step04GoalLab({
             >
               <ShieldAlert className="h-3.5 w-3.5 text-brand-ink" />
               <span>{chapById("security").label}</span>
+              <Badge variant={chapById("security").optional ? "outline" : "lime"} className="px-1.5 py-0 text-[9px]">
+                {chapById("security").optional ? "Optional" : "Pflicht"}
+              </Badge>
             </TabsTrigger>
             <TabsTrigger
               value="rulebook"
@@ -461,6 +392,9 @@ export function Step04GoalLab({
             >
               <BookCheck className="h-3.5 w-3.5 text-brand-ink" />
               <span>{chapById("rulebook").label}</span>
+              <Badge variant={chapById("rulebook").optional ? "outline" : "lime"} className="px-1.5 py-0 text-[9px]">
+                {chapById("rulebook").optional ? "Optional" : "Pflicht"}
+              </Badge>
             </TabsTrigger>
             <HintTooltip content={trackCtx.corpusLab.purpose}>
               <TabsTrigger
@@ -470,40 +404,31 @@ export function Step04GoalLab({
               >
                 <Wrench className="h-3.5 w-3.5 text-brand-ink" />
                 <span>{chapById("corpus").label}</span>
+                <Badge variant={chapById("corpus").optional ? "outline" : "lime"} className="px-1.5 py-0 text-[9px]">
+                  {chapById("corpus").optional ? "Optional" : "Pflicht"}
+                </Badge>
               </TabsTrigger>
             </HintTooltip>
-            {canShowMcpTab && (
-              <HintTooltip
-                content={
-                  toolMode === "web"
-                    ? "Ausblick für IDE & CLI: Im Web-Chat brauchst du MCP nicht — sieh hier, wie Code-Editoren direkt auf deine Wissensbasis zugreifen."
-                    : trackCtx.mcp.ideCliTip
-                }
+            <HintTooltip
+              content={
+                toolMode === "web"
+                  ? "WebMCP im Browser & lokaler Ausblick für IDE/CLI (4.5)."
+                  : trackCtx.mcp.ideCliTip
+              }
+            >
+              <TabsTrigger
+                value="mcp"
+                data-testid="step4-tab-mcp"
+                className="gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold data-[state=active]:border-brand-lime data-[state=active]:bg-secondary/70"
               >
-                <TabsTrigger
-                  value="mcp"
-                  data-testid="step4-tab-mcp"
-                  className="gap-1.5 rounded-xl border border-transparent px-3 py-2 text-xs font-semibold data-[state=active]:border-brand-lime data-[state=active]:bg-secondary/70"
-                >
-                  <FileCode2 className="h-3.5 w-3.5 text-brand-ink" />
-                  <span>{chapById("mcp").label}</span>
-                </TabsTrigger>
-              </HintTooltip>
-            )}
-          </TabsList>
-          {toolMode === "web" && goalId !== "rag" && (
-            <HintTooltip content="Blendet den optionalen MCP-Setup-Tab ein (lokale Werkzeug-Anbindung für Code-Editoren & CLI-Agenten). Im Web-Chat brauchst du MCP nicht.">
-              <button
-                type="button"
-                data-testid="toggle-web-mcp"
-                aria-pressed={showWebMcp}
-                onClick={onToggleWebMcp}
-                className="ml-auto rounded-lg border bg-muted/40 px-2.5 py-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground"
-              >
-                {showWebMcp ? "Entwickler: MCP ausblenden" : "Entwickler: MCP-Setup"}
-              </button>
+                <FileCode2 className="h-3.5 w-3.5 text-brand-ink" />
+                <span>{chapById("mcp").label}</span>
+                <Badge variant={chapById("mcp").optional ? "outline" : "lime"} className="px-1.5 py-0 text-[9px]">
+                  {chapById("mcp").optional ? "Optional" : "Pflicht"}
+                </Badge>
+              </TabsTrigger>
             </HintTooltip>
-          )}
+          </TabsList>
         </div>
 
         {/* 4.1: Active 3-Step Deep Goal Lab + Unified 3-Step Quality Check */}
@@ -1177,7 +1102,7 @@ export function Step04GoalLab({
         {/* 4.3: Rulebook Builder + Spickzettel Export + Transfer-Brücke */}
         <TabsContent value="rulebook" forceMount className="space-y-8 data-[state=inactive]:hidden">
           <ByouRuleBuilder
-            key={`${moduleId}-${resetEpoch}`}
+            key={`${moduleId}-${goalId}-${resetEpoch}`}
             moduleId={moduleId}
             goalId={goalId}
             goalLabel={activeGoalTrack.shortLabel}
@@ -1284,19 +1209,18 @@ export function Step04GoalLab({
           />
         </TabsContent>
 
-        {/* 4.5: 9-Client MCP Setup (Optional / Outlook in Web-Chat) */}
-        {canShowMcpTab && (
-          <TabsContent value="mcp" forceMount className="data-[state=inactive]:hidden">
-            <McpConfigTabs
-              mcpConfigs={data.mcpConfigs}
-              stageFolders={stageFolders}
-              toolMode={toolMode}
-              isSyntheticData={isSyntheticData}
-              goalId={goalId}
-              goalLabel={activeGoalTrack.shortLabel}
-            />
-          </TabsContent>
-        )}
+        {/* 4.5: WebMCP Inspector + 9-Client stdio MCP Setup */}
+        <TabsContent value="mcp" forceMount className="space-y-6 data-[state=inactive]:hidden">
+          <WebMcpInspectorCard />
+          <McpConfigTabs
+            mcpConfigs={data.mcpConfigs}
+            stageFolders={stageFolders}
+            toolMode={toolMode}
+            isSyntheticData={isSyntheticData}
+            goalId={goalId}
+            goalLabel={activeGoalTrack.shortLabel}
+          />
+        </TabsContent>
       </Tabs>
 
       {/* FB-034: Launch next track cleanly from Chapter 02 instead of switching mid-Step-04 */}

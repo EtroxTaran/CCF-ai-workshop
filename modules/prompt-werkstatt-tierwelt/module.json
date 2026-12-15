@@ -23,7 +23,7 @@
     "MCP"
   ],
   "eventOverlay": {
-    "unitLabel": "CCF",
+    "unitLabel": "virtual7",
     "timeSlot": "60 Min. (30 / 45 / 60 / 90 Min.)",
     "outroBanner": "Eigene Hausregel & Spickzettel (Kapitel 4.3) direkt mitnehmen",
     "organizerNote": "Hands-on Prompt-Werkstatt"
@@ -108,11 +108,11 @@
       },
       {
         "slug": "steinkorallen",
-        "note": "Sprung 3/5 · [[steinkorallen]]: Riffbildung bei 20–29 °C mit Zooxanthellen"
+        "note": "Sprung 3/5 · [[steinkorallen]]: Riffbildung (nicht unter 20 °C / nicht über 29 °C) mit Zooxanthellen"
       },
       {
         "slug": "korallenbleiche",
-        "note": "Sprung 4/5 · [[korallenbleiche]]: Ab ~29 °C Abstoßung, Tod binnen ~8 Wochen · 70–90 % Wellenschutz"
+        "note": "Sprung 4/5 · [[korallenbleiche]]: Bleiche z. B. ab 29 °C (Oculina patagonica), Tod binnen ~8 Wochen · 70–90 % Wellenschutz"
       },
       {
         "slug": "korallenriff",
@@ -263,7 +263,7 @@
       "70 bis 90 %",
       "600.000 km"
     ],
-    "expectedFactDisplayLabel": "42 Zähne / 2030 / 20–29 °C / 8 Wochen",
+    "expectedFactDisplayLabel": "42 Zähne / 2030 / 20 °C–29 °C / 8 Wochen",
     "samplePrimarySlug": "eisbaer",
     "sampleSecondarySlug": "arktis"
   },

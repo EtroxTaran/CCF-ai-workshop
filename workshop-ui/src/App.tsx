@@ -16,9 +16,13 @@ const ModuleHubPage = lazy(() =>
 const VaultReaderPage = lazy(() =>
   import("@/pages/VaultReaderPage").then((m) => ({ default: m.VaultReaderPage }))
 );
+const SlidesDeckPage = lazy(() =>
+  import("@/pages/SlidesDeckPage").then((m) => ({ default: m.SlidesDeckPage }))
+);
 
 type AppRoute =
   | { kind: "hub" }
+  | { kind: "slides"; moduleId: string }
   | { kind: "vault"; moduleId: string; initialDoc?: string }
   | { kind: "beamer"; moduleId: string }
   | { kind: "beamer-presenter"; moduleId: string }
@@ -72,12 +76,19 @@ function parseAppRoute(): AppRoute {
   if (modBeamer) {
     return { kind: "beamer", moduleId: safeDecodeSegment(modBeamer[1]) };
   }
+  const modSlides = hash.match(/^#\/m\/([^/?#]+)\/slides(?:[/?#]|$)/);
+  if (modSlides) {
+    return { kind: "slides", moduleId: safeDecodeSegment(modSlides[1]) };
+  }
   if (/^#\/m\/[^/?#]+\/hub(?:[/?#]|$)/.test(hash)) {
     return { kind: "hub" };
   }
   const modPart = hash.match(/^#\/m\/([^/?#]+)/);
   if (modPart) {
     return { kind: "participant", moduleId: safeDecodeSegment(modPart[1]) };
+  }
+  if (/^#\/slides(?:[/?#]|$)/.test(hash)) {
+    return { kind: "slides", moduleId: DEFAULT_MODULE_ID };
   }
   if (/^#\/beamer-presenter(?:[/?#]|$)/.test(hash)) {
     return { kind: "beamer-presenter", moduleId: DEFAULT_MODULE_ID };
@@ -111,12 +122,19 @@ function parseAppRoute(): AppRoute {
       if (modBeamerPath && !STATIC_PATH_DIRS.has(modBeamerPath[1])) {
         return { kind: "beamer", moduleId: safeDecodeSegment(modBeamerPath[1]) };
       }
+      const modSlidesPath = pathname.match(/(?:^|\/)m\/([^/?#]+)\/slides(?:\/|$)/);
+      if (modSlidesPath && !STATIC_PATH_DIRS.has(modSlidesPath[1])) {
+        return { kind: "slides", moduleId: safeDecodeSegment(modSlidesPath[1]) };
+      }
       if (/(?:^|\/)m\/[^/?#]+\/hub(?:\/|$)/.test(pathname)) {
         return { kind: "hub" };
       }
       const modPartPath = pathname.match(/(?:^|\/)m\/([^/?#]+)(?:\/|$)/);
       if (modPartPath && !STATIC_PATH_DIRS.has(modPartPath[1])) {
         return { kind: "participant", moduleId: safeDecodeSegment(modPartPath[1]) };
+      }
+      if (/(?:^|\/)slides(?:\/|$)/.test(pathname)) {
+        return { kind: "slides", moduleId: DEFAULT_MODULE_ID };
       }
       if (/(?:^|\/)beamer-presenter(?:\/|$)/.test(pathname)) {
         return { kind: "beamer-presenter", moduleId: DEFAULT_MODULE_ID };
@@ -156,6 +174,8 @@ export function App() {
       >
         {route.kind === "hub" ? (
           <ModuleHubPage />
+        ) : route.kind === "slides" ? (
+          <SlidesDeckPage key={`slides-${route.moduleId}`} moduleId={route.moduleId} />
         ) : route.kind === "vault" ? (
           <VaultReaderPage
             key={`vault-${route.moduleId}`}

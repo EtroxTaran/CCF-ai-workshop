@@ -27,6 +27,8 @@ HABITAT_SLUG = {
     "Korallenriff": "korallenriff",
     "Alpen": "alpen",
     "Savanne": "savanne",
+    "Tiefsee": "tiefsee",
+    "Mangrovenwald": "mangroven",
 }
 
 # Explicit high-value domain cross-links to enrich the knowledge graph
@@ -314,6 +316,27 @@ def extract_curated_bullets(
     return facts, mechanisms
 
 
+def ground_status(item: dict[str, Any], raw_text: str) -> str:
+    """Verify species protection status against raw full text to avoid ungrounded IUCN labels."""
+    raw_status = str(item.get("status", "")).strip()
+    if item.get("category") != "tierart":
+        return raw_status
+    m = re.search(r"\((LC|NT|VU|EN|CR|DD)\)", raw_status)
+    if not m:
+        return raw_status
+    code = m.group(1)
+    label_prefix = re.sub(r"\s*\([^)]+\)\s*", "", raw_status).strip().lower()
+    raw_l = raw_text.lower()
+    if f"({code.lower()})" in raw_l:
+        return raw_status
+    has_authority = "iucn" in raw_l or "rote liste" in raw_l
+    has_label = bool(label_prefix and re.search(rf"\b{re.escape(label_prefix)}\b", raw_l))
+    has_code = re.search(rf"\b{re.escape(code)}\b", raw_text) is not None
+    if has_authority and (has_label or has_code):
+        return raw_status
+    return "Tierart (Schutzstatus: [Nicht in Quelle])"
+
+
 def find_related_slugs(
     item: dict[str, Any],
     all_items: dict[str, dict[str, Any]],
@@ -336,20 +359,20 @@ def find_related_slugs(
 
     raw_lower = raw_text.lower()
     for other_slug, other in all_items.items():
-        if len(chosen) >= 8:
+        if len(chosen) >= 14:
             break
         title_clean = re.sub(r"\s*\([^)]*\)$", "", other["title"]).strip().lower()
         if len(title_clean) >= 5 and re.search(rf"\b{re.escape(title_clean)}\b", raw_lower):
             add(other_slug)
 
-    if len(chosen) < 3:
+    if len(chosen) < 14:
         for other_slug, other in all_items.items():
             if other["habitat"] == item["habitat"] or other["category"] == "konzept":
                 add(other_slug)
-            if len(chosen) >= 4:
+            if len(chosen) >= 15:
                 break
 
-    return chosen[:7]
+    return chosen[:15]
 
 
 def build_wiki_article(
@@ -452,12 +475,19 @@ def build_index_md(items: list[dict[str, Any]], relations_map: dict[str, list[st
         lines.append(f"- [[{h['slug']}|{h['title']}]] — {h['summary']}")
 
     lines.extend(["", "## 2. Tierarten nach Lebensraum (`wiki/tierarten/`)", ""])
-    habitat_order = ["Arktis", "Tropischer Regenwald", "Korallenriff", "Alpen", "Savanne"]
-    for hab in habitat_order:
-        h_slug = HABITAT_SLUG[hab]
-        lines.append(f"### Lebensraum: [[{h_slug}|{hab}]]")
-        lines.append("")
+    habitat_slug_map = {**HABITAT_SLUG, **{h["title"]: h["slug"] for h in habitats}}
+    preferred_order = ["Arktis", "Tropischer Regenwald", "Korallenriff", "Alpen", "Savanne"]
+    extra_habitats = sorted({s["habitat"] for s in species if s["habitat"] not in preferred_order})
+    for hab in [*preferred_order, *extra_habitats]:
         hab_species = [s for s in species if s["habitat"] == hab]
+        if not hab_species:
+            continue
+        h_slug = habitat_slug_map.get(hab)
+        if h_slug:
+            lines.append(f"### Lebensraum: [[{h_slug}|{hab}]]")
+        else:
+            lines.append(f"### Lebensraum: {hab}")
+        lines.append("")
         for sp in hab_species:
             lines.append(f"- [[{sp['slug']}|{sp['title']}]] *({sp['status']})* — {sp['summary']}")
         lines.append("")
@@ -523,6 +553,7 @@ def main() -> None:
     for item in manifest:
         slug = item["slug"]
         raw_text = (RAW_DIR / f"{slug}.md").read_text(encoding="utf-8")
+        item["status"] = ground_status(item, raw_text)
         rel_slugs = find_related_slugs(item, all_items, raw_text)
         relations_map[slug] = rel_slugs
         item["related"] = rel_slugs

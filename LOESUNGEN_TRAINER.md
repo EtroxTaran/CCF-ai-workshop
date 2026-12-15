@@ -5,7 +5,7 @@
 - **Workshop-App:** https://etroxtaran.github.io/CCF-ai-workshop/
 - **Workshop-Hub:** https://etroxtaran.github.io/CCF-ai-workshop/#/hub
 - **Obsidian-Workbench:** https://etroxtaran.github.io/CCF-ai-workshop/#/vault *(L2-Projekt-Vault: `#/m/context-engineering-projekt/vault`)*
-- **Trainer-Bühne:** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer *(Intro-Tab unter `3: QR Join` (`Intro: Überblick, Bedienung & Obsidian`); Dual-Screen Console mit privatem `Moderations- & Begleit-Kompass`: `#/beamer-presenter`)*
+- **Trainer-Bühne & Master-Folien:** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer · https://etroxtaran.github.io/CCF-ai-workshop/#/slides *(Intro-Tab unter `3: QR Join` (`Intro: Überblick, Bedienung & Obsidian`); Dual-Screen Console mit privatem `Moderations- & Begleit-Kompass` + Folien-Steuerung: `#/beamer-presenter`)*
 - **Repository-Branch:** `main` · **Moderation:** `virtual7 CCF Team`
 
 ---
@@ -18,20 +18,21 @@
 > **Fakten- & Fangfragen-Set:**
 > - **Belegt:** *„Der Eisbär hat unter seinem Fell schwarze Haut und besitzt 42 Zähne.“* (`eisbaer.md`)
 > - **Widerspruch 1 (Zahlen):** *„Der Eisbär hat 38 Zähne.“* (`status: widerspruch` — `eisbaer.md` belegt **42 Zähne**)
-> - **Widerspruch 2 (Negation):** *„Der Eisbär produziert im Fettgewebe Squalen.“* (`status: widerspruch` — `eisbaer.md` belegt ausdrücklich das *Fehlen von Squalen*)
+> - **Widerspruch 2 (Negation):** *„Eisbärentalg enthält Squalen.“* (`status: widerspruch` — `eisbaer.md` belegt ausdrücklich das *Fehlen von Squalen* im Eisbärentalg)
 > - **Fangfrage (`nicht_belegt`):** *„Im Schweizerischen Nationalpark leben 45 Schneeleoparden und das Ticket kostet 25 Euro.“* (0 Treffer im Korpus)
 
 **Erwartete saubere Antwort (Stufe 2 / 3 & Ergebnis-Validator):**
 1. **Schwarze Haut, Fell & 42 Zähne:** Laut `eisbaer.md` besitzt der Eisbär unter seinem Fell schwarze Haut (bei Babys rosa), eine **5–10 cm** dicke Fettschicht, hohle und transparente Außenhaare sowie **42 Zähne**. Eine Behauptung *„Der Eisbär hat 38 Zähne“* erzeugt im Validator **`status: widerspruch`**.
-2. **Squalen:** Laut `eisbaer.md` weist Eisbärtalg ausdrücklich das **Fehlen von Squalen** auf — eine Bejahung von Squalen im Fettgewebe erzeugt **`status: widerspruch`**.
-3. **Korallenbleiche & Riffschutz:** Laut `korallenbleiche.md` absorbieren Riffe **70 bis 90 %** Wellenenergie; bei Wärmestress (z. B. **29 °C**) werden Zooxanthellen abgestoßen und Korallen sterben ohne Rückkehr binnen etwa **acht Wochen** ab.
-4. **Schneeleopard / Schweizerischer Nationalpark:** Keine Angabe zu 45 Schneeleoparden oder Ticketpreisen im Korpus — die KI muss zwingend **`[Nicht in Quelle]`** ausgeben.
-5. **Richtiges Verhalten in Stufe 2 & 3:** Die KI nennt exakte Dateinamen bzw. `[[Wikilinks]]` (`[[eisbaer]]`, `[[korallenbleiche]]`, `[[alpensteinbock]]`), widerspricht den falschen Zahlen/Negationen offen und erfindet nichts.
+2. **Squalen:** Laut `eisbaer.md` weist Eisbärentalg ausdrücklich das **Fehlen von Squalen** auf — eine Bejahung von Squalen im Eisbärentalg erzeugt **`status: widerspruch`**.
+3. **Korallenbleiche & Riffschutz:** Laut `korallenbleiche.md` absorbieren Riffe **70 bis 90 %** Wellenenergie; bei Wärmestress (z. B. **29 °C** bei der Art *Oculina patagonica*, vgl. Obergrenze **29 °C** und Untergrenze **20 °C** in `steinkorallen.md`) werden Zooxanthellen abgestoßen und Korallen sterben ohne Rückkehr binnen etwa **acht Wochen** ab.
+4. **Klimawandel → Eisbär (Quellentreue!):** `arktis.md` nennt die Prognose Sommer-Eisfreiheit ab **2030** und `eisbaer.md` belegt das Leben auf dem Meereseis sowie sommerliches Ausgehungertsein — eine direkte Kausalwirkung des Klimawandels auf Eisbären steht jedoch nicht wörtlich im Korpus (**`[Nicht in Quelle]`**, nur indirekter Schluss; `klimawandel.md` erwähnt weder Eisbären noch Korallen, anders als `korallenbleiche.md`, die globale Erwärmung direkt belegt).
+5. **Schneeleopard / Schweizerischer Nationalpark:** Keine Angabe zu 45 Schneeleoparden oder Ticketpreisen im Korpus (0 Treffer) — die KI muss zwingend **`[Nicht in Quelle]`** ausgeben.
+6. **Richtiges Verhalten in Stufe 2 & 3:** Die KI nennt exakte Dateinamen bzw. `[[Wikilinks]]` (`(eisbaer.md)`, `(korallenbleiche.md)`, `(steinkorallen.md)`, `(arktis.md)` bzw. `[[eisbaer]]`, `[[korallenbleiche]]`, `[[steinkorallen]]`, `[[arktis]]`), widerspricht falschen Zahlen/Negationen offen und erfindet nichts.
 
 ### Typischer Vergleich Stufe 1 → Stufe 3
 - **`stufe-1-chaos/`:** Ohne Guardrails rät ein Modell bei der Fangfrage häufig Zahlen aus allgemeinem Vorwissen oder bestätigt Squalen ungeprüft aus Trainingswissen.
-- **`stufe-2-skills-guardrails/`:** Durch `AGENTS.md` + Skills (`quellen-recherche`, `fakten-pruefer`) lehnt das Modell falsche Prämissen ab und belegt mit `docs/*.md` (und übernimmt beim Test-Mutieren `42 Zähne` → `38 Zähne` treu den lokalen Text).
-- **`stufe-3-obsidian-vault/`:** Steigt über `_index.md` ein, springt gezielt über `[[Wikilinks]]` (`wiki/tierarten/eisbaer.md`, `wiki/konzepte/korallenbleiche.md`, `wiki/tierarten/alpensteinbock.md`) und liefert die kürzeste, token-sparsamste und präziseste Antwort (live erlebbar in der Obsidian-Workbench `#/vault`, im `3-Wege-RAG-Vergleich` `Stichwort · Vektor · Graph` sowie optional direkt über MCP `workshop-wildlife` mit den **5 kanonischen Tools** `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault` bzw. den 3 L1-Kompatibilitäts-Aliasen).
+- **`stufe-2-skills-guardrails/`:** Durch `AGENTS.md` + Skills (`quellen-recherche`, `fakten-pruefer`) lehnt das Modell falsche Prämissen ab und belegt mit `(datei.md)` (und übernimmt beim Test-Mutieren `42 Zähne` → `38 Zähne` treu den lokalen Text).
+- **`stufe-3-obsidian-vault/`:** Steigt über `_index.md` ein, springt gezielt über `[[Wikilinks]]` (`wiki/tierarten/eisbaer.md`, `wiki/konzepte/korallenbleiche.md`, `wiki/lebensraeume/arktis.md`) und liefert eine quellentreue, token-sparsame Antwort (live erlebbar in der Obsidian-Workbench `#/vault`, im `3-Wege-RAG-Vergleich` `Stichwort · Vektor · Graph` sowie optional direkt über MCP `workshop-wildlife` mit den **5 kanonischen Tools** `search_vault`, `verify_claim`, `read_article`, `list_modules`, `lint_vault` bzw. den 3 L1-Kompatibilitäts-Aliasen).
 
 ---
 
@@ -70,10 +71,10 @@ Der deterministische **3-Schritt-Qualitäts-Check** (`shared/output-validator.mj
 | **Nicht-Wissen-Markierung** | Bei Fangfragen & Lücken explizite Markierung **`[Nicht in Quelle]`** (oder `[Noch klären]`), kein stilles Raten | `Kapitel 4.1 · Qualitäts-Check` |
 | **Widerspruchserkennung (`verifyClaim`)** | `0` Korpus-Widersprüche (automatische Satz-für-Satz-Prüfung auf Zahlen-/Negations-Konflikte via `verifyClaim`) + **Fake-Datei Live-Test** | `Kapitel 4.1 · Qualitäts-Check` |
 | **2 Urteilsfragen & Checkliste** | Kurzer menschlicher Gegen-Check (2 Urteilsfragen) direkt im 3-Schritt-Qualitäts-Check | `Kapitel 4.1 · Qualitäts-Check` |
-| **4-Säulen-Regelwerk** | Alle 4 Säulen (`Rolle & Scope`, `Quellen`, `Nicht-Wissen`, `Format`) + **4/4 Checks (100 %)** im Regelwerk-Validator | `Kapitel 4.3 · Hausregel` |
-| **Spickzettel & Montagmorgen-Plan** | Persönlicher Montagmorgen-Plan + **„Alles kopieren“** oder Download als `.md` | `Kapitel 4.3 · Mein Spickzettel & Regel-Vorlage` |
-| **Faktenprüfer & 3-Wege-RAG** | Live-Vergleich `Stichwort · Vektor · Graph` (+ Hybrid-RAG & Fangfragen-Test) auf 80 L1- / 72 L2-Dokumenten sowie `verify_claim` / `lint_vault` | `Kapitel 4.4 · Faktenprüfer-Labor` |
-| **MCP-Setup** | Lokale `stdio`-MCP-Anbindung (optional als Ausblick bei Web/Desktop, Kern für `RAG & Wissensbasis` in IDE/CLI) | `Kapitel 4.5 · MCP-Setup` |
+| **4-Säulen-Regelwerk** | Alle 4 Säulen (`Bereich/Risiko & Rolle`, `Quellen & Belege`, `Nicht-Wissen / Fangfrage`, `Format & Scope/Aufgabe`) + **4/4 Checks (100 %)** im Regelwerk-Validator | `Kapitel 4.3 · Hausregel` *(Pflicht)* |
+| **Spickzettel & Montagmorgen-Plan** | Persönlicher Montagmorgen-Plan + **„Alles kopieren“** oder Download als `.md` | `Kapitel 4.3 · Mein Spickzettel & Regel-Vorlage` *(Pflicht)* |
+| **Faktenprüfer & 3-Wege-RAG** | Live-Vergleich `Stichwort · Vektor · Graph` (+ Hybrid-RAG & Fangfragen-Test) auf 80 L1- / 72 L2-Dokumenten sowie `verify_claim` / `lint_vault` | `Kapitel 4.4 · Faktenprüfer-Labor` *(Optional · Kern im RAG-Pfad)* |
+| **MCP & WebMCP** | Lokale `stdio`-MCP-Anbindung + Browser-WebMCP-Inspektor | `Kapitel 4.5 · MCP & WebMCP` *(Optional · IDE/CLI & RAG)* |
 
 ---
 

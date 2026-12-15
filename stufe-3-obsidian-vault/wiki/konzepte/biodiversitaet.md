@@ -12,10 +12,17 @@ related:
   - oekosystem
   - tropischer-regenwald
   - korallenriff
-  - mangroven
-  - tiefsee
-  - oekologische-nische
-  - oekosystemleistung
+  - artensterben
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
+  - invasive-art
+  - klimawandel
+  - korallenbleiche
+  - winterschlaf
+  - vogelzug
   - schluesselart
 source_file: "raw/biodiversitaet.md"
 ---
@@ -42,17 +49,6 @@ Biodiversität oder biologische Vielfalt ist ein Konzept der Biowissenschaften f
 - Für die Verteilung der Biodiversität eignet sich vor allem die Kartierung der Artenvielfalt der Pflanzen als häufigste und bestimmende Lebewesen nahezu aller Land-Ökosysteme.
 - Auf diese Weise wird die Vielfalt von Arten und Ökosystemen ins Verhältnis zur Fläche gesetzt.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Drei Ebenen** | Genetische Vielfalt, Artenvielfalt und Vielfalt der Ökosysteme |
-| **Hotspots** | Tropischer Regenwald, Korallenriffe und tropische Mangrovenwälder |
-| **Abkommen** | UN-Konvention über die biologische Vielfalt (CBD, Rio 1992) |
-| **Bedeutung** | Erhöht Stabilität, Resilienz und Ökosystemleistungen |
-
-[[biodiversitaet|Biodiversität]] beschreibt die gesamte Vielfalt des Lebens in einem [[oekosystem|Ökosystem]] und bestimmt maßgeblich dessen Widerstandsfähigkeit. Besonders artenreich sind [[tropischer-regenwald|Tropischer Regenwald]], [[korallenriff|Korallenriff]] und [[mangroven|Mangrovenwald]], doch auch extreme Lebensräume wie die [[tiefsee|Tiefsee]] und die [[alpen|Alpen]] beherbergen hochspezialisierte [[oekologische-nische|Ökologische Nischen]]. Wo [[schluesselart|Schlüsselarten]] wie [[biber|Europäischer Biber]], [[papageifische|Papageifische]] oder [[afrikanischer-elefant|Afrikanischer Elefant]] geschützt bleiben, stabilisieren sich Nahrungsnetze und [[oekosystemleistung|Ökosystemleistungen]].
-
 > **Volltext-Quelle:** `raw/biodiversitaet.md`
 
 ## Vernetzte Themen im Vault
@@ -60,10 +56,17 @@ Biodiversität oder biologische Vielfalt ist ein Konzept der Biowissenschaften f
 - [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
-- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
-- [[tiefsee|Tiefsee]] (Lebensraum · Tiefsee)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
+- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
+- [[vogelzug|Vogelzug]] (Konzept · Übergreifend)
 - [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
 
 ---

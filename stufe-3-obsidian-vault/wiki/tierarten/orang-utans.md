@@ -10,11 +10,20 @@ tags:
 summary: "Die Orang-Utans (Pongo) sind eine Primatengattung aus der Familie der Menschenaffen (Hominidae)."
 related:
   - tropischer-regenwald
-  - oekosystemleistung
-  - biodiversitaet
-  - rote-liste-gefaehrdeter-arten
-  - artensterben
-  - oekologische-nische
+  - jaguar
+  - faultiere
+  - baumsteigerfroesche
+  - harpyie
+  - blattschneiderameisen
+  - riesentukan
+  - grosse-anakonda
+  - kapuzineraffen
+  - morphofalter
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
 source_file: "raw/orang-utans.md"
 ---
 
@@ -40,28 +49,25 @@ Die Orang-Utans (Pongo) sind eine Primatengattung aus der Familie der Menschenaf
 - Die Eckzähne der Männchen sind deutlich größer als die der Weibchen; die Backenzähne sind durch niedrige Zahnhöcker und eine stark gekräuselte Kaufläche charakterisiert, was eine Anpassung an die oft hartschalige Nahrung darstellt.
 - Lebensraum der Orang-Utans sind tropische Regenwälder vom Meeresniveau bis in 1500 Metern über dem Meeresspiegel.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftliche Gattung** | Pongo (Menschenaffen auf Borneo und Sumatra) |
-| **Anatomie** | Größte baumlebende Säugetiere; Armspannweite bis ca. 2,25 m; 32 Zähne |
-| **Ernährung** | Vorwiegend Früchte (über 60 %), ergänzt durch Blätter, Rinde und Insekten |
-| **Fortpflanzung** | Sehr langes Geburtenintervall von rund 6–9 Jahren |
-| **Schutzstatus (IUCN)** | Artengruppe / Gattung (Arten teils vom Aussterben bedroht, CR) |
-
-[[orang-utans|Orang-Utans]] sind die größten baumbewohnenden Säugetiere im südostasiatischen [[tropischer-regenwald|Tropischen Regenwald]] und prägen als langlebige Fruchtfresser die Samenverbreitung ganzer Baumgenerationen – eine zentrale [[oekosystemleistung|Ökosystemleistung]]. Weil Weibchen nur alle sechs bis neun Jahre ein Junges aufziehen, reagieren Populationen extrem empfindlich auf Entwaldung für Palmölplantagen, Brände und Wilderei, weshalb die einzelnen Arten auf der [[rote-liste-gefaehrdeter-arten|Roten Liste gefährdeter Arten]] stark bedroht sind und dem [[artensterben|Aussterben]] entgegensteuern könnten.
-
 > **Volltext-Quelle:** `raw/orang-utans.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
-- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
-- [[artensterben|Aussterben]] (Konzept · Übergreifend)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
+- [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
+- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
+- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[harpyie|Harpyie (Vogel)]] (Tierart · Tropischer Regenwald)
+- [[blattschneiderameisen|Blattschneiderameise]] (Tierart · Tropischer Regenwald)
+- [[riesentukan|Riesentukan]] (Tierart · Tropischer Regenwald)
+- [[grosse-anakonda|Große Anakonda]] (Tierart · Tropischer Regenwald)
+- [[kapuzineraffen|Kapuzineraffen]] (Tierart · Tropischer Regenwald)
+- [[morphofalter|Blauer Morphofalter]] (Tierart · Tropischer Regenwald)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/orang-utans.md` · Wikipedia: https://de.wikipedia.org/wiki/Orang-Utans

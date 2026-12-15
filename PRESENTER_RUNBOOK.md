@@ -1,14 +1,15 @@
-# Presenter Runbook 2.0 · virtual7 CCF KI-Workshop
+# Presenter Runbook 2.0 · virtual7 KI-Workshop & Prompt-Werkstatt
 
-> **Zweck:** Das praxisnahe Moderations- & Begleit-Handbuch für den 60-Minuten-Workshop unter Kolleginnen und Kollegen (skalierbar auf 30, 45 oder 90 Minuten). Im Standard-Ablauf reichen **ein Link im Browser** und normale Mausklicks vorne am Beamer — inkl. eigener **Intro-Übersichtsfolie**, **30-Sek.-Obsidian-Kurztour**, **3-Wege-RAG-Live-Vergleich** und ausführlichem **Begleit-Leitfaden** für die Praxisphase.
+> **Zweck:** Das praxisnahe Moderations- & Begleit-Handbuch für den virtual7 KI-Workshop (60–75 Min. **Kompakt**, 90–120 Min. **Standard**, oder **Halbtag** inkl. World Café). Im Standard-Ablauf reichen **ein Link im Browser** und normale Mausklicks vorne am Beamer — jetzt nahtlos mit dem **cluster-neutralen 39-Folien-Masterdeck (`#/slides`)**, Beamer-Timer/Live-Demo (`#/beamer`) und synchronisierten Sprechernotizen (`#/beamer-presenter`).
 
 ---
 
 ## 1. Der einfachste Start (Standard mit Internet)
 
 - **Link für alle Teilnehmenden:** `https://etroxtaran.github.io/CCF-ai-workshop/` *(Branch `main`)*
-- **Trainer-Bühne (Beamer):** `https://etroxtaran.github.io/CCF-ai-workshop/#/beamer` *(Dual-Screen Notizen & Timer: `#/beamer-presenter`)*
-- **Workshop-Hub (L1 & L2) & Obsidian-Reader:** `https://etroxtaran.github.io/CCF-ai-workshop/#/hub` bzw. `#/vault` *(L2 direkt: `#/m/context-engineering-projekt/beamer` und `#/m/context-engineering-projekt/vault`)*
+- **Integrierte Web-Präsentation (Master-Deck `#/slides`):** `https://etroxtaran.github.io/CCF-ai-workshop/#/slides` *(39 Folien in 3 Formaten `Kompakt · Standard · Halbtag` inkl. editierbarem Session-Overlay & Block-02-Interaktiv-Visuals)*
+- **Trainer-Bühne (Beamer):** `https://etroxtaran.github.io/CCF-ai-workshop/#/beamer` *(Dual-Screen Notizen, Timer & Folien-Fernbedienung: `#/beamer-presenter`)*
+- **Workshop-Hub (L1 & L2) & Obsidian-Reader:** `https://etroxtaran.github.io/CCF-ai-workshop/#/hub` bzw. `#/vault` *(L2 direkt: `#/m/context-engineering-projekt/slides`, `#/m/context-engineering-projekt/beamer` und `#/m/context-engineering-projekt/vault`)*
 
 Alle Teilnehmenden brauchen **keine lokale Installation** — sie öffnen die Workshop-App links und ihr eigenes KI-Werkzeug rechts im Split-Screen (oder nutzen bei fehlendem KI-Account das eingebaute Browser-Labor in Schritt 04). Gearbeitet wird auf **100 % freien / synthetischen Testdaten**:
 - **L1 · Tierwelt & Ökosysteme:** **80** öffentliche Wissensartikel (`~475 KB`, `1.353+` `[[Wikilinks]]`, strukturierte Steckbrief-Tabellen)
@@ -21,7 +22,7 @@ Alle Teilnehmenden brauchen **keine lokale Installation** — sie öffnen die Wo
 | Format | Empfohlene Aufteilung | Einsatzszenario | Einstellung in `#/beamer` (`⚙`) |
 |---|---|---|---|
 | **Express (30 Min.)** | 2 Min. Ankommen · 1 Min. Warm-Up · 4 Min. Kurz-Demo · 20 Min. Hands-On Sprint · 3 Min. Abschluss | Kurzes Team-Format | `⚙` oben rechts → **30 Min.** |
-| **Standard (60 Min., CCF Clustertag)** | **00–05** Ankommen · **05–07** Warm-Up (optional) · **07–12** Kurz-Demo · **12–50** Hands-On Sprint (38 Min.) · **50–60** Abschluss | Haupt-Workshop im Cluster | Standard **60 Min.** *(oder **45 Min.** Kompakt)* |
+| **Standard (60 Min., Live-Sprint)** | **00–05** Ankommen · **05–07** Warm-Up (optional) · **07–12** Kurz-Demo · **12–50** Hands-On Sprint (38 Min.) · **50–60** Abschluss | Kompakt-Workshop *(Selbstlerner planen ca. 60–75 Min. ohne Zeitdruck ein)* | Standard **60 Min.** *(oder **45 Min.** Kompakt; in `#/slides`: Format „Kompakt“)* |
 | **Deep-Dive (90 Min.)** | 5 Min. Ankommen · 2 Min. Warm-Up · 8 Min. Kurz-Demo · 62 Min. Hands-On Sprint · 13 Min. Abschluss | Vertiefung (inkl. L2 *Kernbank 2026* & RAG) | `⚙` oben rechts → **90 Min.** |
 
 ---
@@ -129,6 +130,7 @@ Gehe nicht ziellos umher, sondern drehe genau **4 kurze, bewusste Runden** *(auc
 - **Zusatz-Demos (`3 Demo` → Dropdown `Zusatz-Demos ▾` bzw. `Shift+1..6`):** `4 Prompt-Methoden`, `5 Ebenen`, `Wissens-Graph`, `MCP-Fluss` & `Live-Check`.
 - **Beamer-Tastenkürzel (`#/beamer`):** `1`–`5` (chronologische Schritte `Ankommen` → `Warm-Up` → `Demo` → `Sprint` → `Abschluss`; `0` bleibt als Alias für `Warm-Up`), `Shift+1`–`Shift+6` (Demo-Tabs), `Space`/`N`/`PageDown` (Aufdecken & Clicker), `B` (Pause schwarz), `S` (Lösung), `T` (Hell/Dunkel), `M` (Gong), `P` (Notizen), `?` (Hilfe), `F` (Vollbild), `-1m`/`+1m` oder `R` (Timer).
 - **Offline-Backup ohne Internet:** `start-beamer.bat --lan` (Windows) bzw. `./start-beamer.sh --lan` (macOS/Linux) → in `1 Ankommen` auf *Lokal / Offline-LAN* wechseln (alternativ PowerPoint in `presentation/CCF_HandsOn_Prompt_Werkstatt.pptx`).
+- **Dauerhaftes Präsentationskonzept (virtual7-weit):** [presentation/KONZEPT_V7_WORKSHOP_DECK.md](presentation/KONZEPT_V7_WORKSHOP_DECK.md) — modularer, cluster-neutraler Foliensatz-Bauplan (Einstieg, KI-Grundlagen in Alltagssprache, Übergang in die Prompt-Werkstatt sowie optionale World-Café- und Reserve-Module) für Teams ohne Vorkenntnisse oder Halbtagesformate.
 
 ---
 

@@ -1,16 +1,8 @@
 import { useMemo, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, Download, Sparkles } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { AlertTriangle, CheckCircle2, Sparkles } from "lucide-react";
 import { CopyButton } from "@/components/CopyButton";
-import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import { M365SafeToggle } from "@/components/guidance/M365SafeToggle";
-import { WebChatWorkflowPlayer } from "@/components/guidance/WalkthroughPlayers";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
@@ -19,7 +11,6 @@ import {
   compactToM365Limit,
   MAX_SAFE_CLIPBOARD_CHARS,
 } from "@/lib/compactPacks";
-import { downloadMarkdownFile } from "@/lib/exportCorpusMd";
 import { useM365CompactMode } from "@/hooks/useWorkshopState";
 import type { ExpressPackage, PromptMethod, ToolMode } from "@/types/workshop";
 
@@ -27,6 +18,7 @@ interface PromptMethodComparatorProps {
   task: string;
   methods: PromptMethod[];
   toolMode: ToolMode;
+  noUploadMode?: boolean;
   expressPackage: ExpressPackage;
   stage1Folder?: string;
   onCopyPrompt?: () => void;
@@ -67,15 +59,16 @@ export function PromptMethodComparator({
   task,
   methods,
   toolMode,
+  noUploadMode = false,
   expressPackage,
   stage1Folder = "stufe-1-chaos",
   onCopyPrompt,
 }: PromptMethodComparatorProps) {
   const prefersReduced = useReducedMotion();
   const [selectedId, setSelectedId] = useState<string>(methods[1]?.id || methods[0]?.id);
+  const [showAdvancedMethods, setShowAdvancedMethods] = useState<boolean>(false);
   const [hoveredPart, setHoveredPart] = useState<string | null>(null);
   const [pinnedPart, setPinnedPart] = useState<string | null>(null);
-  const [reverseBooster, setReverseBooster] = useState<boolean>(false);
   const [m365Compact, setM365Compact] = useM365CompactMode();
   const [methodsMarked, setMethodsMarked] = useState<boolean>(false);
 
@@ -84,24 +77,18 @@ export function PromptMethodComparator({
     onCopyPrompt?.();
   };
 
-  const REVERSE_PROMPT_PREFLIGHT =
-    "Stelle mir zuerst 5 gezielte Rückfragen zu Ziel, Zielgruppe, fehlenden Kennzahlen und Ausgabeformat, bevor du die eigentliche Antwort schreibst.";
-
   const active = useMemo(
     () => methods.find((m) => m.id === selectedId) || methods[0],
     [methods, selectedId]
   );
 
-  const effectivePrompt = useMemo(
-    () => (reverseBooster ? `${REVERSE_PROMPT_PREFLIGHT}\n\n${active.prompt}` : active.prompt),
-    [reverseBooster, active.prompt]
-  );
+  const effectivePrompt = active.prompt;
 
   // Prompt ALWAYS at the very top of the copied bundle!
   // Bei Zero-Shot bewusst neutral ohne strikte Guardrails, damit der Aha-Effekt im Vergleich funktioniert.
   const compactBundle = useMemo(() => {
     const raw =
-      active.id === "zero-shot" && !reverseBooster
+      active.id === "zero-shot"
         ? `${effectivePrompt}\n\n---\nHINTERGRUNDTEXTE:\n\n${expressPackage.content}`
         : expressPackage.promptHeaderTemplate
             .replace("{{PROMPT}}", effectivePrompt)
@@ -109,23 +96,7 @@ export function PromptMethodComparator({
     return m365Compact
       ? compactToM365Limit(raw)
       : compactToCharLimit(raw, MAX_SAFE_CLIPBOARD_CHARS);
-  }, [expressPackage, active.id, effectivePrompt, reverseBooster, m365Compact]);
-
-  function downloadTextsMd() {
-    const mdContent = [
-      `# ${expressPackage.title}`,
-      "",
-      `Quellen: ${expressPackage.sources.map((s) => `(${s})`).join(", ")}`,
-      "",
-      expressPackage.content,
-    ].join("\n");
-    downloadMarkdownFile(
-      "methoden-kompakt-texte.md",
-      mdContent,
-      `${expressPackage.sources.length} Kompakt-Texte (.md) heruntergeladen`
-    );
-    markExplored();
-  }
+  }, [expressPackage, active.id, effectivePrompt, m365Compact]);
 
   const activeHighlight = pinnedPart ?? hoveredPart;
   const promptLines = useMemo(() => effectivePrompt.split("\n"), [effectivePrompt]);
@@ -164,209 +135,126 @@ export function PromptMethodComparator({
     [active.structuredComparison.excerpt]
   );
 
+  const visibleMethods = useMemo(() => {
+    if (showAdvancedMethods) return methods;
+    const basics = methods.filter((m) => m.id === "zero-shot" || m.id === "costar");
+    return basics.length > 0 ? basics : methods.slice(0, 2);
+  }, [methods, showAdvancedMethods]);
+
   const approxCharsLabel = `~${Math.max(100, Math.round(compactBundle.length / 100) * 100).toLocaleString("de-DE")} Zeichen`;
 
   return (
-    <div className="space-y-5">
-      {/* Mode-aware guidance */}
-      <div className="space-y-2 rounded-2xl border border-brand-lime/40 bg-secondary/45 px-4 py-3 text-xs leading-relaxed text-foreground">
-        {toolMode === "web" ? (
-          <>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <strong className="text-brand-ink">Web-Chat Kurzanleitung: </strong>
-                <strong>Weg A (Standard):</strong> Hänge die <code>.md</code>-Datei einmal per{" "}
-                <strong>+</strong> / 📎 an und klicke dann nur noch auf{" "}
-                <strong>„Prompt kopieren“</strong>. <strong>Weg B (ohne Upload):</strong> Nutze{" "}
-                <strong>„Ohne Upload: Kompakt-Paket ({approxCharsLabel})“</strong> mit allen{" "}
-                {expressPackage.sources.length} Kurztexten.
-              </div>
-              <M365SafeToggle
-                active={m365Compact}
-                onToggle={() => setM365Compact(!m365Compact)}
-                className="py-1"
-              />
-            </div>
-            <Accordion type="single" collapsible className="border-t border-brand-lime/25 pt-1">
-              <AccordionItem value="m365-note" className="border-none">
-                <AccordionTrigger className="py-1.5 text-[11px] font-semibold text-foreground">
-                  Hintergrund: Hinweise für M365 Copilot &amp; ChatGPT-Uploads
-                </AccordionTrigger>
-                <AccordionContent className="pb-1 text-[11px] text-muted-foreground">
-                  M365 Copilot schneidet Chat-Eingaben oft ab ~4.000 Zeichen (bzw. ~30.000 Z. je
-                  Datei-Kontext) — aktiviere dafür <strong>M365-Safe (≤ 3.800 Z.)</strong>. Bei
-                  großen Sammel-Uploads zitiert ChatGPT teils nur den Sammel-Dateinamen statt
-                  einzelner <code>(datei.md)</code>-Blöcke; unsere Kompakt-Pakete halten die{" "}
-                  <code>=== slug.md ===</code>-Köpfe sauber getrennt.
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
-          </>
-        ) : toolMode === "desktop" ? (
-          <>
-            <strong className="text-brand-ink">Desktop &amp; Projects Hinweis: </strong>
-            Du kannst entweder den Ordner <code>{stage1Folder}/</code> direkt öffnen oder per{" "}
-            <strong>„Prompt kopieren“</strong> /{" "}
-            <strong>„{expressPackage.sources.length} Kompakt-Texte (.md)“</strong> testen.
-          </>
-        ) : toolMode === "ide" ? (
-          <>
-            <strong className="text-brand-ink">IDE &amp; Editor Hinweis: </strong>
-            Öffne <code>{stage1Folder}/</code> in Google Antigravity, Cursor, Windsurf oder VS Code
-            und referenziere Dateien gezielt (<code>@</code> in Antigravity/Cursor/Windsurf,{" "}
-            <code>#file:</code> in VS Code Copilot) oder lade das kompakte Testpaket als{" "}
-            <code>.md</code>.
-          </>
-        ) : (
-          <>
-            <strong className="text-brand-ink">CLI Code-Agent Hinweis: </strong>
-            Kopiere per <strong>„Prompt kopieren“</strong> direkt in deine CLI im Ordner{" "}
-            <code>{stage1Folder}/</code> oder lade das kompakte Testpaket als <code>.md</code>.
-          </>
-        )}
-      </div>
-
-      {/* Shared Benchmark Task + Source Tags */}
-      <div className="flex flex-col gap-3 rounded-2xl border bg-secondary/40 p-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-4">
+      {/* Shared Benchmark Task + M365 Safe Switch if Web */}
+      <div className="flex flex-col gap-3 rounded-2xl border bg-secondary/35 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
-              <span>1 Aufgabe · 4 Schreibweisen im Test</span>
-              <GlossaryTip id="prompt" label="Prompt?" />
-              <GlossaryTip id="halluzination" label="Halluzination?" />
+            <div className="text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
+              Test-Frage ({toolMode === "web" && noUploadMode ? "Kompakt-Paket" : `${expressPackage.sources.length} Quellen`})
             </div>
             <p className="text-sm font-semibold leading-snug text-foreground sm:text-base">
               „{task}“
             </p>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-          <span className="font-medium text-muted-foreground">Enthaltene Quellen:</span>
-          {expressPackage.sources.map((src) => (
-            <span
-              key={src}
-              className="rounded-md border bg-card px-2 py-0.5 font-mono text-[11px] text-brand-ink"
-            >
-              ({src})
+          {toolMode === "web" && (
+            <M365SafeToggle
+              active={m365Compact}
+              onToggle={() => setM365Compact(!m365Compact)}
+              className="py-1"
+            />
+          )}
+          {toolMode !== "web" && (
+            <span className="rounded-md border bg-card px-2 py-1 font-mono text-[11px] text-muted-foreground">
+              Ordner: {stage1Folder}/
             </span>
-          ))}
+          )}
         </div>
       </div>
 
-      <WebChatWorkflowPlayer
-        toolMode={toolMode}
-        sourceCount={expressPackage.sources.length}
-        approxCharsLabel={approxCharsLabel}
-        sampleSources={expressPackage.sources.slice(0, 2)}
-      />
-
-      {/* 4-Method Segmented Switcher */}
-      <div
-        role="group"
-        aria-label="Prompt-Methode wählen"
-        className="grid grid-cols-2 gap-1.5 rounded-xl border bg-muted/60 p-1.5 sm:grid-cols-4"
-      >
-        {methods.map((m) => {
-          const isActive = m.id === active.id;
-          const short = SHORT_TAB_LABELS[m.id] || { title: m.name, sub: m.badge };
-          const methodTip =
-            m.id === "zero-shot"
-              ? "Ohne Vorgaben oder Beispiele: Direkte Frage an die KI — schnell, aber oft vage und anfällig für erfundene Details."
-              : m.id === "costar"
-                ? "CO-STAR (Context, Objective, Style, Tone, Audience, Response): Klare 6-Punkte-Struktur für präzise, zielgruppengerechte Texte."
-                : m.id === "few-shot"
-                  ? "Few-Shot: Zeigt der KI 1–2 konkrete Musterbeispiele vorab, damit Format, Ton und Quellenangabe exakt nachgebaut werden."
-                  : "RISEN + Schritt-für-Schritt (Chain-of-Thought): Gibt Rolle, Schritte, Endziel und Leitplanken vor — ideal für komplexe Prüfungen.";
-          return (
-            <HintTooltip key={m.id} content={methodTip}>
-              <button
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => {
-                  setSelectedId(m.id);
-                  setHoveredPart(null);
-                  setPinnedPart(null);
-                  markExplored();
-                }}
-                className={`relative min-w-0 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
-                  isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="prompt-method-pill"
-                    transition={
-                      prefersReduced
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 380, damping: 32 }
-                    }
-                    className="absolute inset-0 rounded-lg bg-card shadow-sm ring-1 ring-border"
-                  />
-                )}
-                <span className="relative z-10 block font-semibold leading-tight">{short.title}</span>
-                <span className="relative z-10 mt-0.5 block text-[11px] text-muted-foreground">
-                  {short.sub}
-                </span>
-              </button>
-            </HintTooltip>
-          );
-        })}
-      </div>
-
-      {/* Reverse Prompting 1-Click Quick-Start Booster */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand-lime/45 bg-secondary/35 px-4 py-3 text-xs">
-        <div className="min-w-0 space-y-0.5">
-          <div className="flex flex-wrap items-center gap-2 font-semibold text-foreground">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-brand-ink" />
-            <span>Reverse Prompting: „Stelle mir zuerst 5 Fragen“</span>
-            <Badge variant="lime" className="text-[10px]">
-              2026 Quick-Start Booster
-            </Badge>
-            <GlossaryTip id="reverse-prompting" label="Reverse Prompting?" />
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            Statt vage Annahmen der KI zu akzeptieren: Lasse dir vor der Antwort 5 gezielte
-            Klärungsfragen stellen — kombinierbar mit CO-STAR, Few-Shot &amp; RISEN.
-          </p>
+      {/* Method Switcher (Default: Zero-Shot vs CO-STAR; Advanced Few-Shot/RISEN optional) */}
+      <div className="space-y-2">
+        <div
+          role="group"
+          aria-label="Prompt-Methode wählen"
+          className={`grid gap-1.5 rounded-xl border bg-muted/60 p-1.5 ${
+            visibleMethods.length <= 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-4"
+          }`}
+        >
+          {visibleMethods.map((m) => {
+            const isActive = m.id === active.id;
+            const short = SHORT_TAB_LABELS[m.id] || { title: m.name, sub: m.badge };
+            const methodTip =
+              m.id === "zero-shot"
+                ? "Ohne Vorgaben: direkte Frage — schnell, aber oft vage und ohne Quellenbeleg."
+                : m.id === "costar"
+                  ? "CO-STAR: klare 6-Punkte-Struktur (Kontext, Ziel, Stil, Ton, Zielgruppe, Format)."
+                  : m.id === "few-shot"
+                    ? "Few-Shot: zeigt 2 Musterbeispiele vorab für festes Tabellen-/Datenformat."
+                    : "RISEN + Chain-of-Thought: Rolle, Schritte, Endziel und strikte Grenzen.";
+            return (
+              <HintTooltip key={m.id} content={methodTip}>
+                <button
+                  type="button"
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    setSelectedId(m.id);
+                    setHoveredPart(null);
+                    setPinnedPart(null);
+                    markExplored();
+                  }}
+                  className={`relative min-w-0 rounded-lg px-3 py-2.5 text-left text-xs font-medium transition-colors sm:text-sm ${
+                    isActive ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="prompt-method-pill"
+                      transition={
+                        prefersReduced
+                          ? { duration: 0 }
+                          : { type: "spring", stiffness: 380, damping: 32 }
+                      }
+                      className="absolute inset-0 rounded-lg bg-card shadow-sm ring-1 ring-border"
+                    />
+                  )}
+                  <span className="relative z-10 block font-semibold leading-tight">
+                    {short.title}
+                  </span>
+                  <span className="relative z-10 mt-0.5 block text-[11px] text-muted-foreground">
+                    {short.sub}
+                  </span>
+                </button>
+              </HintTooltip>
+            );
+          })}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <HintTooltip content="Stellt dem gewählten Prompt automatisch die Anweisung voran, dir zuerst 5 Rückfragen zu stellen, bevor die KI antwortet.">
+
+        {methods.length > 2 && (
+          <div className="flex justify-end">
             <button
               type="button"
-              aria-pressed={reverseBooster}
+              data-testid="step2-more-methods-toggle"
               onClick={() => {
-                setReverseBooster((prev) => !prev);
-                markExplored();
+                if (showAdvancedMethods && (selectedId === "few-shot" || selectedId === "risen-cot")) {
+                  setSelectedId(methods[1]?.id || methods[0]?.id);
+                }
+                setShowAdvancedMethods((v) => !v);
               }}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-colors ${
-                reverseBooster
-                  ? "border-brand-lime bg-brand-lime text-brand-obsidian"
-                  : "bg-card text-foreground hover:bg-muted"
-              }`}
+              className="text-xs font-semibold text-brand-ink hover:underline"
             >
-              {reverseBooster ? "✓ Im Prompt aktiv" : "+ Voranstellen"}
+              {showAdvancedMethods
+                ? "Nur Basis-Vergleich (Zero-Shot & CO-STAR) zeigen"
+                : "+ Weitere Methoden zur Vertiefung (Few-Shot, RISEN + CoT)"}
             </button>
-          </HintTooltip>
-          <CopyButton
-            text={REVERSE_PROMPT_PREFLIGHT}
-            label="5-Fragen-Booster kopieren"
-            variant="outline"
-            onCopy={markExplored}
-          />
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Animated Method Stage */}
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={active.id}
-          initial={prefersReduced ? false : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={prefersReduced ? undefined : { opacity: 0, y: -6 }}
-          transition={{ duration: prefersReduced ? 0 : 0.16 }}
-          className="card-elevated overflow-hidden rounded-2xl border bg-card"
-        >
+      {/* Method Card (immediate synchronous swap so controls never detach during exit animations) */}
+      <div
+        key={active.id}
+        className="card-elevated overflow-hidden rounded-2xl border bg-card"
+      >
           {/* Method Header + 3 Actions */}
           <div className="space-y-3 border-b p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -374,12 +262,6 @@ export function PromptMethodComparator({
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-lg font-bold">{active.name}</h3>
                   <Badge variant="secondary">{active.badge}</Badge>
-                  {(active.id === "zero-shot" ||
-                    active.id === "costar" ||
-                    active.id === "few-shot" ||
-                    active.id === "risen-cot") && (
-                    <GlossaryTip id={active.id} label="Methode erklärt" />
-                  )}
                 </div>
                 <p className="text-sm text-muted-foreground">{active.bestFor}</p>
               </div>
@@ -388,22 +270,18 @@ export function PromptMethodComparator({
                   text={effectivePrompt}
                   label="Prompt kopieren"
                   toastMessage={`${active.name} (reiner Prompt) in Zwischenablage kopiert`}
-                  variant="secondary"
+                  variant={noUploadMode ? "outline" : "accent"}
                   data-testid="step2-copy-prompt-btn"
                   onCopy={markExplored}
                 />
                 <CopyButton
                   text={compactBundle}
                   label={`Ohne Upload: Kompakt-Paket (${approxCharsLabel})`}
-                  toastMessage={`Prompt + Kompakt-Texte (${active.name}) für Weg B kopiert`}
-                  variant="outline"
+                  toastMessage={`Prompt + Kompakt-Texte (${active.name}) kopiert`}
+                  variant={noUploadMode ? "accent" : "outline"}
                   data-testid="step2-copy-bundle-btn"
                   onCopy={markExplored}
                 />
-                <Button type="button" size="sm" variant="outline" onClick={downloadTextsMd}>
-                  <Download className="h-3.5 w-3.5" />
-                  <span>{expressPackage.sources.length} Kompakt-Texte (.md)</span>
-                </Button>
                 <Button
                   type="button"
                   size="sm"
@@ -613,8 +491,7 @@ export function PromptMethodComparator({
               </div>
             </div>
           </div>
-        </motion.div>
-      </AnimatePresence>
+        </div>
     </div>
   );
 }

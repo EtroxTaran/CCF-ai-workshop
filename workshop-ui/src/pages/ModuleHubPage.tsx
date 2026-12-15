@@ -217,6 +217,14 @@ export function ModuleHubPage() {
             </Sheet>
 
             <a
+              href="#/slides"
+              data-testid="hub-slides-link"
+              className="hidden h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border bg-card px-2.5 text-xs font-semibold hover:bg-muted sm:inline-flex"
+            >
+              <span>Web-Präsentation (39 Folien)</span>
+            </a>
+
+            <a
               href={`#/${goalQuery}`}
               className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border bg-card px-2.5 text-xs font-semibold hover:bg-muted sm:px-3"
             >

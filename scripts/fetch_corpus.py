@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch and clean 68 German Wikipedia articles for the virtual7 CCF AI Workshop.
+"""Fetch and clean 80 German Wikipedia articles for the virtual7 AI Workshop.
 
 Outputs identical flat Markdown files into:
 - stufe-1-chaos/docs/
@@ -47,7 +47,7 @@ STOP_SECTIONS = {
     "rezeption",
 }
 
-# 5 Habitats + 48 Species + 15 Ecological Concepts = 68 Articles
+# 5 Habitats + 57 Species + 18 Ecological Concepts = 80 Articles
 CORPUS_SPEC: list[dict[str, Any]] = [
     # --- 5 Lebensräume ---
     {"slug": "arktis", "titles": ["Arktis"], "category": "lebensraum", "habitat": "Arktis", "tags": ["lebensraum", "polar", "meereis"]},

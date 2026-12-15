@@ -2,7 +2,7 @@
 title: "Große Anakonda"
 category: tierart
 habitat: "Tropischer Regenwald"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - schlange
@@ -11,16 +11,25 @@ summary: "Die Große Anakonda (Eunectes murinus) ist eine Schlangenart aus der F
 related:
   - tropischer-regenwald
   - jaguar
-  - oekologische-nische
-  - tarnung-biologie
-  - nahrungsnetz
   - raeuber-beute-beziehung
+  - faultiere
+  - baumsteigerfroesche
+  - harpyie
+  - blattschneiderameisen
+  - riesentukan
+  - orang-utans
+  - kapuzineraffen
+  - morphofalter
+  - symbiose
+  - nahrungskette
+  - tarnung-biologie
+  - mimikry
 source_file: "raw/grosse-anakonda.md"
 ---
 
 # Große Anakonda
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[tropischer-regenwald|Tropischer Regenwald]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/grosse-anakonda.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[tropischer-regenwald|Tropischer Regenwald]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/grosse-anakonda.md`
 
 ## Kurzüberblick
 
@@ -40,28 +49,25 @@ Die Große Anakonda (Eunectes murinus) ist eine Schlangenart aus der Familie der
 - Wie alle Riesenschlangen umschlingt die Große Anakonda ihre Beute und bringt so deren Atmung (Ventilation) und Blutkreislauf zum Erliegen, was schnell zum Tod führt.
 - Das Nahrungsspektrum der Großen Anakonda umfasst alle in ihrem Lebensraum vorkommenden kleinen bis mittelgroßen Wirbeltiere, also Fische, Amphibien, Reptilien, Vögel und Säugetiere.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Eunectes murinus (Boas, Würgeschlange) |
-| **Größe & Gewicht** | Weibchen oft 3,7–5,2 m (selten länger) und 30–80+ kg; Männchen kleiner |
-| **Lebensweise** | Stark semiaquatisch in Sümpfen, Altarmen und Flüssen Südamerikas |
-| **Jagdtechnik** | Ungiftige Würgeschlange; lauert im flachen Wasser |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Die [[grosse-anakonda|Große Anakonda]] besetzt in den Fluss- und Sumpfgebieten des [[tropischer-regenwald|Tropischen Regenwaldes]] eine semiaquatische [[oekologische-nische|Ökologische Nische]] als große Lauerjägerin. Mit ihrer olivgrünen, gefleckten Oberseite tarnt sie sich mittels [[tarnung-biologie|Tarnung]] zwischen Wasserpflanzen, um Wasserschweine, Kaimane, Vögel und Fische zu überwältigen. Im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] überschneidet sie sich nur selten mit dem ebenfalls wasserliebenden [[jaguar|Jaguar]], der im Ausnahmefall auch jüngere Anakondas erbeutet.
-
 > **Volltext-Quelle:** `raw/grosse-anakonda.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
 - [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
+- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[harpyie|Harpyie (Vogel)]] (Tierart · Tropischer Regenwald)
+- [[blattschneiderameisen|Blattschneiderameise]] (Tierart · Tropischer Regenwald)
+- [[riesentukan|Riesentukan]] (Tierart · Tropischer Regenwald)
+- [[orang-utans|Orang-Utans]] (Tierart · Tropischer Regenwald)
+- [[kapuzineraffen|Kapuzineraffen]] (Tierart · Tropischer Regenwald)
+- [[morphofalter|Blauer Morphofalter]] (Tierart · Tropischer Regenwald)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/grosse-anakonda.md` · Wikipedia: https://de.wikipedia.org/wiki/Gro%C3%9Fe_Anakonda

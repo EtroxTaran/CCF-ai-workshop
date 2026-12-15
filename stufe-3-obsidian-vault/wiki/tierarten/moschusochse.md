@@ -2,7 +2,7 @@
 title: "Moschusochse"
 category: tierart
 habitat: "Arktis"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - huftier
@@ -10,17 +10,26 @@ tags:
 summary: "Der Moschusochse (Ovibos moschatus), auch als Bisamochse oder Schafsochse bezeichnet, ist ein Paarhufer aus der Unterfamilie der Antilopinae; innerhalb derer gehört er in die Verwandtschaftsgruppe der Ziegenartigen (Caprini)."
 related:
   - arktis
-  - ren
+  - artensterben
   - eisbaer
-  - oekologische-nische
-  - klimawandel
-  - oekosystem
+  - polarfuchs
+  - ringelrobbe
+  - walross
+  - narwal
+  - schneeeule
+  - ren
+  - weisswal
+  - lemminge
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
 source_file: "raw/moschusochse.md"
 ---
 
 # Moschusochse
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/moschusochse.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/moschusochse.md`
 
 ## Kurzüberblick
 
@@ -40,28 +49,25 @@ Der Moschusochse (Ovibos moschatus), auch als Bisamochse oder Schafsochse bezeic
 - Diese pleistozänen Moschusochsen unterscheiden sich von der heutigen Form durch größere Körpermaße und sonstige Merkmale und werden deshalb zoologisch meist als eigene Art (Ovibos pallantis im Gegensatz zu Ovibos moschatus) eingestuft.
 - Sein Überleben verdankt der Moschusochse offenbar der Anpassung an extrem kalte Standorte.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Ovibos moschatus (Ziegenartige) |
-| **Schulterhöhe** | Ca. 1,30–1,50 m; extrem dichtes Unterfell (Qiviut) |
-| **Verteidigung** | Herden bilden bei Gefahr einen geschlossenen Verteidigungskreis |
-| **Vorkommen** | Arktische Tundra Nordamerikas und Grönlands (wiederangesiedelt in Eurasien) |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Der [[moschusochse|Moschusochse]] ist ein hochangepasstes Eiszeitrelikt der [[arktis|Arktis]], das extrem tiefe Temperaturen übersteht, ohne [[winterschlaf|Winterschlaf]] zu halten. Zusammen mit dem [[ren|Ren]] besetzt er eine pflanzenfressende [[oekologische-nische|Ökologische Nische]] in der kargen Tundra, weidet aber gröbere Gräser und Seggen ab. Durch seine dichte Körpermasse und Kreisverteidigung schützt er Jungtiere effektiv vor Polarwölfen und gelegentlich dem [[eisbaer|Eisbären]], während [[klimawandel|Klimawandel]] und Vereisung die Winternahrung gefährden.
-
 > **Volltext-Quelle:** `raw/moschusochse.md`
 
 ## Vernetzte Themen im Vault
 
 - [[arktis|Arktis]] (Lebensraum · Arktis)
-- [[ren|Ren]] (Tierart · Arktis)
+- [[artensterben|Aussterben]] (Konzept · Übergreifend)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
+- [[ringelrobbe|Ringelrobbe]] (Tierart · Arktis)
+- [[walross|Walross]] (Tierart · Arktis)
+- [[narwal|Narwal]] (Tierart · Arktis)
+- [[schneeeule|Schneeeule]] (Tierart · Arktis)
+- [[ren|Ren]] (Tierart · Arktis)
+- [[weisswal|Weißwal]] (Tierart · Arktis)
+- [[lemminge|Echte Lemminge]] (Tierart · Arktis)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/moschusochse.md` · Wikipedia: https://de.wikipedia.org/wiki/Moschusochse

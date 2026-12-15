@@ -2,7 +2,7 @@
 title: "Gepard"
 category: tierart
 habitat: "Savanne"
-status: "Gefährdet (VU)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - raubkatze
@@ -11,18 +11,25 @@ summary: "Der Gepard [ˈgeːpart/geˈpart] (Acinonyx jubatus) ist ein hauptsäch
 related:
   - savanne
   - loewe
-  - tuepfelhyaene
-  - wanderfalke
-  - oekologische-nische
-  - nahrungsnetz
-  - raeuber-beute-beziehung
+  - tarnung-biologie
   - rote-liste-gefaehrdeter-arten
+  - afrikanischer-elefant
+  - giraffen
+  - steppenzebra
+  - streifengnu
+  - tuepfelhyaene
+  - erdmaennchen
+  - termiten
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - mimikry
 source_file: "raw/gepard.md"
 ---
 
 # Gepard
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Gefährdet (VU) · **Volltext-Quelle:** `raw/gepard.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/gepard.md`
 
 ## Kurzüberblick
 
@@ -42,30 +49,25 @@ Der Gepard [ˈgeːpart/geˈpart] (Acinonyx jubatus) ist ein hauptsächlich in Af
 - Er breitete sich danach in den Savannen Afrikas und Asiens wieder aus (→ Purging) und konnte daher bis in unsere Zeit überleben.
 - In Asien gibt es winzige Restbestände, die von Ausrottung bedroht sind (siehe Unterarten).
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Acinonyx jubatus (Katzen) |
-| **Höchstgeschwindigkeit** | Schnellstes Landsäugetier (ca. 93–100+ km/h im kurzen Sprint) |
-| **Körperbau** | Schlank, ca. 110–150 cm Rumpflänge, bis ~60 kg; halb einziehbare Krallen |
-| **Jagdstrategie** | Tagaktiver Sicht- und Hetzjäger auf Gazellen und kleine Antilopen |
-| **Schutzstatus (IUCN)** | Gefährdet (VU) |
-
-Der [[gepard|Gepard]] weicht in der [[savanne|Savanne]] stärkeren Räubern wie [[loewe|Löwe]] und [[tuepfelhyaene|Tüpfelhyäne]] durch eine klare [[oekologische-nische|Ökologische Nische]] aus: Er jagt meist tagsüber auf freie Sicht und setzt auf kurze Höchstgeschwindigkeit (im Gegensatz zum Sturzflug des [[wanderfalke|Wanderfalken]] in der Luft). Um Konflikte im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] zu minimieren, erbeutet er leichtere Huftiere statt schwerer [[steppenzebra|Steppenzebras]] und frisst rasch, bevor Aaskonkurrenten eintreffen.
-
 > **Volltext-Quelle:** `raw/gepard.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
 - [[loewe|Löwe]] (Tierart · Savanne)
-- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
-- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
-- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
 - [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
+- [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
+- [[giraffen|Giraffen]] (Tierart · Savanne)
+- [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
+- [[streifengnu|Streifengnu]] (Tierart · Savanne)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
+- [[erdmaennchen|Erdmännchen]] (Tierart · Savanne)
+- [[termiten|Termiten]] (Tierart · Savanne)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/gepard.md` · Wikipedia: https://de.wikipedia.org/wiki/Gepard

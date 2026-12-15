@@ -2,7 +2,7 @@
 title: "Weißwal"
 category: tierart
 habitat: "Arktis"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - wal
@@ -10,19 +10,26 @@ tags:
 summary: "Der Weißwal (Delphinapterus leucas) oder die Beluga (russisch белуха belucha, von белый bely „weiß“) ist eine Art der Gründelwale, die in arktischen und subarktischen Gewässern lebt."
 related:
   - arktis
-  - narwal
-  - buckelwal
-  - orca
   - eisbaer
-  - tierwanderung
+  - polarfuchs
+  - ringelrobbe
+  - walross
+  - narwal
+  - schneeeule
+  - ren
+  - moschusochse
+  - lemminge
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
   - tarnung-biologie
-  - nahrungsnetz
+  - mimikry
 source_file: "raw/weisswal.md"
 ---
 
 # Weißwal
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/weisswal.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/weisswal.md`
 
 ## Kurzüberblick
 
@@ -42,30 +49,25 @@ Der Weißwal (Delphinapterus leucas) oder die Beluga (russisch белуха belu
 - Weißwale ernähren sich beinahe ausschließlich von tierischer Nahrung.
 - Dabei stellt die Zusammensetzung ihrer Nahrung unter den bislang untersuchten Walen die abwechslungsreichste dar.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Delphinapterus leucas (Beluga, Gründelwale) |
-| **Körperlänge & Gewicht** | Ca. 3–5 m lang, rund 400–1.000 kg (ohne Rückenfinne) |
-| **Besonderheit** | Weiße Hautfärbung, bewegliche Nackenwirbel, ausgeprägte Echoortung |
-| **Vokalisation** | Sehr vielfältige Pfeif- und Klicklaute („Kanarienvogel der Meere“) |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Der [[weisswal|Weißwal]] nutzt fehlende Rückenflossen und eine dicke Speckschicht, um geschickt unter dem Packeis der [[arktis|Arktis]] zu navigieren und im Sommer in flache Flussmündungen zur Häutung zu wandern – eine saisonale [[tierwanderung|Tierwanderung]], die ihn vom [[narwal|Narwal]] und dem weit ziehenden [[buckelwal|Buckelwal]] unterscheidet. Seine weiße Farbe bietet [[tarnung-biologie|Tarnung]] zwischen Eisschollen gegen den [[orca|Schwertwal (Orca)]] und den [[eisbaer|Eisbären]], während er im arktischen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] Fische und Krebstiere jagt.
-
 > **Volltext-Quelle:** `raw/weisswal.md`
 
 ## Vernetzte Themen im Vault
 
 - [[arktis|Arktis]] (Lebensraum · Arktis)
-- [[narwal|Narwal]] (Tierart · Arktis)
-- [[buckelwal|Buckelwal]] (Tierart · Tiefsee)
-- [[orca|Schwertwal (Orca)]] (Tierart · Tiefsee)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
-- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
+- [[ringelrobbe|Ringelrobbe]] (Tierart · Arktis)
+- [[walross|Walross]] (Tierart · Arktis)
+- [[narwal|Narwal]] (Tierart · Arktis)
+- [[schneeeule|Schneeeule]] (Tierart · Arktis)
+- [[ren|Ren]] (Tierart · Arktis)
+- [[moschusochse|Moschusochse]] (Tierart · Arktis)
+- [[lemminge|Echte Lemminge]] (Tierart · Arktis)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
 - [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/weisswal.md` · Wikipedia: https://de.wikipedia.org/wiki/Wei%C3%9Fwal

@@ -1874,7 +1874,7 @@ export function getValidatorSample(goalId, kind = "pass", ctx = {}) {
     return [
       "### RAG-Wissens-Synthese über _index.md & [[Wikilinks]]",
       `- Laut [[${s1}]] (${s1}.md) besitzt der Eisbär 42 Zähne und schwarze Haut unter dem Fell.`,
-      `- Über [[${s2}]] (${s2}.md) ist der Lebensraum Arktis direkt mit dem Klimawandel verknüpft (eisfreier Sommer ab ca. 2030).`,
+      `- Laut [[${s2}]] (${s2}.md) könnte der Arktische Ozean nach Prognosen ab 2030 im Sommer eisfrei sein (direkter Kausalbezug Klimawandel → Eisbär steht nicht wörtlich im Korpus: [Nicht in Quelle]).`,
       "- Lücken- & Vault-Lint-Prüfung: Schneeleoparden im Schweizerischen Nationalpark → [Nicht in Quelle]",
     ].join("\n");
   }

@@ -11,12 +11,19 @@ summary: "Die Harpyie (Harpia harpyja) (Aussprache [haʁˈpʰyːjə]) ist eine s
 related:
   - tropischer-regenwald
   - faultiere
-  - kapuzineraffen
   - jaguar
-  - wanderfalke
-  - nahrungsnetz
-  - oekologische-nische
-  - rote-liste-gefaehrdeter-arten
+  - baumsteigerfroesche
+  - blattschneiderameisen
+  - riesentukan
+  - grosse-anakonda
+  - orang-utans
+  - kapuzineraffen
+  - morphofalter
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
 source_file: "raw/harpyie.md"
 ---
 
@@ -42,30 +49,25 @@ Die Harpyie (Harpia harpyja) (Aussprache [haʁˈpʰyːjə]) ist eine sehr große
 - Das Männchen versorgt das Jungtier und das Weibchen während dieser Zeit mit Nahrung.
 - Mittelfristig ist die Harpyie vor allem durch die Zerstörung ihres Lebensraumes, insbesondere durch Brandrodung, sowie durch direkte Bejagung bedroht.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Harpia harpyja (Habichtartige) |
-| **Körperlänge & Spannweite** | Ca. 89–110 cm lang, Spannweite ca. 1,76–2,01 m |
-| **Körpergewicht** | Männchen ca. 4,0–4,8 kg, Weibchen ca. 6,0–9,0 kg |
-| **Jagd & Nahrung** | Baumbewohnende Säuger wie Faultiere und Affen im Kronendach |
-| **Schutzstatus (IUCN)** | Gefährdet (VU) |
-
-Die [[harpyie|Harpyie (Vogel)]] steht als größter Greifvogel des amerikanischen [[tropischer-regenwald|Tropischen Regenwaldes]] neben dem [[jaguar|Jaguar]] an der Spitze des [[nahrungsnetz|Nahrungsnetzes & Trophieebenen]]. Mit vergleichsweise kurzen, wendigen Flügeln manövriert sie geschickt durch das dichte Kronendach, um dort [[faultiere|Faultiere]] und [[kapuzineraffen|Kapuzineraffen]] zu schlagen – damit besetzt sie eine völlig andere [[oekologische-nische|Ökologische Nische]] als der im freien Sturzflug jagende [[wanderfalke|Wanderfalke]]. Große unzerschnittene Urwaldreviere sind für ihren Bestandsschutz unverzichtbar.
-
 > **Volltext-Quelle:** `raw/harpyie.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
 - [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
-- [[kapuzineraffen|Kapuzineraffen]] (Tierart · Tropischer Regenwald)
 - [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
-- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
+- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[blattschneiderameisen|Blattschneiderameise]] (Tierart · Tropischer Regenwald)
+- [[riesentukan|Riesentukan]] (Tierart · Tropischer Regenwald)
+- [[grosse-anakonda|Große Anakonda]] (Tierart · Tropischer Regenwald)
+- [[orang-utans|Orang-Utans]] (Tierart · Tropischer Regenwald)
+- [[kapuzineraffen|Kapuzineraffen]] (Tierart · Tropischer Regenwald)
+- [[morphofalter|Blauer Morphofalter]] (Tierart · Tropischer Regenwald)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/harpyie.md` · Wikipedia: https://de.wikipedia.org/wiki/Harpyie_(Vogel)

@@ -49,25 +49,24 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     expect(chatgptPos).toBeGreaterThan(m365Pos);
     expect(claudePos).toBeGreaterThan(chatgptPos);
 
-    // Web dev toggle hides/shows CLI/OpenCode accordion
-    await expect(page.getByTestId("free-help-accordion")).toBeHidden();
-    await page.getByTestId("web-dev-toggle").click();
-    await expect(page.getByTestId("free-help-accordion")).toBeVisible();
-    await page.getByTestId("web-dev-toggle").click();
-    await expect(page.getByTestId("free-help-accordion")).toBeHidden();
+    // Step 01 offers clean noUploadMode switch without web-dev-toggle clutter
+    await expect(page.getByTestId("free-help-accordion")).toHaveCount(0);
+    await expect(page.getByTestId("step1-noupload-switch")).toBeVisible();
 
-    // Clean corpus download contains docs without .bat/.sh script instructions
+    // Clean corpus download contains docs without .bat/.sh script instructions and without Stage-2 Hausregeln
     const [cleanDownload] = await Promise.all([
       page.waitForEvent("download"),
-      page.getByTestId("download-clean-corpus-btn").click(),
+      page.getByTestId("download-clean-corpus-btn").first().click(),
     ]);
     const cleanMd = fs.readFileSync((await cleanDownload.path())!, "utf8");
     expect(cleanMd).toContain("budget-kennzahlen-2026");
     expect(cleanMd).toContain("sla-betriebsmodell");
     expect(cleanMd).not.toMatch(/start-workshop\.bat|start-beamer\.sh|powershell/i);
+    expect(cleanMd).not.toContain("VERBINDLICHE HAUSREGELN");
 
-    // Step 02 (L2): costar, few-shot, risen-cot preserve budget & lieferanten docs within <= 7500 (Weg B fallback)
+    // Step 02 (L2): expand additional methods toggle -> costar, few-shot, risen-cot preserve budget & lieferanten docs within <= 7500
     await page.goto("/#/m/context-engineering-projekt/methods", { waitUntil: "networkidle" });
+    await page.getByTestId("step2-more-methods-toggle").click();
     for (const tabRx of [/2 · CO-STAR/i, /3 · Few-Shot/i, /4 · RISEN/i]) {
       await page.getByRole("button", { name: tabRx }).click();
       const clip = await copyAndReadNormalized(
@@ -124,15 +123,12 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     assertCleanMarkdownClip(sheetClip, 3800, "L2 Sheet M365");
     await page.keyboard.press("Escape");
 
-    // Step 04 (L2): M365 syncs, toggle-web-mcp gates MCP-Setup, presentations Step 3 <=7500 & <=3800
+    // Step 04 (L2): M365 syncs, Chapter 4.5 (MCP + WebMCP) is directly visible with Optional badge, presentations Step 3 <=7500 & <=3800
     await page.goto("/#/m/context-engineering-projekt/paths", { waitUntil: "networkidle" });
     const m365Step4 = page.getByTestId("m365-compact-toggle");
     await expect(m365Step4).toHaveAttribute("aria-pressed", "true");
-    await expect(page.getByTestId("step4-tab-mcp")).toHaveCount(0);
-    await page.getByTestId("toggle-web-mcp").click();
     await expect(page.getByTestId("step4-tab-mcp")).toBeVisible();
-    await page.getByTestId("toggle-web-mcp").click();
-    await expect(page.getByTestId("step4-tab-mcp")).toHaveCount(0);
+    await expect(page.getByTestId("step4-tab-mcp")).toContainText(/Optional/i);
 
     // FB-034: Navigate directly to presentations Step 04 via ?goal=presentations (Step 3 bundle is at .first())
     await page.goto("/#/m/context-engineering-projekt/paths?goal=presentations", {
@@ -353,16 +349,19 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.goto("/#/", { waitUntil: "networkidle" });
     await expect(page.getByTestId("duration-preset-bar")).toHaveCount(0);
     await expect(page.getByTestId("l2-quick-switch")).toHaveCount(0);
+    await page.getByTestId("step1-toggle-matrix").click();
     await page.getByTestId("tool-card-ide").click();
     await page.getByTestId("header-module-switcher").click();
     await page.getByTestId("switch-module-l2").click();
     await expect(page).toHaveURL(/#\/m\/context-engineering-projekt/);
     await expect(page.getByTestId("duration-preset-bar")).toHaveCount(0);
+    await page.getByTestId("step1-toggle-matrix").click();
     await expect(page.getByTestId("tool-card-ide")).toHaveAttribute("aria-pressed", "true");
 
     await page.getByTestId("header-module-switcher").click();
     await page.getByTestId("switch-module-l1").click();
     await expect(page).toHaveURL(/#\/(?:\?|$)/);
+    await page.getByTestId("step1-toggle-matrix").click();
     await expect(page.getByTestId("tool-card-ide")).toHaveAttribute("aria-pressed", "true");
 
     // selectGoal + page.reload() preserves selected goal even when ?goal= is in hash (switch on Step 01, then reload on #/paths)
@@ -374,12 +373,12 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.getByTestId("step4-active-track-banner")).toContainText("App bauen");
 
-    // Gate 4 demo-sample bypass blocked
+    // Gate 4 demo-sample bypass blocked (starts at 0/6 on unconfirmed goal)
     await page.getByTestId("validator-sample-pass").click();
     await expect(page.getByTestId("validator-result")).toContainText(/Demo-Vorschau/i);
     await page.getByTestId("validator-run-btn").click();
     await expect(page.getByText(/Unverändertes Demo-Beispiel erkannt/i)).toBeVisible();
-    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("1/6");
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("0/6");
 
     // Real Gate 4 + Gate 5 auto-pass (FB-013 unified check) + Human Check reload persistence
     const validAppText = [
@@ -396,7 +395,7 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     ].join("\n");
     await page.getByTestId("validator-textarea").fill(validAppText);
     await page.getByTestId("validator-run-btn").click();
-    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("3/6");
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("2/6");
 
     const humanCard = page.getByTestId("human-check-card");
     await humanCard.locator("label").first().click();
@@ -407,22 +406,24 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(page.getByTestId("validator-result")).toContainText(/Bestanden/i);
     await expect(page.getByTestId("human-check-card")).toContainText("1/2 geprüft");
 
-    // Gate 5 persists across goal switch (launch prompting from bottom launcher -> returns to Chapter 02, then check #/paths)
+    // Per-goal progress isolation: launching untouched goal ('prompting') starts cleanly at 0/6 (Bug 3.9 fix!),
+    // while 'app-building' retains its 2/6 progress when revisited
     await page.getByTestId("launch-track-prompting").click();
     await expect(page).toHaveURL(/#\/methods\?goal=prompting/);
     await page.goto("/#/paths?goal=prompting", { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("3/6");
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("0/6");
 
-    // Unlock Gate 2 & Gate 3 so passedCount >= 4 WITHOUT Gate 6 -> allCorePassed must STILL be false!
-    await page.goto("/#/methods", { waitUntil: "networkidle" });
-    await page.getByTestId("mark-methods-explored-btn").click();
-    await page.goto("/#/stages", { waitUntil: "networkidle" });
-    await page.getByRole("button", { name: /kein Vorwissen ergänzen/i }).click();
-    await page.getByRole("button", { name: /Belege jede Aussage mit \(datei\.md\)/i }).click();
-    await page.getByRole("button", { name: /Auswahl prüfen/i }).click();
+    await page.goto("/#/paths?goal=app-building", { waitUntil: "networkidle" });
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("2/6");
 
-    await page.goto("/#/paths", { waitUntil: "networkidle" });
-    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("5/6");
+    // Unlock Gate 2 & Gate 3 on app-building so passedCount == 4 WITHOUT Gate 6 -> allCorePassed must STILL be false!
+    await page.goto("/#/methods?goal=app-building", { waitUntil: "networkidle" });
+    await page.getByTestId("track-copy-prompt-ch2").click();
+    await page.goto("/#/stages?goal=app-building", { waitUntil: "networkidle" });
+    await page.getByTestId("track-copy-prompt-ch3").click();
+
+    await page.goto("/#/paths?goal=app-building", { waitUntil: "networkidle" });
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("4/6");
 
     // Gate 6 drawer jump opens 4.3 Hausregel & Spickzettel
     await page.getByRole("button", { name: /Nachweise/i }).click();
@@ -449,8 +450,8 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await expect(page.getByTestId("byou-confirm-btn")).toBeEnabled();
     await page.getByTestId("byou-confirm-btn").click();
 
-    // Now Gate 4 AND Gate 6 passed -> allCorePassed badge appears!
-    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("6/6");
+    // Now Gate 4 AND Gate 6 passed (without Gate 1 on direct URL navigation -> 5/6) -> allCorePassed badge appears!
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("5/6");
     await expect(page.getByTestId("workshop-summary-export")).toContainText(
       "Workshop-Ziel validiert & einsatzbereit!"
     );

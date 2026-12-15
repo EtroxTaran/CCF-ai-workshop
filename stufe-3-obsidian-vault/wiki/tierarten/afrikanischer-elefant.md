@@ -2,7 +2,7 @@
 title: "Afrikanischer Elefant"
 category: tierart
 habitat: "Savanne"
-status: "Stark gefährdet (EN)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - saeugetier
@@ -11,18 +11,25 @@ summary: "Der Afrikanische Elefant (Loxodonta africana), auch Afrikanischer Sava
 related:
   - savanne
   - schluesselart
-  - oekosystemleistung
-  - biber
+  - loewe
+  - biodiversitaet
+  - gepard
   - giraffen
   - steppenzebra
   - streifengnu
-  - rote-liste-gefaehrdeter-arten
+  - tuepfelhyaene
+  - erdmaennchen
+  - termiten
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
 source_file: "raw/afrikanischer-elefant.md"
 ---
 
 # Afrikanischer Elefant
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Stark gefährdet (EN) · **Volltext-Quelle:** `raw/afrikanischer-elefant.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/afrikanischer-elefant.md`
 
 ## Kurzüberblick
 
@@ -42,30 +49,25 @@ Der Afrikanische Elefant (Loxodonta africana), auch Afrikanischer Savannenelefan
 - Generell verbringt der Afrikanische Elefant einen großen Teil seiner Tagesaktivitäten mit der Nahrungsaufnahme.
 - Die Fortpflanzung erfolgt ganzjährig, regional gibt es Tendenzen zu einer stärkeren Saisonalisierung.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Loxodonta africana (Elefanten; größtes Landsäugetier) |
-| **Nahrungsbedarf** | Pflanzenfresser von Gräsern, Blättern, Zweigen und Rinde |
-| **Sozialstruktur** | Matriarchalische Familiengruppen mit ausgeprägtem Sozialgedächtnis |
-| **Ökosystemrolle** | Ökosystemingenieur: hält Savannen offen und gräbt Wasserlöcher |
-| **Schutzstatus (IUCN)** | Stark gefährdet (EN) |
-
-Der [[afrikanischer-elefant|Afrikanische Elefant]] ist eine klassische [[schluesselart|Schlüsselart]] der [[savanne|Savanne]]: Indem Herden Bäume entwurzeln, Wanderpfade schaffen und in Trockenzeiten Wasserlöcher graben, sichern sie den Lebensraum für [[steppenzebra|Steppenzebras]], [[streifengnu|Streifengnus]] und [[giraffen|Giraffen]] – eine lebenswichtige [[oekosystemleistung|Ökosystemleistung]]. Wie der [[biber|Europäische Biber]] im Feuchtgebiet gestaltet der Elefant sein [[oekosystem|Ökosystem]] aktiv um, steht jedoch durch Elfenbein-Wilderei und Lebensraumverlust auf der [[rote-liste-gefaehrdeter-arten|Roten Liste gefährdeter Arten]].
-
 > **Volltext-Quelle:** `raw/afrikanischer-elefant.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
 - [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
-- [[biber|Europäischer Biber]] (Tierart · Alpen)
+- [[loewe|Löwe]] (Tierart · Savanne)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[gepard|Gepard]] (Tierart · Savanne)
 - [[giraffen|Giraffen]] (Tierart · Savanne)
 - [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
 - [[streifengnu|Streifengnu]] (Tierart · Savanne)
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
+- [[erdmaennchen|Erdmännchen]] (Tierart · Savanne)
+- [[termiten|Termiten]] (Tierart · Savanne)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/afrikanischer-elefant.md` · Wikipedia: https://de.wikipedia.org/wiki/Afrikanischer_Elefant

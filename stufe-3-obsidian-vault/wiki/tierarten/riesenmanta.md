@@ -10,12 +10,20 @@ tags:
 summary: "Der Riesenmanta (Mobula birostris, Syn.: Manta birostris) ist eine Rochenart aus der Familie der Teufelsrochen."
 related:
   - korallenriff
-  - tiefsee
-  - tierwanderung
+  - schwarzspitzen-riffhai
+  - papageifische
+  - oekosystem
+  - artensterben
+  - anemonenfische
+  - seeanemonen
+  - gruene-meeresschildkroete
+  - kraken
+  - steinkorallen
+  - seepferdchen
+  - dornenkronenseestern
   - symbiose
-  - nahrungsnetz
-  - rote-liste-gefaehrdeter-arten
-  - buckelwal
+  - nahrungskette
+  - raeuber-beute-beziehung
 source_file: "raw/riesenmanta.md"
 ---
 
@@ -41,29 +49,25 @@ Der Riesenmanta (Mobula birostris, Syn.: Manta birostris) ist eine Rochenart aus
 - Bei Isotopenuntersuchungen des Muskelfleisches von Riesenmantas zeigte sich jedoch, dass die Riesenmantas auch andere Nahrung aufnehmen mussten.
 - 1829 führte der englische Zoologe Edward Nathaniel Bancroft die Gattung Manta ein.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Mobula birostris (Teufelsrochen) |
-| **Spannweite & Gewicht** | Größte Rochenart; Spannweite bis über 7 m, Gewicht bis ca. 2 Tonnen |
-| **Ernährung** | Reiner Plankton-Filtrierer (Zooplankton und kleine Krebstiere) |
-| **Lebensweise** | Langsame Reproduktion (oft nur 1 Jungtier alle paar Jahre); weite Wanderungen |
-| **Schutzstatus (IUCN)** | Stark gefährdet (EN) |
-
-Der [[riesenmanta|Riesenmanta]] durchstreift als gigantischer Filtrierer sowohl produktive Außenhänge des [[korallenriff|Korallenriffs]] als auch Tauchzonen bis etwa 1.000 Meter am Rand der [[tiefsee|Tiefsee]]. Auf seinen weiten [[tierwanderung|Tierwanderungen]] besucht er Putzerstationen im Riff (eine [[symbiose|Symbiose]] mit Putzerfischen), verbindet im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] tiefes mit flachem Wasser und ist wegen seiner geringen Vermehrungsrate auf der [[rote-liste-gefaehrdeter-arten|Roten Liste gefährdeter Arten]] durch Überfischung stark bedroht.
-
 > **Volltext-Quelle:** `raw/riesenmanta.md`
 
 ## Vernetzte Themen im Vault
 
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
-- [[tiefsee|Tiefsee]] (Lebensraum · Tiefsee)
-- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[schwarzspitzen-riffhai|Schwarzspitzen-Riffhai]] (Tierart · Korallenriff)
+- [[papageifische|Papageifische]] (Tierart · Korallenriff)
+- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[anemonenfische|Anemonenfische]] (Tierart · Korallenriff)
+- [[seeanemonen|Seeanemonen]] (Tierart · Korallenriff)
+- [[gruene-meeresschildkroete|Grüne Meeresschildkröte]] (Tierart · Korallenriff)
+- [[kraken|Kraken]] (Tierart · Korallenriff)
+- [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
+- [[seepferdchen|Seepferdchen]] (Tierart · Korallenriff)
+- [[dornenkronenseestern|Dornenkronenseestern]] (Tierart · Korallenriff)
 - [[symbiose|Symbiose]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
-- [[buckelwal|Buckelwal]] (Tierart · Tiefsee)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/riesenmanta.md` · Wikipedia: https://de.wikipedia.org/wiki/Riesenmanta

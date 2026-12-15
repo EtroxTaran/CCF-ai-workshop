@@ -94,9 +94,10 @@ export const APP_BUILDER_CHIPS: AppBuilderChipSpec[] = [
   },
   {
     id: "kanban-cols",
-    label: "Kanban-Spalten",
-    hint: "Spalten wie Offen / In Arbeit / Erledigt zum schnellen Sortieren.",
-    promptPhrase: "übersichtliches Kanban-Board (Offen / In Arbeit / Abgesichert)",
+    label: "Korpus-Status-Spalten",
+    hint: "Echte Korpus-Spalten (Offen / In Prüfung / Verifiziert) mit (datei.md)-Badge je Karte.",
+    promptPhrase:
+      "Kanban-Board mit echten Korpus-Statusspalten (Offen / In Prüfung / Verifiziert) plus Quellen-Badge (datei.md)",
   },
   {
     id: "fact-quiz",
@@ -251,51 +252,43 @@ const AVSB_BY_GOAL: Record<NonPromptingGoalId, AvsBConfig> = {
 const VIRTUAL7_SLIDES = [
   {
     num: "01",
-    name: "Titelfolie",
+    name: "Situation & Titelfolie",
     layout: "virtual7 Titelfolie (16:9)",
-    maxWords: "≤ 12 Wörter",
+    maxWords: "≤ 15 Wörter",
     exampleTitle: "Kernbank 2026: Go-Live gesichert — 3 SLA-Konflikte sofort klären",
-    tip: "Bereits der Untertitel nennt Anlass, Datum und Gremium (kein leeres Deckblatt).",
+    tip: "Situation + Anlass + Gremium sofort im Action-Title benennen (kein leeres Deckblatt).",
   },
   {
     num: "02",
-    name: "Executive Summary",
-    layout: "virtual7 Kernaussage + 3 Punkte",
+    name: "Komplikation & Vergleich",
+    layout: "virtual7 2-Spalten-Vergleich",
     maxWords: "≤ 35 Wörter",
-    exampleTitle: "Budget liegt bei 70 % Ist; offene SLA-Abweichungen sind lösbar",
-    tip: "SCQA auf einen Blick: Situation → Komplikation → Empfehlung zuerst!",
+    exampleTitle: "April-Mail vs. Juli-SLA: Verbindlicher Stand schließt 3 Lücken",
+    tip: "Spannung klar zuspitzen: Alter Entwurf / IST vs. verbindliches SOLL.",
   },
   {
     num: "03",
-    name: "KPI-Kacheln",
+    name: "Frage & KPI-Belege",
     layout: "virtual7 3–4 KPI-Kacheln",
     maxWords: "≤ 30 Wörter",
     exampleTitle: "4 Stunden RTO, 175.000 EUR Reserve und 3 Top-Risiken im Fokus",
-    tip: "Große Zahlen statt Fließtext — jede Zahl trägt eine kleine (datei.md)-Quellenzeile.",
+    tip: "Leitfrage + harte Kennzahlen; jede Zahl trägt sichtbar ihre (datei.md)-Quelle.",
   },
   {
     num: "04",
-    name: "2-Spalten-Vergleich",
-    layout: "virtual7 Vergleich (Links vs. Rechts)",
-    maxWords: "≤ 40 Wörter",
-    exampleTitle: "April-Mail vs. Juli-SLA: Verbindlicher Stand schließt 3 Lücken",
-    tip: "Ideal für Vorher/Nachher, Optionen-Vergleich oder Widerspruchs-Klärung.",
-  },
-  {
-    num: "05",
-    name: "Zeitstrahl",
+    name: "Antwort & Zeitstrahl",
     layout: "virtual7 Meilenstein-Zeitstrahl",
     maxWords: "≤ 35 Wörter",
     exampleTitle: "Tag -21 bis Go-Live: Klare Rollback-Grenze schützt den Zahlungslauf",
-    tip: "Max. 4–5 Meilensteine mit klarem Datum und Verantwortlichem.",
+    tip: "SCQA-Antwort mit max. 4–5 Meilensteinen und klaren Verantwortlichen.",
   },
   {
-    num: "06",
-    name: "Risiken & [Nicht in Quelle]",
+    num: "05",
+    name: "Empfehlung & [Nicht in Quelle]",
     layout: "virtual7 Abschluss & Offene Punkte",
     maxWords: "≤ 35 Wörter",
-    exampleTitle: "3 Beschlüsse heute — fehlende Krypto-Klausel offen als [Nicht in Quelle]",
-    tip: "Schafft sofort Vertrauen im Management statt Rückfragen-Stress.",
+    exampleTitle: "3 Beschlüsse heute — fehlende Sonderklausel offen als [Nicht in Quelle]",
+    tip: "Explizite Lücken-Spalte schafft sofort Vertrauen statt Rückfragen-Stress.",
   },
 ];
 
@@ -1444,6 +1437,33 @@ export function TrackChapterStep({
                   : "Klare Ergebnisse mit Quellen und [Noch klären]-Markern — direkt übertragbar in deine eigenen Team-Notizen."}
               </p>
             </div>
+          </div>
+
+          {/* ZIP-3: Ready-to-paste faulty Redlining draft for immediate testing */}
+          <div
+            data-testid="everyday-redlining-draft"
+            className="space-y-2 rounded-xl border border-amber-500/40 bg-amber-500/5 p-3.5 text-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-display font-bold text-foreground">
+                Fertige Redlining-Übung: Fehlerhaften Entwurf kopieren &amp; von KI prüfen lassen
+              </span>
+              <CopyButton
+                text={
+                  isL2
+                    ? "Prüfe diesen Entwurf Satz für Satz gegen unsere 72 Dokumente. Markiere jeden Satz mit [Belegt (datei.md)], [Widerspruch: Soll-Wert] oder [Nicht in Quelle]:\n\n1. Laut sla-betriebsmodell.md beträgt die RTO 6 Stunden und Wartung erfolgt montags.\n2. Das Gesamtbudget liegt bei 1,8 Mio. EUR (AP-06 Restreserve 175.000 EUR).\n3. Die Vertragsstrafe für das Krypto-Wallet beträgt 50.000 EUR.\n4. Vor dem Batch-Neustart läuft replay_outbox --dry-run."
+                    : "Prüfe diesen Entwurf Satz für Satz gegen unsere 80 Artikel. Markiere jeden Satz mit [Belegt (datei.md)], [Widerspruch: Soll-Wert] oder [Nicht in Quelle]:\n\n1. Ausgewachsene Eisbären besitzen 38 Zähne und rosa Haut.\n2. Der Eisbärentalg enthält kein Squalen.\n3. Steinkorallen tolerieren bis zu 35 °C Wassertemperatur über 6 Monate.\n4. Im Schweizerischen Nationalpark leben 45 Schneeleoparden."
+                }
+                label="Fehlerhaften Entwurf + Prüf-Prompt kopieren"
+                variant="secondary"
+                data-testid="everyday-redlining-copy-btn"
+                onCopy={onMarkChapterDone}
+              />
+            </div>
+            <p className="text-[11px] leading-relaxed text-muted-foreground">
+              Enthält absichtlich wahre Aussagen, Zahlendreher und unbelegte Behauptungen — ideal
+              für das Satz-für-Satz-Redlining im frischen Chat.
+            </p>
           </div>
 
           {/* FB-033: Interactive 3-pill Tonfall- & Empfänger-Regler */}

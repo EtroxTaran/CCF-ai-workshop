@@ -163,13 +163,15 @@
       "4 std",
       "4h",
       "4 h",
+      "2 stunden",
+      "2 std",
+      "2h",
+      "2 h",
       "15 minuten",
       "15 min",
       "22:00 uhr",
       "1,8 mio",
-      "1.800.000",
-      "2 stunden",
-      "2 std"
+      "1.800.000"
     ],
     "expectedFactDisplayLabel": "4 Stunden RTO / 15 Min. RPO",
     "samplePrimarySlug": "sla-betriebsmodell",
@@ -303,7 +305,7 @@
       "phaseGroup": "debrief",
       "timeRange": "50–60 Min.",
       "durationMin": 10,
-      "title": "Debrief & CCF-Transfer-Brücke",
+      "title": "Debrief & Praxis-Transfer-Brücke",
       "subtitle": "Qualitäts-Check, Sicherheits-Fallen & eigene AGENTS.md für Montag",
       "beamerHeadline": "Debrief: Geprüfte Ergebnisse, Anonymisierung & Transfer in den Alltag",
       "modeCues": {

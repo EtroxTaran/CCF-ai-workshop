@@ -2,7 +2,7 @@
 title: "Alpenmurmeltier"
 category: tierart
 habitat: "Alpen"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - nagetier
@@ -12,16 +12,24 @@ related:
   - alpen
   - winterschlaf
   - steinadler
-  - biber
+  - nahrungskette
+  - alpensteinbock
+  - gaemse
+  - bartgeier
+  - schneehase
+  - alpensalamander
+  - eurasischer-luchs
+  - alpenschneehuhn
+  - symbiose
   - raeuber-beute-beziehung
-  - nahrungsnetz
-  - klimawandel
+  - tarnung-biologie
+  - mimikry
 source_file: "raw/alpenmurmeltier.md"
 ---
 
 # Alpenmurmeltier
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/alpenmurmeltier.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/alpenmurmeltier.md`
 
 ## Kurzüberblick
 
@@ -41,18 +49,6 @@ Das Alpenmurmeltier (Marmota marmota), süddeutsch und österreichisch auch Mank
 - Er muss außerdem einen tiefgründigen Boden bieten, der es den Murmeltieren ermöglicht, ihre ausgedehnten Baue anzulegen.
 - Die Nahrungsaufnahme wird dagegen durch andere Faktoren begrenzt: Murmeltiere leiden schnell an Überhitzung und verbringen deshalb an warmen Tagen einen großen Teil der Tageszeit im kühleren Bau.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Marmota marmota (Hörnchen, Nagetiere) |
-| **Sozialstruktur** | Familiengruppen bis zu 20 Tieren in tiefgründigen Erdbauen |
-| **Winterschlaf** | 6 bis 7 Monate Winterschlaf von Fettreserven; Parasiten werden abgestoßen |
-| **Höhenverbreitung** | Ab ca. 800 m bis etwa 3.000 m Höhe (meist oberhalb der Baumgrenze) |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Das [[alpenmurmeltier|Alpenmurmeltier]] ist neben dem im Tiefland und in Talauen heimischen [[biber|Europäischen Biber]] eines der größten Nagetiere Europas und überdauert den langen Winter der [[alpen|Alpen]] durch einen sechs- bis siebenmonatigen [[winterschlaf|Winterschlaf]]. Im alpinen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] bildet es eine Hauptbeute des [[steinadler|Steinadlers]] – eine enge [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]], gegen die die Gruppen durch laute Warnpfiffe reagieren. Hitzestress und veränderte Schneedecken durch den [[klimawandel|Klimawandel]] erschweren das Überleben.
-
 > **Volltext-Quelle:** `raw/alpenmurmeltier.md`
 
 ## Vernetzte Themen im Vault
@@ -60,10 +56,18 @@ Das [[alpenmurmeltier|Alpenmurmeltier]] ist neben dem im Tiefland und in Talauen
 - [[alpen|Alpen]] (Lebensraum · Alpen)
 - [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
 - [[steinadler|Steinadler]] (Tierart · Alpen)
-- [[biber|Europäischer Biber]] (Tierart · Alpen)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
+- [[gaemse|Gämse]] (Tierart · Alpen)
+- [[bartgeier|Bartgeier]] (Tierart · Alpen)
+- [[schneehase|Schneehase]] (Tierart · Alpen)
+- [[alpensalamander|Alpensalamander]] (Tierart · Alpen)
+- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
+- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/alpenmurmeltier.md` · Wikipedia: https://de.wikipedia.org/wiki/Alpenmurmeltier

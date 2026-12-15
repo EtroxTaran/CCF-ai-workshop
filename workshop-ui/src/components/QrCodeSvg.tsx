@@ -53,6 +53,7 @@ export function QrCodeSvg({
 
   return (
     <div
+      role="img"
       className={`aspect-square max-w-full rounded-2xl bg-white p-2.5 shadow-sm [&_svg]:block [&_svg]:h-full [&_svg]:w-full ${className}`}
       style={explicitWidth ? { width: explicitWidth } : undefined}
       dangerouslySetInnerHTML={{ __html: svgMarkup }}

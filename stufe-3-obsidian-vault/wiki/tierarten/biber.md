@@ -2,7 +2,7 @@
 title: "Europäischer Biber"
 category: tierart
 habitat: "Alpen"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - nagetier
@@ -12,18 +12,25 @@ summary: "Der Europäische Biber (Castor fiber) ist das größte Nagetier Europa
 related:
   - alpen
   - alpenmurmeltier
-  - eurasischer-luchs
+  - winterschlaf
   - schluesselart
-  - oekosystemleistung
-  - biodiversitaet
-  - oekosystem
-  - mangroven
+  - alpensteinbock
+  - steinadler
+  - gaemse
+  - bartgeier
+  - schneehase
+  - alpensalamander
+  - eurasischer-luchs
+  - alpenschneehuhn
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
 source_file: "raw/biber.md"
 ---
 
 # Europäischer Biber
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/biber.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/biber.md`
 
 ## Kurzüberblick
 
@@ -34,28 +41,14 @@ Der Europäische Biber oder Eurasische Biber (Castor fiber) ist nach dem südame
 - Ausgewachsene Europäische Biber erreichen eine Kopf-Rumpf-Länge von rund 80 bis 100 Zentimetern, dazu kommt der 25 bis 35 Zentimeter lange, abgeflachte und mit Hornschuppen bedeckte Schwanz („Kelle“).
 - Das Körpergewicht liegt meist zwischen 15 und 30 Kilogramm.
 - Die Kelle dient beim Schwimmen als Steuerruder, an Land als Stütze beim Aufrichten sowie zum warnenden Aufschlagen auf die Wasseroberfläche bei Gefahr.
-- Perfekt an das Wasser angepasst sind auch die zwischen den Zehen der Hinterfüße gespannten Schwimmhäute, verschließbare Nasen- und Ohröffnungen sowie durchsichtige Nickhäute zum Schutz der Augen unter Wasser.
-- Das extrem dichte, wasserabweisende Fell wird mithilfe des öligen Sekrets aus den Analdrüsen (und des bekannten Bibergeils / Castoreums aus speziellen Drüsensäcken) regelmäßig gepflegt.
+- Sie halten keinen echten Winterschlaf, sondern bleiben das ganze Jahr über aktiv.
+- Trotz lokaler Konflikte durch Fraßschäden an Ufergehölzen oder überstaute Ackerflächen gilt der Europäische Biber ökologisch als herausragende Schlüsselart Mitteleuropas.
 
 ## Zentrale Mechanismen & Zusammenhänge
 
-- Die vier großen, durch Eisenoxide orange gefärbten Nagezähne wachsen lebenslang nach und schärfen sich durch den härteren Zahnschmelz auf der Vorderseite selbst.
-- Biber sind überwiegend dämmerungs- und nachtaktive reine Pflanzenfresser.
-- Im Sommer fressen sie bevorzugt Wasserpflanzen, Gräser, Kräuter und Schilf; im Herbst und Winter nutzen sie weiche Hölzer und Rinden von Weiden, Pappeln, Erlen und Birken, wobei sie unter Wasser vor ihrem Bau Wintervorräte aus Zweigen anlegen.
-
-## Steckbrief & Kennzahlen
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Castor fiber (größtes europäisches Nagetier) |
-| **Größe & Gewicht** | Kopf-Rumpf-Länge ca. 80–100 cm, Gewicht meist 15–30 kg |
-| **Besondere Merkmale** | Abgeplatteter Schuppenschwanz (Kelle), nachwachsende Nagezähne |
-| **Ernährung** | Reiner Pflanzenfresser (Kräuter im Sommer, Rinde & Zweige im Winter) |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC), streng geschützter Ökosystemingenieur |
-
-## Ökologische Vernetzung
-
-Als größtes Nagetier Europas – deutlich schwerer noch als das in den Hochlagen heimische [[alpenmurmeltier|Alpenmurmeltier]] – besiedelt der [[biber|Europäische Biber]] heute wieder viele Fluss- und Talauen bis in den Fußraum der [[alpen|Alpen]], wo ihn gelegentlich der [[eurasischer-luchs|Eurasische Luchs]] bejagt. Durch seine Dammbauten wirkt der Biber wie kaum ein anderes Tier als [[schluesselart|Schlüsselart]] und „Ökosystemingenieur“: Er schafft dynamische Feuchtgebiete, steigert die lokale [[biodiversitaet|Biodiversität]] für Amphibien, Fische und Wasservögel und erbringt im [[oekosystem|Ökosystem]] handfeste [[oekosystemleistung|Ökosystemleistungen]] wie Hochwasserrückhalt und Trockenheits-Pufferung – vergleichbar mit der Strukturfunktion von Wurzelgeflechten im [[mangroven|Mangrovenwald]].
+- Perfekt an das Wasser angepasst sind auch die zwischen den Zehen der Hinterfüße gespannten Schwimmhäute, verschließbare Nasen- und Ohröffnungen sowie durchsichtige Nickhäute zum Schutz der Augen unter Wasser.
+- Das extrem dichte, wasserabweisende Fell wird mithilfe des öligen Sekrets aus den Analdrüsen (und des bekannten Bibergeils / Castoreums aus speziellen Drüsensäcken) regelmäßig gepflegt.
+- Dadurch steigt die Artenvielfalt an Amphibien, Libellen, Wasservögeln und Jungfischen messbar an; gleichzeitig dämpfen Biberreviere Hochwasserspitzen und mildern sommerliche Dürreperioden.
 
 > **Volltext-Quelle:** `raw/biber.md`
 
@@ -63,12 +56,19 @@ Als größtes Nagetier Europas – deutlich schwerer noch als das in den Hochlag
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
 - [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
-- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
+- [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
 - [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
-- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
-- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
-- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
+- [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
+- [[steinadler|Steinadler]] (Tierart · Alpen)
+- [[gaemse|Gämse]] (Tierart · Alpen)
+- [[bartgeier|Bartgeier]] (Tierart · Alpen)
+- [[schneehase|Schneehase]] (Tierart · Alpen)
+- [[alpensalamander|Alpensalamander]] (Tierart · Alpen)
+- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
+- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/biber.md` · Wikipedia: https://de.wikipedia.org/wiki/Europ%C3%A4ischer_Biber

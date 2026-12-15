@@ -10227,6 +10227,11 @@ function detectContradictions(
     };
     for (const term of specificTerms) {
       if (claimHasNeg && !positiveDativeTermsBeforeFehlt.has(term)) continue;
+      const isTermPreventivelyNegated = new RegExp(
+        `\\b(?:schuetzt|schuetzen|bewahrt|bewahren)\\s+vor\\s+(?:(?:dem|den|der|einem|einer|jedem|jeder)\\s+)?${escapeRegExp(term)}\\b|\\b(?:verhindert|verhindern|vermeidet|vermeiden|prevents?|avoids?)\\s+(?:(?:den|die|das|einen|eine|ein|any|all|the)\\s+)?${escapeRegExp(term)}\\b`,
+        "i"
+      ).test(claimBoundNorm);
+      if (isTermPreventivelyNegated) continue;
       if (labelFallbackOnly) {
         const claimWords = claimNorm.match(/[a-z0-9']+(?:-[a-z0-9']+)*|[a-z0-9']+/g) || [];
         const claimTermOutsidePP = claimWords.some((w, idx) => {
@@ -11991,7 +11996,12 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
     const slug = String(a?.slug || "");
     const idxBody = slug && typeof searchIndex?.[slug] === "string" ? searchIndex[slug] : "";
     const body = typeof a?.body === "string" && a.body.trim() ? a.body : idxBody || a?.summary || "";
-    return prepareArticle({ ...a, body });
+    return prepareArticle({
+      ...a,
+      key_points: body ? [] : a?.key_points,
+      summary: body ? "" : a?.summary,
+      body,
+    });
   });
 
   const slugSet = new Set(mergedInput.map((a) => a.slug.toLowerCase()));
@@ -12064,9 +12074,14 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
     "tiere", "meist", "hohen", "hoehen", "breite", "noerdliche", "noerdlicher", "suedlicher",
     "automatische", "automatischen", "verpflichtend", "verpflichtende", "regulaer", "regulaeren",
   ]);
+  const IST_QUALIFIER_RX = /\b(?:gemessen|istwert|ist-wert|ist-stand|benchmark|lasttest|p95|p99|ergebnis)\b/i;
+  const SOLL_QUALIFIER_RX = /\b(?:ziel|zielwert|grenzwert|schwellwert|limit|sla|anforderung|maximal|vorgabe)\b/i;
   const sentenceEntries = [];
   for (const a of mergedInput) {
-    const cleanBody = stripMarkdownAndCitations(a.body);
+    const bodyWithoutSlugLinks = String(a.body || "")
+      .replace(/\[\[[^\]|]+\|([^\]]+)\]\]/g, "$1")
+      .replace(/\[\[[^\]]+\]\]/g, " ");
+    const cleanBody = stripMarkdownAndCitations(bodyWithoutSlugLinks);
     const sents = splitSentences(cleanBody)
       .flatMap((s) => s.split(/\s*;\s*/))
       .map((s) => s.trim())
@@ -12125,6 +12140,8 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
         weekdays: sentWeekdays,
         nonUnitTokens,
         tokenSet: new Set(nonUnitTokens),
+        isIst: IST_QUALIFIER_RX.test(sentNorm),
+        isSoll: SOLL_QUALIFIER_RX.test(sentNorm),
       });
     }
   }
@@ -12155,6 +12172,9 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
         const e2NamesE1 = e1.titleWords.some((tw) => tw.length >= 4 && e2.tokenSet.has(tw));
         if (!e1NamesE2 && !e2NamesE1) continue;
       }
+
+      // Do not compare a measured actual/benchmark value with a target/threshold/SLA value
+      if ((e1.isIst && e2.isSoll) || (e1.isSoll && e2.isIst)) continue;
 
       // Do not compare RTO-only sentence with RPO-only sentence
       const e1OnlyRto = e1.tokenSet.has("rto") && !e1.tokenSet.has("rpo");
@@ -12252,6 +12272,17 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
               continue;
             }
           }
+          if (
+            f1.dimension &&
+            f1.dimension === f2.dimension &&
+            f1.kind !== "range" &&
+            f2.kind !== "range" &&
+            Number.isFinite(f1.canonicalValue) &&
+            Number.isFinite(f2.canonicalValue) &&
+            f1.canonicalValue === f2.canonicalValue
+          ) {
+            continue;
+          }
           if (!f1.dimension) {
             const u1 = f1.unitTokens || [];
             const u2 = f2.unitTokens || [];
@@ -12261,13 +12292,8 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
           if (e1.facts.some((fa) => factsMatch(f2, fa))) continue;
 
           const clauseShared = cl1.filter((t1) => cl2.some((t2) => wordsMatch(t1, t2)));
-          const effShared =
-            clauseShared.length > 0
-              ? clauseShared
-              : cl1.length === 0 || cl2.length === 0
-                ? shared
-                : [];
-          if (!effShared.length) continue;
+          if (!clauseShared.length) continue;
+          const effShared = clauseShared;
           if (
             effShared.length < 2 &&
             !effShared.some((t) => t.length >= 10) &&
@@ -12277,7 +12303,10 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
           }
 
           const slugsOrdered = [e1.slug, e2.slug].sort();
-          const key = `${slugsOrdered[0]}|${slugsOrdered[1]}|${f1.dimension || "num"}|${f1.raw}|${f2.raw}`;
+          const key =
+            f1.dimension === "clock"
+              ? `${slugsOrdered[0]}|${slugsOrdered[1]}|clock`
+              : `${slugsOrdered[0]}|${slugsOrdered[1]}|${f1.dimension || "num"}|${f1.raw}|${f2.raw}`;
           if (conflictSeen.has(key)) continue;
           conflictSeen.add(key);
 
@@ -12541,7 +12570,7 @@ const SEMANTIC_CONCEPTS = [
     label: "Kälteschutz & Arktis",
     exact: [
       "kaelte", "kalt", "kaelteschutz", "erfrieren", "eiswasser", "frost",
-      "isolation", "fell", "talg", "squalen", "waermeverlust", "polar", "arktis",
+      "waermeisolation", "kaelteisolation", "fell", "talg", "squalen", "waermeverlust", "polar", "arktis",
       "eisbaer", "unterkuehlung", "speckschicht", "blubber", "daemmung",
       "winterfest", "meereis",
     ],
@@ -13073,8 +13102,27 @@ function getConceptWeightsForWords(words, weightMultiplier = 1, targetMap = new 
   return targetMap;
 }
 
-function tokenMatchesConcept(tok) {
-  return classifyWordConcepts(tok).length > 0;
+function isConceptAnchoredInCorpus(cId, corpusWordSet) {
+  const c = CONCEPT_BY_ID.get(cId);
+  if (!c || !corpusWordSet) return false;
+  let exactHits = 0;
+  for (const term of c.exact) {
+    if (corpusWordSet.has(term)) {
+      if (term.length >= 9) return true;
+      exactHits += 1;
+      if (exactHits >= 2) return true;
+    }
+  }
+  return false;
+}
+
+function tokenMatchesAnchoredConcept(tok, vocabBundle) {
+  if (vocabBundle && vocabBundle.anchoredConcepts) {
+    const cIds = classifyWordConcepts(tok);
+    return cIds.some((cId) => vocabBundle.anchoredConcepts.has(cId));
+  }
+  const cIds = classifyWordConcepts(tok);
+  return cIds.some((cId) => isConceptAnchoredInCorpus(cId, vocabBundle?.corpusWordSet));
 }
 
 function hasUnknownCoreNoun(query, tokens, vocabBundle) {
@@ -13089,16 +13137,18 @@ function hasUnknownCoreNoun(query, tokens, vocabBundle) {
       capitalizedNorms.add(normalize(part));
     }
   }
-  const hasAnyCapitalizedCore = [...capitalizedNorms].some((n) => n.length >= 5 && !STOPWORDS.has(n));
+  const hasAnyCapitalizedCore = [...capitalizedNorms].some((n) => n.length >= 4 && !STOPWORDS.has(n));
 
   for (const tok of tokens) {
-    if (tok.length < 5 || STOPWORDS.has(tok)) continue;
-    const isCoreCandidate = hasAnyCapitalizedCore ? capitalizedNorms.has(tok) : true;
+    const isCapitalized = capitalizedNorms.has(tok);
+    const minLen = hasAnyCapitalizedCore && isCapitalized ? 4 : 5;
+    if (tok.length < minLen || STOPWORDS.has(tok)) continue;
+    const isCoreCandidate = hasAnyCapitalizedCore ? isCapitalized : true;
     if (!isCoreCandidate) continue;
 
     if (corpusWordSet.has(tok)) continue;
     if (tok.length >= 6 && corpusStemSet?.has(stemDe(tok))) continue;
-    if (tokenMatchesConcept(tok)) continue;
+    if (tokenMatchesAnchoredConcept(tok, vocabBundle)) continue;
     if (!matchesWordSet(corpusWordSet, corpusWordList, tok)) {
       return true;
     }
@@ -13234,8 +13284,13 @@ export function searchKeywordCorpus(articles, query, limitOrOptions = 5) {
   if (!tokens.length) return [];
 
   const cache = getCorpusRetrievalCache(articles);
+  const vocabBundle = getFilteredWithVocab(cache, category);
   const { total, docData } = getKeywordIndex(cache, category);
   if (!total) return [];
+
+  if (hasUnknownCoreNoun(query, tokens, vocabBundle)) {
+    return [];
+  }
 
   // Document frequency per query token (exact or stemDe)
   const docFreq = new Map();

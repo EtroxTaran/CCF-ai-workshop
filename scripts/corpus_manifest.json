@@ -21,7 +21,15 @@
       "narwal",
       "klimawandel",
       "raeuber-beute-beziehung",
-      "artensterben"
+      "artensterben",
+      "walross",
+      "schneeeule",
+      "ren",
+      "moschusochse",
+      "weisswal",
+      "lemminge",
+      "symbiose",
+      "nahrungskette"
     ]
   },
   {
@@ -45,7 +53,16 @@
       "blattschneiderameisen",
       "orang-utans",
       "biodiversitaet",
-      "artensterben"
+      "artensterben",
+      "baumsteigerfroesche",
+      "harpyie",
+      "riesentukan",
+      "grosse-anakonda",
+      "kapuzineraffen",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung"
     ]
   },
   {
@@ -69,7 +86,16 @@
       "seeanemonen",
       "korallenbleiche",
       "symbiose",
-      "schluesselart"
+      "schluesselart",
+      "tiefsee",
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "papageifische",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "nahrungskette"
     ]
   },
   {
@@ -93,7 +119,16 @@
       "steinadler",
       "bartgeier",
       "winterschlaf",
-      "klimawandel"
+      "klimawandel",
+      "gaemse",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie"
     ]
   },
   {
@@ -117,7 +152,16 @@
       "gepard",
       "steppenzebra",
       "streifengnu",
-      "schluesselart"
+      "schluesselart",
+      "giraffen",
+      "tuepfelhyaene",
+      "erdmaennchen",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -127,7 +171,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Eisb%C3%A4r",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Gefährdet (VU)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "raubtier",
@@ -142,7 +186,15 @@
       "polarfuchs",
       "klimawandel",
       "nahrungskette",
-      "tarnung-biologie"
+      "tarnung-biologie",
+      "narwal",
+      "schneeeule",
+      "ren",
+      "moschusochse",
+      "weisswal",
+      "lemminge",
+      "symbiose",
+      "raeuber-beute-beziehung"
     ]
   },
   {
@@ -152,7 +204,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Polarfuchs",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "raubtier",
@@ -164,7 +216,18 @@
       "arktis",
       "lemminge",
       "eisbaer",
-      "tarnung-biologie"
+      "tarnung-biologie",
+      "ringelrobbe",
+      "walross",
+      "narwal",
+      "schneeeule",
+      "ren",
+      "moschusochse",
+      "weisswal",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "mimikry"
     ]
   },
   {
@@ -174,7 +237,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Ringelrobbe",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "robbe",
@@ -186,7 +249,18 @@
       "arktis",
       "eisbaer",
       "polarfuchs",
-      "raeuber-beute-beziehung"
+      "raeuber-beute-beziehung",
+      "walross",
+      "narwal",
+      "schneeeule",
+      "ren",
+      "moschusochse",
+      "weisswal",
+      "lemminge",
+      "symbiose",
+      "nahrungskette",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -196,7 +270,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Walross",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Gefährdet (VU)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "robbe",
@@ -208,7 +282,18 @@
       "arktis",
       "eisbaer",
       "polarfuchs",
-      "ringelrobbe"
+      "ringelrobbe",
+      "narwal",
+      "schneeeule",
+      "ren",
+      "moschusochse",
+      "weisswal",
+      "lemminge",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -218,7 +303,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Narwal",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "wal",
@@ -230,7 +315,18 @@
       "arktis",
       "weisswal",
       "eisbaer",
-      "polarfuchs"
+      "polarfuchs",
+      "ringelrobbe",
+      "walross",
+      "schneeeule",
+      "ren",
+      "moschusochse",
+      "lemminge",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -240,7 +336,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Schneeeule",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Gefährdet (VU)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "vogel",
@@ -253,7 +349,17 @@
       "lemminge",
       "vogelzug",
       "tarnung-biologie",
-      "artensterben"
+      "artensterben",
+      "eisbaer",
+      "polarfuchs",
+      "ringelrobbe",
+      "walross",
+      "narwal",
+      "ren",
+      "moschusochse",
+      "weisswal",
+      "symbiose",
+      "nahrungskette"
     ]
   },
   {
@@ -263,7 +369,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Ren",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Gefährdet (VU)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "hirsch",
@@ -275,7 +381,18 @@
       "arktis",
       "tarnung-biologie",
       "eisbaer",
-      "polarfuchs"
+      "polarfuchs",
+      "ringelrobbe",
+      "walross",
+      "narwal",
+      "schneeeule",
+      "moschusochse",
+      "weisswal",
+      "lemminge",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "mimikry"
     ]
   },
   {
@@ -285,7 +402,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Moschusochse",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "huftier",
@@ -297,7 +414,18 @@
       "arktis",
       "artensterben",
       "eisbaer",
-      "polarfuchs"
+      "polarfuchs",
+      "ringelrobbe",
+      "walross",
+      "narwal",
+      "schneeeule",
+      "ren",
+      "weisswal",
+      "lemminge",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie"
     ]
   },
   {
@@ -307,7 +435,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Wei%C3%9Fwal",
     "category": "tierart",
     "habitat": "Arktis",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "wal",
@@ -319,7 +447,18 @@
       "arktis",
       "eisbaer",
       "polarfuchs",
-      "ringelrobbe"
+      "ringelrobbe",
+      "walross",
+      "narwal",
+      "schneeeule",
+      "ren",
+      "moschusochse",
+      "lemminge",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -341,7 +480,18 @@
       "arktis",
       "polarfuchs",
       "schneeeule",
-      "nahrungskette"
+      "nahrungskette",
+      "eisbaer",
+      "ringelrobbe",
+      "walross",
+      "narwal",
+      "ren",
+      "moschusochse",
+      "weisswal",
+      "symbiose",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -363,7 +513,18 @@
       "tropischer-regenwald",
       "tuepfelhyaene",
       "faultiere",
-      "baumsteigerfroesche"
+      "baumsteigerfroesche",
+      "harpyie",
+      "blattschneiderameisen",
+      "riesentukan",
+      "grosse-anakonda",
+      "orang-utans",
+      "kapuzineraffen",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie"
     ]
   },
   {
@@ -385,7 +546,18 @@
       "tropischer-regenwald",
       "jaguar",
       "baumsteigerfroesche",
-      "harpyie"
+      "harpyie",
+      "blattschneiderameisen",
+      "riesentukan",
+      "grosse-anakonda",
+      "orang-utans",
+      "kapuzineraffen",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -406,7 +578,19 @@
     "related": [
       "tropischer-regenwald",
       "mimikry",
-      "biodiversitaet"
+      "biodiversitaet",
+      "jaguar",
+      "faultiere",
+      "harpyie",
+      "blattschneiderameisen",
+      "riesentukan",
+      "grosse-anakonda",
+      "orang-utans",
+      "kapuzineraffen",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung"
     ]
   },
   {
@@ -428,7 +612,18 @@
       "tropischer-regenwald",
       "faultiere",
       "jaguar",
-      "baumsteigerfroesche"
+      "baumsteigerfroesche",
+      "blattschneiderameisen",
+      "riesentukan",
+      "grosse-anakonda",
+      "orang-utans",
+      "kapuzineraffen",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -449,7 +644,19 @@
     "related": [
       "tropischer-regenwald",
       "symbiose",
-      "oekosystem"
+      "oekosystem",
+      "jaguar",
+      "faultiere",
+      "baumsteigerfroesche",
+      "harpyie",
+      "riesentukan",
+      "grosse-anakonda",
+      "orang-utans",
+      "kapuzineraffen",
+      "morphofalter",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie"
     ]
   },
   {
@@ -459,7 +666,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Riesentukan",
     "category": "tierart",
     "habitat": "Tropischer Regenwald",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "vogel",
@@ -471,7 +678,18 @@
       "tropischer-regenwald",
       "jaguar",
       "faultiere",
-      "baumsteigerfroesche"
+      "baumsteigerfroesche",
+      "harpyie",
+      "blattschneiderameisen",
+      "grosse-anakonda",
+      "orang-utans",
+      "kapuzineraffen",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -481,7 +699,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Gro%C3%9Fe_Anakonda",
     "category": "tierart",
     "habitat": "Tropischer Regenwald",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "schlange",
@@ -492,7 +710,19 @@
     "related": [
       "tropischer-regenwald",
       "jaguar",
-      "raeuber-beute-beziehung"
+      "raeuber-beute-beziehung",
+      "faultiere",
+      "baumsteigerfroesche",
+      "harpyie",
+      "blattschneiderameisen",
+      "riesentukan",
+      "orang-utans",
+      "kapuzineraffen",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -514,7 +744,18 @@
       "tropischer-regenwald",
       "jaguar",
       "faultiere",
-      "baumsteigerfroesche"
+      "baumsteigerfroesche",
+      "harpyie",
+      "blattschneiderameisen",
+      "riesentukan",
+      "grosse-anakonda",
+      "kapuzineraffen",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -536,7 +777,18 @@
       "tropischer-regenwald",
       "jaguar",
       "faultiere",
-      "baumsteigerfroesche"
+      "baumsteigerfroesche",
+      "harpyie",
+      "blattschneiderameisen",
+      "riesentukan",
+      "grosse-anakonda",
+      "orang-utans",
+      "morphofalter",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -558,7 +810,18 @@
       "tropischer-regenwald",
       "jaguar",
       "faultiere",
-      "baumsteigerfroesche"
+      "baumsteigerfroesche",
+      "harpyie",
+      "blattschneiderameisen",
+      "riesentukan",
+      "grosse-anakonda",
+      "orang-utans",
+      "kapuzineraffen",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -580,7 +843,18 @@
       "korallenriff",
       "seeanemonen",
       "symbiose",
-      "steinkorallen"
+      "steinkorallen",
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "papageifische",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -602,7 +876,18 @@
       "korallenriff",
       "anemonenfische",
       "symbiose",
-      "steinkorallen"
+      "steinkorallen",
+      "tiefsee",
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "papageifische",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie"
     ]
   },
   {
@@ -612,7 +897,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Gr%C3%BCne_Meeresschildkr%C3%B6te",
     "category": "tierart",
     "habitat": "Korallenriff",
-    "status": "Stark gefährdet (EN)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "reptil",
@@ -624,7 +909,18 @@
       "korallenriff",
       "anemonenfische",
       "seeanemonen",
-      "schwarzspitzen-riffhai"
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "steinkorallen",
+      "papageifische",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -646,7 +942,18 @@
       "korallenriff",
       "artensterben",
       "anemonenfische",
-      "seeanemonen"
+      "seeanemonen",
+      "gruene-meeresschildkroete",
+      "riesenmanta",
+      "kraken",
+      "steinkorallen",
+      "papageifische",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie"
     ]
   },
   {
@@ -669,7 +976,17 @@
       "schwarzspitzen-riffhai",
       "papageifische",
       "oekosystem",
-      "artensterben"
+      "artensterben",
+      "anemonenfische",
+      "seeanemonen",
+      "gruene-meeresschildkroete",
+      "kraken",
+      "steinkorallen",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung"
     ]
   },
   {
@@ -691,7 +1008,18 @@
       "korallenriff",
       "anemonenfische",
       "seeanemonen",
-      "gruene-meeresschildkroete"
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "steinkorallen",
+      "papageifische",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -714,7 +1042,17 @@
       "korallenbleiche",
       "symbiose",
       "dornenkronenseestern",
-      "seeanemonen"
+      "seeanemonen",
+      "tiefsee",
+      "anemonenfische",
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "papageifische",
+      "seepferdchen",
+      "nahrungskette",
+      "raeuber-beute-beziehung"
     ]
   },
   {
@@ -736,7 +1074,18 @@
       "korallenriff",
       "steinkorallen",
       "schluesselart",
-      "oekosystem"
+      "oekosystem",
+      "anemonenfische",
+      "seeanemonen",
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung"
     ]
   },
   {
@@ -758,7 +1107,18 @@
       "korallenriff",
       "anemonenfische",
       "seeanemonen",
-      "gruene-meeresschildkroete"
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "steinkorallen",
+      "papageifische",
+      "dornenkronenseestern",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -780,7 +1140,18 @@
       "korallenriff",
       "steinkorallen",
       "korallenbleiche",
-      "raeuber-beute-beziehung"
+      "raeuber-beute-beziehung",
+      "anemonenfische",
+      "seeanemonen",
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "papageifische",
+      "seepferdchen",
+      "symbiose",
+      "nahrungskette",
+      "tarnung-biologie"
     ]
   },
   {
@@ -790,7 +1161,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Alpensteinbock",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "huftier",
@@ -802,7 +1173,18 @@
       "alpen",
       "gaemse",
       "bartgeier",
-      "rote-liste-gefaehrdeter-arten"
+      "rote-liste-gefaehrdeter-arten",
+      "alpenmurmeltier",
+      "steinadler",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -812,7 +1194,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Alpenmurmeltier",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "nagetier",
@@ -824,7 +1206,18 @@
       "alpen",
       "winterschlaf",
       "steinadler",
-      "nahrungskette"
+      "nahrungskette",
+      "alpensteinbock",
+      "gaemse",
+      "bartgeier",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -834,7 +1227,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Steinadler",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "greifvogel",
@@ -847,7 +1240,17 @@
       "alpenmurmeltier",
       "gaemse",
       "schneehase",
-      "nahrungskette"
+      "nahrungskette",
+      "alpensteinbock",
+      "bartgeier",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -857,7 +1260,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/G%C3%A4mse",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "huftier",
@@ -869,7 +1272,18 @@
       "alpen",
       "alpensteinbock",
       "alpenmurmeltier",
-      "steinadler"
+      "steinadler",
+      "bartgeier",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -879,7 +1293,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Bartgeier",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Potenziell gefährdet (NT)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "greifvogel",
@@ -892,7 +1306,17 @@
       "alpensteinbock",
       "gaemse",
       "artensterben",
-      "steinadler"
+      "steinadler",
+      "alpenmurmeltier",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry"
     ]
   },
   {
@@ -902,7 +1326,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Schneehase",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "hasenart",
@@ -916,7 +1340,16 @@
       "steinadler",
       "eurasischer-luchs",
       "alpenschneehuhn",
-      "klimawandel"
+      "klimawandel",
+      "alpensteinbock",
+      "alpenmurmeltier",
+      "gaemse",
+      "bartgeier",
+      "alpensalamander",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "mimikry"
     ]
   },
   {
@@ -926,7 +1359,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Alpensalamander",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "amphibie",
@@ -938,7 +1371,18 @@
       "alpen",
       "alpensteinbock",
       "alpenmurmeltier",
-      "steinadler"
+      "steinadler",
+      "gaemse",
+      "bartgeier",
+      "schneehase",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -948,7 +1392,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Eurasischer_Luchs",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "raubkatze",
@@ -960,7 +1404,18 @@
       "alpen",
       "alpensteinbock",
       "alpenmurmeltier",
-      "steinadler"
+      "steinadler",
+      "gaemse",
+      "bartgeier",
+      "schneehase",
+      "alpensalamander",
+      "alpenschneehuhn",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -970,7 +1425,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Alpenschneehuhn",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "vogel",
@@ -981,7 +1436,19 @@
     "related": [
       "alpen",
       "arktis",
-      "tarnung-biologie"
+      "tarnung-biologie",
+      "alpensteinbock",
+      "alpenmurmeltier",
+      "steinadler",
+      "gaemse",
+      "bartgeier",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "mimikry"
     ]
   },
   {
@@ -991,7 +1458,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Afrikanischer_Elefant",
     "category": "tierart",
     "habitat": "Savanne",
-    "status": "Stark gefährdet (EN)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "saeugetier",
@@ -1003,7 +1470,18 @@
       "savanne",
       "schluesselart",
       "loewe",
-      "biodiversitaet"
+      "biodiversitaet",
+      "gepard",
+      "giraffen",
+      "steppenzebra",
+      "streifengnu",
+      "tuepfelhyaene",
+      "erdmaennchen",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie"
     ]
   },
   {
@@ -1013,7 +1491,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/L%C3%B6we",
     "category": "tierart",
     "habitat": "Savanne",
-    "status": "Gefährdet (VU)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "raubkatze",
@@ -1026,7 +1504,17 @@
       "steppenzebra",
       "streifengnu",
       "tuepfelhyaene",
-      "raeuber-beute-beziehung"
+      "raeuber-beute-beziehung",
+      "afrikanischer-elefant",
+      "gepard",
+      "giraffen",
+      "erdmaennchen",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -1036,7 +1524,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Gepard",
     "category": "tierart",
     "habitat": "Savanne",
-    "status": "Gefährdet (VU)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "raubkatze",
@@ -1048,7 +1536,18 @@
       "savanne",
       "loewe",
       "tarnung-biologie",
-      "rote-liste-gefaehrdeter-arten"
+      "rote-liste-gefaehrdeter-arten",
+      "afrikanischer-elefant",
+      "giraffen",
+      "steppenzebra",
+      "streifengnu",
+      "tuepfelhyaene",
+      "erdmaennchen",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "mimikry"
     ]
   },
   {
@@ -1070,7 +1569,18 @@
       "savanne",
       "afrikanischer-elefant",
       "loewe",
-      "gepard"
+      "gepard",
+      "steppenzebra",
+      "streifengnu",
+      "tuepfelhyaene",
+      "erdmaennchen",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -1080,7 +1590,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Steppenzebra",
     "category": "tierart",
     "habitat": "Savanne",
-    "status": "Potenziell gefährdet (NT)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "huftier",
@@ -1092,7 +1602,18 @@
       "savanne",
       "streifengnu",
       "loewe",
-      "tarnung-biologie"
+      "tarnung-biologie",
+      "afrikanischer-elefant",
+      "gepard",
+      "giraffen",
+      "tuepfelhyaene",
+      "erdmaennchen",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -1102,7 +1623,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Streifengnu",
     "category": "tierart",
     "habitat": "Savanne",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "huftier",
@@ -1114,7 +1635,18 @@
       "savanne",
       "afrikanischer-elefant",
       "loewe",
-      "gepard"
+      "gepard",
+      "giraffen",
+      "steppenzebra",
+      "tuepfelhyaene",
+      "erdmaennchen",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -1124,7 +1656,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/T%C3%BCpfelhy%C3%A4ne",
     "category": "tierart",
     "habitat": "Savanne",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "raubtier",
@@ -1136,7 +1668,18 @@
       "savanne",
       "afrikanischer-elefant",
       "loewe",
-      "gepard"
+      "gepard",
+      "giraffen",
+      "steppenzebra",
+      "streifengnu",
+      "erdmaennchen",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -1146,7 +1689,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Erdm%C3%A4nnchen",
     "category": "tierart",
     "habitat": "Savanne",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "raubtier",
@@ -1158,7 +1701,18 @@
       "savanne",
       "afrikanischer-elefant",
       "loewe",
-      "gepard"
+      "gepard",
+      "giraffen",
+      "steppenzebra",
+      "streifengnu",
+      "tuepfelhyaene",
+      "termiten",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -1180,7 +1734,18 @@
       "savanne",
       "afrikanischer-elefant",
       "loewe",
-      "gepard"
+      "gepard",
+      "giraffen",
+      "steppenzebra",
+      "streifengnu",
+      "tuepfelhyaene",
+      "erdmaennchen",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art"
     ]
   },
   {
@@ -1203,7 +1768,17 @@
       "seeanemonen",
       "steinkorallen",
       "blattschneiderameisen",
-      "oekosystem"
+      "oekosystem",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf"
     ]
   },
   {
@@ -1227,7 +1802,16 @@
       "ringelrobbe",
       "alpenmurmeltier",
       "steinadler",
-      "oekosystem"
+      "oekosystem",
+      "symbiose",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf"
     ]
   },
   {
@@ -1249,7 +1833,18 @@
       "nahrungskette",
       "oekosystem",
       "schluesselart",
-      "biodiversitaet"
+      "biodiversitaet",
+      "symbiose",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "rote-liste-gefaehrdeter-arten",
+      "nahrungsnetz"
     ]
   },
   {
@@ -1271,7 +1866,18 @@
       "mimikry",
       "schneehase",
       "polarfuchs",
-      "gepard"
+      "gepard",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart"
     ]
   },
   {
@@ -1292,7 +1898,19 @@
     "related": [
       "tarnung-biologie",
       "morphofalter",
-      "baumsteigerfroesche"
+      "baumsteigerfroesche",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart",
+      "oekosystem"
     ]
   },
   {
@@ -1313,7 +1931,19 @@
     "related": [
       "biodiversitaet",
       "artensterben",
-      "oekosystem"
+      "oekosystem",
+      "oekologische-nische",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart",
+      "rote-liste-gefaehrdeter-arten"
     ]
   },
   {
@@ -1335,7 +1965,18 @@
       "rote-liste-gefaehrdeter-arten",
       "biodiversitaet",
       "klimawandel",
-      "invasive-art"
+      "invasive-art",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart",
+      "oekosystem",
+      "nahrungsnetz"
     ]
   },
   {
@@ -1357,7 +1998,18 @@
       "oekosystem",
       "tropischer-regenwald",
       "korallenriff",
-      "artensterben"
+      "artensterben",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart"
     ]
   },
   {
@@ -1380,7 +2032,17 @@
       "eisbaer",
       "korallenbleiche",
       "alpen",
-      "artensterben"
+      "artensterben",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "biodiversitaet",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart"
     ]
   },
   {
@@ -1403,7 +2065,17 @@
       "steinkorallen",
       "klimawandel",
       "symbiose",
-      "biodiversitaet"
+      "biodiversitaet",
+      "anemonenfische",
+      "seeanemonen",
+      "gruene-meeresschildkroete",
+      "schwarzspitzen-riffhai",
+      "riesenmanta",
+      "kraken",
+      "papageifische",
+      "seepferdchen",
+      "dornenkronenseestern",
+      "nahrungskette"
     ]
   },
   {
@@ -1424,7 +2096,19 @@
     "related": [
       "alpen",
       "alpenmurmeltier",
-      "klimawandel"
+      "klimawandel",
+      "alpensteinbock",
+      "steinadler",
+      "gaemse",
+      "bartgeier",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie"
     ]
   },
   {
@@ -1445,7 +2129,19 @@
     "related": [
       "schneeeule",
       "klimawandel",
-      "oekosystem"
+      "oekosystem",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "korallenbleiche",
+      "winterschlaf",
+      "schluesselart",
+      "rote-liste-gefaehrdeter-arten"
     ]
   },
   {
@@ -1469,7 +2165,16 @@
       "papageifische",
       "raeuber-beute-beziehung",
       "biodiversitaet",
-      "oekosystem"
+      "oekosystem",
+      "oekologische-nische",
+      "symbiose",
+      "nahrungskette",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "klimawandel",
+      "korallenbleiche"
     ]
   },
   {
@@ -1492,7 +2197,17 @@
       "biodiversitaet",
       "schluesselart",
       "symbiose",
-      "tropischer-regenwald"
+      "tropischer-regenwald",
+      "nahrungskette",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "rote-liste-gefaehrdeter-arten"
     ]
   },
   {
@@ -1514,7 +2229,18 @@
       "artensterben",
       "eisbaer",
       "orang-utans",
-      "gepard"
+      "gepard",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug"
     ]
   },
   {
@@ -1524,7 +2250,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Europ%C3%A4ischer_Biber",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "nagetier",
@@ -1536,12 +2262,19 @@
     "related": [
       "alpen",
       "alpenmurmeltier",
-      "eurasischer-luchs",
+      "winterschlaf",
       "schluesselart",
-      "oekosystemleistung",
-      "biodiversitaet",
-      "oekosystem",
-      "mangroven"
+      "alpensteinbock",
+      "steinadler",
+      "gaemse",
+      "bartgeier",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
+      "alpenschneehuhn",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung"
     ]
   },
   {
@@ -1551,7 +2284,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Buckelwal",
     "category": "tierart",
     "habitat": "Tiefsee",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "wal",
@@ -1563,12 +2296,19 @@
     "related": [
       "tiefsee",
       "arktis",
-      "orca",
-      "tierwanderung",
-      "nahrungsnetz",
-      "oekosystemleistung",
-      "weisswal",
-      "narwal"
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart"
     ]
   },
   {
@@ -1590,13 +2330,20 @@
     "char_count": 2881,
     "related": [
       "tiefsee",
-      "orca",
-      "tierwanderung",
-      "nahrungsnetz",
-      "oekologische-nische",
       "klimawandel",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
       "tarnung-biologie",
-      "vogelzug"
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart",
+      "oekosystem"
     ]
   },
   {
@@ -1618,13 +2365,20 @@
     "char_count": 2914,
     "related": [
       "mangroven",
-      "savanne",
-      "oekologische-nische",
-      "schluesselart",
-      "nahrungsnetz",
+      "symbiose",
+      "nahrungskette",
       "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
       "artensterben",
-      "rote-liste-gefaehrdeter-arten"
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart",
+      "oekosystem"
     ]
   },
   {
@@ -1644,16 +2398,21 @@
     "summary": "Mangrovenwälder sind salztolerante Gezeitenwälder an tropischen und subtropischen Küsten, Flussmündungen und Lagunen, die als Kinderstube für Meeresorganismen und natürlicher Küstenschutz dienen.",
     "char_count": 3526,
     "related": [
-      "komodowaran",
-      "gruene-meeresschildkroete",
-      "schwarzspitzen-riffhai",
-      "seepferdchen",
       "korallenriff",
-      "tropischer-regenwald",
-      "oekosystemleistung",
+      "steinkorallen",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
       "biodiversitaet",
       "klimawandel",
-      "nahrungsnetz"
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart"
     ]
   },
   {
@@ -1673,16 +2432,21 @@
     "summary": "Ein Nahrungsnetz beschreibt die komplex verzweigten Fressbeziehungen zwischen Produzenten, Konsumenten verschiedener Trophieebenen und Destruenten innerhalb eines Ökosystems.",
     "char_count": 3504,
     "related": [
+      "harpyie",
+      "papageifische",
+      "termiten",
       "nahrungskette",
-      "raeuber-beute-beziehung",
+      "klimawandel",
       "schluesselart",
-      "oekosystem",
-      "oekologische-nische",
+      "komodowaran",
       "orca",
-      "buckelwal",
       "tiefsee",
-      "mangroven",
-      "biodiversitaet"
+      "symbiose",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben"
     ]
   },
   {
@@ -1702,16 +2466,21 @@
     "summary": "Die ökologische Nische beschreibt die Gesamtheit aller biotischen und abiotischen Umweltfaktoren und Ansprüche, die eine Art zum Überleben und zur Fortpflanzung benötigt, sowie ihre Rolle im Ökosystem.",
     "char_count": 2992,
     "related": [
-      "oekosystem",
-      "biodiversitaet",
-      "schluesselart",
-      "nahrungsnetz",
-      "symbiose",
-      "tarnung-biologie",
-      "invasive-art",
-      "tiefsee",
+      "baumsteigerfroesche",
+      "steinadler",
+      "bartgeier",
+      "klimawandel",
       "komodowaran",
-      "wanderfalke"
+      "wanderfalke",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "korallenbleiche"
     ]
   },
   {
@@ -1731,16 +2500,21 @@
     "summary": "Ökosystemleistungen bezeichnen die direkten und indirekten Beiträge intakter Ökosysteme und Arten zum menschlichen Wohlergehen, etwa Küstenschutz, Kohlenstoffspeicherung, Bestäubung und Wasserregulierung.",
     "char_count": 3250,
     "related": [
-      "oekosystem",
+      "termiten",
       "biodiversitaet",
-      "schluesselart",
-      "mangroven",
-      "korallenriff",
+      "klimawandel",
       "korallenbleiche",
-      "biber",
       "buckelwal",
-      "tierwanderung",
-      "artensterben"
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart"
     ]
   },
   {
@@ -1763,14 +2537,19 @@
     "related": [
       "tiefsee",
       "arktis",
-      "buckelwal",
-      "ringelrobbe",
-      "narwal",
-      "weisswal",
-      "koenigspinguin",
-      "schluesselart",
-      "nahrungsnetz",
-      "raeuber-beute-beziehung"
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug",
+      "schluesselart"
     ]
   },
   {
@@ -1790,16 +2569,21 @@
     "summary": "Die Tiefsee umfasst die lichtlosen, unter hohem Druck stehenden Wasserschichten und Meeresböden der Ozeane unterhalb von etwa 200 Metern Tiefe bis in die Tiefseegräben über 10.000 Metern.",
     "char_count": 3727,
     "related": [
-      "buckelwal",
-      "orca",
-      "koenigspinguin",
-      "riesenmanta",
       "narwal",
-      "kraken",
-      "nahrungsnetz",
-      "oekologische-nische",
-      "oekosystem",
-      "klimawandel"
+      "riesenmanta",
+      "koenigspinguin",
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben",
+      "biodiversitaet",
+      "klimawandel",
+      "korallenbleiche",
+      "winterschlaf",
+      "vogelzug"
     ]
   },
   {
@@ -1819,16 +2603,21 @@
     "summary": "Tierwanderung (Migration) bezeichnet gerichtete, meist periodische Ortswechsel von Tieren über größere Entfernungen zwischen Fortpflanzungs-, Nahrungs- und Überwinterungsgebieten.",
     "char_count": 3084,
     "related": [
+      "arktis",
+      "gruene-meeresschildkroete",
+      "alpensteinbock",
+      "gaemse",
+      "klimawandel",
       "vogelzug",
       "buckelwal",
-      "koenigspinguin",
-      "wanderfalke",
-      "ren",
-      "streifengnu",
-      "gruene-meeresschildkroete",
       "tiefsee",
-      "klimawandel",
-      "oekosystemleistung"
+      "symbiose",
+      "nahrungskette",
+      "raeuber-beute-beziehung",
+      "tarnung-biologie",
+      "mimikry",
+      "invasive-art",
+      "artensterben"
     ]
   },
   {
@@ -1838,7 +2627,7 @@
     "fullurl": "https://de.wikipedia.org/wiki/Wanderfalke",
     "category": "tierart",
     "habitat": "Alpen",
-    "status": "Nicht gefährdet (LC)",
+    "status": "Tierart (Schutzstatus: [Nicht in Quelle])",
     "tags": [
       "tierart",
       "greifvogel",
@@ -1849,13 +2638,20 @@
     "char_count": 3112,
     "related": [
       "alpen",
+      "nahrungskette",
+      "alpensteinbock",
+      "alpenmurmeltier",
       "steinadler",
+      "gaemse",
+      "bartgeier",
+      "schneehase",
+      "alpensalamander",
+      "eurasischer-luchs",
       "alpenschneehuhn",
-      "vogelzug",
-      "tierwanderung",
+      "symbiose",
       "raeuber-beute-beziehung",
-      "oekologische-nische",
-      "biodiversitaet"
+      "tarnung-biologie",
+      "mimikry"
     ]
   }
 ]

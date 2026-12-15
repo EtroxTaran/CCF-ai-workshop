@@ -7,14 +7,16 @@ import {
   Building2,
   Check,
   ChevronDown,
+  Command,
   Compass,
   Layers,
   LayoutGrid,
+  Presentation,
   ShieldCheck,
   Sparkles,
-  X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { lintVault } from "@shared/corpus-engine.mjs";
 import { Virtual7Logo } from "@/components/Virtual7Logo";
 import { HelpFaqSheet, REPO_ZIP_URL } from "@/components/guidance/HelpFaqSheet";
 import {
@@ -34,8 +36,17 @@ import {
 } from "@/components/steps/TrackChapterStep";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { HintTooltip } from "@/components/ui/hint-tooltip";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 import { getTrackStepLabels, GOAL_LABELS } from "@/data/goalTracks";
 import { APP_VIBE_STYLES } from "@/data/trackUpgrades";
 import { useWorkshopState } from "@/hooks/useWorkshopState";
@@ -45,6 +56,8 @@ import {
   fetchModuleSearchIndex,
   writeGlobalWorkshopPrefs,
 } from "@/lib/moduleLoader";
+import { offlineSearchVault, offlineVerifyClaim } from "@/lib/offlineSearch";
+import { useWebMcpTool } from "@/lib/webMcp";
 import type {
   CorpusSearchIndex,
   GoalId,
@@ -174,8 +187,8 @@ function ParticipantAppInner({
   const ws = useWorkshopState(data, moduleId);
   const [moduleMenuOpen, setModuleMenuOpen] = useState(false);
   const moduleMenuRef = useRef<HTMLDivElement | null>(null);
-  const [showWebMcp, setShowWebMcp] = useState(false);
-  const canShowMcpTab = ws.toolMode !== "web" || ws.goalId === "rag" || showWebMcp;
+  const [quickNavOpen, setQuickNavOpen] = useState(false);
+  const [quickNavQuery, setQuickNavQuery] = useState("");
 
   const [scenarioByGoal, setScenarioByGoal] = useState<
     Record<GoalId, { presetId: string | null; customTopic: string }>
@@ -224,7 +237,7 @@ function ParticipantAppInner({
           val === "security" ||
           val === "rulebook" ||
           val === "corpus" ||
-          (val === "mcp" && ws.toolMode !== "web")
+          val === "mcp"
         ) {
           return val;
         }
@@ -244,7 +257,7 @@ function ParticipantAppInner({
         requested === "security" ||
         requested === "rulebook" ||
         requested === "corpus" ||
-        (requested === "mcp" && canShowMcpTab)
+        requested === "mcp"
       ) {
         setStep04Section(requested);
         try {
@@ -256,13 +269,19 @@ function ParticipantAppInner({
     };
     window.addEventListener(STEP4_TAB_EVENT, onTabEvent);
     return () => window.removeEventListener(STEP4_TAB_EVENT, onTabEvent);
-  }, [canShowMcpTab]);
+  }, []);
 
   useEffect(() => {
-    if (!canShowMcpTab && step04Section === "mcp") {
-      setStep04Section("lab");
-    }
-  }, [canShowMcpTab, step04Section]);
+    if (typeof window === "undefined") return;
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setQuickNavOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, []);
 
   useEffect(() => {
     if (ws.resetEpoch > 0) {
@@ -279,11 +298,8 @@ function ParticipantAppInner({
   }, [ws.resetEpoch]);
 
   const visibleStep04Chapters = useMemo(
-    () =>
-      getStep04Chapters(ws.goalId, ws.toolMode, ws.activeGoalTrack.shortLabel).filter(
-        (c) => c.id !== "mcp" || canShowMcpTab
-      ),
-    [ws.goalId, ws.toolMode, ws.activeGoalTrack.shortLabel, canShowMcpTab]
+    () => getStep04Chapters(ws.goalId, ws.toolMode, ws.activeGoalTrack.shortLabel),
+    [ws.goalId, ws.toolMode, ws.activeGoalTrack.shortLabel]
   );
 
   function goToStep04Section(section: Step04Section) {
@@ -294,6 +310,115 @@ function ParticipantAppInner({
       window.scrollTo({ top: 0, behavior: ws.prefersReduced ? "auto" : "smooth" });
     }
   }
+
+  // Register W3C WebMCP imperative tools for browser AI agents & inspector
+  useWebMcpTool({
+    name: "workshop_get_state",
+    description:
+      "Liest den aktuellen Zustand der Workshop-App (Modul, Schritt, Kapitel 4.1-4.5, Ziel, Werkzeug, Nachweise).",
+    inputSchema: { type: "object", properties: {} },
+    annotations: { readOnlyHint: true, idempotentHint: true },
+    execute: () => ({
+      moduleId,
+      moduleTitle: data.meta.title,
+      step: ws.step,
+      step04Section,
+      goalId: ws.goalId,
+      toolMode: ws.toolMode,
+      noUploadMode: ws.noUploadMode,
+      completedGates: ws.completedCount,
+      totalGates: ws.outcomeGates.length,
+    }),
+  });
+
+  useWebMcpTool({
+    name: "workshop_navigate",
+    description: "Wechselt in der Workshop-App gezielt zu Schritt (start|methods|stages|paths), Kapitel (lab|security|rulebook|corpus|mcp) oder Ziel.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        step: { type: "string", enum: ["start", "methods", "stages", "paths"] },
+        section: { type: "string", enum: ["lab", "security", "rulebook", "corpus", "mcp"] },
+        goalId: {
+          type: "string",
+          enum: ["prompting", "app-building", "presentations", "everyday-ai", "rag"],
+        },
+      },
+    },
+    execute: (args) => {
+      const targetGoal = typeof args.goalId === "string" ? (args.goalId as GoalId) : undefined;
+      const targetStep = typeof args.step === "string" ? (args.step as WorkshopStepId) : undefined;
+      const targetSection =
+        typeof args.section === "string" ? (args.section as Step04Section) : undefined;
+      if (targetGoal) ws.selectGoal(targetGoal, false);
+      if (targetSection) setStep04Section(targetSection);
+      if (targetStep || targetSection) {
+        ws.goToStep(targetSection ? "paths" : targetStep!, targetGoal);
+      }
+      return {
+        ok: true,
+        goalId: targetGoal || ws.goalId,
+        step: targetSection ? "paths" : targetStep || ws.step,
+        section: targetSection || step04Section,
+      };
+    },
+  });
+
+  useWebMcpTool({
+    name: "workshop_search_corpus",
+    description: `Durchsucht alle ${data.vaultArticles.length} Artikel/Dokumente des aktiven Moduls (${data.meta.title}).`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Suchbegriff" },
+        limit: { type: "number", description: "Maximale Treffer (1-10)" },
+      },
+      required: ["query"],
+    },
+    annotations: { readOnlyHint: true },
+    execute: async (args) => {
+      const q = String(args.query || "").trim();
+      if (!q) return { query: q, results: [] };
+      const idx = await ensureCorpusIndex();
+      const limit = Math.min(Math.max(Number(args.limit) || 5, 1), 10);
+      const results = offlineSearchVault(q, data.vaultArticles, data.starterArticles, limit, idx);
+      return { query: q, count: results.length, results };
+    },
+  });
+
+  useWebMcpTool({
+    name: "workshop_verify_claim",
+    description: "Prüft eine Aussage gegen die aktive Wissensbasis (belegt, widerspruch oder nicht_belegt).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        claim: { type: "string", description: "Zu prüfende Behauptung" },
+      },
+      required: ["claim"],
+    },
+    annotations: { readOnlyHint: true },
+    execute: async (args) => {
+      const claim = String(args.claim || "").trim();
+      if (!claim) return { error: "Bitte claim angeben." };
+      const idx = await ensureCorpusIndex();
+      return offlineVerifyClaim(claim, data.vaultArticles, data.starterArticles, idx);
+    },
+  });
+
+  useWebMcpTool({
+    name: "workshop_lint_vault",
+    description: "Prüft den aktiven Wissens-Vault auf Widersprüche, verwaiste Artikel und defekte [[Wikilinks]].",
+    inputSchema: { type: "object", properties: {} },
+    annotations: { readOnlyHint: true },
+    execute: async () => {
+      const idx = await ensureCorpusIndex();
+      const inputDocs = data.vaultArticles.map((art) => ({
+        ...art,
+        body: idx[art.slug] || art.summary || "",
+      }));
+      return lintVault(inputDocs, idx);
+    },
+  });
 
   useEffect(() => {
     if (!moduleMenuOpen) return;
@@ -499,6 +624,34 @@ function ParticipantAppInner({
               })}
             </div>
 
+            {/* Slides Deck & Quick-Nav (Ctrl+K) */}
+            <a
+              href={moduleId === DEFAULT_MODULE_ID ? "#/slides" : `#/m/${moduleId}/slides`}
+              data-testid="header-slides-link"
+              className="inline-flex h-10 w-9 shrink-0 items-center justify-center rounded-lg border text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground sm:h-9 sm:w-auto sm:gap-1.5 sm:px-2.5"
+              title="Web-Präsentation (39 Folien) öffnen"
+              aria-label="Folien — Web-Präsentation öffnen"
+            >
+              <Presentation className="h-3.5 w-3.5 text-brand-ink" />
+              <span className="hidden xl:inline">Folien</span>
+            </a>
+
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              data-testid="quick-nav-trigger"
+              onClick={() => setQuickNavOpen(true)}
+              className="hidden h-9 gap-1.5 px-2.5 text-xs sm:inline-flex"
+              title="Schnellnavigation öffnen (Strg+K)"
+            >
+              <Command className="h-3.5 w-3.5 text-brand-ink" />
+              <span className="hidden md:inline">Schnellstart</span>
+              <kbd className="rounded border bg-muted px-1 font-mono text-[10px] text-muted-foreground">
+                ⌘K
+              </kbd>
+            </Button>
+
             {/* Hub Switcher */}
             <a
               href="#/hub"
@@ -540,6 +693,8 @@ function ParticipantAppInner({
               completedCount={ws.completedCount}
               progressPct={ws.progressPct}
               goalId={ws.goalId}
+              otherGoalsSummary={ws.otherGoalsSummary}
+              onSelectGoal={(g) => ws.selectGoal(g, false)}
               onGoToStep={(targetStep) => ws.goToStep(targetStep)}
               onResetProgress={ws.resetProgress}
             />
@@ -702,28 +857,6 @@ function ParticipantAppInner({
               </Badge>
             </div>
 
-            {/* Tour Entry Banner on non-start steps */}
-            {ws.step !== "start" && !ws.onboardingDone && !ws.tourBannerDismissed && (
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-lime/50 bg-secondary/35 px-3.5 py-2.5 text-xs">
-                <button
-                  type="button"
-                  onClick={() => ws.setTourOpen(true)}
-                  className="inline-flex items-center gap-2 font-semibold text-foreground hover:text-brand-ink"
-                >
-                  <Compass className="h-4 w-4 shrink-0 text-brand-ink" />
-                  <span>Neu hier? 30-Sekunden-Orientierung starten</span>
-                </button>
-                <button
-                  type="button"
-                  aria-label="Orientierungs-Hinweis ausblenden"
-                  onClick={() => ws.setTourBannerDismissed(true)}
-                  className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            )}
-
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={ws.step}
@@ -751,15 +884,10 @@ function ParticipantAppInner({
                       unitSlug={ws.unitSlug}
                       dataBadgeLabel={ws.dataBadgeLabel}
                       dataKpiLabel={ws.dataKpiLabel}
-                      onboardingDone={ws.onboardingDone}
-                      tourBannerDismissed={ws.tourBannerDismissed}
-                      onDismissTourBanner={() => ws.setTourBannerDismissed(true)}
-                      onStartTour={() => ws.setTourOpen(true)}
-                      onSelectGoal={(id) => ws.selectGoal(id, true)}
-                      onSelectToolMode={(m) => {
-                        ws.setToolMode(m);
-                        ws.setSetupConfirmed(true);
-                      }}
+                      noUploadMode={ws.noUploadMode}
+                      onToggleNoUploadMode={ws.setNoUploadMode}
+                      onSelectGoal={(id) => ws.selectGoal(id, false)}
+                      onSelectToolMode={(m) => ws.setToolMode(m)}
                       onContinueToMethods={() => {
                         ws.setSetupConfirmed(true);
                         ws.goToStep("methods");
@@ -779,6 +907,7 @@ function ParticipantAppInner({
                         data={data}
                         moduleId={moduleId}
                         toolMode={ws.toolMode}
+                        noUploadMode={ws.noUploadMode}
                         methodsExpressPack={ws.methodsExpressPack}
                         stageFolders={ws.stageFolders}
                         onMarkMethodsExplored={() => ws.setMethodsExplored(true)}
@@ -848,6 +977,7 @@ function ParticipantAppInner({
                         data={data}
                         moduleId={moduleId}
                         toolMode={ws.toolMode}
+                        noUploadMode={ws.noUploadMode}
                         currentToolModeSpec={ws.currentToolModeSpec}
                         activeStageIdx={ws.activeStageIdx}
                         setActiveStageIdx={ws.setActiveStageIdx}
@@ -940,9 +1070,9 @@ function ParticipantAppInner({
                       activeGoalTrack={ws.activeGoalTrack}
                       goalId={ws.goalId}
                       onStartTrackFromBeginning={(nextGoalId) => {
-                        ws.selectGoal(nextGoalId, true);
+                        ws.selectGoal(nextGoalId, false);
                         setStep04Section("lab");
-                        ws.goToStep("methods");
+                        ws.goToStep("methods", nextGoalId);
                         toast.success(
                           `Neuer Pfad gestartet: ${GOAL_LABELS[nextGoalId]} (ab Kapitel 02)`
                         );
@@ -970,12 +1100,6 @@ function ParticipantAppInner({
                       resetEpoch={ws.resetEpoch}
                       activeSection={step04Section}
                       onSelectSection={goToStep04Section}
-                      showWebMcp={showWebMcp}
-                      onToggleWebMcp={() => {
-                        const next = !showWebMcp;
-                        setShowWebMcp(next);
-                        if (!next && step04Section === "mcp") setStep04Section("lab");
-                      }}
                       selectedPresetId={activeScenarioState.presetId}
                       customTopic={activeScenarioState.customTopic}
                       onSelectPreset={(preset) =>
@@ -1101,7 +1225,7 @@ function ParticipantAppInner({
                     {ws.nextStep ? (
                       <Button
                         type="button"
-                        data-testid={ws.step === "start" ? "btn-start-next" : undefined}
+                        data-testid="footer-next-step"
                         onClick={() => {
                           if (ws.step === "start") ws.setSetupConfirmed(true);
                           ws.goToStep(ws.nextStep!.id);
@@ -1181,6 +1305,97 @@ function ParticipantAppInner({
         }}
         onSelectStep={(nextStep) => ws.goToStep(nextStep)}
       />
+
+      {/* Quick-Nav Command Dialog (Strg+K) */}
+      <Dialog open={quickNavOpen} onOpenChange={setQuickNavOpen}>
+        <DialogContent data-testid="quick-nav-dialog" className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-base">
+              <Command className="h-4 w-4 text-brand-ink" />
+              <span>Schnellnavigation</span>
+            </DialogTitle>
+            <DialogDescription className="text-xs">
+              Direkt zu einem Schritt, Kapitel (4.1–4.5), Ziel oder zur Web-Präsentation springen.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3 text-xs">
+            <Input
+              value={quickNavQuery}
+              onChange={(e) => setQuickNavQuery(e.target.value)}
+              placeholder="Tippe z. B. Folien, 4.4, RAG, Obsidian, Spickzettel…"
+              aria-label="Schnellnavigation filtern"
+              autoFocus
+            />
+
+            <div className="flex items-center justify-between rounded-lg border bg-muted/25 px-3 py-2">
+              <label htmlFor="quicknav-noupload" className="cursor-pointer font-medium">
+                Ohne Datei-Upload arbeiten (Kompakt-Pakete)
+              </label>
+              <Switch
+                id="quicknav-noupload"
+                checked={ws.noUploadMode}
+                onCheckedChange={ws.setNoUploadMode}
+              />
+            </div>
+
+            <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
+              {[
+                { label: "Schritt 01 · Vorbereitung", action: () => ws.goToStep("start") },
+                { label: "Schritt 02 · Methoden (Zero-Shot vs. CO-STAR)", action: () => ws.goToStep("methods") },
+                { label: "Schritt 03 · Leitplanken & Fangfragen", action: () => ws.goToStep("stages") },
+                ...visibleStep04Chapters.map((c) => ({
+                  label: `Kapitel ${c.label} (${c.optional ? "Optional" : "Pflicht"})`,
+                  action: () => goToStep04Section(c.id),
+                })),
+                {
+                  label: "Web-Präsentation (virtual7 Master-Deck · #/slides)",
+                  action: () => {
+                    window.location.hash = moduleId === DEFAULT_MODULE_ID ? "#/slides" : `#/m/${moduleId}/slides`;
+                  },
+                },
+                {
+                  label: "Obsidian-Workbench (#/vault)",
+                  action: () => {
+                    window.location.hash = moduleId === DEFAULT_MODULE_ID ? "#/vault" : `#/m/${moduleId}/vault`;
+                  },
+                },
+                {
+                  label: "Alle Module (#/hub)",
+                  action: () => {
+                    window.location.hash = "#/hub";
+                  },
+                },
+                {
+                  label: "Trainer-Bühne (#/beamer)",
+                  action: () => {
+                    window.location.hash = moduleId === DEFAULT_MODULE_ID ? "#/beamer" : `#/m/${moduleId}/beamer`;
+                  },
+                },
+              ]
+                .filter((item) =>
+                  quickNavQuery.trim()
+                    ? item.label.toLowerCase().includes(quickNavQuery.trim().toLowerCase())
+                    : true
+                )
+                .map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      item.action();
+                      setQuickNavOpen(false);
+                      setQuickNavQuery("");
+                    }}
+                    className="flex w-full items-center justify-between rounded-lg border bg-card px-3 py-2 text-left font-medium hover:border-brand-lime hover:bg-secondary/35"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-brand-ink" />
+                  </button>
+                ))}
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

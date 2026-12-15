@@ -621,10 +621,10 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
                 11.40,
                 4.85,
                 [
-                    ("HANDS-ON:\nCCF PROMPT-WERKSTATT", 44, True, WHITE),
+                    ("HANDS-ON:\nVIRTUAL7 PROMPT-WERKSTATT", 44, True, WHITE),
                     ("Vom Roh-Prompt zum verlässlichen KI-System · Zero-Install", 26, True, V7_GREEN),
                     ("BCG Jagged Frontier: +40 % Qualität innen vs. −19 Pp. außen", 22, False, WHITE),
-                    ("100 % öffentliche (68 L1) & synthetische (12 L2) Daten — null Echtdaten", 22, False, V7_SOFT_GREEN),
+                    ("100 % öffentliche (80 L1) & synthetische (72 L2) Daten — null Echtdaten", 22, False, V7_SOFT_GREEN),
                     (WORKSHOP_URL, 22, True, V7_GREEN),
                 ],
                 space_after_pt=14,
@@ -642,10 +642,10 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
             11.40,
             4.85,
             [
-                ("HANDS-ON:\nCCF PROMPT-WERKSTATT", 44, True, WHITE),
+                ("HANDS-ON:\nVIRTUAL7 PROMPT-WERKSTATT", 44, True, WHITE),
                 ("Vom Roh-Prompt zum verlässlichen KI-System · Zero-Install", 26, True, V7_GREEN),
                 ("BCG Jagged Frontier: +40 % Qualität innen vs. −19 Pp. außen", 22, False, WHITE),
-                ("100 % öffentliche (68 L1) & synthetische (12 L2) Daten — null Echtdaten", 22, False, V7_SOFT_GREEN),
+                ("100 % öffentliche (80 L1) & synthetische (72 L2) Daten — null Echtdaten", 22, False, V7_SOFT_GREEN),
                 (WORKSHOP_URL, 22, True, V7_GREEN),
             ],
             space_after_pt=14,
@@ -789,10 +789,10 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
     # ------------------------------------------------------------------
     # SLIDE 4: Canonical 4 Ziele x 4 Werkzeuge & L1/L2 Hub
     # ------------------------------------------------------------------
-    s4 = setup_content_slide(prs, is_master, "CANONICAL: 4 ZIELE × 4 WERKZEUGE & HUB")
+    s4 = setup_content_slide(prs, is_master, "CANONICAL: 5 ZIELE × 4 WERKZEUGE & HUB")
 
     add_rounded_card(s4, 0.42, 1.68, 6.20, 5.26, fill_color=V7_CARD_BG, border_color=V7_BORDER, accent_bar_color=V7_GREEN)
-    add_badge_pill(s4, 0.65, 1.98, 5.25, 0.52, "4 ZIELE × 4 WERKZEUGE", V7_GREEN_DARK, WHITE, size_pt=22)
+    add_badge_pill(s4, 0.65, 1.98, 5.25, 0.52, "5 ZIELE × 4 WERKZEUGE", V7_GREEN_DARK, WHITE, size_pt=22)
     add_textbox(
         s4,
         0.65,
@@ -801,8 +801,8 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         4.05,
         [
             ("Ziele:", 22, True, V7_GREEN_DARK),
-            ("• Besser Prompten · App bauen", 22, True, V7_INK),
-            ("• Präsentation bauen · KI im Alltag", 22, True, V7_INK),
+            ("• Besser Prompten · App bauen · Präsentation", 22, True, V7_INK),
+            ("• KI im Alltag · RAG & Wissensbasis", 22, True, V7_INK),
             ("Werkzeuge (2 Live Focus Lanes):", 22, True, V7_GREEN_DARK),
             ("• Web-Chat · Desktop & Ordner", 22, False, V7_INK),
             ("• IDE & Editor · Code-Agent (MCP)", 22, False, V7_INK),
@@ -819,8 +819,8 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         5.60,
         4.05,
         [
-            ("• L1 Tierwelt: 68 öffentliche Artikel", 22, False, V7_INK),
-            ("• L2 Kernbank: 12 synth. Dok. (~30 KB)", 22, False, V7_INK),
+            ("• L1 Tierwelt: 80 öffentliche Artikel", 22, False, V7_INK),
+            ("• L2 Kernbank: 72 synth. Dok. (~318 KB)", 22, False, V7_INK),
             ("• L2 Stufe 2 isoliert: stufe-2-regeln/", 22, False, V7_INK),
             ("• Browser-Chat: freie Testdaten", 22, True, V7_GREEN_DARK),
             ("• M365 Copilot: Oversharing prüfen", 22, True, V7_GREEN_DARK),
@@ -829,9 +829,9 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
     )
     set_notes(
         s4,
-        "Kanonische Matrix: 4 Ziele (Besser Prompten, App bauen, Präsentation bauen, KI im Alltag) x 4 Werkzeuge "
+        "Kanonische Matrix: 5 Ziele (Besser Prompten, App bauen, Präsentation bauen, KI im Alltag, RAG & Wissensbasis) x 4 Werkzeuge "
         "(Web-Chat, Desktop & Ordner, IDE & Editor, Code-Agent). Im Praxis-Sprint laufen alle Werkzeuge parallel mit identischen Qualitätskriterien. "
-        "Im Hub (#/hub) stehen L1 (68 Artikel) und L2 (12 synthetische Dokumente ~30 KB inkl. isoliertem stufe-2-regeln/-Ordner). "
+        "Im Hub (#/hub) stehen L1 (80 Artikel) und L2 (72 synthetische Dokumente ~318 KB inkl. isoliertem stufe-2-regeln/-Ordner). "
         "Cloud-Hinweis: Browser-Chats (ChatGPT, Claude.ai, Gemini) und Projects/Gems nutzen Custom Instructions + Knowledge Folder statt stdio-MCP; "
         "bei M365 Copilot vor Projekt-Prompts SharePoint-Oversharing prüfen. "
         "IDE/CLI-Hinweis: Bei Git-Root-Upward-Walk (u. a. Google Antigravity, Claude Code) für strikte Stufe 1 außerhalb des Repos testen.",

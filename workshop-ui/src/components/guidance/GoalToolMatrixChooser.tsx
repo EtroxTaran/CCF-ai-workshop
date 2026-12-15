@@ -1,11 +1,9 @@
-import { useState } from "react";
 import {
   Check,
   Code2,
   Compass,
   FolderOpen,
   Globe,
-  HelpCircle,
   Network,
   Presentation,
   Sparkles,
@@ -13,7 +11,6 @@ import {
   Wrench,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { GlossaryTip } from "@/components/guidance/GlossaryTip";
 import type { GoalId, GoalTrackSpec, ToolMode, ToolModeSpec } from "@/types/workshop";
 
 const GOAL_ICONS: Record<GoalId, typeof Sparkles> = {
@@ -53,43 +50,35 @@ export function GoalToolMatrixChooser({
   moduleTitle,
   compactLiveMode = false,
 }: GoalToolMatrixChooserProps) {
-  const [showHelper, setShowHelper] = useState(false);
-
   return (
     <section
       data-testid="goal-tool-matrix"
       data-tour="goal-tool-matrix"
-      className={`rounded-3xl border border-brand-lime/45 bg-card shadow-sm ${
-        compactLiveMode ? "space-y-4 p-4 sm:p-5" : "space-y-6 p-5 sm:p-6"
+      className={`rounded-2xl border border-brand-lime/45 bg-card shadow-sm ${
+        compactLiveMode ? "space-y-4 p-4" : "space-y-5 p-4 sm:p-5"
       }`}
     >
-      {/* Top Bar */}
-      <div className="space-y-1 border-b pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-3">
         <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-brand-ink">
           <Compass className="h-3.5 w-3.5" />
-          <span>In 10 Sekunden startklar · Ziel × Werkzeug</span>
+          <span>Ziel × Werkzeug anpassen · {moduleTitle}</span>
         </div>
-        <h2 className="font-display text-lg font-extrabold text-foreground sm:text-xl">
-          Was möchtest du heute erreichen — und womit arbeitest du?
-        </h2>
-        <p className="text-xs text-muted-foreground">
-          Modul: <strong className="text-foreground">{moduleTitle}</strong> · Du kannst Ziel,
-          Werkzeug und Übungswelt jederzeit oben in der Kopfleiste wechseln.
-        </p>
+        <Badge variant="outline" className="text-[11px]">
+          {goalTracks.length} Ziele × {toolModes.length} Werkzeuge
+        </Badge>
       </div>
 
       {/* 1. Goal Selection */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            1 · Dein Ziel für heute wählen (passt Schritte 02–04 &amp; Ergebnis-Prüfung an)
-          </span>
-          <Badge variant="outline" className="text-[11px]">
-            {goalTracks.length} Ziele verfügbar
-          </Badge>
+      <div className="space-y-2">
+        <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          1 · Ziel wählen (steuert Schritte 02–04 &amp; Checkliste)
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+          role="group"
+          aria-label="Workshop-Ziel wählen"
+          className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
           {goalTracks.map((track) => {
             const Icon = GOAL_ICONS[track.id];
             const isActive = track.id === selectedGoalId;
@@ -132,70 +121,10 @@ export function GoalToolMatrixChooser({
       </div>
 
       {/* 2. Tool Selection (4 Modes) */}
-      <div className="space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-            <span>2 · Dein Werkzeug wählen (passt Klick-, Ordner-, IDE- &amp; CLI-Anleitungen an)</span>
-            <GlossaryTip id="prompt" label="Prompt?" />
-            {selectedToolMode !== "agent" && selectedToolMode !== "ide" && (
-              <GlossaryTip id="markdown" label=".md-Datei?" />
-            )}
-          </div>
-          <button
-            type="button"
-            onClick={() => setShowHelper((v) => !v)}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-ink hover:underline"
-          >
-            <HelpCircle className="h-3.5 w-3.5" />
-            <span>{showHelper ? "Auswahlhilfe schließen" : "Welches Werkzeug passt zu mir?"}</span>
-          </button>
+      <div className="space-y-2">
+        <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+          2 · Werkzeug wählen (Browser-Chat, Ordner, Editor oder CLI-Agent)
         </div>
-
-        {showHelper && (
-          <div className="grid gap-2 rounded-xl border bg-muted/35 p-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-              <strong className="text-foreground">Kein Setup / nur Browser?</strong> →{" "}
-              <button
-                type="button"
-                onClick={() => onSelectToolMode("web")}
-                className="font-semibold text-brand-ink underline"
-              >
-                Web-Chat
-              </button>{" "}
-              (ChatGPT, Claude, Gemini, M365 Copilot)
-            </div>
-            <div>
-              <strong className="text-foreground">Ordner / Projects / Gems?</strong> →{" "}
-              <button
-                type="button"
-                onClick={() => onSelectToolMode("desktop")}
-                className="font-semibold text-brand-ink underline"
-              >
-                Desktop &amp; Projects
-              </button>
-            </div>
-            <div>
-              <strong className="text-foreground">VS Code / Cursor / Copilot?</strong> →{" "}
-              <button
-                type="button"
-                onClick={() => onSelectToolMode("ide")}
-                className="font-semibold text-brand-ink underline"
-              >
-                IDE &amp; Editor
-              </button>
-            </div>
-            <div>
-              <strong className="text-foreground">Terminal + MCP-Server?</strong> →{" "}
-              <button
-                type="button"
-                onClick={() => onSelectToolMode("agent")}
-                className="font-semibold text-brand-ink underline"
-              >
-                CLI Code-Agent
-              </button>
-            </div>
-          </div>
-        )}
 
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
           {toolModes.map((mode) => {

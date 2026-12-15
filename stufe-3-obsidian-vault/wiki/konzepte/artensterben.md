@@ -12,11 +12,18 @@ related:
   - rote-liste-gefaehrdeter-arten
   - biodiversitaet
   - klimawandel
-  - oekosystemleistung
-  - komodowaran
-  - orang-utans
-  - biber
-  - alpensteinbock
+  - invasive-art
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
+  - korallenbleiche
+  - winterschlaf
+  - vogelzug
+  - schluesselart
+  - oekosystem
+  - nahrungsnetz
 source_file: "raw/artensterben.md"
 ---
 
@@ -39,17 +46,6 @@ Aussterben (fachsprachlich auch Extinktion) bezeichnet das Ende einer evolution�
 
 - Aussterben (fachsprachlich auch Extinktion) bezeichnet das Ende einer evolutionären Stammlinie infolge des Tods aller Nachkommen.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Definition** | Endgültiges Erlöschen einer biologischen Art bzw. evolutionären Stammlinie |
-| **Hauptursachen** | Habitatverlust, Übernutzung, Klimawandel, invasive Arten, Umweltgifte |
-| **Bewertung** | Dokumentation der Gefährdungsstufen in der Roten Liste der IUCN |
-| **Folge** | Verlust ökologischer Funktionen und Ökosystemleistungen |
-
-[[artensterben|Aussterben]] verringert nicht nur die globale [[biodiversitaet|Biodiversität]], sondern reißt Lücken in das [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] und gefährdet unverzichtbare [[oekosystemleistung|Ökosystemleistungen]]. Besonders bedroht sind Arten mit kleinem Verbreitungsgebiet wie der [[komodowaran|Komodowaran]], langsam reproduzierende Meerestiere wie der [[riesenmanta|Riesenmanta]] und [[orang-utans|Orang-Utans]] sowie vom Meereis abhängige Bewohner wie der [[eisbaer|Eisbär]]. Instrumente wie die [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] zeigen auf, wo [[schluesselart|Schlüsselarten]] wie [[alpensteinbock|Alpensteinbock]] oder [[biber|Europäischer Biber]] durch konsequenten Schutz gerettet werden konnten.
-
 > **Volltext-Quelle:** `raw/artensterben.md`
 
 ## Vernetzte Themen im Vault
@@ -57,11 +53,18 @@ Aussterben (fachsprachlich auch Extinktion) bezeichnet das Ende einer evolution�
 - [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
 - [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
 - [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
-- [[komodowaran|Komodowaran]] (Tierart · Mangrovenwald)
-- [[orang-utans|Orang-Utans]] (Tierart · Tropischer Regenwald)
-- [[biber|Europäischer Biber]] (Tierart · Alpen)
-- [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
+- [[vogelzug|Vogelzug]] (Konzept · Übergreifend)
+- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/artensterben.md` · Wikipedia: https://de.wikipedia.org/wiki/Aussterben

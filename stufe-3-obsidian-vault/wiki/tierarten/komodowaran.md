@@ -12,13 +12,20 @@ tags:
 summary: "Der Komodowaran (Varanus komodoensis) ist die größte lebende Echse der Erde und bewohnt als Spitzenprädator Savannen, Monsunwälder und Mangrovenküsten auf wenigen indonesischen Inseln."
 related:
   - mangroven
-  - savanne
-  - oekologische-nische
-  - schluesselart
-  - nahrungsnetz
+  - symbiose
+  - nahrungskette
   - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
+  - invasive-art
   - artensterben
-  - rote-liste-gefaehrdeter-arten
+  - biodiversitaet
+  - klimawandel
+  - korallenbleiche
+  - winterschlaf
+  - vogelzug
+  - schluesselart
+  - oekosystem
 source_file: "raw/komodowaran.md"
 ---
 
@@ -36,40 +43,33 @@ Der Komodowaran (Varanus komodoensis) ist die größte heute lebende Echsenart d
 - Der kräftige Körper ist von dunklen, schuppigen Hautplatten mit knöchernen Einlagerungen (Osteodermen) bedeckt, die wie ein natürlicher Schutzpanzer wirken.
 - Der muskulöse Schwanz dient sowohl als Gegengewicht beim Sprint als auch als wirksame Verteidigungswaffe.
 - Wie Schlangen „schmecken“ Komodowarane ihre Umgebung mit einer tief gespaltenen, gelblichen Zunge, die Duftmoleküle aufnimmt und zum Jacobsonschen Organ im Gaumen leitet.
-- Mit diesem hochsensiblen Geruchssinn können die Echsen Aas bei günstigem Wind aus mehreren Kilometern Entfernung wahrnehmen.
+- Da die gesamte Weltpopulation auf wenige tausend geschlechtsreife Individuen in einem eng begrenzten Inselareal beschränkt ist, stufte die IUCN den Komodowaran 2021 von „Gefährdet“ (VU) auf „Stark gefährdet“ (EN) hoch.
 
 ## Zentrale Mechanismen & Zusammenhänge
 
+- Mit diesem hochsensiblen Geruchssinn können die Echsen Aas bei günstigem Wind aus mehreren Kilometern Entfernung wahrnehmen.
 - Komodowarane sind geduldige Lauerjäger und geschickte Aasfresser.
 - Jungtiere verbringen die ersten Lebensjahre meist gut geschützt auf Bäumen und fressen Insekten, Geckos und Eier, bevor sie am Boden jagen.
-- Erwachsene Tiere erbeuten Mähnenhirsche, Wildschweine, Affen, Vögel sowie gelegentlich verwilderte Wasserbüffel.
-
-## Steckbrief & Kennzahlen
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Varanus komodoensis (Warane) |
-| **Körperlänge & Gewicht** | Bis ca. 3 m Gesamtlänge, meist 70–90 kg (selten mehr) |
-| **Verbreitung** | Nur wenige Kleine Sundainseln (Komodo, Rinca, Flores, Gili Motang) |
-| **Jagd & Beute** | Lauerjäger und Aasfresser; gesägte Zähne und Giftdrüsen |
-| **Schutzstatus (IUCN)** | Stark gefährdet (EN) durch kleines Areal und Klimawandel |
-
-## Ökologische Vernetzung
-
-Auf wenigen indonesischen Inseln besetzt der [[komodowaran|Komodowaran]] zwischen trockener [[savanne|Savanne]], Küstengebüsch und [[mangroven|Mangrovenwald]] die [[oekologische-nische|Ökologische Nische]] des einzigen großen terrestrischen Spitzenräubers. In dieser Insel-[[nahrungsnetz|Nahrungsnetz & Trophieebenen]]-Struktur steuert er durch [[raeuber-beute-beziehung|Räuber-Beute-Beziehungen]] die Bestände von Mähnenhirschen, Wildschweinen und Wasserbüffeln und übernimmt damit die Funktion einer lokalen [[schluesselart|Schlüsselart]] sowie eines wichtigen Aasverwerters. Wegen seines winzigen Verbreitungsgebiets steht er auf der [[rote-liste-gefaehrdeter-arten|Roten Liste gefährdeter Arten]] als stark gefährdet, sodass Lebensraumverlust und steigende Meeresspiegel entlang der Küstensäume langfristig das Risiko für lokales [[artensterben|Aussterben]] erhöhen.
 
 > **Volltext-Quelle:** `raw/komodowaran.md`
 
 ## Vernetzte Themen im Vault
 
 - [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
-- [[savanne|Savanne]] (Lebensraum · Savanne)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
 - [[artensterben|Aussterben]] (Konzept · Übergreifend)
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
+- [[biodiversitaet|Biodiversität]] (Konzept · Übergreifend)
+- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[korallenbleiche|Korallenbleiche]] (Konzept · Korallenriff)
+- [[winterschlaf|Winterschlaf]] (Konzept · Alpen)
+- [[vogelzug|Vogelzug]] (Konzept · Übergreifend)
+- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/komodowaran.md` · Wikipedia: https://de.wikipedia.org/wiki/Komodowaran

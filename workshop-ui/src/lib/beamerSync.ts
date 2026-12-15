@@ -466,3 +466,193 @@ export function createBeamerChannel(
     },
   };
 }
+
+// =============================================================================
+// Integrated virtual7 Master Web-Presentation Sync (#/slides <-> #/beamer-presenter)
+// =============================================================================
+
+export type SlidesFormatId = "kompakt" | "standard" | "halbtag";
+
+export interface SlidesSessionOverlay {
+  teamOrArea: string;
+  eventDate: string;
+  moderation: string;
+  pauseUntilTime: string;
+  localToolsNote: string;
+  policyLinkOrNote: string;
+  contactPerson: string;
+}
+
+export interface SlidesSyncState {
+  format: SlidesFormatId;
+  slideId: string;
+  includeReserve: boolean;
+  includeFramework: boolean;
+  r3Unlocked: boolean;
+  blankScreen: boolean;
+  darkMode: boolean;
+  showDurationHints: boolean;
+  updatedAt: number;
+}
+
+export type SlidesRelayMessage =
+  | { type: "request-sync"; moduleId: string; from: "slides" | "presenter" }
+  | { type: "state"; moduleId: string; state: SlidesSyncState; from: "slides" | "presenter" }
+  | { type: "overlay"; overlay: SlidesSessionOverlay; from: "slides" | "presenter" };
+
+const SLIDES_CHANNEL_NAME = "v7-slides-sync-v1";
+const SLIDES_RELAY_KEY = "v7-slides-relay-v1";
+const SLIDES_OVERLAY_KEY = "v7-slides-overlay-v1";
+const SLIDES_STATE_PREFIX = "v7-slides-state-v1:";
+
+export const DEFAULT_SLIDES_OVERLAY: SlidesSessionOverlay = {
+  teamOrArea: "Team / Bereich",
+  eventDate: "Datum",
+  moderation: "Moderation · virtual7",
+  pauseUntilTime: "HH:MM",
+  localToolsNote:
+    "Nutzt die im Team freigegebenen KI-Werkzeuge (z. B. Web-Chat, interne KI-Plattform, IDE oder das eingebaute Browser-Labor in 4.4).",
+  policyLinkOrNote:
+    "Keine echten Kunden-, Personen- oder vertraulichen Projektdaten in öffentliche Werkzeuge eingeben — die Workshop-Daten sind 100 % sicher.",
+  contactPerson: "Moderation heute vor Ort · bei Fragen im Anschluss an das Team wenden",
+};
+
+export const DEFAULT_SLIDES_SYNC_STATE: SlidesSyncState = {
+  format: "standard",
+  slideId: "01",
+  includeReserve: false,
+  includeFramework: false,
+  r3Unlocked: false,
+  blankScreen: false,
+  darkMode: false,
+  showDurationHints: true,
+  updatedAt: 0,
+};
+
+export function readSlidesOverlay(): SlidesSessionOverlay {
+  const storage = getSafeStorage();
+  if (!storage) return { ...DEFAULT_SLIDES_OVERLAY };
+  try {
+    const raw = storage.getItem(SLIDES_OVERLAY_KEY);
+    if (!raw) return { ...DEFAULT_SLIDES_OVERLAY };
+    const parsed = JSON.parse(raw) as Partial<SlidesSessionOverlay>;
+    return {
+      ...DEFAULT_SLIDES_OVERLAY,
+      ...parsed,
+    };
+  } catch {
+    return { ...DEFAULT_SLIDES_OVERLAY };
+  }
+}
+
+export function writeSlidesOverlay(overlay: SlidesSessionOverlay): void {
+  const storage = getSafeStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(SLIDES_OVERLAY_KEY, JSON.stringify(overlay));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function readSlidesSyncState(moduleId: string): SlidesSyncState {
+  const storage = getSafeStorage();
+  if (!storage) return { ...DEFAULT_SLIDES_SYNC_STATE };
+  try {
+    const raw = storage.getItem(`${SLIDES_STATE_PREFIX}${moduleId}`);
+    if (!raw) return { ...DEFAULT_SLIDES_SYNC_STATE };
+    const parsed = JSON.parse(raw) as Partial<SlidesSyncState>;
+    return {
+      ...DEFAULT_SLIDES_SYNC_STATE,
+      ...parsed,
+      format:
+        parsed.format === "kompakt" ||
+        parsed.format === "standard" ||
+        parsed.format === "halbtag"
+          ? parsed.format
+          : "standard",
+      slideId: typeof parsed.slideId === "string" && parsed.slideId ? parsed.slideId : "01",
+    };
+  } catch {
+    return { ...DEFAULT_SLIDES_SYNC_STATE };
+  }
+}
+
+export function writeSlidesSyncState(moduleId: string, state: SlidesSyncState): void {
+  const storage = getSafeStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(`${SLIDES_STATE_PREFIX}${moduleId}`, JSON.stringify(state));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function createSlidesChannel(onMessage: (msg: SlidesRelayMessage) => void): {
+  post: (msg: SlidesRelayMessage) => void;
+  close: () => void;
+} {
+  let channel: BroadcastChannel | null = null;
+
+  if (typeof BroadcastChannel !== "undefined") {
+    try {
+      channel = new BroadcastChannel(SLIDES_CHANNEL_NAME);
+      channel.onmessage = (ev) => {
+        const msg = ev.data as SlidesRelayMessage | null;
+        if (msg && typeof msg === "object" && "type" in msg) {
+          onMessage(msg);
+        }
+      };
+    } catch {
+      channel = null;
+    }
+  }
+
+  const onStorage = (ev: StorageEvent) => {
+    if (ev.key !== SLIDES_RELAY_KEY || !ev.newValue) return;
+    try {
+      const parsed = JSON.parse(ev.newValue) as SlidesRelayMessage & { nonce?: number };
+      if (parsed && typeof parsed === "object" && "type" in parsed) {
+        onMessage(parsed);
+      }
+    } catch {
+      // ignore parse failures
+    }
+  };
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("storage", onStorage);
+  }
+
+  return {
+    post: (msg: SlidesRelayMessage) => {
+      if (channel) {
+        try {
+          channel.postMessage(msg);
+        } catch {
+          // ignore
+        }
+      }
+      const storage = getSafeStorage();
+      if (storage) {
+        try {
+          storage.setItem(SLIDES_RELAY_KEY, JSON.stringify({ ...msg, nonce: Date.now() }));
+        } catch {
+          // ignore
+        }
+      }
+    },
+    close: () => {
+      if (channel) {
+        try {
+          channel.close();
+        } catch {
+          // ignore
+        }
+      }
+      if (typeof window !== "undefined") {
+        window.removeEventListener("storage", onStorage);
+      }
+    },
+  };
+}

@@ -2,7 +2,7 @@
 title: "Alpenschneehuhn"
 category: tierart
 habitat: "Alpen"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - vogel
@@ -10,18 +10,26 @@ tags:
 summary: "Das Alpenschneehuhn (Lagopus muta) ist eine Vogelart aus der Familie der Fasanenartigen (Phasianidae)."
 related:
   - alpen
-  - schneehase
-  - steinadler
-  - wanderfalke
+  - arktis
   - tarnung-biologie
-  - klimawandel
-  - nahrungsnetz
+  - alpensteinbock
+  - alpenmurmeltier
+  - steinadler
+  - gaemse
+  - bartgeier
+  - schneehase
+  - alpensalamander
+  - eurasischer-luchs
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - mimikry
 source_file: "raw/alpenschneehuhn.md"
 ---
 
 # Alpenschneehuhn
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/alpenschneehuhn.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/alpenschneehuhn.md`
 
 ## Kurzüberblick
 
@@ -42,29 +50,25 @@ In Mitteleuropa ist das Alpenschneehuhn ein Eiszeitrelikt, das in einem eng umgr
 - Alpenschneehühner mausern dreimal jährlich und passen sich bei jedem Federkleidwechsel der jeweiligen Umgebung an.
 - Die Auswahl der Wintereinstände geschieht vor allem nach dem Nahrungsangebot.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Lagopus muta (Fasanenartige) |
-| **Größe & Gewicht** | Körperlänge ca. 31–40 cm, Spannweite 54–60 cm, Gewicht ca. 400–550 g |
-| **Gefieder** | Dreimalige Mauser pro Jahr für perfekte Anpassung an Schnee und Fels |
-| **Höhenstufe** | Brütet in den Alpen meist zwischen 1.800 und 2.700 m Höhe |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Das [[alpenschneehuhn|Alpenschneehuhn]] verlässt sich in den baumlosen Hochlagen der [[alpen|Alpen]] auf dreifachen Gefiederwechsel als präzise [[tarnung-biologie|Tarnung (Biologie)]]. Als Pflanzenfresser von Zwergsträuchern und Knospen bildet es im alpinen [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] eine wichtige Beute für [[steinadler|Steinadler]] und den pfeilschnellen [[wanderfalke|Wanderfalken]]. Da wärmere Sommer durch den [[klimawandel|Klimawandel]] die Baumgrenze ansteigen lassen und schneefreie Zeiten verlängern, schrumpft sein nutzbarer Lebensraum ähnlich wie beim [[schneehase|Schneehasen]].
-
 > **Volltext-Quelle:** `raw/alpenschneehuhn.md`
 
 ## Vernetzte Themen im Vault
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
-- [[schneehase|Schneehase]] (Tierart · Alpen)
-- [[steinadler|Steinadler]] (Tierart · Alpen)
-- [[wanderfalke|Wanderfalke]] (Tierart · Alpen)
+- [[arktis|Arktis]] (Lebensraum · Arktis)
 - [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
+- [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
+- [[steinadler|Steinadler]] (Tierart · Alpen)
+- [[gaemse|Gämse]] (Tierart · Alpen)
+- [[bartgeier|Bartgeier]] (Tierart · Alpen)
+- [[schneehase|Schneehase]] (Tierart · Alpen)
+- [[alpensalamander|Alpensalamander]] (Tierart · Alpen)
+- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/alpenschneehuhn.md` · Wikipedia: https://de.wikipedia.org/wiki/Alpenschneehuhn

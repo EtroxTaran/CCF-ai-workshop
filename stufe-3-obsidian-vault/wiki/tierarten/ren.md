@@ -2,7 +2,7 @@
 title: "Ren"
 category: tierart
 habitat: "Arktis"
-status: "Gefährdet (VU)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - hirsch
@@ -10,17 +10,26 @@ tags:
 summary: "Das Ren [reːn], [rɛn] oder Rentier [ˈreːnˌtiːɐ], [ˈrɛnˌtiːɐ] (Rangifer tarandus) ist eine Säugetierart aus der Familie der Hirsche (Cervidae)."
 related:
   - arktis
+  - tarnung-biologie
+  - eisbaer
+  - polarfuchs
+  - ringelrobbe
+  - walross
+  - narwal
+  - schneeeule
   - moschusochse
-  - tierwanderung
-  - klimawandel
-  - nahrungsnetz
-  - rote-liste-gefaehrdeter-arten
+  - weisswal
+  - lemminge
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - mimikry
 source_file: "raw/ren.md"
 ---
 
 # Ren
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Gefährdet (VU) · **Volltext-Quelle:** `raw/ren.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/ren.md`
 
 ## Kurzüberblick
 
@@ -40,28 +49,25 @@ Das Ren [reːn], [rɛn] oder Rentier [ˈreːnˌtiːɐ], [ˈrɛnˌtiːɐ] (Rangif
 - Die Färbung dient als Tarnung vor Fressfeinden; die dichte Unterwolle schützt im arktischen Klima vor Kälte.
 - Dies ermöglicht den Tieren im oft steinigen oder schlammigen Gelände sicheren Tritt.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Rangifer tarandus (Hirsche; in Nordamerika Karibu) |
-| **Geweih** | Einzige Hirschart, bei der auch die Weibchen regelmäßig ein Geweih tragen |
-| **Schulterhöhe** | Ca. 90–140 cm, Körperlänge 120–220 cm |
-| **Ernährung** | Gräser, Kräuter und Zwergsträucher im Sommer; Rentierflechten im Winter |
-| **Schutzstatus (IUCN)** | Gefährdet (VU) |
-
-Das [[ren|Ren]] prägt durch Beweidung die Vegetation der [[arktis|Arktis]] und subarktischen Tundra und unternimmt eine der längsten terrestrischen [[tierwanderung|Tierwanderungen]] der Welt zwischen Winterwäldern und arktischen Kalbungsgebieten. Als Pflanzenfresser verschiebt es über Tritt und Verbiss Gleichgewichte im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]], ähnlich wie [[moschusochse|Moschusochsen]] auf derselben Trophieebene, steht jedoch durch [[klimawandel|Klimawandel]] (Vereisung von Flechtenweiden durch Regen-auf-Schnee-Ereignisse) und Zerschneidung unter Druck.
-
 > **Volltext-Quelle:** `raw/ren.md`
 
 ## Vernetzte Themen im Vault
 
 - [[arktis|Arktis]] (Lebensraum · Arktis)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[eisbaer|Eisbär]] (Tierart · Arktis)
+- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
+- [[ringelrobbe|Ringelrobbe]] (Tierart · Arktis)
+- [[walross|Walross]] (Tierart · Arktis)
+- [[narwal|Narwal]] (Tierart · Arktis)
+- [[schneeeule|Schneeeule]] (Tierart · Arktis)
 - [[moschusochse|Moschusochse]] (Tierart · Arktis)
-- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
+- [[weisswal|Weißwal]] (Tierart · Arktis)
+- [[lemminge|Echte Lemminge]] (Tierart · Arktis)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/ren.md` · Wikipedia: https://de.wikipedia.org/wiki/Ren

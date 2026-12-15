@@ -10,13 +10,20 @@ tags:
 summary: "Termiten (Termitoidae, Termitoidea oder Isoptera) sind eine staatenbildende, in warmen Erdregionen vorkommende Epifamilie der zu den Insekten gehörenden Schaben."
 related:
   - savanne
-  - tropischer-regenwald
+  - afrikanischer-elefant
+  - loewe
+  - gepard
+  - giraffen
+  - steppenzebra
+  - streifengnu
+  - tuepfelhyaene
+  - erdmaennchen
   - symbiose
-  - schluesselart
-  - oekosystemleistung
-  - oekosystem
-  - blattschneiderameisen
-  - nahrungsnetz
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
+  - invasive-art
 source_file: "raw/termiten.md"
 ---
 
@@ -38,30 +45,25 @@ Termiten (Termitoidae, Termitoidea oder Isoptera) sind eine staatenbildende, in 
 
 - Termiten (Termitoidae, Termitoidea oder Isoptera) sind eine staatenbildende, in warmen Erdregionen vorkommende Epifamilie der zu den Insekten gehörenden Schaben.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftliche Ordnung** | Blattodea / Epifamilie Termitoidae (über 2.900 Arten) |
-| **Sozialstruktur** | Eusoziale Staaten mit Königin, Arbeitern und Soldaten |
-| **Verdauung** | Symbiose mit Darmflagellaten und Pilzen ermöglicht Holzabbau (Zellulose) |
-| **Bauwerke** | Lüftungssysteme in bis zu mehreren Metern hohen Termitenhügeln |
-| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
-
-[[termiten|Termiten]] sind zentrale Destruenten und Ökosystemingenieure in der [[savanne|Savanne]] sowie im [[tropischer-regenwald|Tropischen Regenwald]]. Dank ihrer [[symbiose|Symbiose]] mit Zellulose-abbauenden Mikroorganismen und Pilzen führen sie abgestorbene Pflanzenmasse zurück in den Nährstoffkreislauf des [[oekosystem|Ökosystems]] und steigern als [[schluesselart|Schlüsselart]] Bodenfruchtbarkeit und Wasserversickerung – eine oft unterschätzte [[oekosystemleistung|Ökosystemleistung]], die etwa im Vergleich zu [[blattschneiderameisen|Blattschneiderameisen]] im Regenwald auf Trockenflächen besonders hervortritt.
-
 > **Volltext-Quelle:** `raw/termiten.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
-- [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
+- [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
+- [[loewe|Löwe]] (Tierart · Savanne)
+- [[gepard|Gepard]] (Tierart · Savanne)
+- [[giraffen|Giraffen]] (Tierart · Savanne)
+- [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
+- [[streifengnu|Streifengnu]] (Tierart · Savanne)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
+- [[erdmaennchen|Erdmännchen]] (Tierart · Savanne)
 - [[symbiose|Symbiose]] (Konzept · Übergreifend)
-- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
-- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
-- [[blattschneiderameisen|Blattschneiderameise]] (Tierart · Tropischer Regenwald)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/termiten.md` · Wikipedia: https://de.wikipedia.org/wiki/Termiten

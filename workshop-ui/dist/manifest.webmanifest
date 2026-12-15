@@ -1,7 +1,7 @@
 {
-  "name": "virtual7 CCF Prompt-Werkstatt",
+  "name": "virtual7 Prompt-Werkstatt",
   "short_name": "v7 Workshop",
-  "description": "Interaktive Hands-on Prompt-, Harness-, Markdown-RAG- & MCP-Werkstatt (virtual7 Customer Cluster Finance)",
+  "description": "Interaktive virtual7 Hands-on Prompt-, Harness-, Markdown-RAG- & MCP-Werkstatt für verlässliche KI-Systeme.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

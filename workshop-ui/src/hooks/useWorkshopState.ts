@@ -37,17 +37,33 @@ const VALID_GOALS = new Set<GoalId>([
   "rag",
 ]);
 
+export interface GoalProgressEntry {
+  setupConfirmed: boolean;
+  methodsExplored: boolean;
+  debugSolved: boolean;
+  outputValidation?: { passed: boolean; score: number };
+  rubricChecked: Record<string, boolean>;
+  rulebookPassed: boolean;
+  rulebookSnapshot: { agentsMd: string; trapQuestion: string; format: RulebookFormat };
+}
+
+function emptyGoalProgress(): GoalProgressEntry {
+  return {
+    setupConfirmed: false,
+    methodsExplored: false,
+    debugSolved: false,
+    rubricChecked: {},
+    rulebookPassed: false,
+    rulebookSnapshot: { agentsMd: "", trapQuestion: "", format: "agents-md" },
+  };
+}
+
 interface PersistedUiState {
   step: WorkshopStepId;
   toolMode: ToolMode;
   goalId: GoalId;
-  setupConfirmed: boolean;
-  methodsExplored: boolean;
-  debugSolved: boolean;
-  outputValidations: Partial<Record<GoalId, { passed: boolean; score: number }>>;
-  rubricChecked: Record<string, boolean>;
-  rulebookPassed: boolean;
-  rulebookSnapshot: { agentsMd: string; trapQuestion: string; format: RulebookFormat };
+  noUploadMode: boolean;
+  progressByGoal: Partial<Record<GoalId, GoalProgressEntry>>;
   reflections: Record<string, boolean>;
   showAllQuestions: boolean;
   activeStageIdx: number;
@@ -131,11 +147,11 @@ export function parseHashStep(moduleId: string): WorkshopStepId | null {
   if (!rawHash || rawHash === "#" || rawHash === "#/") return null;
   const hashPath = rawHash.split("?")[0];
   if (!hashPath || hashPath === "#" || hashPath === "#/") return null;
-  if (/^#\/(?:hub|vault|beamer|beamer-presenter)(?:[/?#]|$)/.test(hashPath)) return null;
+  if (/^#\/(?:hub|vault|slides|beamer|beamer-presenter)(?:[/?#]|$)/.test(hashPath)) return null;
   const modMatch = hashPath.match(/^#\/m\/([^/]+)(?:\/([^/?#]+))?/);
   if (modMatch) {
     const sub = modMatch[2];
-    if (sub === "beamer" || sub === "beamer-presenter" || sub === "vault") return null;
+    if (sub === "beamer" || sub === "beamer-presenter" || sub === "vault" || sub === "slides") return null;
     return sub && VALID_STEPS.has(sub as WorkshopStepId) ? (sub as WorkshopStepId) : "start";
   }
   if (moduleId === DEFAULT_MODULE_ID) {
@@ -143,6 +159,49 @@ export function parseHashStep(moduleId: string): WorkshopStepId | null {
     return VALID_STEPS.has(normalized) ? normalized : null;
   }
   return null;
+}
+
+function sanitizeRulebookSnapshot(raw: unknown): GoalProgressEntry["rulebookSnapshot"] {
+  if (!raw || typeof raw !== "object") {
+    return { agentsMd: "", trapQuestion: "", format: "agents-md" };
+  }
+  const snap = raw as Partial<{
+    agentsMd: string;
+    trapQuestion: string;
+    format: RulebookFormat;
+  }>;
+  return {
+    agentsMd: typeof snap.agentsMd === "string" ? snap.agentsMd : "",
+    trapQuestion: typeof snap.trapQuestion === "string" ? snap.trapQuestion : "",
+    format:
+      snap.format === "agents-md" ||
+      snap.format === "custom-instructions" ||
+      snap.format === "ide-rules"
+        ? snap.format
+        : "agents-md",
+  };
+}
+
+function sanitizeGoalProgressEntry(raw: unknown): GoalProgressEntry {
+  const base = emptyGoalProgress();
+  if (!raw || typeof raw !== "object") return base;
+  const p = raw as Record<string, unknown>;
+  const ov = p.outputValidation as Partial<{ passed: boolean; score: number }> | undefined;
+  return {
+    setupConfirmed: Boolean(p.setupConfirmed),
+    methodsExplored: Boolean(p.methodsExplored),
+    debugSolved: Boolean(p.debugSolved),
+    outputValidation:
+      ov && typeof ov === "object"
+        ? { passed: Boolean(ov.passed), score: Number(ov.score) || 0 }
+        : undefined,
+    rubricChecked:
+      p.rubricChecked && typeof p.rubricChecked === "object"
+        ? (p.rubricChecked as Record<string, boolean>)
+        : {},
+    rulebookPassed: Boolean(p.rulebookPassed),
+    rulebookSnapshot: sanitizeRulebookSnapshot(p.rulebookSnapshot),
+  };
 }
 
 function readInitialUiState(
@@ -154,13 +213,8 @@ function readInitialUiState(
     step: "start",
     toolMode: "web",
     goalId: "prompting",
-    setupConfirmed: false,
-    methodsExplored: false,
-    debugSolved: false,
-    outputValidations: {},
-    rubricChecked: {},
-    rulebookPassed: false,
-    rulebookSnapshot: { agentsMd: "", trapQuestion: "", format: "agents-md" },
+    noUploadMode: false,
+    progressByGoal: {},
     reflections: {},
     showAllQuestions: false,
     activeStageIdx: 0,
@@ -172,31 +226,44 @@ function readInitialUiState(
       const parsed = JSON.parse(saved);
       if (VALID_MODES.has(parsed.toolMode)) defaults.toolMode = parsed.toolMode;
       if (VALID_GOALS.has(parsed.goalId)) defaults.goalId = parsed.goalId;
-      if (typeof parsed.setupConfirmed === "boolean") defaults.setupConfirmed = parsed.setupConfirmed;
-      if (typeof parsed.methodsExplored === "boolean") defaults.methodsExplored = parsed.methodsExplored;
-      if (typeof parsed.debugSolved === "boolean") defaults.debugSolved = parsed.debugSolved;
-      if (parsed.outputValidations && typeof parsed.outputValidations === "object") {
-        defaults.outputValidations = parsed.outputValidations;
-      }
-      if (parsed.rubricChecked && typeof parsed.rubricChecked === "object") {
-        defaults.rubricChecked = parsed.rubricChecked;
-      }
-      if (typeof parsed.rulebookPassed === "boolean") defaults.rulebookPassed = parsed.rulebookPassed;
-      if (parsed.rulebookSnapshot && typeof parsed.rulebookSnapshot === "object") {
-        const snap = parsed.rulebookSnapshot as Partial<{
-          agentsMd: string;
-          trapQuestion: string;
-          format: RulebookFormat;
-        }>;
-        defaults.rulebookSnapshot = {
-          agentsMd: typeof snap.agentsMd === "string" ? snap.agentsMd : "",
-          trapQuestion: typeof snap.trapQuestion === "string" ? snap.trapQuestion : "",
-          format:
-            snap.format === "agents-md" ||
-            snap.format === "custom-instructions" ||
-            snap.format === "ide-rules"
-              ? snap.format
-              : "agents-md",
+      if (typeof parsed.noUploadMode === "boolean") defaults.noUploadMode = parsed.noUploadMode;
+
+      if (parsed.progressByGoal && typeof parsed.progressByGoal === "object") {
+        for (const [k, val] of Object.entries(parsed.progressByGoal)) {
+          if (VALID_GOALS.has(k as GoalId)) {
+            defaults.progressByGoal[k as GoalId] = sanitizeGoalProgressEntry(val);
+          }
+        }
+      } else {
+        // Legacy flat schema migration into the persisted goalId only
+        const targetGoal = defaults.goalId;
+        const legacyEntry = emptyGoalProgress();
+        if (typeof parsed.setupConfirmed === "boolean") legacyEntry.setupConfirmed = parsed.setupConfirmed;
+        if (typeof parsed.methodsExplored === "boolean") legacyEntry.methodsExplored = parsed.methodsExplored;
+        if (typeof parsed.debugSolved === "boolean") legacyEntry.debugSolved = parsed.debugSolved;
+        if (parsed.outputValidations && typeof parsed.outputValidations === "object") {
+          for (const [gk, gv] of Object.entries(parsed.outputValidations as Record<string, unknown>)) {
+            if (VALID_GOALS.has(gk as GoalId) && gv && typeof gv === "object") {
+              const gEntry = defaults.progressByGoal[gk as GoalId] || emptyGoalProgress();
+              gEntry.outputValidation = {
+                passed: Boolean((gv as { passed?: boolean }).passed),
+                score: Number((gv as { score?: number }).score) || 0,
+              };
+              defaults.progressByGoal[gk as GoalId] = gEntry;
+            }
+          }
+        }
+        if (parsed.rubricChecked && typeof parsed.rubricChecked === "object") {
+          legacyEntry.rubricChecked = parsed.rubricChecked;
+        }
+        if (typeof parsed.rulebookPassed === "boolean") legacyEntry.rulebookPassed = parsed.rulebookPassed;
+        if (parsed.rulebookSnapshot && typeof parsed.rulebookSnapshot === "object") {
+          legacyEntry.rulebookSnapshot = sanitizeRulebookSnapshot(parsed.rulebookSnapshot);
+        }
+        const existingTarget = defaults.progressByGoal[targetGoal];
+        defaults.progressByGoal[targetGoal] = {
+          ...legacyEntry,
+          outputValidation: existingTarget?.outputValidation ?? legacyEntry.outputValidation,
         };
       }
       if (parsed.reflections && typeof parsed.reflections === "object") {
@@ -289,21 +356,80 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
   const [toolMode, setToolModeState] = useState<ToolMode>(initialState.toolMode);
   const [goalId, setGoalId] = useState<GoalId>(initialState.goalId);
   const [m365Compact, setM365Compact] = useM365CompactMode();
-  const [setupConfirmed, setSetupConfirmed] = useState<boolean>(initialState.setupConfirmed);
-  const [methodsExplored, setMethodsExplored] = useState<boolean>(initialState.methodsExplored);
-  const [debugSolved, setDebugSolved] = useState<boolean>(initialState.debugSolved);
-  const [outputValidations, setOutputValidations] = useState<
-    Partial<Record<GoalId, { passed: boolean; score: number }>>
-  >(initialState.outputValidations);
-  const [rubricChecked, setRubricChecked] = useState<Record<string, boolean>>(
-    initialState.rubricChecked
+  const [noUploadMode, setNoUploadMode] = useState<boolean>(initialState.noUploadMode);
+  const [progressByGoal, setProgressByGoal] = useState<Partial<Record<GoalId, GoalProgressEntry>>>(
+    initialState.progressByGoal
   );
-  const [rulebookPassed, setRulebookPassed] = useState<boolean>(initialState.rulebookPassed);
-  const [rulebookSnapshot, setRulebookSnapshot] = useState<{
-    agentsMd: string;
-    trapQuestion: string;
-    format: RulebookFormat;
-  }>(initialState.rulebookSnapshot);
+
+  const activeGoalProgress = useMemo<GoalProgressEntry>(
+    () => progressByGoal[goalId] || emptyGoalProgress(),
+    [progressByGoal, goalId]
+  );
+  const setupConfirmed = activeGoalProgress.setupConfirmed;
+  const methodsExplored = activeGoalProgress.methodsExplored;
+  const debugSolved = activeGoalProgress.debugSolved;
+  const rubricChecked = activeGoalProgress.rubricChecked;
+  const rulebookPassed = activeGoalProgress.rulebookPassed;
+  const rulebookSnapshot = activeGoalProgress.rulebookSnapshot;
+  const outputValidations = useMemo<Partial<Record<GoalId, { passed: boolean; score: number }>>>(
+    () =>
+      activeGoalProgress.outputValidation
+        ? { [goalId]: activeGoalProgress.outputValidation }
+        : {},
+    [activeGoalProgress.outputValidation, goalId]
+  );
+
+  const updateActiveGoalProgress = useCallback(
+    (updater: (prev: GoalProgressEntry) => GoalProgressEntry, overrideGoalId?: GoalId) => {
+      const target = overrideGoalId || goalId;
+      setProgressByGoal((prev) => {
+        const cur = prev[target] || emptyGoalProgress();
+        return { ...prev, [target]: updater(cur) };
+      });
+    },
+    [goalId]
+  );
+
+  const setSetupConfirmed = useCallback(
+    (val: boolean | ((prev: boolean) => boolean)) => {
+      updateActiveGoalProgress((cur) => ({
+        ...cur,
+        setupConfirmed: typeof val === "function" ? val(cur.setupConfirmed) : val,
+      }));
+    },
+    [updateActiveGoalProgress]
+  );
+  const setMethodsExplored = useCallback(
+    (val: boolean | ((prev: boolean) => boolean)) => {
+      updateActiveGoalProgress((cur) => ({
+        ...cur,
+        methodsExplored: typeof val === "function" ? val(cur.methodsExplored) : val,
+      }));
+    },
+    [updateActiveGoalProgress]
+  );
+  const setDebugSolved = useCallback(
+    (val: boolean | ((prev: boolean) => boolean)) => {
+      updateActiveGoalProgress((cur) => ({
+        ...cur,
+        debugSolved: typeof val === "function" ? val(cur.debugSolved) : val,
+      }));
+    },
+    [updateActiveGoalProgress]
+  );
+  const setRubricChecked = useCallback(
+    (
+      val:
+        | Record<string, boolean>
+        | ((prev: Record<string, boolean>) => Record<string, boolean>)
+    ) => {
+      updateActiveGoalProgress((cur) => ({
+        ...cur,
+        rubricChecked: typeof val === "function" ? val(cur.rubricChecked) : val,
+      }));
+    },
+    [updateActiveGoalProgress]
+  );
 
   const setToolMode = useCallback((next: ToolMode) => {
     setToolModeState(next);
@@ -341,89 +467,90 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     [goalTracks, goalId]
   );
 
-  const outcomeGates = useMemo<OutcomeGateStatus[]>(() => {
-    const reqRubric = activeGoalTrack.rubric.filter((r) => r.required);
-    const reqRubricDone =
-      reqRubric.length > 0 && reqRubric.every((r) => Boolean(rubricChecked[r.id]));
-    const passedRubricTrack = goalTracks.find((track) => {
-      const req = track.rubric.filter((r) => r.required);
-      return req.length > 0 && req.every((r) => Boolean(rubricChecked[r.id]));
-    });
-    const anyGoalRubricPassed = Boolean(passedRubricTrack);
-    const activeValRes = outputValidations[goalId];
-    const anyValPassed = Object.values(outputValidations).some((v) => Boolean(v?.passed));
-    const validatedGoalEntry = Object.entries(outputValidations).find(([, v]) =>
-      Boolean(v?.passed)
-    );
-    return [
-      {
-        id: "gate-setup",
-        label: "1. Ziel & Werkzeug gewählt",
-        passed: setupConfirmed,
-        detail: `${GOAL_LABELS[goalId]} · ${data.toolModes.find((m) => m.id === toolMode)?.label || toolMode}`,
-      },
-      {
-        id: "gate-methods",
-        label: "2. Methoden & Ebenen geprüft",
-        passed: methodsExplored,
-        detail: methodsExplored
-          ? "Methoden & Steuerungs-Ebenen in Schritt 02 geprüft"
-          : "In Schritt 02 Methode wechseln, Prompt/Regel kopieren oder Vergleich bestätigen",
-      },
-      {
-        id: "gate-debug",
-        label: "3. Guardrail-Debug gelöst",
-        passed: debugSolved,
-        detail: debugSolved
-          ? "Fehlende Quellen- & Lücken-Leitplanken identifiziert"
-          : "In Schritt 03 fehlende 2 Regeln im Mini-Debug auswählen",
-      },
-      {
-        id: "gate-validator",
-        label: "4. KI-Ergebnis im Validator geprüft",
-        passed: anyValPassed,
-        detail: activeValRes?.passed
-          ? `Bestanden (${activeValRes.score}/4 Kriterien für ${GOAL_LABELS[goalId]})`
-          : anyValPassed && validatedGoalEntry
-            ? `Bestanden für ${GOAL_LABELS[validatedGoalEntry[0] as GoalId]} (Vorschau: ${GOAL_LABELS[goalId]} noch offen)`
-            : "In Schritt 04 eigenes KI-Ergebnis einfügen & prüfen lassen",
-      },
-      {
-        id: "gate-rubric",
-        label: "5. Qualitäts- & Mensch-Check erfüllt",
-        passed: anyGoalRubricPassed || anyValPassed,
-        detail:
-          anyValPassed && activeValRes?.passed
-            ? `Automatischer Qualitäts-Check für ${activeGoalTrack.shortLabel} bestanden`
+  const computeGatesForGoal = useCallback(
+    (gId: GoalId, entry: GoalProgressEntry): OutcomeGateStatus[] => {
+      const track = goalTracks.find((g) => g.id === gId) || goalTracks[0];
+      const reqRubric = track.rubric.filter((r) => r.required);
+      const reqRubricDone =
+        reqRubric.length > 0 && reqRubric.every((r) => Boolean(entry.rubricChecked[r.id]));
+      const activeValRes = entry.outputValidation;
+      const valPassed = Boolean(activeValRes?.passed);
+      return [
+        {
+          id: "gate-setup",
+          label: "1. Ziel & Werkzeug gewählt",
+          passed: entry.setupConfirmed,
+          detail: `${GOAL_LABELS[gId]} · ${data.toolModes.find((m) => m.id === toolMode)?.label || toolMode}`,
+        },
+        {
+          id: "gate-methods",
+          label: "2. Methoden & Ebenen geprüft",
+          passed: entry.methodsExplored,
+          detail: entry.methodsExplored
+            ? "Methoden & Steuerungs-Ebenen in Schritt 02 geprüft"
+            : "In Schritt 02 Methode wechseln, Prompt/Regel kopieren oder Vergleich bestätigen",
+        },
+        {
+          id: "gate-debug",
+          label: "3. Guardrail-Debug gelöst",
+          passed: entry.debugSolved,
+          detail: entry.debugSolved
+            ? "Fehlende Quellen- & Lücken-Leitplanken identifiziert"
+            : "In Schritt 03 fehlende 2 Regeln im Mini-Debug auswählen",
+        },
+        {
+          id: "gate-validator",
+          label: "4. KI-Ergebnis im Validator geprüft",
+          passed: valPassed,
+          detail: activeValRes?.passed
+            ? `Bestanden (${activeValRes.score}/4 Kriterien für ${GOAL_LABELS[gId]})`
+            : `In Schritt 04 eigenes KI-Ergebnis für ${GOAL_LABELS[gId]} einfügen & prüfen lassen`,
+        },
+        {
+          id: "gate-rubric",
+          label: "5. Qualitäts- & Mensch-Check erfüllt",
+          passed: reqRubricDone || valPassed,
+          detail: valPassed
+            ? `Automatischer Qualitäts-Check für ${track.shortLabel} bestanden`
             : reqRubricDone
-              ? `Mensch-Check für ${activeGoalTrack.shortLabel} bestätigt`
-              : anyGoalRubricPassed || anyValPassed
-                ? `Für ein Ziel erfüllt (${activeGoalTrack.shortLabel} noch offen)`
-                : "In 4.1 KI-Ergebnis prüfen oder 2 Mensch-Check-Fragen bestätigen",
-      },
-      {
-        id: "gate-rulebook",
-        label: "6. Eigene Hausregel validiert",
-        passed: rulebookPassed,
-        detail: rulebookPassed
-          ? "4/4 Leitplanken + Negativtest einsatzbereit"
-          : "In Schritt 04 eigene Regel & Fangfrage prüfen",
-      },
-    ];
-  }, [
-    activeGoalTrack.rubric,
-    activeGoalTrack.shortLabel,
-    data.toolModes,
-    debugSolved,
-    goalId,
-    goalTracks,
-    methodsExplored,
-    outputValidations,
-    rubricChecked,
-    rulebookPassed,
-    setupConfirmed,
-    toolMode,
-  ]);
+              ? `Mensch-Check für ${track.shortLabel} bestätigt`
+              : "In 4.1 KI-Ergebnis prüfen oder 2 Mensch-Check-Fragen bestätigen",
+        },
+        {
+          id: "gate-rulebook",
+          label: "6. Eigene Hausregel validiert",
+          passed: entry.rulebookPassed,
+          detail: entry.rulebookPassed
+            ? "4/4 Leitplanken + Negativtest einsatzbereit"
+            : "In Schritt 04 eigene Regel & Fangfrage prüfen",
+        },
+      ];
+    },
+    [data.toolModes, goalTracks, toolMode]
+  );
+
+  const outcomeGates = useMemo<OutcomeGateStatus[]>(
+    () => computeGatesForGoal(goalId, activeGoalProgress),
+    [activeGoalProgress, computeGatesForGoal, goalId]
+  );
+
+  const otherGoalsSummary = useMemo(
+    () =>
+      goalTracks
+        .filter((g) => g.id !== goalId && progressByGoal[g.id])
+        .map((g) => {
+          const gates = computeGatesForGoal(g.id, progressByGoal[g.id] || emptyGoalProgress());
+          const completed = gates.filter((x) => x.passed).length;
+          return {
+            goalId: g.id,
+            label: GOAL_LABELS[g.id],
+            completed,
+            total: gates.length,
+          };
+        })
+        .filter((item) => item.completed > 0),
+    [computeGatesForGoal, goalId, goalTracks, progressByGoal]
+  );
 
   const gatesMap = useMemo(
     () => Object.fromEntries(outcomeGates.map((g) => [g.id, g.passed])),
@@ -439,13 +566,8 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
           lastStep: step,
           toolMode,
           goalId,
-          setupConfirmed,
-          methodsExplored,
-          debugSolved,
-          outputValidations,
-          rubricChecked,
-          rulebookPassed,
-          rulebookSnapshot,
+          noUploadMode,
+          progressByGoal,
           gates: gatesMap,
           reflections,
           showAllQuestions,
@@ -464,13 +586,8 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     sessionKey,
     toolMode,
     goalId,
-    setupConfirmed,
-    methodsExplored,
-    debugSolved,
-    outputValidations,
-    rubricChecked,
-    rulebookPassed,
-    rulebookSnapshot,
+    noUploadMode,
+    progressByGoal,
     gatesMap,
     reflections,
     showAllQuestions,
@@ -478,32 +595,37 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     activeStageIdx,
   ]);
 
-  const selectGoal = useCallback((nextGoal: GoalId, confirmSetup = true) => {
-    setGoalId(nextGoal);
-    if (confirmSetup) setSetupConfirmed(true);
-    if (typeof window !== "undefined" && /[?&]goal=/.test(window.location.hash)) {
-      const rawHash = window.location.hash;
-      const qIdx = rawHash.indexOf("?");
-      const hashPath = qIdx >= 0 ? rawHash.slice(0, qIdx) : rawHash;
-      const params = new URLSearchParams(qIdx >= 0 ? rawHash.slice(qIdx + 1) : "");
-      params.set("goal", nextGoal);
-      const nextHash = `${hashPath}?${params.toString()}`;
-      if (window.location.hash !== nextHash) {
-        window.history.replaceState(
-          null,
-          "",
-          `${window.location.pathname}${window.location.search}${nextHash}`
-        );
+  const selectGoal = useCallback(
+    (nextGoal: GoalId, confirmSetup = false) => {
+      setGoalId(nextGoal);
+      if (confirmSetup) {
+        updateActiveGoalProgress((cur) => ({ ...cur, setupConfirmed: true }), nextGoal);
       }
-    }
-  }, []);
+      if (typeof window !== "undefined" && /[?&]goal=/.test(window.location.hash)) {
+        const rawHash = window.location.hash;
+        const qIdx = rawHash.indexOf("?");
+        const hashPath = qIdx >= 0 ? rawHash.slice(0, qIdx) : rawHash;
+        const params = new URLSearchParams(qIdx >= 0 ? rawHash.slice(qIdx + 1) : "");
+        params.set("goal", nextGoal);
+        const nextHash = `${hashPath}?${params.toString()}`;
+        if (window.location.hash !== nextHash) {
+          window.history.replaceState(
+            null,
+            "",
+            `${window.location.pathname}${window.location.search}${nextHash}`
+          );
+        }
+      }
+    },
+    [updateActiveGoalProgress]
+  );
 
   // Hash synchronization
   useEffect(() => {
     function onHashChange() {
       const rawHash = window.location.hash;
       const hashPath = rawHash.split("?")[0];
-      if (/^#\/(?:hub|vault|(?:m\/[^/]+\/)?(?:vault|beamer|beamer-presenter))(?:[/?#]|$)/.test(hashPath)) {
+      if (/^#\/(?:hub|vault|slides|(?:m\/[^/]+\/)?(?:vault|slides|beamer|beamer-presenter))(?:[/?#]|$)/.test(hashPath)) {
         return;
       }
       const hashGoal = parseHashGoal();
@@ -625,28 +747,31 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
 
   const handleRulebookChange = useCallback(
     (st: { agentsMd: string; trapQuestion: string; passed: boolean; format?: RulebookFormat }) => {
-      setRulebookSnapshot({
-        agentsMd: st.agentsMd,
-        trapQuestion: st.trapQuestion,
-        format: st.format || "agents-md",
-      });
-      setRulebookPassed((prev) => prev || Boolean(st.passed));
+      updateActiveGoalProgress((cur) => ({
+        ...cur,
+        rulebookSnapshot: {
+          agentsMd: st.agentsMd,
+          trapQuestion: st.trapQuestion,
+          format: st.format || "agents-md",
+        },
+        rulebookPassed: cur.rulebookPassed || Boolean(st.passed),
+      }));
     },
-    []
+    [updateActiveGoalProgress]
   );
 
   const handleValidated = useCallback(
     (res: OutputValidationResult & { isDemo?: boolean }) => {
       if (res.isDemo) return;
-      setOutputValidations((prev) => ({
-        ...prev,
-        [goalId]: {
-          passed: Boolean(prev[goalId]?.passed || res.passed),
-          score: Math.max(prev[goalId]?.score ?? 0, res.score),
+      updateActiveGoalProgress((cur) => ({
+        ...cur,
+        outputValidation: {
+          passed: Boolean(cur.outputValidation?.passed || res.passed),
+          score: Math.max(cur.outputValidation?.score ?? 0, res.score),
         },
       }));
     },
-    [goalId]
+    [updateActiveGoalProgress]
   );
 
   const toggleReflection = useCallback((id: string) => {
@@ -687,6 +812,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
       localStorage.removeItem(M365_COMPACT_STORAGE_KEY);
       localStorage.removeItem(`v7-monday-audit-v1:${moduleId}`);
       localStorage.removeItem(`v7-byou-builder-v1:${moduleId}`);
+      localStorage.removeItem(`v7-byou-builder-v1:${moduleId}:default`);
       const allGoals: Array<GoalId | "all"> = [
         "prompting",
         "app-building",
@@ -696,6 +822,7 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
         "all",
       ];
       for (const g of allGoals) {
+        localStorage.removeItem(`v7-byou-builder-v1:${moduleId}:${g}`);
         localStorage.removeItem(`v7-validator-output-v1:${moduleId}:${g}`);
         localStorage.removeItem(`v7-peer-rubric-v1:${moduleId}:${g}`);
       }
@@ -709,16 +836,11 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
       // ignore sessionStorage errors
     }
     setM365Compact(false);
+    setNoUploadMode(false);
     setConfirmReset(false);
     setToolModeState("web");
     setGoalId("prompting");
-    setSetupConfirmed(false);
-    setMethodsExplored(false);
-    setDebugSolved(false);
-    setOutputValidations({});
-    setRubricChecked({});
-    setRulebookPassed(false);
-    setRulebookSnapshot({ agentsMd: "", trapQuestion: "", format: "agents-md" });
+    setProgressByGoal({});
     setReflections({});
     setShowAllQuestions(false);
     setActiveStageIdx(0);
@@ -825,6 +947,10 @@ export function useWorkshopState(data: WorkshopDataset, moduleId: string) {
     selectGoal,
     m365Compact,
     setM365Compact,
+    noUploadMode,
+    setNoUploadMode,
+    progressByGoal,
+    otherGoalsSummary,
     setupConfirmed,
     setSetupConfirmed,
     methodsExplored,

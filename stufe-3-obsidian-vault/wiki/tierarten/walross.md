@@ -2,7 +2,7 @@
 title: "Walross"
 category: tierart
 habitat: "Arktis"
-status: "Gefährdet (VU)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - robbe
@@ -11,17 +11,25 @@ summary: "Das Walross (Odobenus rosmarus; frühere Synonyme: Trichechus rosmarus
 related:
   - arktis
   - eisbaer
-  - orca
+  - polarfuchs
   - ringelrobbe
-  - klimawandel
-  - nahrungsnetz
-  - rote-liste-gefaehrdeter-arten
+  - narwal
+  - schneeeule
+  - ren
+  - moschusochse
+  - weisswal
+  - lemminge
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
 source_file: "raw/walross.md"
 ---
 
 # Walross
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Gefährdet (VU) · **Volltext-Quelle:** `raw/walross.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/walross.md`
 
 ## Kurzüberblick
 
@@ -44,29 +52,25 @@ Das Epitheton der pazifischen Unterart divergens (auseinanderlaufend) kommt aus 
 - Sie schützt die Tiere vor Kälte und Verletzungen durch scharfe Eiskanten oder spitze Steine.
 - Dadurch kommt es nur dann zum Kampf, wenn zwei Träger annähernd gleich langer Hauer aufeinandertreffen.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Odobenus rosmarus (einzige Art der Familie Odobenidae) |
-| **Körpergewicht** | Bullen häufig 1.200 kg (bis ca. 2.000 kg), Kühe ca. 600–800 kg |
-| **Stoßzähne** | Verlängerte obere Eckzähne bis etwa 1 m Länge bei beiden Geschlechtern |
-| **Ernährung** | Vor allem bodenlebende Muscheln und Schnecken im flachen Schelfmeer |
-| **Schutzstatus (IUCN)** | Gefährdet (VU) |
-
-Das [[walross|Walross]] besiedelt seichte Schelfmeere der [[arktis|Arktis]] und durchwühlt den Meeresboden mit seinen Tasthaaren nach Muscheln, wodurch es Sedimente umwälzt und Nährstoffe im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] freisetzt. Natürliche Fressfeinde sind fast ausschließlich [[eisbaer|Eisbär]] und [[orca|Schwertwal (Orca)]]. Schwindet durch den [[klimawandel|Klimawandel]] das Meereis als Ruheplattform, weichen riesige Herden auf Küstenstrände aus, was zu tödlicher Panik und Störungen führt.
-
 > **Volltext-Quelle:** `raw/walross.md`
 
 ## Vernetzte Themen im Vault
 
 - [[arktis|Arktis]] (Lebensraum · Arktis)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
-- [[orca|Schwertwal (Orca)]] (Tierart · Tiefsee)
+- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
 - [[ringelrobbe|Ringelrobbe]] (Tierart · Arktis)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
+- [[narwal|Narwal]] (Tierart · Arktis)
+- [[schneeeule|Schneeeule]] (Tierart · Arktis)
+- [[ren|Ren]] (Tierart · Arktis)
+- [[moschusochse|Moschusochse]] (Tierart · Arktis)
+- [[weisswal|Weißwal]] (Tierart · Arktis)
+- [[lemminge|Echte Lemminge]] (Tierart · Arktis)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/walross.md` · Wikipedia: https://de.wikipedia.org/wiki/Walross

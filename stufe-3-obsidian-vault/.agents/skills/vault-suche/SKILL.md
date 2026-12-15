@@ -35,7 +35,7 @@ description: Strukturierte Navigation über _index.md, YAML-Frontmatter und [[Wi
 
 **Beispiel (Good vs. Bad):**
 - **Good:** `_index.md → [[anemonenfische]] → [[seeanemonen]]` · `- Geringer Sialinsäure-Anteil der Schleimhaut schützt vor Nesselzellen ([[anemonenfische]]).`
-- **Bad:** `Ich habe alle 68 raw-Dateien durchsucht: Clownfische leben symbiotisch mit Korallen.` *(Umgeht `_index.md`, verwechselt Partner, keine `[[Wikilinks]]`.)*
+- **Bad:** `Ich habe alle 80 raw-Dateien durchsucht: Clownfische leben symbiotisch mit Korallen.` *(Umgeht `_index.md`, verwechselt Partner, keine `[[Wikilinks]]`.)*
 
 ## Verifikations-Checkliste (Pass/Fail)
 - [ ] **Index zuerst:** Einstieg nachweislich über `_index.md` / `search_vault` erfolgt? (Pass / Fail)

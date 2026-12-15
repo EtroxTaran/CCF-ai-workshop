@@ -2,7 +2,7 @@
 title: "Bartgeier"
 category: tierart
 habitat: "Alpen"
-status: "Potenziell gefährdet (NT)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - greifvogel
@@ -12,17 +12,24 @@ related:
   - alpen
   - alpensteinbock
   - gaemse
-  - steinadler
-  - eurasischer-luchs
-  - oekologische-nische
-  - oekosystemleistung
   - artensterben
+  - steinadler
+  - alpenmurmeltier
+  - schneehase
+  - alpensalamander
+  - eurasischer-luchs
+  - alpenschneehuhn
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
 source_file: "raw/bartgeier.md"
 ---
 
 # Bartgeier
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Potenziell gefährdet (NT) · **Volltext-Quelle:** `raw/bartgeier.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/bartgeier.md`
 
 ## Kurzüberblick
 
@@ -43,18 +50,6 @@ Mit einer Flügelspannweite von bis zu 2,9 Metern zählt der Bartgeier zu den gr
 - Auf seine äußerliche Ähnlichkeit zu einem Adler weisen auch Namen wie Bartadler oder Greifadler hin.
 - Während des Winterhalbjahrs wird das Gebiet, das Bartgeier während ihrer Nahrungssuche überfliegen, noch größer.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Gypaetus barbatus (Habichtartige) |
-| **Größe & Spannweite** | Körperlänge ca. 94–125 cm, Spannweite gewaltige 2,30–2,83 m (bis 2,9 m) |
-| **Ernährung** | Hochspezialisierter Aasfresser: bis über 70–85 % der Nahrung sind Knochen |
-| **Knochentechnik** | Lässt große Knochen aus der Luft auf Felsen fallen, um sie zu spalten |
-| **Schutzstatus (IUCN)** | Potenziell gefährdet (NT) |
-
-Der [[bartgeier|Bartgeier]] besetzt in den [[alpen|Alpen]] eine einzigartige [[oekologische-nische|Ökologische Nische]] als spezialisierter Knochenverwerter und erbringt als „Gesundheitspolizei“ eine wichtige [[oekosystemleistung|Ökosystemleistung]] im Hochgebirge. Er verwertet Überreste von [[alpensteinbock|Alpensteinbock]], [[gaemse|Gämse]] sowie Beutereste von [[eurasischer-luchs|Eurasischem Luchs]] und [[steinadler|Steinadler]], ohne mit diesen um lebende Beute zu konkurrieren. Nach seiner Ausrottung im frühen 20. Jahrhundert kehrt er durch ein internationales Wiederansiedlungsprojekt in das europäische Hochgebirgs-[[nahrungsnetz|Nahrungsnetz & Trophieebenen]] zurück.
-
 > **Volltext-Quelle:** `raw/bartgeier.md`
 
 ## Vernetzte Themen im Vault
@@ -62,11 +57,18 @@ Der [[bartgeier|Bartgeier]] besetzt in den [[alpen|Alpen]] eine einzigartige [[o
 - [[alpen|Alpen]] (Lebensraum · Alpen)
 - [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
 - [[gaemse|Gämse]] (Tierart · Alpen)
-- [[steinadler|Steinadler]] (Tierart · Alpen)
-- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
 - [[artensterben|Aussterben]] (Konzept · Übergreifend)
+- [[steinadler|Steinadler]] (Tierart · Alpen)
+- [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
+- [[schneehase|Schneehase]] (Tierart · Alpen)
+- [[alpensalamander|Alpensalamander]] (Tierart · Alpen)
+- [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
+- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/bartgeier.md` · Wikipedia: https://de.wikipedia.org/wiki/Bartgeier

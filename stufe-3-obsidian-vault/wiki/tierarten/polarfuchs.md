@@ -2,7 +2,7 @@
 title: "Polarfuchs"
 category: tierart
 habitat: "Arktis"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - raubtier
@@ -12,17 +12,24 @@ related:
   - arktis
   - lemminge
   - eisbaer
-  - schneeeule
   - tarnung-biologie
+  - ringelrobbe
+  - walross
+  - narwal
+  - schneeeule
+  - ren
+  - moschusochse
+  - weisswal
+  - symbiose
+  - nahrungskette
   - raeuber-beute-beziehung
-  - oekologische-nische
-  - klimawandel
+  - mimikry
 source_file: "raw/polarfuchs.md"
 ---
 
 # Polarfuchs
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/polarfuchs.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[arktis|Arktis]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/polarfuchs.md`
 
 ## Kurzüberblick
 
@@ -42,18 +49,6 @@ Der Polarfuchs, Weißfuchs, Schneefuchs oder Eisfuchs (Vulpes lagopus, Synonym A
 - Weitere Möglichkeiten des Energiesparens entwickelte die Evolution: eine absenkbare Ruhestoffwechselrate sowie eine Senkung der Körperkerntemperatur; damit ist auch der Bedarf an Nahrungsaufnahme verringert.
 - Als Überlebenskünstler ist der Polarfuchs auch Aasfresser und verschmäht in der Not als Nahrung kaum eine tierische oder pflanzliche Substanz.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Vulpes lagopus (Hundeartige) |
-| **Körperform & Gewicht** | Kopf-Rumpf-Länge ca. 50–65 cm, Gewicht meist 3–5 kg (selten bis 9 kg) |
-| **Fellwechsel** | Im Winter reinweiß (oder blaugrau), im Sommer graubraun |
-| **Nahrung** | Vor allem Echte Lemminge, Vögel, Eier sowie Aas von Eisbär-Rissen |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Der [[polarfuchs|Polarfuchs]] nutzt den saisonalen Fellwechsel als Paradebeispiel für [[tarnung-biologie|Tarnung (Biologie)]] in der [[arktis|Arktis]]. Seine Bestände schwanken im Takt einer zyklischen [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] mit [[lemminge|Echten Lemmingen]], während er im Winter oft dem [[eisbaer|Eisbären]] folgt, um Reste von [[ringelrobbe|Ringelrobben]] zu nutzen. Durch den [[klimawandel|Klimawandel]] wandert der größere Rotfuchs weiter nach Norden und verdrängt den Polarfuchs aus Teilen seiner [[oekologische-nische|Ökologischen Nische]].
-
 > **Volltext-Quelle:** `raw/polarfuchs.md`
 
 ## Vernetzte Themen im Vault
@@ -61,11 +56,18 @@ Der [[polarfuchs|Polarfuchs]] nutzt den saisonalen Fellwechsel als Paradebeispie
 - [[arktis|Arktis]] (Lebensraum · Arktis)
 - [[lemminge|Echte Lemminge]] (Tierart · Arktis)
 - [[eisbaer|Eisbär]] (Tierart · Arktis)
-- [[schneeeule|Schneeeule]] (Tierart · Arktis)
 - [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[ringelrobbe|Ringelrobbe]] (Tierart · Arktis)
+- [[walross|Walross]] (Tierart · Arktis)
+- [[narwal|Narwal]] (Tierart · Arktis)
+- [[schneeeule|Schneeeule]] (Tierart · Arktis)
+- [[ren|Ren]] (Tierart · Arktis)
+- [[moschusochse|Moschusochse]] (Tierart · Arktis)
+- [[weisswal|Weißwal]] (Tierart · Arktis)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/polarfuchs.md` · Wikipedia: https://de.wikipedia.org/wiki/Polarfuchs

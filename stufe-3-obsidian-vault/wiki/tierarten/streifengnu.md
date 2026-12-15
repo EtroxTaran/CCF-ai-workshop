@@ -2,7 +2,7 @@
 title: "Streifengnu"
 category: tierart
 habitat: "Savanne"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - huftier
@@ -10,18 +10,26 @@ tags:
 summary: "Das Streifengnu (Connochaetes taurinus) ist eine Antilope aus der Gattung der Gnus, die als Grasfresser in offenen Steppen oder Baumsavannen Afrikas zu Hause ist."
 related:
   - savanne
-  - steppenzebra
-  - tierwanderung
+  - afrikanischer-elefant
   - loewe
+  - gepard
+  - giraffen
+  - steppenzebra
   - tuepfelhyaene
-  - oekosystemleistung
-  - nahrungsnetz
+  - erdmaennchen
+  - termiten
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
+  - invasive-art
 source_file: "raw/streifengnu.md"
 ---
 
 # Streifengnu
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/streifengnu.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/streifengnu.md`
 
 ## Kurzüberblick
 
@@ -41,29 +49,25 @@ Das Streifengnu (Connochaetes taurinus) ist eine Antilope aus der Gattung der Gn
 - Vom Hals bis zum Hinterteil befinden sich dunkle Querstreifen.
 - Eine lange, schwarze Mähne bedeckt den Nacken bis zu den Schultern.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Connochaetes taurinus (Hornträger / Antilopen) |
-| **Größe & Gewicht** | Schulterhöhe bis ca. 140 cm, Gewicht bis etwa 270 kg |
-| **Migration** | Berühmte Millionen-Herdenzüge im Ökosystem Serengeti–Masai Mara |
-| **Ernährung** | Spezialisierter Grasfresser offener Savannen und Steppen |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Das [[streifengnu|Streifengnu]] prägt durch eine der größten [[tierwanderung|Tierwanderungen]] auf dem Land die Nährstoffkreisläufe der [[savanne|Savanne]]. Gemeinsam mit dem [[steppenzebra|Steppenzebra]] folgt es den Regenfällen, hält Graslandschaften kurz, verringert die Brandgefahr und düngt Böden – eine großskalige [[oekosystemleistung|Ökosystemleistung]]. Für [[loewe|Löwen]] und [[tuepfelhyaene|Tüpfelhyänen]] liefern Gnus eine tragende Nahrungssäule im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]].
-
 > **Volltext-Quelle:** `raw/streifengnu.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
-- [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
-- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
+- [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
 - [[loewe|Löwe]] (Tierart · Savanne)
+- [[gepard|Gepard]] (Tierart · Savanne)
+- [[giraffen|Giraffen]] (Tierart · Savanne)
+- [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
 - [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[erdmaennchen|Erdmännchen]] (Tierart · Savanne)
+- [[termiten|Termiten]] (Tierart · Savanne)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/streifengnu.md` · Wikipedia: https://de.wikipedia.org/wiki/Streifengnu

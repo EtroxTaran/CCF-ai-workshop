@@ -2,7 +2,7 @@
 title: "Schneehase"
 category: tierart
 habitat: "Alpen"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - hasenart
@@ -10,19 +10,26 @@ tags:
 summary: "Der Schneehase (Lepus timidus) ist eine zur Familie der Hasen (Leporidae) gehörige Art."
 related:
   - alpen
-  - alpenschneehuhn
-  - polarfuchs
+  - tarnung-biologie
   - steinadler
   - eurasischer-luchs
-  - tarnung-biologie
+  - alpenschneehuhn
   - klimawandel
-  - nahrungsnetz
+  - alpensteinbock
+  - alpenmurmeltier
+  - gaemse
+  - bartgeier
+  - alpensalamander
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - mimikry
 source_file: "raw/schneehase.md"
 ---
 
 # Schneehase
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/schneehase.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/schneehase.md`
 
 ## Kurzüberblick
 
@@ -42,30 +49,25 @@ Der Schneehase (Lepus timidus) ist eine zur Familie der Hasen (Leporidae) gehör
 - Eingeführte Population gibt es auf einigen schottischen Inseln, in England und auf den dänischen Faröer-Inseln.
 - Auch auf Spitzbergen wurden Schneehasen eingeführt, es konnte sich jedoch keine Population etablieren und sie starben dort wieder aus.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Lepus timidus (Hasen) |
-| **Größe** | Körperlänge ca. 40–60 cm; sehr große, dicht behaarte Schneepfoten |
-| **Fellwechsel** | Im Winter reinweiß mit schwarzen Ohrspitzen, im Sommer graubraun |
-| **Verbreitung** | Alpen (Eiszeitrelikt oberhalb ~1.300 m) sowie arktisch-boreale Zone |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Der [[schneehase|Schneehase]] teilt mit dem [[alpenschneehuhn|Alpenschneehuhn]] in den [[alpen|Alpen]] und dem [[polarfuchs|Polarfuchs]] in der [[arktis|Arktis]] die Strategie des saisonalen Fellwechsels zur [[tarnung-biologie|Tarnung (Biologie)]]. Als Pflanzenfresser dient er [[steinadler|Steinadler]] und [[eurasischer-luchs|Eurasischem Luchs]] als Beute im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]]. Weil die Schneeschmelze durch den [[klimawandel|Klimawandel]] früher einsetzt, fällt ein weißer Hase auf braunem Boden leichter auf – ein klassischer Tarnungs-Mismatch.
-
 > **Volltext-Quelle:** `raw/schneehase.md`
 
 ## Vernetzte Themen im Vault
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
-- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
-- [[polarfuchs|Polarfuchs]] (Tierart · Arktis)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
 - [[steinadler|Steinadler]] (Tierart · Alpen)
 - [[eurasischer-luchs|Eurasischer Luchs]] (Tierart · Alpen)
-- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
 - [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
+- [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
+- [[gaemse|Gämse]] (Tierart · Alpen)
+- [[bartgeier|Bartgeier]] (Tierart · Alpen)
+- [[alpensalamander|Alpensalamander]] (Tierart · Alpen)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/schneehase.md` · Wikipedia: https://de.wikipedia.org/wiki/Schneehase

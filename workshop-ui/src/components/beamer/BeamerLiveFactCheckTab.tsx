@@ -142,7 +142,7 @@ export function BeamerLiveFactCheckTab({
     if (moduleId === "context-engineering-projekt") {
       list.push({
         label: "Widerspruch (6h RTO)",
-        claim: "Für den Zahlungsverkehr gilt ein finales RTO-Ziel von 6 Stunden.",
+        claim: "Für den Zahlungsverkehr gilt ein RTO-Ziel von 6 Stunden.",
       });
     } else {
       list.push({

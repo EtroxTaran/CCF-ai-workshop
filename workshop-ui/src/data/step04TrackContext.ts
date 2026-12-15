@@ -280,29 +280,31 @@ export function getStep04Chapters(
   trackShortLabel: string
 ): Step04ChapterMeta[] {
   const isRag = goalId === "rag";
+  const isEveryday = goalId === "everyday-ai";
+  const mcpRequired = isRag && (toolMode === "ide" || toolMode === "agent");
   const mcpChapter: Step04ChapterMeta =
     toolMode === "web"
       ? {
           id: "mcp",
           num: "4.5",
-          label: "4.5 · Ausblick: Live-MCP (für IDE & CLI)",
-          shortLabel: "Ausblick: Live-MCP",
+          label: "4.5 · WebMCP & Live-MCP",
+          shortLabel: "WebMCP & MCP",
           optional: true,
         }
       : toolMode === "desktop"
         ? {
             id: "mcp",
             num: "4.5",
-            label: "4.5 · MCP-Setup (Desktop)",
-            shortLabel: "MCP-Setup (Desktop)",
+            label: "4.5 · MCP-Setup & WebMCP",
+            shortLabel: "MCP-Setup & WebMCP",
             optional: true,
           }
         : {
             id: "mcp",
             num: "4.5",
-            label: "4.5 · MCP-Setup",
-            shortLabel: "MCP-Setup",
-            optional: !isRag,
+            label: "4.5 · MCP-Setup & WebMCP",
+            shortLabel: "MCP-Setup & WebMCP",
+            optional: !mcpRequired,
           };
 
   return [
@@ -311,34 +313,29 @@ export function getStep04Chapters(
       num: "4.1",
       label: `4.1 · ${trackShortLabel}: Check`,
       shortLabel: `${trackShortLabel}: Check`,
+      optional: false,
     },
     {
       id: "security",
       num: "4.2",
       label: "4.2 · Sicherheit & Anonymisierung",
       shortLabel: "Sicherheit & Anonymisierung",
+      optional: !(isEveryday || isRag),
     },
     {
       id: "rulebook",
       num: "4.3",
       label: "4.3 · Hausregel & Spickzettel",
       shortLabel: "Hausregel & Spickzettel",
+      optional: false,
     },
-    isRag
-      ? {
-          id: "corpus",
-          num: "4.4",
-          label: "4.4 · Faktenprüfer- & Vault-Lint-Labor",
-          shortLabel: "Faktenprüfer & Vault-Lint",
-          optional: false,
-        }
-      : {
-          id: "corpus",
-          num: "4.4",
-          label: "4.4 · Faktenprüfer-Labor (Optional)",
-          shortLabel: "Faktenprüfer-Labor",
-          optional: true,
-        },
+    {
+      id: "corpus",
+      num: "4.4",
+      label: "4.4 · Faktenprüfer & 3-Wege-RAG",
+      shortLabel: "Faktenprüfer & 3-Wege-RAG",
+      optional: !isRag,
+    },
     mcpChapter,
   ];
 }

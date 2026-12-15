@@ -2,7 +2,7 @@
 title: "Eurasischer Luchs"
 category: tierart
 habitat: "Alpen"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - raubkatze
@@ -10,19 +10,26 @@ tags:
 summary: "Der Eurasische Luchs oder Nordluchs (Lynx lynx) ist eine in Eurasien verbreitete Art der Luchse."
 related:
   - alpen
+  - alpensteinbock
+  - alpenmurmeltier
+  - steinadler
   - gaemse
-  - schneehase
-  - biber
   - bartgeier
-  - schluesselart
+  - schneehase
+  - alpensalamander
+  - alpenschneehuhn
+  - symbiose
+  - nahrungskette
   - raeuber-beute-beziehung
-  - nahrungsnetz
+  - tarnung-biologie
+  - mimikry
+  - invasive-art
 source_file: "raw/eurasischer-luchs.md"
 ---
 
 # Eurasischer Luchs
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/eurasischer-luchs.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[alpen|Alpen]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/eurasischer-luchs.md`
 
 ## Kurzüberblick
 
@@ -43,30 +50,25 @@ Der Eurasische Luchs wird seit Jahrhunderten stark verfolgt, in Europa begannen 
 - Dieser ist beim Eurasischen Luchs zwischen 15 und 25 Zentimeter lang und endet in einer schwarzen Spitze.
 - Untersuchungen haben gezeigt, dass Luchse das Rascheln einer Maus noch aus einer Entfernung von 50 Metern wahrnehmen und ein vorbeiziehendes Reh noch 500 Meter entfernt hören können.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Lynx lynx (Katzen) |
-| **Körpermaße** | Kopf-Rumpf-Länge ca. 80–120 cm, Schulterhöhe 50–70 cm; Pinselohren |
-| **Jagdweise** | Einzelgängerischer Anschleich- und Überraschungsjäger in Wäldern |
-| **Hauptbeute** | Rehe und Gämsen, ergänzt durch Hasen und kleinere Nager |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC), in Mitteleuropa lokal geschützt |
-
-Der [[eurasischer-luchs|Eurasische Luchs]] fungiert in den Bergwäldern der [[alpen|Alpen]] und angrenzenden Mittelgebirgen als wichtiger Prädator und [[schluesselart|Schlüsselart]]. Über seine [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] beeinflusst er das Verhalten und die Bestände von Rehen, [[gaemse|Gämsen]], [[schneehase|Schneehasen]] und gelegentlich [[biber|Europäischen Bibern]], während seine hinterlassenen Risse im Winter dem [[bartgeier|Bartgeier]] zugutekommen. Damit steht er in einem ähnlichen ökologischen Wirkungsgefüge wie der [[jaguar|Jaguar]] im Regenwald.
-
 > **Volltext-Quelle:** `raw/eurasischer-luchs.md`
 
 ## Vernetzte Themen im Vault
 
 - [[alpen|Alpen]] (Lebensraum · Alpen)
+- [[alpensteinbock|Alpensteinbock]] (Tierart · Alpen)
+- [[alpenmurmeltier|Alpenmurmeltier]] (Tierart · Alpen)
+- [[steinadler|Steinadler]] (Tierart · Alpen)
 - [[gaemse|Gämse]] (Tierart · Alpen)
-- [[schneehase|Schneehase]] (Tierart · Alpen)
-- [[biber|Europäischer Biber]] (Tierart · Alpen)
 - [[bartgeier|Bartgeier]] (Tierart · Alpen)
-- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
+- [[schneehase|Schneehase]] (Tierart · Alpen)
+- [[alpensalamander|Alpensalamander]] (Tierart · Alpen)
+- [[alpenschneehuhn|Alpenschneehuhn]] (Tierart · Alpen)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/eurasischer-luchs.md` · Wikipedia: https://de.wikipedia.org/wiki/Eurasischer_Luchs

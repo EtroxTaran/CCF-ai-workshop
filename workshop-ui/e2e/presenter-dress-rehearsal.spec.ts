@@ -117,7 +117,7 @@ test.describe("Presenter Dress Rehearsal (#/beamer & #/beamer-presenter)", () =>
     await expect(page.getByText("WIDERSPRUCH ZUR QUELLE", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "lint_vault", exact: true }).click();
     await expect(page.getByText(/Zahlen-Widersprüche/i)).toBeVisible();
-    await expect(page.getByText(/Verwaiste Artikel \(Orphans\)/i)).toBeVisible();
+    await expect(page.getByText(/Verwaiste Artikel/i).first()).toBeVisible();
     await expect(page.getByText(/Defekte \[\[Wikilinks\]\]/i)).toBeVisible();
 
     // Inline module switch to L2 Kernbank -> wait for L2 mount, open Demo tab, select Q4 -> 2 Stunden <-> 4 Stunden
@@ -188,7 +188,7 @@ test.describe("Presenter Dress Rehearsal (#/beamer & #/beamer-presenter)", () =>
     await expect(page.getByRole("dialog", { name: /Fokus-Pause/i })).toBeHidden();
 
     // Mode switch to 4 · Sprint + Timer +1m command updates #/beamer timer live (10:00 -> 11:00)
-    await presenterPage.getByRole("button", { name: /4\s*·?\s*Sprint/i }).click();
+    await presenterPage.getByRole("button", { name: /4\s*·?\s*(?:Hands-On\s+)?Sprint/i }).click();
     await expect(page.getByText(/Etappen-Timer/i)).toBeVisible();
     await presenterPage.getByRole("button", { name: "1m hinzufügen" }).click();
     await expect(page.getByText("11:00").first()).toBeVisible();

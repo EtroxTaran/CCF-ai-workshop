@@ -40,18 +40,28 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.goto("/#/", { waitUntil: "networkidle" });
     await dismissOnboardingTourIfOpen(page);
 
+    // Step 01 starts with default path pre-selected (Besser Prompten · Web-Chat) and matrix collapsed
+    await expect(page.getByTestId("goal-tool-matrix")).toBeHidden();
+    await page.getByTestId("step1-toggle-matrix").click();
     const matrix = page.getByTestId("goal-tool-matrix");
     await expect(matrix).toBeVisible();
 
-    for (const goalId of ["prompting", "app-building", "presentations", "everyday-ai"]) {
+    for (const goalId of ["prompting", "app-building", "presentations", "everyday-ai", "rag"]) {
       await expect(page.getByTestId(`goal-card-${goalId}`)).toBeVisible();
     }
     for (const toolId of ["web", "desktop", "ide", "agent"]) {
       await expect(page.getByTestId(`tool-card-${toolId}`)).toBeVisible();
     }
 
-    // Honest Kurztext-Hilfe label
-    await expect(page.getByText(/Kurztext-Hilfe/i).first()).toBeVisible();
+    // Step 01 download exports clean .md corpus WITHOUT Stage-2 Hausregeln or Stage-3 _index
+    const [cleanDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByTestId("download-clean-corpus-btn").first().click(),
+    ]);
+    const cleanMdContent = fs.readFileSync((await cleanDownload.path())!, "utf8");
+    expect(cleanMdContent).toContain("eisbaer");
+    expect(cleanMdContent).not.toContain("VERBINDLICHE HAUSREGELN");
+    expect(cleanMdContent).not.toContain("hausregeln-system-prompt.md");
 
     // Hub link & L2 module switch without L1 leakage
     await page.getByRole("link", { name: /Alle Workshop-Module \(Hub\)/i }).click();
@@ -61,6 +71,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.locator('a[href="#/m/context-engineering-projekt"]').first().click();
     await expect(page).toHaveURL(/#\/m\/context-engineering-projekt/);
     await expect(page.getByText(/Kernbank/i).first()).toBeVisible();
+    await page.getByTestId("step1-toggle-matrix").click();
     // L1 wildlife mascot / polar bear should not leak into L2 hero / main goal matrix
     await expect(page.getByTestId("goal-tool-matrix")).not.toContainText("Eisbär");
 
@@ -77,7 +88,8 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.goto("/#/", { waitUntil: "networkidle" });
     await dismissOnboardingTourIfOpen(page);
 
-    // Select Goal ("app-building") and Tool ("ide")
+    // Select Goal ("app-building") and Tool ("ide") after expanding Step 01 matrix
+    await page.getByTestId("step1-toggle-matrix").click();
     await page.getByTestId("goal-card-app-building").click();
     await page.getByTestId("tool-card-ide").click();
     await expect(page.getByTestId("tool-card-ide")).toHaveAttribute("aria-pressed", "true");
@@ -88,23 +100,22 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
 
     // Browser Back & Forward work with pushState/hash history
     await page.goBack();
-    await expect(page.getByTestId("goal-tool-matrix")).toBeVisible();
+    await expect(page.getByTestId("btn-start-next")).toBeVisible();
     await page.goForward();
     await expect(page).toHaveURL(/#\/methods(?:\?|$)/);
 
-    // Move to Step 03 (Stages & Guardrails) & solve Debug Challenge
+    // Complete Chapter 02 for selected goal ('app-building')
+    await page.getByTestId("track-copy-prompt-ch2").click();
+
+    // Move to Step 03 (TrackChapterStep for 'app-building') & complete Chapter 03
     await page.getByRole("button", { name: /^03\s*·/ }).first().click();
     await expect(page).toHaveURL(/#\/stages(?:\?|$)/);
-
-    // Complete GuardrailDebugChallenge by clicking the 2 grounding/cite options then verifying
-    await page.getByRole("button", { name: /kein Vorwissen ergänzen/i }).click();
-    await page.getByRole("button", { name: /Belege jede Aussage mit \(datei\.md\)/i }).click();
-    await page.getByRole("button", { name: /Auswahl prüfen/i }).click();
-    await expect(page.getByText(/Geprüfte & vollständige Projekt-Regel/i)).toBeVisible();
+    await page.getByTestId("track-copy-prompt-ch3").click();
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("3/6");
 
     // Reload preserves completion in localStorage
     await page.reload({ waitUntil: "networkidle" });
-    await expect(page.getByText(/Geprüfte & vollständige Projekt-Regel/i)).toBeVisible();
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("3/6");
 
     // Navigate to Step 04 (Ziel-Labor & Ergebnis-Check)
     await page.getByRole("button", { name: /^04\s*·/ }).first().click();
@@ -112,7 +123,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(page.getByTestId("goal-lab-steps")).toBeVisible();
 
     const nachweiseBtn = page.getByRole("button", { name: /Nachweise/i });
-    await expect(nachweiseBtn).toContainText("2/6");
+    await expect(nachweiseBtn).toContainText("3/6");
 
     // OutputValidatorWidget: Fake-Antwort & Demo sample buttons show Demo preview WITHOUT falsely unlocking Gate 4!
     await page.getByTestId("validator-sample-fake").click();
@@ -122,17 +133,17 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(resBox).toContainText(/arktischer-klimabericht-2026/i);
     await expect(resBox).toContainText(/Demo-Vorschau/i);
     await expect(page.getByTestId("validator-copy-fix-prompt")).toBeVisible();
-    await expect(nachweiseBtn).toContainText("2/6");
+    await expect(nachweiseBtn).toContainText("3/6");
 
     await page.getByTestId("validator-sample-fail").click();
     await expect(resBox).toContainText(/nachschärfen/i);
     await expect(resBox).toContainText(/Demo-Vorschau/i);
-    await expect(nachweiseBtn).toContainText("2/6");
+    await expect(nachweiseBtn).toContainText("3/6");
 
     await page.getByTestId("validator-sample-pass").click();
     await expect(resBox).toContainText(/Bestanden/i);
     await expect(resBox).toContainText(/Demo-Vorschau/i);
-    await expect(nachweiseBtn).toContainText("2/6");
+    await expect(nachweiseBtn).toContainText("3/6");
 
     // Pasting real valid output and running validator-run-btn unlocks Gate 4 + Gate 5 (FB-013 unified check)!
     await page.getByTestId("validator-textarea").fill(
@@ -152,7 +163,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.getByTestId("validator-run-btn").click();
     await expect(resBox).toContainText(/Bestanden/i);
     await expect(resBox).not.toContainText(/Demo-Vorschau/i);
-    await expect(nachweiseBtn).toContainText("4/6");
+    await expect(nachweiseBtn).toContainText("5/6");
 
     // Optional 30-Sec Human Check (2 real judgment questions)
     const humanCheck = page.getByTestId("human-check-card");
@@ -173,7 +184,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.getByTestId("byou-custom-rule").fill("Zahlen immer exakt mit Einheit und Quelle angeben.");
     await expect(page.getByTestId("byou-confirm-btn")).toBeEnabled();
     await page.getByTestId("byou-confirm-btn").click();
-    await expect(nachweiseBtn).toContainText("5/6");
+    await expect(nachweiseBtn).toContainText("6/6");
 
     // FB-014: Dead-end JSON export removed; Spickzettel (.md) + Copy Alles active
     await expect(page.getByTestId("workshop-summary-export")).toBeVisible();
@@ -476,25 +487,13 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/#/", { waitUntil: "networkidle" });
 
-    // Free-Help in web mode is gated behind web-dev-toggle by default, hidden in desktop mode, directly visible in agent mode
-    const freeHelp = page.getByTestId("free-help-accordion");
-    await expect(freeHelp).toBeHidden();
-    await page.getByTestId("web-dev-toggle").click();
-    await expect(freeHelp).toBeVisible();
-    await expect(freeHelp).toContainText("Kein eigenes KI-Abo?");
-    await expect(freeHelp).toContainText("Kostenlos starten");
-    await freeHelp.getByRole("button").first().click();
-    await expect(freeHelp).toContainText("ChatGPT");
-    await expect(freeHelp).not.toContainText(/langdock/i);
-    await page.getByTestId("web-dev-toggle").click();
-    await expect(freeHelp).toBeHidden();
-
-    await page.getByTestId("tool-card-desktop").click();
-    await expect(freeHelp).toBeHidden();
-    await page.getByTestId("tool-card-agent").click();
-    await expect(freeHelp).toBeVisible();
-    await page.getByTestId("tool-card-web").click();
-    await expect(freeHelp).toBeHidden();
+    // Step 01 now focuses cleanly on TaskCard + noUploadMode switch (no distracting web-dev-toggle/free-help clutter)
+    await expect(page.getByTestId("free-help-accordion")).toHaveCount(0);
+    await expect(page.getByTestId("step1-noupload-switch")).toBeVisible();
+    await page.getByTestId("step1-noupload-switch").click();
+    await expect(page.getByTestId("step1-noupload-switch")).toHaveAttribute("aria-checked", "true");
+    await page.getByTestId("step1-noupload-switch").click();
+    await expect(page.getByTestId("step1-noupload-switch")).toHaveAttribute("aria-checked", "false");
 
     // HelpFaqSheet: Schnellstart free box + M365/ChatGPT links (no Langdock) + 4th tab Tool-Matrix (compactCardsOnly)
     await page.getByRole("button", { name: "Hilfe, Glossar & FAQ öffnen" }).click();
@@ -519,8 +518,9 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
 
-    // Step 02 ArchitectureLayerStack ToolTranslationMatrix 3-mode translator (Focus -> Compare -> All 15 table)
+    // Step 02 ArchitectureLayerStack (collapsed behind step2-advanced-toggle) -> ToolTranslationMatrix 3-mode translator
     await page.goto("/#/methods", { waitUntil: "networkidle" });
+    await page.getByTestId("step2-advanced-toggle").click();
     await page.getByRole("button", { name: /Übersetzungsmatrix/i }).click();
     const step2Matrix = page.getByTestId("tool-translation-matrix");
     await expect(step2Matrix).toBeVisible();
@@ -534,12 +534,11 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await step2Matrix.getByTestId("matrix-filter-mode").click();
     await expect(step2Matrix.locator("tbody tr")).toHaveCount(4);
 
-    // Step 04 9-Client + Setup-CLI MCP tab (10 client tabs, gated behind toggle-web-mcp in web mode)
+    // Step 04 consistently shows all 5 chapters (4.1-4.5) including MCP & WebMCP Inspector
     await page.goto("/#/paths", { waitUntil: "networkidle" });
-    await expect(page.getByTestId("step4-tab-mcp")).toHaveCount(0);
-    await page.getByTestId("toggle-web-mcp").click();
     await page.getByTestId("step4-tab-mcp").click();
-    await expect(page.getByText(/Lokaler MCP-Server für 9 Clients/i)).toBeVisible();
+    await expect(page.getByText(/Lokaler MCP-Server.*9 Clients/i)).toBeVisible();
+    await expect(page.getByTestId("webmcp-inspector-card")).toBeVisible();
     const expectedTabs = [
       "Claude Code",
       "Claude Desktop",
@@ -570,13 +569,12 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await expect(page.getByRole("button", { name: "Live-Workshop (Fokus)" })).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Alle 4×4 Pfade" })).toHaveCount(0);
 
-    // Plain-language confirmation strip must reflect Goal x Tool switches live
-    const selectionStrip = page.getByText(/Deine aktuelle Auswahl:/i).locator("..");
-    await expect(selectionStrip).toBeVisible();
+    // Expand matrix -> plain-language confirmation bar must reflect Goal x Tool switches live
+    await page.getByTestId("step1-toggle-matrix").click();
     await page.getByTestId("goal-card-app-building").click();
-    await expect(selectionStrip).toContainText(/App bauen/i);
+    await expect(page.locator("main").getByText(/App bauen/i).first()).toBeVisible();
     await page.getByTestId("tool-card-ide").click();
-    await expect(selectionStrip).toContainText(/IDE/i);
+    await expect(page.locator("main").getByText(/IDE/i).first()).toBeVisible();
     // Reset back to default web + prompting for remaining checks
     await page.getByTestId("goal-card-prompting").click();
     await page.getByTestId("tool-card-web").click();
@@ -589,14 +587,10 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
       expect(overflow, `Overflow at 720x900 on ${hash}`).toBeLessThanOrEqual(2);
     }
 
-    // Unlock Gate 6 + edit Monday plan, then run full resetProgress()
+    // Unlock Gate 6, then run full resetProgress()
     await page.getByTestId("step4-tab-rulebook").click();
     await page.getByTestId("byou-compound-toggle").click();
     await page.getByTestId("byou-confirm-btn").click();
-    await page
-      .getByTestId("monday-workflow-audit")
-      .getByLabel(/1\. Trigger/i)
-      .fill("Montag 07:45 Reset-Test");
 
     const nachweiseBtn = page.getByRole("button", { name: /Nachweise/i });
     await expect(nachweiseBtn).toContainText("1/6");
@@ -606,7 +600,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.getByRole("button", { name: /Ja, zurücksetzen/i }).click();
 
     await expect(page).toHaveURL(/#\/$/);
-    await expect(page.getByText(/Ergebnis-Nachweise \(0%\)/i)).toBeVisible();
+    await expect(page.getByText(/Ergebnis-Nachweise · .* \(0\/6\)/i)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(nachweiseBtn).toContainText("0/6");
 
@@ -628,7 +622,7 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.addInitScript(() => localStorage.setItem("v7-ccf-tour-seen-v1", "1"));
     await page.goto("/#/", { waitUntil: "networkidle" });
-    await expect(page.getByTestId("tool-card-web")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(/Besser Prompten · Web-Chat/i)).toBeVisible();
 
     // Step 02: FB-011 clean prompt primary + no-upload fallback <= 7500 chars
     await page.goto("/#/methods", { waitUntil: "networkidle" });
@@ -734,12 +728,12 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.goto("/#/paths", { waitUntil: "networkidle" });
     await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("0/6");
 
-    // FB-034: No mid-Step-04 goal switcher; navigate to Goal 4 via URL & verify validator jump
+    // FB-034: No mid-Step-04 goal switcher; navigate to untouched Goal 4 via URL -> starts cleanly at 0/6
     await page.goto("/#/paths?goal=everyday-ai", { waitUntil: "networkidle" });
     await expect(page.getByRole("group", { name: "Workshop-Ziel wählen" })).toHaveCount(0);
     await expect(page.getByTestId("step4-active-track-banner")).toContainText("KI im Alltag");
-    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("1/6");
-    await expect(page.getByRole("button", { name: /Zum Qualitäts-Check springen/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("0/6");
+    await expect(page.getByRole("button", { name: /Zum Qualitäts-Check/i }).first()).toBeVisible();
 
     // FB-022: Seamless 4.1 -> 4.2 -> 4.3 footer chapter navigation
     await page.getByTestId("footer-next-chapter").click();
@@ -758,6 +752,6 @@ test.describe("Participant Flow: Goal x Tool Matrix, Hub, Navigation History, De
     await page.getByTestId("byou-compound-toggle").click();
     await expect(page.getByTestId("byou-confirm-btn")).toBeEnabled();
     await page.getByTestId("byou-confirm-btn").click();
-    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("2/6");
+    await expect(page.getByRole("button", { name: /Nachweise/i })).toContainText("1/6");
   });
 });

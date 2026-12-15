@@ -1,8 +1,9 @@
-# virtual7 CCF Prompt-Werkstatt — Modularer KI-Workshop-Hub
+# virtual7 Prompt-Werkstatt — Modularer KI-Workshop-Hub
 
-**Woran arbeiten wir hier?** In 30 Sekunden vom Einstieg zur verlässlichen KI-Nutzung: Jede teilnehmende Person wählt **eigenes Ziel** *(Besser Prompten · App bauen · Präsentation bauen · KI im Alltag · RAG & Wissensbasis)* **und eigenes Werkzeug** *(Web-Chat · Desktop & Ordner · IDE & Editor · Code-Agent)* — und prüft das Ergebnis objektiv anhand von **Definition-of-Done-Kriterien** und **Ergebnis-Validierung**.
+**Woran arbeiten wir hier?** Vom schnellen 1-Screen-Start zur verlässlichen KI-Nutzung: Die Standard-Empfehlung (**Besser Prompten · Web-Chat**) steht sofort bereit (weitere **5 Ziele × 4 Werkzeuge** sind mit einem Klick aufklappbar) — und endet objektiv geprüft über **3-Schritt-Qualitäts-Check** und **Spickzettel (`4.3`)**.
 
 - **Workshop-App (Guided Start):** https://etroxtaran.github.io/CCF-ai-workshop/
+- **Web-Präsentation (virtual7 Master-Deck):** https://etroxtaran.github.io/CCF-ai-workshop/#/slides *(39 Folien, 3 Formate `Kompakt · Standard · Halbtag`, Dual-Screen Sync mit `#/beamer-presenter`)*
 - **Workshop-Hub (Alle Themen-Module):** https://etroxtaran.github.io/CCF-ai-workshop/#/hub
 - **Obsidian-Workbench:** https://etroxtaran.github.io/CCF-ai-workshop/#/vault *(L2-Projekt-Vault: `#/m/context-engineering-projekt/vault`)*
 - **Trainer-Bühne (Tageslicht-Stage):** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer *(Dual-Screen Presenter Console: `#/beamer-presenter`)*
@@ -58,11 +59,11 @@ Jeder Ziel-Track (`GoalId`) läuft durchgängig von Schritt 02 bis Schritt 04 mi
 ## Ergebnis-Validierung & Spickzettel (Kapitel 4.1–4.5)
 
 Jeder Ziel-Track endet durchgängig und ohne Track-Wechsel-Bruch in passend zugeschnittenen **5 Kapiteln (`4.1–4.5`)**:
-1. **Kapitel 4.1 · Praxis-Übung & 3-Schritt-Qualitäts-Check:** Eigene Szenarien per `GoalScenarioCustomizer` anpassen, KI-Antwort einfügen und deterministisch prüfen auf echte Quellen-Zitate (`(datei.md)` / `[[Artikelname]]`), ehrliches **`[Nicht in Quelle]`**, echte Korpus-Widersprüche via `verifyClaim` — inklusive **Fake-Datei Live-Test** und **2 Urteilsfragen**.
-2. **Kapitel 4.2 · Sicherheit & Anonymisierung:** Praxis-Drill zu Platzhaltern (`[BANK_A]`), lokaler Skalierung (`× 0,73`) und Abwehr des *Dreiklang-Risikos*.
-3. **Kapitel 4.3 · Mein Spickzettel & Regel-Vorlage:** Eigenes `AGENTS.md` / Projekt-Regelwerk mit Live-Qualitätsscore bauen (`Rolle & Scope`, `Quellen & Belege`, `Nicht-Wissen`, `Format`) und per **„Alles kopieren“** oder als Markdown (`.md`) lokal sichern — zero Tracking, 100 % im Browser.
-4. **Kapitel 4.4 · Faktenprüfer-Labor & 3-Wege-RAG:** In-Browser-Faktenprüfer (`verify_claim`, `lint_vault`) sowie der Live-**3-Wege-RAG-Vergleich** (`Stichwort · Vektor · Graph`, Hybrid-RAG & Fangfragen-Test) auf allen 80 L1- bzw. 72 L2-Dokumenten.
-5. **Kapitel 4.5 · MCP-Setup & Live-Integration:** Rollenspezifische `stdio`-MCP-Konfiguration für lokale Clients (optional als Ausblick bei Web-Chat / Desktop, Kernbestandteil für `RAG & Wissensbasis` in IDE & CLI).
+1. **Kapitel 4.1 · Praxis-Übung & 3-Schritt-Qualitäts-Check *(Pflicht)*:** Eigene Szenarien per `GoalScenarioCustomizer` anpassen, KI-Antwort einfügen und deterministisch prüfen auf echte Quellen-Zitate (`(datei.md)` / `[[Artikelname]]`), ehrliches **`[Nicht in Quelle]`**, echte Korpus-Widersprüche via `verifyClaim` — inklusive **Fake-Datei Live-Test** und **2 Urteilsfragen**.
+2. **Kapitel 4.2 · Sicherheit & Anonymisierung *(Optional; Pflicht bei KI im Alltag & RAG)*:** Praxis-Drill zu Platzhaltern (`[BANK_A]`), lokaler Skalierung (`× 0,73`) und Abwehr des *Dreiklang-Risikos*.
+3. **Kapitel 4.3 · Mein Spickzettel & Regel-Vorlage *(Pflicht)*:** Eigenes `AGENTS.md` / Projekt-Regelwerk mit Live-Qualitätsscore bauen (`Rolle & Scope`, `Quellen & Belege`, `Nicht-Wissen`, `Format`) und per **„Alles kopieren“** oder als Markdown (`.md`) lokal sichern — zero Tracking, 100 % im Browser.
+4. **Kapitel 4.4 · Faktenprüfer-Labor & 3-Wege-RAG *(Optional; Pflicht bei RAG)*:** In-Browser-Faktenprüfer (`verify_claim`, `lint_vault`) sowie der Live-**3-Wege-RAG-Vergleich** (`Stichwort · Vektor · Graph`, Hybrid-RAG & Fangfragen-Test) auf allen 80 L1- bzw. 72 L2-Dokumenten.
+5. **Kapitel 4.5 · MCP-Setup & WebMCP-Inspektor *(Optional / Vertiefung)*:** Rollenspezifische `stdio`-MCP-Konfiguration für lokale Clients sowie der integrierte Browser-**WebMCP-Inspektor** (`navigator`/`document.modelContext`).
 
 ---
 
@@ -88,22 +89,23 @@ Direkt über Node.js (Port `3777`):
 
 ```bash
 node workshop-ui/server.mjs [--lan]
-# Workshop-App     : http://127.0.0.1:3777/
-# Workshop-Hub     : http://127.0.0.1:3777/#/hub
-# Trainer-Bühne    : http://127.0.0.1:3777/#/beamer
-# Presenter Console: http://127.0.0.1:3777/#/beamer-presenter
+# Workshop-App       : http://127.0.0.1:3777/
+# Web-Präsentation   : http://127.0.0.1:3777/#/slides
+# Workshop-Hub       : http://127.0.0.1:3777/#/hub
+# Trainer-Bühne      : http://127.0.0.1:3777/#/beamer
+# Presenter Console  : http://127.0.0.1:3777/#/beamer-presenter
 ```
 
 ---
 
 ## Ordnerstruktur im Repository
 
-- `workshop-ui/` — React/Vite Workshop-App, Hub (`#/hub`), Obsidian-Workbench (`#/vault` & `#/m/context-engineering-projekt/vault`), Trainer-Bühne (`#/beamer`), Presenter Console (`#/beamer-presenter`) & statischer Backup-Server
+- `workshop-ui/` — React/Vite Workshop-App, Web-Präsentation (`#/slides`), Hub (`#/hub`), Obsidian-Workbench (`#/vault` & `#/m/context-engineering-projekt/vault`), Trainer-Bühne (`#/beamer`), Presenter Console (`#/beamer-presenter`), WebMCP-Registry & statischer Backup-Server
 - `modules/` — Deklarative Modul-Pakete (`prompt-werkstatt-tierwelt/`, `context-engineering-projekt/` inkl. isoliertem `stufe-2-regeln/`-Ordner mit gespiegelten 72 Dateien)
 - `shared/` — Abhängigkeitsfreie Korpus- & Ergebnis-Validierungs-Engines (`corpus-engine.mjs`, `output-validator.mjs`)
 - `mcp-server/` — Abhängigkeitsfreier stdio-MCP-Server (`--module <slug>`, 5 kanonische Tools inkl. `lint_vault`) & Multi-CLI-Setup-Helfer (`setup-client.mjs`)
 - `stufe-1-chaos/`, `stufe-2-skills-guardrails/`, `stufe-3-obsidian-vault/` — Drei aufeinander aufbauende L1-Übungsumgebungen
-- `presentation/` — PowerPoint-Offline-Backup (`CCF_HandsOn_Prompt_Werkstatt.pptx`)
+- `presentation/` — PowerPoint-Offline-Backup (`CCF_HandsOn_Prompt_Werkstatt.pptx`) sowie das dauerhafte, cluster-neutrale Master-Präsentationskonzept ([KONZEPT_V7_WORKSHOP_DECK.md](presentation/KONZEPT_V7_WORKSHOP_DECK.md)) für virtual7-Teams
 - `scripts/`, `tests/` — Export-, Build-, Link-, Python-, Unit-, Integration- & Playwright-E2E-Verifikation
 - `docs/ISOLATION_GUIDE.md` — 8-Tool-Isolations-Matrix (inkl. Google Antigravity Git-Root-Upward-Walk), 1-Zeilen-Rezept für Stufe 1 & Cloud-SaaS vs. lokales `stdio`-MCP
 - `docs/notebooklm/` — Zwei schlanke Briefings für NotebookLM & schnelle Einarbeitung: [Moderator-Leitfaden](docs/notebooklm/01-moderator-leitfaden.md) und [Teilnehmer-Ablauf](docs/notebooklm/02-teilnehmer-ablauf.md)

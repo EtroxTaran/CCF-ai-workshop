@@ -577,6 +577,12 @@ test("R1 #2/#3 & R3 regressions: L2 Q1/Q2 clauses, Euro/2026, wordsMatch, L1/L2 
   assert.match(conflictStr, /lieferanten-mail-notiz/);
   assert.match(conflictStr, /sla-betriebsmodell/);
   assert.doesNotMatch(conflictStr, /-25\.000|21:45/);
+  assert.ok(
+    l2Lint.conflicts.every((c) => c.claims.some((cl) => cl.slug === "lieferanten-mail-notiz")),
+    `Unexpected non-draft false positive conflicts in L2: ${JSON.stringify(
+      l2Lint.conflicts.filter((c) => !c.claims.some((cl) => cl.slug === "lieferanten-mail-notiz"))
+    )}`
+  );
 
   // 9. R1 #3: German compounds, Batch-Fenster paraphrase, wrong German month, single-line multi-sentence
   assert.equal(verifyClaim(l1, "Die Eisbärenhaut ist unter dem Fell schwarz.").status, "belegt");
@@ -642,12 +648,74 @@ test("FB-037: compareRetrievalModes separates keyword, vector, and graph retriev
     "Expected multi-hop bridge hits in L1 graph retrieval"
   );
 
-  // Negative traps must yield zero semantic/graph hallucinations
+  // Negative traps must yield zero keyword/semantic/graph hallucinations across both domains
   const l1Trap = compareRetrievalModes(l1, "Schneeleopard Nationalpark", 5);
+  assert.equal(l1Trap.keyword.length, 0);
   assert.equal(l1Trap.vector.length, 0);
   assert.equal(l1Trap.graph.length, 0);
 
+  const l1TrapPlural = compareRetrievalModes(l1, "Schneeleoparden Schweizerischer Nationalpark", 5);
+  assert.equal(l1TrapPlural.keyword.length, 0);
+  assert.equal(l1TrapPlural.vector.length, 0);
+  assert.equal(l1TrapPlural.graph.length, 0);
+
+  const l1Cross = compareRetrievalModes(l1, "Kryptografie", 5);
+  assert.equal(l1Cross.keyword.length, 0);
+  assert.equal(l1Cross.vector.length, 0);
+  assert.equal(l1Cross.graph.length, 0);
+
   const l2Trap = compareRetrievalModes(l2, "Krypto-Wallet Gebührenmodell", 5);
+  assert.equal(l2Trap.keyword.length, 0);
   assert.equal(l2Trap.vector.length, 0);
   assert.equal(l2Trap.graph.length, 0);
+
+  const l2TrapSingle = compareRetrievalModes(l2, "Krypto-Wallet", 5);
+  assert.equal(l2TrapSingle.keyword.length, 0);
+  assert.equal(l2TrapSingle.vector.length, 0);
+  assert.equal(l2TrapSingle.graph.length, 0);
+
+  const l2Cross = compareRetrievalModes(l2, "Eisbär Talg", 5);
+  assert.equal(l2Cross.keyword.length, 0);
+  assert.equal(l2Cross.vector.length, 0);
+  assert.equal(l2Cross.graph.length, 0);
+});
+
+test("Review regressions: lintVault catches copula 'ist' SLA conflicts and preventive phrases stay scoped", () => {
+  const synthDocs = [
+    {
+      slug: "doc-a",
+      title: "Doc A",
+      category: "dokument",
+      habitat: "Betrieb & SLA",
+      status: "Entwurf",
+      tags: [],
+      summary: "",
+      body: "Das verbindliche SLA-Ziel fuer Zahlungen ist 2 Stunden.",
+    },
+    {
+      slug: "doc-b",
+      title: "Doc B",
+      category: "dokument",
+      habitat: "Betrieb & SLA",
+      status: "Final",
+      tags: [],
+      summary: "",
+      body: "Das verbindliche SLA-Ziel fuer Zahlungen betraegt 4 Stunden.",
+    },
+  ];
+  const lintRes = lintVault(synthDocs);
+  assert.ok(lintRes.conflicts.length >= 1, "Bare German copula 'ist' must NOT mask SLA conflicts");
+
+  const l1 = loadArticlesFromDir(L1_DIR);
+  const l2 = loadArticlesFromDir(L2_DIR);
+  const outboxRes = verifyClaim(l2, "Outbox schützt vor Datenverlust.");
+  assert.ok(
+    outboxRes.status === "belegt" || outboxRes.status === "teilweise",
+    `Expected grounded non-contradiction for preventive phrasing ('schützt vor Datenverlust'), got ${outboxRes.status}`
+  );
+  assert.equal(
+    verifyClaim(l1, "Eisbärentalg verhindert Gefrieren und enthält Squalen.").status,
+    "widerspruch",
+    "Preventive phrase in clause 1 must NOT silence positive Squalen contradiction in clause 2"
+  );
 });

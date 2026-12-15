@@ -11,11 +11,19 @@ summary: "Als Blattschneiderameisen bezeichnet man verschiedene Ameisenarten, di
 related:
   - tropischer-regenwald
   - symbiose
-  - schluesselart
-  - oekosystemleistung
-  - termiten
-  - nahrungsnetz
   - oekosystem
+  - jaguar
+  - faultiere
+  - baumsteigerfroesche
+  - harpyie
+  - riesentukan
+  - grosse-anakonda
+  - orang-utans
+  - kapuzineraffen
+  - morphofalter
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
 source_file: "raw/blattschneiderameisen.md"
 ---
 
@@ -42,29 +50,25 @@ Als erster erkannte der Naturforscher Thomas Belt im Jahre 1874, wozu die Ameise
 - Die Symbiose zwischen den Ameisen und dem Pilz ist dabei so eng, dass beide nicht mehr ohne einander existieren könnten.
 - Es wird angenommen, dass dieser Schutzmechanismus genügt, um die Rinder von den Weideplätzen in der Umgebung der Ameisenkolonien fernzuhalten.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftliche Gattungen** | Atta und Acromyrmex (Knotenameisen) |
-| **Landwirtschaft** | Züchten symbiotische Pilze (Leucoagaricus) auf zerkauten Blattstücken |
-| **Koloniegröße** | Nester mit teils mehreren Millionen Individuen und ausgeprägter Arbeitsteilung |
-| **Ökologischer Einfluss** | Zählen zu den wichtigsten Pflanzenfressern und Bodenbelüftern der Neotropis |
-| **Schutzstatus (IUCN)** | Artengruppe / Gattung (variiert je nach Art) |
-
-[[blattschneiderameisen|Blattschneiderameisen]] im [[tropischer-regenwald|Tropischen Regenwald]] betreiben seit Millionen Jahren Pilzzucht – eine hochspezialisierte [[symbiose|Symbiose]] zwischen Insekt, Nahrungspilz und antibiotika-produzierenden Bakterien. Durch das Schneiden gewaltiger Blattmengen und den Bau tiefreichender Erdnester erfüllen sie eine Rolle als [[schluesselart|Schlüsselart]] und leisten wichtige [[oekosystemleistung|Ökosystemleistungen]] bei Bodenbelüftung und Nährstoffumsatz, vergleichbar mit den [[termiten|Termiten]] in der [[savanne|Savanne]].
-
 > **Volltext-Quelle:** `raw/blattschneiderameisen.md`
 
 ## Vernetzte Themen im Vault
 
 - [[tropischer-regenwald|Tropischer Regenwald]] (Lebensraum · Tropischer Regenwald)
 - [[symbiose|Symbiose]] (Konzept · Übergreifend)
-- [[schluesselart|Schlüsselart]] (Konzept · Übergreifend)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
-- [[termiten|Termiten]] (Tierart · Savanne)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
 - [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[jaguar|Jaguar]] (Tierart · Tropischer Regenwald)
+- [[faultiere|Faultiere]] (Tierart · Tropischer Regenwald)
+- [[baumsteigerfroesche|Baumsteigerfrösche]] (Tierart · Tropischer Regenwald)
+- [[harpyie|Harpyie (Vogel)]] (Tierart · Tropischer Regenwald)
+- [[riesentukan|Riesentukan]] (Tierart · Tropischer Regenwald)
+- [[grosse-anakonda|Große Anakonda]] (Tierart · Tropischer Regenwald)
+- [[orang-utans|Orang-Utans]] (Tierart · Tropischer Regenwald)
+- [[kapuzineraffen|Kapuzineraffen]] (Tierart · Tropischer Regenwald)
+- [[morphofalter|Blauer Morphofalter]] (Tierart · Tropischer Regenwald)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/blattschneiderameisen.md` · Wikipedia: https://de.wikipedia.org/wiki/Blattschneiderameise

@@ -2,7 +2,7 @@
 title: "Erdmännchen"
 category: tierart
 habitat: "Savanne"
-status: "Nicht gefährdet (LC)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - raubtier
@@ -10,16 +10,26 @@ tags:
 summary: "Das Erdmännchen (Suricata suricatta), auch Surikate oder veraltet Scharrtier genannt, ist eine Säugetierart aus der Familie der Mangusten (Herpestidae)."
 related:
   - savanne
-  - nahrungsnetz
+  - afrikanischer-elefant
+  - loewe
+  - gepard
+  - giraffen
+  - steppenzebra
+  - streifengnu
+  - tuepfelhyaene
+  - termiten
+  - symbiose
+  - nahrungskette
   - raeuber-beute-beziehung
-  - oekologische-nische
-  - oekosystem
+  - tarnung-biologie
+  - mimikry
+  - invasive-art
 source_file: "raw/erdmaennchen.md"
 ---
 
 # Erdmännchen
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Nicht gefährdet (LC) · **Volltext-Quelle:** `raw/erdmaennchen.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[savanne|Savanne]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/erdmaennchen.md`
 
 ## Kurzüberblick
 
@@ -39,27 +49,25 @@ Das Erdmännchen (Suricata suricatta), auch Surikate oder veraltet Scharrtier ge
 - Die Zahnformel lautet I 3/3 – C 1/1 - P 3/3 - M 2/2, insgesamt haben sie also 36 Zähne.
 - Die Backenzähne zeigen Anpassungen an die Insektennahrung: Die Molaren sind breit und haben spitze Höcker, die bei allen Landraubtieren vorhandene Brechschere ist nur schwach ausgeprägt.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Suricata suricatta (Mangusten) |
-| **Größe & Gewicht** | Kopf-Rumpf-Länge ca. 24–29 cm, Gewicht rund 620–970 g |
-| **Sozialverhalten** | Kooperative Gruppen in Erdbauten mit abwechselnden Wachtposten |
-| **Ernährung** | Vorwiegend Insekten, Skorpione (teils giftresistent) und kleine Wirbeltiere |
-| **Schutzstatus (IUCN)** | Nicht gefährdet (LC) |
-
-Das [[erdmaennchen|Erdmännchen]] bewohnt trockene, offene Bereiche der [[savanne|Savanne]] und Halbwüste im südlichen Afrika und zeigt arbeitsteilige Kooperation mit differenzierten Warnrufen vor Greifvögeln und Schakalen. Als bodennaher Insekten- und Skorpionjäger kontrolliert es Kleintierpopulationen im [[nahrungsnetz|Nahrungsnetz & Trophieebenen]], während sein weitläufiges Höhlensystem anderen Kleintieren Schutz bietet.
-
 > **Volltext-Quelle:** `raw/erdmaennchen.md`
 
 ## Vernetzte Themen im Vault
 
 - [[savanne|Savanne]] (Lebensraum · Savanne)
-- [[nahrungsnetz|Nahrungsnetz & Trophieebenen]] (Konzept · Übergreifend)
+- [[afrikanischer-elefant|Afrikanischer Elefant]] (Tierart · Savanne)
+- [[loewe|Löwe]] (Tierart · Savanne)
+- [[gepard|Gepard]] (Tierart · Savanne)
+- [[giraffen|Giraffen]] (Tierart · Savanne)
+- [[steppenzebra|Steppenzebra]] (Tierart · Savanne)
+- [[streifengnu|Streifengnu]] (Tierart · Savanne)
+- [[tuepfelhyaene|Tüpfelhyäne]] (Tierart · Savanne)
+- [[termiten|Termiten]] (Tierart · Savanne)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
 - [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
-- [[oekologische-nische|Ökologische Nische]] (Konzept · Übergreifend)
-- [[oekosystem|Ökosystem]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
+- [[invasive-art|Biologische Invasion]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/erdmaennchen.md` · Wikipedia: https://de.wikipedia.org/wiki/Erdm%C3%A4nnchen

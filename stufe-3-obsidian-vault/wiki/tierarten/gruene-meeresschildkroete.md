@@ -2,7 +2,7 @@
 title: "Grüne Meeresschildkröte"
 category: tierart
 habitat: "Korallenriff"
-status: "Stark gefährdet (EN)"
+status: "Tierart (Schutzstatus: [Nicht in Quelle])"
 tags:
   - tierart
   - reptil
@@ -10,18 +10,26 @@ tags:
 summary: "Die Grüne Meeresschildkröte (Chelonia mydas) ist ein Vertreter der Familie der Meeresschildkröten."
 related:
   - korallenriff
-  - mangroven
-  - tierwanderung
-  - oekosystemleistung
-  - klimawandel
-  - rote-liste-gefaehrdeter-arten
+  - anemonenfische
+  - seeanemonen
   - schwarzspitzen-riffhai
+  - riesenmanta
+  - kraken
+  - steinkorallen
+  - papageifische
+  - seepferdchen
+  - dornenkronenseestern
+  - symbiose
+  - nahrungskette
+  - raeuber-beute-beziehung
+  - tarnung-biologie
+  - mimikry
 source_file: "raw/gruene-meeresschildkroete.md"
 ---
 
 # Grüne Meeresschildkröte
 
-> **Kategorie:** `tierart` · **Lebensraum:** [[korallenriff|Korallenriff]] · **Status:** Stark gefährdet (EN) · **Volltext-Quelle:** `raw/gruene-meeresschildkroete.md`
+> **Kategorie:** `tierart` · **Lebensraum:** [[korallenriff|Korallenriff]] · **Status:** Tierart (Schutzstatus: [Nicht in Quelle]) · **Volltext-Quelle:** `raw/gruene-meeresschildkroete.md`
 
 ## Kurzüberblick
 
@@ -42,29 +50,25 @@ Die Grüne Meeresschildkröte (Chelonia mydas) ist ein Vertreter der Familie der
 - Diese Schildkrötenart wird 40 bis 50 Jahre alt und erreicht die Geschlechtsreife mit 10 bis 15 Jahren.
 - Es werden ungefähr 100 Eier von Tischtennisballgröße pro Gelege gelegt.
 
-## Steckbrief & ökologische Vernetzung
-
-| Merkmal | Ausprägung / Kennzahl |
-|---|---|
-| **Wissenschaftlicher Name** | Chelonia mydas (Meeresschildkröten) |
-| **Panzer & Gewicht** | Rückenpanzer bis ca. 120–140 cm, Gewicht häufig über 100–200 kg |
-| **Ernährung** | Als ausgewachsenes Tier vorwiegend Pflanzenfresser (Seegras und Algen) |
-| **Navigation** | Legt tausende Kilometer zur Eiablage am Geburtsstrand zurück |
-| **Schutzstatus (IUCN)** | Stark gefährdet (EN) |
-
-Die [[gruene-meeresschildkroete|Grüne Meeresschildkröte]] verbindet auf ihrer transozeanischen [[tierwanderung|Tierwanderung]] offene Meere, Seegraswiesen, das [[korallenriff|Korallenriff]] und den [[mangroven|Mangrovenwald]]. Indem ausgewachsene Tiere Seegras abweiden, halten sie die Bestände gesund und steigern die Produktivität – eine wichtige [[oekosystemleistung|Ökosystemleistung]] für Fischkinderstuben. Trotz Schutzstatus auf der [[rote-liste-gefaehrdeter-arten|Roten Liste gefährdeter Arten]] bedrohen Beifang, Plastikmüll, Erwärmung der Niststrände (Verschiebung des Geschlechterverhältnisses durch [[klimawandel|Klimawandel]]) sowie große Räuber wie Haie und [[orca|Schwertwale (Orcas)]] die Bestände.
-
 > **Volltext-Quelle:** `raw/gruene-meeresschildkroete.md`
 
 ## Vernetzte Themen im Vault
 
 - [[korallenriff|Korallenriff]] (Lebensraum · Korallenriff)
-- [[mangroven|Mangrovenwald]] (Lebensraum · Mangrovenwald)
-- [[tierwanderung|Tierwanderung & Migration]] (Konzept · Übergreifend)
-- [[oekosystemleistung|Ökosystemleistung]] (Konzept · Übergreifend)
-- [[klimawandel|Klimawandel]] (Konzept · Übergreifend)
-- [[rote-liste-gefaehrdeter-arten|Rote Liste gefährdeter Arten]] (Konzept · Übergreifend)
+- [[anemonenfische|Anemonenfische]] (Tierart · Korallenriff)
+- [[seeanemonen|Seeanemonen]] (Tierart · Korallenriff)
 - [[schwarzspitzen-riffhai|Schwarzspitzen-Riffhai]] (Tierart · Korallenriff)
+- [[riesenmanta|Riesenmanta]] (Tierart · Korallenriff)
+- [[kraken|Kraken]] (Tierart · Korallenriff)
+- [[steinkorallen|Steinkorallen]] (Tierart · Korallenriff)
+- [[papageifische|Papageifische]] (Tierart · Korallenriff)
+- [[seepferdchen|Seepferdchen]] (Tierart · Korallenriff)
+- [[dornenkronenseestern|Dornenkronenseestern]] (Tierart · Korallenriff)
+- [[symbiose|Symbiose]] (Konzept · Übergreifend)
+- [[nahrungskette|Nahrungskette]] (Konzept · Übergreifend)
+- [[raeuber-beute-beziehung|Räuber-Beute-Beziehung]] (Konzept · Übergreifend)
+- [[tarnung-biologie|Tarnung (Biologie)]] (Konzept · Übergreifend)
+- [[mimikry|Mimikry]] (Konzept · Übergreifend)
 
 ---
 Quelle (unverändert): `raw/gruene-meeresschildkroete.md` · Wikipedia: https://de.wikipedia.org/wiki/Gr%C3%BCne_Meeresschildkr%C3%B6te

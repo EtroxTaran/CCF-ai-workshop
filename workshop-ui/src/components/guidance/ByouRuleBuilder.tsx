@@ -143,7 +143,7 @@ export function ByouRuleBuilder({
   onRulebookChange,
 }: ByouRuleBuilderProps) {
   const uid = useId();
-  const storageKey = `v7-byou-builder-v1:${moduleId || "default"}`;
+  const storageKey = `v7-byou-builder-v1:${moduleId || "default"}:${goalId || "default"}`;
   const trackPreset = goalId ? STEP04_TRACK_CONTEXT[goalId].rulebook : null;
   const defaultRoleId = rolePresets[0]?.id || "custom";
   const defaultRiskId = trackPreset?.defaultRiskId || "facts";
@@ -404,8 +404,8 @@ export function ByouRuleBuilder({
             Baue deine erste eigene Hausregel in 30 Sekunden
           </h3>
           <p className="text-xs text-muted-foreground">
-            Statt nur Vorlagen zu kopieren: Kombiniere deine Rolle, Aufgabe und größte Fehlerquelle
-            zu einer geprüften <code>AGENTS.md</code> / Projekt-Anweisung.
+            Kombiniere die 4 Säulen (<strong className="text-foreground">Rolle &amp; Scope · Quellen &amp; Belege · Nicht-Wissen · Format</strong>)
+            zu deiner geprüften <code>AGENTS.md</code> / Projekt-Anweisung.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

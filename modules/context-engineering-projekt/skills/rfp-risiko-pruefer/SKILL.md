@@ -25,7 +25,7 @@ Gib Ergebnisse kompakt im folgenden Tabellen- oder Listenformat aus:
 Am Ende immer einen Abschnitt `### Offene Punkte / [Nicht in Quelle]` anfügen.
 
 ## Good vs. Bad Beispiel
-- **Good:** „Maximalbudget Phase 1 beträgt 1,8 Mio. EUR (`rfp-kernbank-2026.md`), per Q3 sind 1.260.000 EUR (70,0 %) verausgabt (`budget-kennzahlen-2026.md`); Endkunden-Apps sind ausgeschlossen (`rfp-kernbank-2026.md`). Vertragsstrafe für Krypto-Wallet: `[Nicht in Quelle]`."
+- **Good:** „Maximalbudget Phase 1 beträgt 1,8 Mio. EUR (`rfp-kernbank-2026.md`), per Q3 sind 1.260.000 EUR (70,0 %) verausgabt (`budget-kennzahlen-2026.md`); Endkunden-Apps sind ausgeschlossen (`rfp-kernbank-2026.md`). Vertragsstrafe für Q4-Sonderklausel: `[Nicht in Quelle]`."
 - **Bad:** „Das Projekt kostet ca. 1,8 Mio. EUR und übliche Bankverträge sehen 2 % Vertragsstrafe pro Woche vor.“ *(Erfindet fehlende Klauseln und lässt Dateibelege weg.)*
 
 ## 4 Binäre Abnahme-Checks (Selbstprüfung vor Ausgabe)
