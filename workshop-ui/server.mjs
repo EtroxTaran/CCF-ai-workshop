@@ -297,6 +297,6 @@ if (isDirectRun) {
       : IS_LAN_BOUND
         ? "\n  LAN-Modus     : gebunden auf 0.0.0.0 (keine externe IPv4-Schnittstelle erkannt)"
         : "";
-    console.log(`\nvirtual7 CCF Prompt-Werkstatt (Offline-Backup)\n  Workshop-App  : http://${displayHost}:${PORT}/\n  Workshop-Hub  : http://${displayHost}:${PORT}/#/hub\n  Trainer-Bühne : http://${displayHost}:${PORT}/#/beamer${lanLine}\n`);
+    console.log(`\nvirtual7 Prompt-Werkstatt (Offline-Backup)\n  Workshop-App  : http://${displayHost}:${PORT}/\n  Präsentation  : http://${displayHost}:${PORT}/#/slides\n  Workshop-Hub  : http://${displayHost}:${PORT}/#/hub\n  Trainer-Bühne : http://${displayHost}:${PORT}/#/beamer${lanLine}\n`);
   });
 }

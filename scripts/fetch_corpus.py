@@ -47,7 +47,7 @@ STOP_SECTIONS = {
     "rezeption",
 }
 
-# 5 Habitats + 57 Species + 18 Ecological Concepts = 80 Articles
+# 7 Habitats + 54 Species + 19 Ecological Concepts = 80 Articles
 CORPUS_SPEC: list[dict[str, Any]] = [
     # --- 5 Lebensräume ---
     {"slug": "arktis", "titles": ["Arktis"], "category": "lebensraum", "habitat": "Arktis", "tags": ["lebensraum", "polar", "meereis"]},
@@ -130,6 +130,20 @@ CORPUS_SPEC: list[dict[str, Any]] = [
     {"slug": "schluesselart", "titles": ["Schlüsselart"], "category": "konzept", "habitat": "Übergreifend", "tags": ["konzept", "oekosystem", "trophie"]},
     {"slug": "oekosystem", "titles": ["Ökosystem"], "category": "konzept", "habitat": "Übergreifend", "tags": ["konzept", "grundlage", "oekologie"]},
     {"slug": "rote-liste-gefaehrdeter-arten", "titles": ["Rote Liste gefährdeter Arten"], "category": "konzept", "habitat": "Übergreifend", "tags": ["konzept", "artenschutz", "iucn"]},
+
+    # --- 12 Erweiterte Artikel (7 Lebensräume, Tiefsee / Mangroven / Alpen, Ökologie-Konzepte) ---
+    {"slug": "tiefsee", "titles": ["Tiefsee"], "category": "lebensraum", "habitat": "Tiefsee", "tags": ["lebensraum", "ozean", "tiefsee", "hochdruck"]},
+    {"slug": "mangroven", "titles": ["Mangrove (Ökosystem)", "Mangrovenwald", "Mangrove (Baum)"], "category": "lebensraum", "habitat": "Mangrovenwald", "tags": ["lebensraum", "kueste", "tropen", "oekosystem"]},
+    {"slug": "biber", "titles": ["Europäischer Biber", "Biber"], "category": "tierart", "habitat": "Alpen", "tags": ["tierart", "nagetier", "suesswasser", "schluesselart"]},
+    {"slug": "wanderfalke", "titles": ["Wanderfalke"], "category": "tierart", "habitat": "Alpen", "tags": ["tierart", "greifvogel", "alpen", "geschwindigkeit"]},
+    {"slug": "buckelwal", "titles": ["Buckelwal"], "category": "tierart", "habitat": "Tiefsee", "tags": ["tierart", "wal", "ozean", "migration"]},
+    {"slug": "koenigspinguin", "titles": ["Königspinguin"], "category": "tierart", "habitat": "Tiefsee", "tags": ["tierart", "vogel", "pinguin", "subantarktis", "tiefsee"]},
+    {"slug": "orca", "titles": ["Schwertwal", "Orca"], "category": "tierart", "habitat": "Tiefsee", "tags": ["tierart", "wal", "raubtier", "ozean", "schluesselart"]},
+    {"slug": "komodowaran", "titles": ["Komodowaran"], "category": "tierart", "habitat": "Mangrovenwald", "tags": ["tierart", "reptil", "waran", "indonesien", "insel"]},
+    {"slug": "nahrungsnetz", "titles": ["Nahrungsnetz", "Nahrungskette"], "category": "konzept", "habitat": "Übergreifend", "tags": ["konzept", "trophie", "oekologie", "energiefluss"]},
+    {"slug": "oekologische-nische", "titles": ["Ökologische Nische"], "category": "konzept", "habitat": "Übergreifend", "tags": ["konzept", "oekologie", "anpassung", "koexistenz"]},
+    {"slug": "oekosystemleistung", "titles": ["Ökosystemdienstleistung", "Ökosystemleistung"], "category": "konzept", "habitat": "Übergreifend", "tags": ["konzept", "oekosystem", "nachhaltigkeit", "klima"]},
+    {"slug": "tierwanderung", "titles": ["Tierwanderung"], "category": "konzept", "habitat": "Übergreifend", "tags": ["konzept", "migration", "verhalten", "oekologie"]},
 ]
 
 

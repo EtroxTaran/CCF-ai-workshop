@@ -39,15 +39,6 @@ export function buildAllArticlesMarkdown(
   return `${header}${sections.join("\n\n---\n\n")}\n`;
 }
 
-/** Backwards-compatible alias */
-export function buildAll68ArticlesMarkdown(
-  vaultArticles: VaultArticle[],
-  corpusIndex: CorpusSearchIndex = {},
-  moduleTitle?: string
-): string {
-  return buildAllArticlesMarkdown(vaultArticles, corpusIndex, moduleTitle);
-}
-
 export function buildStarterBundleMarkdown(
   starterArticles: StarterArticle[],
   moduleTitle = "Prompt-Werkstatt · Fokus-Dokumente"

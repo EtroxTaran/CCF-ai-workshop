@@ -35,7 +35,7 @@ done
 
 echo ""
 echo "============================================================"
-echo "  virtual7 CCF Prompt-Werkstatt - Trainer-Bühne (#/beamer)"
+echo "  virtual7 Prompt-Werkstatt - Trainer-Bühne (#/beamer)"
 echo "============================================================"
 echo "  Primäre Online-URL : https://etroxtaran.github.io/CCF-ai-workshop/#/beamer"
 echo "  Workshop-Hub       : https://etroxtaran.github.io/CCF-ai-workshop/#/hub"

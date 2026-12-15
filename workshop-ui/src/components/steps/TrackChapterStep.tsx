@@ -38,6 +38,7 @@ import { HintTooltip } from "@/components/ui/hint-tooltip";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { applyScenarioToPrompt, getTrackStepLabels } from "@/data/goalTracks";
 import {
+  APP_BUILDER_CHIPS,
   APP_CLICK_JOURNEY,
   APP_EFFECT_BOOSTERS,
   APP_VIBE_STYLES,
@@ -45,11 +46,13 @@ import {
   CONTRADICTION_DETECTIVE_CLUES_L1,
   CONTRADICTION_DETECTIVE_CLUES_L2,
   DECK_DELIVERY_CARDS,
+  DEFAULT_APP_FEATURES,
   EXCEL_FORMULA_DEMO,
   RAG_MATURITY_LEVELS,
   SLIDE_VISUAL_ADVICE,
   STORYTELLING_ARCS,
   TONE_RECIPIENT_MODES,
+  type AppBuilderChipSpec,
 } from "@/data/trackUpgrades";
 import { useM365CompactMode } from "@/hooks/useWorkshopState";
 import {
@@ -72,54 +75,7 @@ import type {
 
 export type NonPromptingGoalId = Exclude<GoalId, "prompting">;
 
-export interface AppBuilderChipSpec {
-  id: string;
-  label: string;
-  hint: string;
-  promptPhrase: string;
-}
-
-export const APP_BUILDER_CHIPS: AppBuilderChipSpec[] = [
-  {
-    id: "kpi-cards",
-    label: "KPI-Karten",
-    hint: "4 übersichtliche Kennzahl-Karten ganz oben für den 5-Sekunden-Überblick.",
-    promptPhrase: "4 animierte Kennzahl-Karten ganz oben",
-  },
-  {
-    id: "filter-bar",
-    label: "Filter-Leiste",
-    hint: "Klickbare Themen- oder Team-Filter plus klare Suchleiste.",
-    promptPhrase: "klickbare Filter-Leiste nach Thema/Verantwortlichen",
-  },
-  {
-    id: "kanban-cols",
-    label: "Korpus-Status-Spalten",
-    hint: "Echte Korpus-Spalten (Offen / In Prüfung / Verifiziert) mit (datei.md)-Badge je Karte.",
-    promptPhrase:
-      "Kanban-Board mit echten Korpus-Statusspalten (Offen / In Prüfung / Verifiziert) plus Quellen-Badge (datei.md)",
-  },
-  {
-    id: "fact-quiz",
-    label: "Fakten-Quiz",
-    hint: "Kurzes 5-Fragen-Quiz aus den echten Quellen mit sofortiger Auflösung.",
-    promptPhrase: "interaktives 5-Fragen-Fakten-Quiz mit Quellen-Auflösung",
-  },
-  {
-    id: "soft-motion",
-    label: "Sanfte Animationen",
-    hint: "Angenehme Hover-Effekte, sanfte Balken und Erfolgs-Konfetti ohne Unruhe.",
-    promptPhrase: "sanfte Hover-Effekte, ruhige Balken-Animationen & Erfolgs-Feedback",
-  },
-  {
-    id: "source-badges",
-    label: "Quellen-Badges",
-    hint: "Jede Karte zeigt sichtbar ihre echte Quelldatei (datei.md) und [Nicht in Quelle].",
-    promptPhrase: "sichtbare Quellen-Badges (datei.md) auf jeder Karte & [Nicht in Quelle]",
-  },
-];
-
-export const DEFAULT_APP_FEATURES = ["kpi-cards", "filter-bar", "kanban-cols", "source-badges"];
+export { APP_BUILDER_CHIPS, DEFAULT_APP_FEATURES, type AppBuilderChipSpec };
 
 interface AvsBConfig {
   badTitle: string;

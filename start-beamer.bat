@@ -20,7 +20,7 @@ for %%A in (%*) do (
 
 echo.
 echo ============================================================
-echo   virtual7 CCF Prompt-Werkstatt - Trainer-Buehne (#/beamer)
+echo   virtual7 Prompt-Werkstatt - Trainer-Buehne (#/beamer)
 echo ============================================================
 echo   Primaere Online-URL : https://etroxtaran.github.io/CCF-ai-workshop/#/beamer
 echo   Workshop-Hub        : https://etroxtaran.github.io/CCF-ai-workshop/#/hub

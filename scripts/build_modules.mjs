@@ -1198,7 +1198,7 @@ function buildDeclarativePhases(spec, docCount, folders, skillNames) {
       phaseGroup: "debrief",
       timeRange: "50–60 Min.",
       durationMin: 10,
-      title: "Debrief & CCF-Transfer-Brücke",
+      title: "Debrief & Transfer-Brücke",
       subtitle: "Qualitäts-Check & eigene AGENTS.md für Montag",
       beamerHeadline: "Debrief: Geprüfte Ergebnisse & Transfer in den Montagmorgen",
       modeCues: {

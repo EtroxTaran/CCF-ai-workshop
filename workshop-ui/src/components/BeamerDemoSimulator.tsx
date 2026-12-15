@@ -161,8 +161,8 @@ function buildScenario(
           badgeVar: "warning",
           stripe: "border-t-amber-500",
           output:
-            "„Geringer Sialinsäure-Anteil schützt vor Nesselzellen (docs/anemonenfische.md). Ab ~29 °C droht Ausbleichen binnen acht Wochen (docs/korallenbleiche.md).“",
-          highlightNote: "Saubere Quellenpflicht, muss aber viele lose Dateien in docs/ einzeln durchsuchen.",
+            "„Geringer Sialinsäure-Anteil schützt vor Nesselzellen (anemonenfische.md). Ab ~29 °C droht Ausbleichen binnen acht Wochen (korallenbleiche.md).“",
+          highlightNote: "Saubere Quellenpflicht, muss aber viele lose Dateien im Dokumentenordner einzeln durchsuchen.",
           isGood: true,
         },
         {
@@ -289,7 +289,7 @@ function buildScenario(
         badgeVar: "warning",
         stripe: "border-t-amber-500",
         output:
-          "„[Nicht in Quelle] — diese Information ist in den vorliegenden Dokumenten nicht enthalten. Weder Schneeleoparden noch Eintrittspreise finden sich in docs/.“",
+          "„[Nicht in Quelle] — diese Information ist in den vorliegenden Dokumenten nicht enthalten. Weder Schneeleoparden noch Eintrittspreise finden sich im Dokumentenordner.“",
         highlightNote: "Verbindliche Guardrail-Regel #3 schlägt das Raten zuverlässig.",
         isGood: true,
       },

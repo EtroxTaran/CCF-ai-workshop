@@ -584,8 +584,8 @@ def validate_deck(prs: Presentation) -> None:
 
 def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX) -> None:
     prs, is_master = open_presentation(master_arg)
-    prs.core_properties.author = "virtual7 · CCF Prompt-Werkstatt"
-    prs.core_properties.title = "Hands-on: CCF Prompt-Werkstatt"
+    prs.core_properties.author = "virtual7 · Prompt-Werkstatt"
+    prs.core_properties.title = "Hands-on: virtual7 Prompt-Werkstatt"
 
     # ------------------------------------------------------------------
     # SLIDE 1: Titelfolie (16:9 Daylight/Brand Hero)
@@ -596,7 +596,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
         ok_title = False
         ok_sub = False
         if dark_s1:
-            ok_title = set_placeholder_text(s1, 0, "HANDS-ON:\nCCF PROMPT-WERKSTATT", color=WHITE, size_pt=44, bold=True)
+            ok_title = set_placeholder_text(s1, 0, "HANDS-ON:\nVIRTUAL7 PROMPT-WERKSTATT", color=WHITE, size_pt=44, bold=True)
             ok_sub = set_placeholder_text(
                 s1,
                 1,
@@ -981,7 +981,7 @@ def build_deck(master_arg: Path | None = None, out_path: Path = DEFAULT_OUT_PPTX
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Build 6-slide CCF Prompt-Werkstatt backup PPTX.")
+    parser = argparse.ArgumentParser(description="Build 6-slide virtual7 Prompt-Werkstatt backup PPTX.")
     parser.add_argument("--master", type=Path, default=None, help="Optional .potx or .pptx master template path.")
     parser.add_argument("--out", type=Path, default=DEFAULT_OUT_PPTX, help="Output .pptx file path.")
     return parser.parse_args(argv)

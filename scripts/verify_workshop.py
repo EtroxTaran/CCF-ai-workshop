@@ -1735,7 +1735,7 @@ def run_verification(args: argparse.Namespace) -> int:
 
 def build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Verify the virtual7 CCF Prompt-Werkstatt repository (R1-R5 invariants)."
+        description="Verify the virtual7 Prompt-Werkstatt repository (R1-R5 invariants)."
     )
     parser.add_argument(
         "--root",

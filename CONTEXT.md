@@ -1,4 +1,4 @@
-# Projekt-Kontext: virtual7 CCF Prompt-Werkstatt
+# Projekt-Kontext: virtual7 Prompt-Werkstatt
 
 Dieses Dokument dient als verbindlicher semantischer Rahmen („Source of Truth“) für alle Texte, Oberflächen, Präsentationen und Aufgaben in diesem Repository.
 
@@ -10,7 +10,7 @@ Dieses Dokument dient als verbindlicher semantischer Rahmen („Source of Truth�
 ## Didaktischer Kern (Didactic Core)
 - **Zwei Phasen im 60-Min.-Standard (30/45/60/90 Min. skalierbar):**
   - **15 Min. Aha-Kern** (Schritte 02–03): Zero-Shot vs. strukturierte Prompt-Methoden, 5 Steuerungsebenen (Prompt, Priming, System-/Projekt-Kontext `AGENTS.md`, Skills/Guardrails, Wissens-Vault + MCP), 3 Reife-Stufen (Chaos -> Guardrails -> Wissens-Vault), *Hallucination Bounty*, *Faded Guardrail Template*, *Compound Rule* sowie die Anti-Halluzinations-Fangfrage (`[Nicht in Quelle]`).
-  - **30 Min. Praxis-Pfad** (Schritt 04): **Ziel-Labor** (konkretes Arbeitsziel + Werkzeug-Setup inkl. Live Focus Lanes Browser vs. IDE/Agent), vertiefter Aufbau/Check der eigenen **Wissensbasis** & **Transfer-Brücke** in den CCF-Projektalltag.
+  - **30 Min. Praxis-Pfad** (Schritt 04): **Ziel-Labor** (konkretes Arbeitsziel + Werkzeug-Setup inkl. Live Focus Lanes Browser vs. IDE/Agent), vertiefter Aufbau/Check der eigenen **Wissensbasis** & **Transfer-Brücke** in den Projektalltag.
 - **Ergebnis-Validierung (`OutputValidator` in `shared/output-validator.mjs`):**
   - Deterministische Prüfung generierter KI-Antworten auf **echte Quellen-Zitate** (inkl. `(datei.md)` und `[[Artikelname]]`-Auflösung gegen die Wissensbasis), **ehrliche Lücken-Markierung (`[Nicht in Quelle]`)** ohne Fangfragen-Raten sowie **echte Korpus-Widersprüche über `verifyClaim`** (Zahlen- und Negations-Abgleich gegen die Originaltexte).
   - Ergänzt durch zielspezifische Definition-of-Done-Rubriken, **6 Qualitäts-Nachweise**, **4-Säulen-Regelwerk-Check** (`AGENTS.md`), **`2×2`-Montagmorgen-Workflow-Plan** und 1-Klick-Export (`.md`/`.json`).

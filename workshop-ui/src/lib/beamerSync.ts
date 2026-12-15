@@ -592,16 +592,47 @@ export function createSlidesChannel(onMessage: (msg: SlidesRelayMessage) => void
   post: (msg: SlidesRelayMessage) => void;
   close: () => void;
 } {
+  let closed = false;
   let channel: BroadcastChannel | null = null;
+  let msgSeq = 0;
+  const senderNonce = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const seenMsgIds = new Set<string>();
+
+  const markSeen = (id: string): boolean => {
+    if (seenMsgIds.has(id)) return true;
+    seenMsgIds.add(id);
+    if (seenMsgIds.size > 200) {
+      const first = seenMsgIds.values().next().value;
+      if (first) seenMsgIds.delete(first);
+    }
+    return false;
+  };
+
+  const safeDeliver = (raw: unknown) => {
+    if (closed || !raw || typeof raw !== "object") return;
+    const candidate = raw as {
+      type?: string;
+      msgId?: string;
+      sender?: string;
+      msg?: SlidesRelayMessage;
+    };
+    if (candidate.msg && candidate.msgId) {
+      if (candidate.sender === senderNonce || markSeen(candidate.msgId)) return;
+      safeDeliver(candidate.msg);
+      return;
+    }
+    if (candidate.sender === senderNonce) return;
+    if (candidate.msgId && markSeen(candidate.msgId)) return;
+    if ("type" in candidate && candidate.type) {
+      onMessage(raw as SlidesRelayMessage);
+    }
+  };
 
   if (typeof BroadcastChannel !== "undefined") {
     try {
       channel = new BroadcastChannel(SLIDES_CHANNEL_NAME);
       channel.onmessage = (ev) => {
-        const msg = ev.data as SlidesRelayMessage | null;
-        if (msg && typeof msg === "object" && "type" in msg) {
-          onMessage(msg);
-        }
+        safeDeliver(ev.data);
       };
     } catch {
       channel = null;
@@ -609,16 +640,18 @@ export function createSlidesChannel(onMessage: (msg: SlidesRelayMessage) => void
   }
 
   const onStorage = (ev: StorageEvent) => {
-    if (ev.key !== SLIDES_RELAY_KEY || !ev.newValue) return;
+    if (closed || ev.key !== SLIDES_RELAY_KEY || !ev.newValue) return;
     try {
-      const parsed = JSON.parse(ev.newValue) as SlidesRelayMessage & { nonce?: number };
-      if (parsed && typeof parsed === "object" && "type" in parsed) {
-        onMessage(parsed);
-      }
+      const parsed = JSON.parse(eventData(ev.newValue));
+      safeDeliver(parsed);
     } catch {
       // ignore parse failures
     }
   };
+
+  function eventData(val: string): string {
+    return val;
+  }
 
   if (typeof window !== "undefined") {
     window.addEventListener("storage", onStorage);
@@ -626,9 +659,12 @@ export function createSlidesChannel(onMessage: (msg: SlidesRelayMessage) => void
 
   return {
     post: (msg: SlidesRelayMessage) => {
+      if (closed) return;
+      const msgId = `${senderNonce}-${++msgSeq}`;
+      const envelope = { sender: senderNonce, msgId, ts: Date.now(), msg };
       if (channel) {
         try {
-          channel.postMessage(msg);
+          channel.postMessage(envelope);
         } catch {
           // ignore
         }
@@ -636,19 +672,21 @@ export function createSlidesChannel(onMessage: (msg: SlidesRelayMessage) => void
       const storage = getSafeStorage();
       if (storage) {
         try {
-          storage.setItem(SLIDES_RELAY_KEY, JSON.stringify({ ...msg, nonce: Date.now() }));
+          storage.setItem(SLIDES_RELAY_KEY, JSON.stringify(envelope));
         } catch {
           // ignore
         }
       }
     },
     close: () => {
+      closed = true;
       if (channel) {
         try {
           channel.close();
         } catch {
           // ignore
         }
+        channel = null;
       }
       if (typeof window !== "undefined") {
         window.removeEventListener("storage", onStorage);

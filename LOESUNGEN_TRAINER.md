@@ -6,7 +6,7 @@
 - **Workshop-Hub:** https://etroxtaran.github.io/CCF-ai-workshop/#/hub
 - **Obsidian-Workbench:** https://etroxtaran.github.io/CCF-ai-workshop/#/vault *(L2-Projekt-Vault: `#/m/context-engineering-projekt/vault`)*
 - **Trainer-Bühne & Master-Folien:** https://etroxtaran.github.io/CCF-ai-workshop/#/beamer · https://etroxtaran.github.io/CCF-ai-workshop/#/slides *(Intro-Tab unter `3: QR Join` (`Intro: Überblick, Bedienung & Obsidian`); Dual-Screen Console mit privatem `Moderations- & Begleit-Kompass` + Folien-Steuerung: `#/beamer-presenter`)*
-- **Repository-Branch:** `main` · **Moderation:** `virtual7 CCF Team`
+- **Repository-Branch:** `main` · **Moderation:** `virtual7 Workshop-Team`
 
 ---
 

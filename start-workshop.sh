@@ -35,7 +35,7 @@ done
 
 echo ""
 echo "============================================================"
-echo "  virtual7 CCF Prompt-Werkstatt - Offline-Backup (#/)"
+echo "  virtual7 Prompt-Werkstatt - Offline-Backup (#/)"
 echo "============================================================"
 echo "  Primäre Online-URL : https://etroxtaran.github.io/CCF-ai-workshop/"
 echo "  Workshop-Hub       : https://etroxtaran.github.io/CCF-ai-workshop/#/hub"

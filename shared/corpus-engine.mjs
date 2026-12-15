@@ -11933,6 +11933,18 @@ const SPECIALIZED_CLOCK_ROLES = new Set([
   "maintenance",
 ]);
 
+const SHORT_LINT_DOMAIN_TOKENS = new Set([
+  "rto",
+  "rpo",
+  "sla",
+  "mttr",
+  "kpi",
+  "api",
+  "sepa",
+  "batch",
+  "cutover",
+]);
+
 function clockRoleOf(fact, clauseTokens) {
   const toks = [...new Set([...(clauseTokens || []), ...(fact?.unitTokens || [])])];
   if (toks.some((t) => t.startsWith("vorpruefung"))) return "precheck";
@@ -12235,6 +12247,8 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
         if (f1MatchedInE2) continue;
 
         for (const { fact: f2, clauseTokens: cl2 } of e2.clauseFacts) {
+          let clockRole1 = "";
+          let clockRole2 = "";
           if (
             Number.isFinite(f1.canonicalValue) &&
             Number.isFinite(f2.canonicalValue) &&
@@ -12262,12 +12276,12 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
             if (er1 !== er2 && (er1 === "total_budget" || er2 === "total_budget")) continue;
             if (er1 && er2 && er1 !== er2) continue;
           } else if (f1.dimension === "clock") {
-            const r1 = clockRoleOf(f1, cl1);
-            const r2 = clockRoleOf(f2, cl2);
-            if (r1 && r2 && r1 !== r2) continue;
+            clockRole1 = clockRoleOf(f1, cl1);
+            clockRole2 = clockRoleOf(f2, cl2);
+            if (clockRole1 && clockRole2 && clockRole1 !== clockRole2) continue;
             if (
-              (r1 && SPECIALIZED_CLOCK_ROLES.has(r1) && r1 !== r2) ||
-              (r2 && SPECIALIZED_CLOCK_ROLES.has(r2) && r2 !== r1)
+              (clockRole1 && SPECIALIZED_CLOCK_ROLES.has(clockRole1) && clockRole1 !== clockRole2) ||
+              (clockRole2 && SPECIALIZED_CLOCK_ROLES.has(clockRole2) && clockRole2 !== clockRole1)
             ) {
               continue;
             }
@@ -12296,16 +12310,20 @@ export function lintVault(articles, searchIndex = {}, extraMeta = {}) {
           const effShared = clauseShared;
           if (
             effShared.length < 2 &&
-            !effShared.some((t) => t.length >= 10) &&
+            !effShared.some((t) => t.length >= 10 || SHORT_LINT_DOMAIN_TOKENS.has(t)) &&
             !(cl1.length <= 2 && cl2.length <= 2)
           ) {
             continue;
           }
 
           const slugsOrdered = [e1.slug, e2.slug].sort();
+          const clockScope =
+            f1.dimension === "clock"
+              ? clockRole1 || clockRole2 || [f1.raw, f2.raw].sort().join("|")
+              : "";
           const key =
             f1.dimension === "clock"
-              ? `${slugsOrdered[0]}|${slugsOrdered[1]}|clock`
+              ? `${slugsOrdered[0]}|${slugsOrdered[1]}|clock|${clockScope}`
               : `${slugsOrdered[0]}|${slugsOrdered[1]}|${f1.dimension || "num"}|${f1.raw}|${f2.raw}`;
           if (conflictSeen.has(key)) continue;
           conflictSeen.add(key);
@@ -13054,7 +13072,13 @@ function getFilteredWithVocab(cache, category) {
       }
     }
   }
-  const bundle = { filtered, corpusWordSet, corpusStemSet, corpusWordList };
+  const anchoredConcepts = new Set();
+  for (const cId of CONCEPT_BY_ID.keys()) {
+    if (isConceptAnchoredInCorpus(cId, corpusWordSet)) {
+      anchoredConcepts.add(cId);
+    }
+  }
+  const bundle = { filtered, corpusWordSet, corpusStemSet, corpusWordList, anchoredConcepts };
   cache.vocabByCat.set(catKey, bundle);
   return bundle;
 }
@@ -13125,6 +13149,51 @@ function tokenMatchesAnchoredConcept(tok, vocabBundle) {
   return cIds.some((cId) => isConceptAnchoredInCorpus(cId, vocabBundle?.corpusWordSet));
 }
 
+const QUERY_META_NOUNS = new Set([
+  "uebersicht",
+  "zusammenfassung",
+  "vergleich",
+  "erklaerung",
+  "frage",
+  "fragen",
+  "beispiel",
+  "beispiele",
+  "analyse",
+  "liste",
+  "tabelle",
+  "details",
+  "infos",
+  "informationen",
+  "fakten",
+  "antwort",
+  "check",
+  "pruefung",
+  "hintergrund",
+  "ursache",
+  "ursachen",
+  "folgen",
+  "unterschied",
+  "unterschiede",
+  "vorteile",
+  "nachteile",
+  "status",
+  "daten",
+  "werte",
+  "zahlen",
+  "quelle",
+  "quellen",
+  "dokument",
+  "dokumente",
+  "artikel",
+  "inhalt",
+  "thema",
+  "themen",
+  "overview",
+  "summary",
+  "comparison",
+  "facts",
+]);
+
 function hasUnknownCoreNoun(query, tokens, vocabBundle) {
   const { filtered, corpusWordSet, corpusStemSet, corpusWordList } = vocabBundle;
   if (!tokens.length || !filtered.length) return false;
@@ -13137,12 +13206,14 @@ function hasUnknownCoreNoun(query, tokens, vocabBundle) {
       capitalizedNorms.add(normalize(part));
     }
   }
-  const hasAnyCapitalizedCore = [...capitalizedNorms].some((n) => n.length >= 4 && !STOPWORDS.has(n));
+  const hasAnyCapitalizedCore = [...capitalizedNorms].some(
+    (n) => n.length >= 4 && !STOPWORDS.has(n) && !QUERY_META_NOUNS.has(n)
+  );
 
   for (const tok of tokens) {
     const isCapitalized = capitalizedNorms.has(tok);
     const minLen = hasAnyCapitalizedCore && isCapitalized ? 4 : 5;
-    if (tok.length < minLen || STOPWORDS.has(tok)) continue;
+    if (tok.length < minLen || STOPWORDS.has(tok) || QUERY_META_NOUNS.has(tok)) continue;
     const isCoreCandidate = hasAnyCapitalizedCore ? isCapitalized : true;
     if (!isCoreCandidate) continue;
 

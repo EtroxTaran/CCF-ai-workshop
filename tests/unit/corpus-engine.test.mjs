@@ -719,3 +719,87 @@ test("Review regressions: lintVault catches copula 'ist' SLA conflicts and preve
     "Preventive phrase in clause 1 must NOT silence positive Squalen contradiction in clause 2"
   );
 });
+
+test("Hardening regressions: meta-noun queries stay retrievable, short domain acronyms lint, multiple clock conflicts persist, and fetch_corpus.py matches manifest", () => {
+  const l1 = loadArticlesFromDir(L1_DIR);
+  const l2 = loadArticlesFromDir(L2_DIR);
+
+  // 1. Meta-noun-prefixed valid queries must return hits across modes, while OOD traps remain 0
+  for (const [corpus, q, expectedSlug] of [
+    [l1, "Übersicht Eisbär Zähne", "eisbaer"],
+    [l1, "Zusammenfassung Korallenbleiche", "korallenbleiche"],
+    [l2, "Vergleich SEPA RTO", "sla-betriebsmodell"],
+  ]) {
+    const res = compareRetrievalModes(corpus, q, 5);
+    assert.ok(res.keyword.length > 0, `Keyword should return hits for ${q}`);
+    assert.ok(res.vector.length > 0, `Vector should return hits for ${q}`);
+    assert.ok(res.graph.length > 0, `Graph should return hits for ${q}`);
+    assert.ok(
+      res.keyword.some((r) => r.slug === expectedSlug) ||
+        res.graph.some((r) => r.slug === expectedSlug),
+      `Keyword/Graph should retrieve ${expectedSlug} for ${q}`
+    );
+  }
+  const metaOod = compareRetrievalModes(l1, "Übersicht Schneeleopard", 5);
+  assert.equal(metaOod.keyword.length, 0);
+  assert.equal(metaOod.vector.length, 0);
+  assert.equal(metaOod.graph.length, 0);
+
+  // 2. lintVault detects single short-acronym conflict (RTO) and multiple distinct clock conflicts in same pair, while L1 stays 0
+  const l1Lint = lintVault(l1);
+  assert.equal(l1Lint.conflictCount, 0, "L1 must remain at 0 lint conflicts");
+
+  const multiClockPair = [
+    {
+      slug: "stand-a",
+      title: "Stand A",
+      category: "dokument",
+      habitat: "Betrieb",
+      status: "Entwurf",
+      tags: [],
+      summary: "",
+      body: [
+        "Die vereinbarte RTO für den Zahlungsdienst beträgt nach Abnahme 6 Stunden.",
+        "Der Batchlauf startet um 22:00 Uhr.",
+        "Die geplante Wartung beginnt am Dienstag um 23:00 Uhr.",
+      ].join("\n"),
+    },
+    {
+      slug: "stand-b",
+      title: "Stand B",
+      category: "dokument",
+      habitat: "Betrieb",
+      status: "Final",
+      tags: [],
+      summary: "",
+      body: [
+        "Die vereinbarte RTO im laufenden Projektbetrieb liegt bei maximal 4 Stunden.",
+        "Der Batchlauf startet um 22:30 Uhr.",
+        "Die geplante Wartung beginnt am Dienstag um 21:00 Uhr.",
+      ].join("\n"),
+    },
+  ];
+  const pairLint = lintVault(multiClockPair);
+  assert.ok(
+    pairLint.conflicts.some((c) => c.topicTokens.includes("rto")),
+    "lintVault must detect single short domain acronym conflict (rto) in longer sentences"
+  );
+  const clockConflicts = pairLint.conflicts.filter((c) =>
+    c.claims.some((cl) => /\d{1,2}:\d{2}/.test(cl.numbers.join(" ")))
+  );
+  assert.equal(
+    clockConflicts.length,
+    2,
+    `Expected 2 distinct clock conflicts in same document pair, got ${clockConflicts.length}`
+  );
+
+  // 3. scripts/fetch_corpus.py CORPUS_SPEC must cover all 80 manifest slugs 1:1
+  const manifestRaw = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "scripts", "corpus_manifest.json"), "utf8")
+  );
+  const manifestSlugs = manifestRaw.map((a) => a.slug).sort();
+  const fetchPy = fs.readFileSync(path.join(ROOT, "scripts", "fetch_corpus.py"), "utf8");
+  const specSlugs = [...fetchPy.matchAll(/\{"slug":\s*"([^"]+)"/g)].map((m) => m[1]).sort();
+  assert.equal(specSlugs.length, 80, "CORPUS_SPEC must define 80 entries");
+  assert.deepEqual(specSlugs, manifestSlugs, "CORPUS_SPEC slugs must match corpus_manifest.json 1:1");
+});

@@ -568,7 +568,8 @@ test.describe("Red-Team Audit Regressions (R1 P0, R2 P1, R3 P2)", () => {
     await page.getByRole("button", { name: "Live prüfen" }).click();
     await expect(page.getByText("WIDERSPRUCH ZUR QUELLE", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "lint_vault", exact: true }).click();
-    await expect(page.getByText(/lieferanten-mail-notiz nennt „6“/i)).toBeVisible();
+    await expect(page.getByText(/lieferanten-mail-notiz nennt „6“/i).first()).toBeVisible();
+    await expect(page.getByText(/sla-betriebsmodell nennt „4“/i).first()).toBeVisible();
   });
 
   test("R1 #6 & #7: Presenter cold-start (no #/beamer open) + /api/lan-info mock qrMode local default, persistence & NIC switch", async ({

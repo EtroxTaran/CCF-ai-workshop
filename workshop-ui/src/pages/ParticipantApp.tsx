@@ -30,10 +30,6 @@ import {
 } from "@/components/participant/OutcomeGatesDrawer";
 import { type Step04Section } from "@/components/steps/Step04GoalLab";
 import { getStep04Chapters } from "@/data/step04TrackContext";
-import {
-  APP_BUILDER_CHIPS,
-  DEFAULT_APP_FEATURES,
-} from "@/components/steps/TrackChapterStep";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -48,7 +44,11 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { getTrackStepLabels, GOAL_LABELS } from "@/data/goalTracks";
-import { APP_VIBE_STYLES } from "@/data/trackUpgrades";
+import {
+  APP_BUILDER_CHIPS,
+  APP_VIBE_STYLES,
+  DEFAULT_APP_FEATURES,
+} from "@/data/trackUpgrades";
 import { useWorkshopState } from "@/hooks/useWorkshopState";
 import {
   DEFAULT_MODULE_ID,
